@@ -14,6 +14,7 @@ var fired = false
 var synced = false
 var saw_pause = false
 var saw_round = false
+var lab = false
 
 
 func _initialize():
@@ -103,7 +104,17 @@ func _process(_dt):
 				a.paused = true
 				started = now
 		elif phase == 2 and now - started > 400:
+			phase = 4
+			a.sim.movement.values["Dash speed"] = 1750
+			a.sim.movement.toggle("Cling")
+			a.train()
+			a.brains[2].delay = 100
+		elif phase == 4 and a.sim.players[3].spent:
 			phase = 3
+			print("HOST PASS training guest dash")
+			a.sim.next(a.sim.MEDIUM)
+			a.sim.round_no = 1
+			a.reset_view()
 			a.paused = false
 			a.sim.practice = false
 			for i in [1, 2, 3]:
@@ -139,6 +150,22 @@ func _process(_dt):
 				press(KEY_F, false)
 				phase = 3
 		if phase == 3:
+			if a.sim.map == a.sim.TRAINING and not lab:
+				if (
+					not a.sim.practice
+					or a.sim.movement.values["Dash speed"] != 1750
+					or a.sim.movement.enabled("Cling")
+				):
+					push_error("Training settings mismatch")
+					quit(1)
+					return false
+				key(KEY_G)
+				if a.movement_panel.opened:
+					quit(1)
+					return false
+				lab = true
+				press(KEY_W, true)
+				press(KEY_R, true)
 			saw_pause = saw_pause or a.paused
 			synced = synced or (a.sim.scores[0] == 1 and a.mode == "result")
 			saw_round = saw_round or a.sim.round_no == 2
@@ -146,6 +173,7 @@ func _process(_dt):
 				saw_pause
 				and synced
 				and saw_round
+				and lab
 				and jumped
 				and net.rtt >= 90
 				and net.skipped > 0

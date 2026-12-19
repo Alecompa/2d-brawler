@@ -18,7 +18,7 @@ func run():
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
-	for i in 10:
+	for i in 14:
 		if i == 1:
 			a.devices = [-2, -1, 2, 3]
 			a.sim.start(4, 22)
@@ -35,17 +35,43 @@ func run():
 			a.set_debug(false)
 			a.mode = "over"
 			a.sim.winner = 2
-		a.paused = false
+		if i == 10:
+			a.devices = [-2, -1, a.BOT, a.BOT]
+			a.train()
+			check(a.sim.map == a.sim.TRAINING and a.mode == "play", "Claw Lab rendered")
+			a.sim.players[0].slide = 0.15
+			a.sim.players[1].face = 1
+			a.sim.players[1].clinging = true
+			a.sim.players[1].pos = Vector2(1264, 400)
+			a.sim.players[1].last_pos = a.sim.players[1].pos
+			a.sim.players[2].dash = 0.05
+			a.sim.players[2].dash_start = a.sim.players[2].pos - Vector2(160, 0)
+			a.sim.players[3].diving = true
+		if i == 11:
+			a.set_debug(true)
+			a.movement_panel.opened = true
+		if i == 13:
+			a.lobby()
+			a.connection(9, true)
+			check(a.has_pad(), "Controller connected")
+		if i == 12:
+			a.set_debug(false)
+			a.paused = true
+		else:
+			a.paused = false
 		a._process(0.25)
 		a.queue_redraw()
 		await RenderingServer.frame_post_draw
 		var frame = root.get_texture().get_image()
 		check(
-			frame.get_size() == (Vector2i(320, 180) if i == 0 else root.size), "native frame size"
+			frame.get_size() == (Vector2i(320, 180) if a.mode == "lobby" else root.size),
+			"native frame size"
 		)
 		frame.resize(1280, 720, Image.INTERPOLATE_NEAREST)
 		check(frame.save_png("user://preview-%d.png" % i) == OK, "save preview")
 		await process_frame
+	a.connection(9, false)
+	check(not a.pads.has(9), "Controller removed")
 	for size in [Vector2i(1280, 720), Vector2i(1024, 630), Vector2i(720, 450), Vector2i(640, 360)]:
 		root.size = size
 		await process_frame

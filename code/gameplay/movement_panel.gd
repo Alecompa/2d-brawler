@@ -1,0 +1,112 @@
+extends RefCounted
+
+var opened = false
+var controller = -1
+var selected = 0
+var drag = -1
+const BUTTONS = [[4, 29, "BACK"], [35, 30, "RESET"], [67, 38, "TRAIN"], [107, 21, "<>"]]
+
+
+func adjust(m, i, direction):
+	var key = m.ROWS.keys()[i]
+	var r = m.ROWS[key]
+	m.values[key] = clampi(m.values[key] + direction * r[3], r[1], r[2])
+
+
+func handle(game, e):
+	var m = game.sim.movement
+	var key = e.keycode if e is InputEventKey and e.pressed else 0
+	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
+	if e is InputEventJoypadButton and e.device != controller:
+		if btn == JOY_BUTTON_Y:
+			controller = e.device
+		elif btn == JOY_BUTTON_BACK:
+			game.set_debug(false)
+		return true
+	if key in [KEY_ESCAPE, KEY_TAB, KEY_F1, KEY_G] or btn in [JOY_BUTTON_BACK, JOY_BUTTON_B]:
+		game.set_debug(false)
+		return true
+	if btn in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
+		selected = posmod(selected + (1 if btn == JOY_BUTTON_DPAD_DOWN else -1), m.ROWS.size())
+	if btn in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+		adjust(m, selected, 1 if btn == JOY_BUTTON_DPAD_RIGHT else -1)
+	if btn == JOY_BUTTON_A:
+		m.toggle(m.ROWS.values()[selected][4])
+	if btn == JOY_BUTTON_X:
+		game.train()
+	if not e is InputEventMouse:
+		return e is InputEventJoypadButton
+	var pt = game.source_point(e.position) - Vector2(game.menu_x, 3)
+	if e is InputEventMouseButton:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			drag = -1
+		if not e.pressed:
+			return true
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			for i in BUTTONS.size():
+				var b = BUTTONS[i]
+				if Rect2(b[0], 4, b[1], 10).has_point(pt):
+					match i:
+						0:
+							game.set_debug(true)
+						1:
+							m.reset()
+						2:
+							game.train()
+						3:
+							game.menu_x = 185 if game.menu_x == 3 else 3
+					return true
+		if Rect2(4, 26, 124, 130).has_point(pt):
+			selected = int((pt.y - 26) / 10)
+			if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+				adjust(m, selected, 1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+			elif e.button_index == MOUSE_BUTTON_LEFT:
+				if pt.x < 75:
+					m.toggle(m.ROWS.values()[selected][4])
+				else:
+					drag = selected
+	if drag >= 0:
+		var name = m.ROWS.keys()[drag]
+		var r = m.ROWS[name]
+		var value = lerpf(r[1], r[2], clampf((pt.x - 77) / 49.0, 0, 1))
+		m.values[name] = clampi(roundi(value / r[3]) * r[3], r[1], r[2])
+	return true
+
+
+func draw(game):
+	var m = game.sim.movement
+	game.draw_set_transform(Vector2(game.menu_x, 3))
+	game.plate(0, 0, 132, 174, game.MINT, game.INK)
+	for b in BUTTONS:
+		game.box(b[0], 4, b[1], 10, game.VIOLET)
+		game.label(b[2], b[0] + b[1] * 0.5, 6, game.MILK, 1, true)
+	game.label("MOVEMENT", 6, 18, game.MINT)
+	game.label("B CLOSE" if controller >= 0 else "G CLOSE", 99, 18, game.DIM)
+	for i in m.ROWS.size():
+		var name = m.ROWS.keys()[i]
+		var r = m.ROWS[name]
+		var v = m.values[name]
+		var y = 28 + i * 10
+		var active = m.enabled(r[4])
+		var accent = game.MINT if active else game.PINK
+		if selected == i:
+			game.box(3, y - 2, 126, 9, game.NAVY)
+		game.box(6, y, 5, 5, accent)
+		if not active:
+			game.box(7, y + 1, 3, 3, game.INK)
+		game.label(name, 14, y, game.MILK if active else game.DIM)
+		var value = str(v) if active else "OFF"
+		game.label(value, 74 - 4 * value.length(), y, accent)
+		var fill = roundi(49.0 * (v - r[1]) / (r[2] - r[1]))
+		game.box(77, y + 1, 50, 3, game.VIOLET)
+		game.box(77, y + 1, fill, 3, accent)
+		game.box(76 + fill, y - 1, 3, 7, game.GOLD if selected == i else game.MILK)
+	game.label(
+		"D-PAD EDIT   A TOGGLE   B EXIT" if controller >= 0 else "CLICK NAME TO TOGGLE / DRAG",
+		66,
+		162,
+		game.GOLD,
+		1,
+		true
+	)
+	game.draw_set_transform(Vector2.ZERO)

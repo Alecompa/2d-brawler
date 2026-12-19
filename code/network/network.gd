@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 2
+const VERSION = 3
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -23,7 +23,16 @@ const PLAYER_FIELDS = [
 	"respawn",
 	"kick",
 	"land",
-	"stride"
+	"land_pos",
+	"stride",
+	"dash",
+	"dash_start",
+	"spent",
+	"slide",
+	"lock",
+	"cling",
+	"clinging",
+	"diving"
 ]
 var game
 var role = "local"
@@ -35,6 +44,7 @@ var expires = 0
 var addresses = []
 var saved = []
 var saved_tune = {}
+var saved_movement
 var links = {}
 var generation = 0
 var clock = 0
@@ -90,6 +100,9 @@ func open_session(server):
 		return
 	saved = game.devices.duplicate()
 	saved_tune = game.sim.tune.duplicate()
+	saved_movement = game.sim.movement
+	if not server:
+		game.sim.movement = preload("res://code/gameplay/movement.gd").new()
 	role = "host" if server else "client"
 	editing = false
 	last_receive = now()
@@ -143,6 +156,7 @@ func leave(reason = "DISCONNECTED"):
 	pad = -2
 	game.devices = saved.duplicate()
 	game.sim.tune = saved_tune
+	game.sim.movement = saved_movement
 	game.lobby()
 	say(reason)
 
@@ -295,7 +309,7 @@ func command(data: Array):
 	for i in masks.size():
 		var n = seq - masks.size() + 1 + i
 		if n > link.latest:
-			link.queue[n] = masks[i] & 127
+			link.queue[n] = masks[i]
 	link.latest = seq
 	link.seen = now()
 	link.stamp = data[2]
@@ -349,11 +363,13 @@ func publish():
 		players,
 		items,
 		shots,
-		events
+		events,
+		s.movement.values.values(),
+		s.movement.disabled
 	]
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
-	var packet = raw.compress(FileAccess.COMPRESSION_FASTLZ)
+	var packet = raw.compress(FileAccess.COMPRESSION_ZSTD)
 	peak = maxi(peak, packet.size())
 	events = []
 	for id in links:
@@ -367,8 +383,8 @@ func snapshot(data: Array):
 		return
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
-	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_FASTLZ))
-	if not state is Array or state.size() != 16 or state[0] != VERSION:
+	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
+	if not state is Array or state.size() != 18 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -404,6 +420,9 @@ func snapshot(data: Array):
 	s.scores = state[7]
 	s.winner = state[8]
 	s.practice = state[9]
+	for i in state[16].size():
+		s.movement.values[s.movement.values.keys()[i]] = state[16][i]
+	s.movement.disabled = state[17]
 	for i in state[10].size():
 		s.tune[s.tune.keys()[i]] = state[10][i]
 	s.players = []
@@ -483,6 +502,8 @@ func handle(e):
 			address = ""
 			return true
 	if panel:
+		if btn in [JOY_BUTTON_BACK, JOY_BUTTON_B]:
+			panel = false
 		match key:
 			KEY_ESCAPE:
 				panel = false
@@ -516,14 +537,14 @@ func handle(e):
 func overlay():
 	if game.mode == "lobby":
 		game.plate(51, 125, 218, 11, game.INK)
-		var line = "H HOST   J JOIN   N NETWORK   UDP " + str(PORT)
+		var line = "H HOST   J JOIN   N NETWORK"
 		if role == "host":
-			line = "HOST   N ADDRESS / NETWORK   SPACE START"
+			line = "HOST   N ADDRESS / NETWORK"
 		elif role == "client":
 			line = (
 				"CONNECTING...  ESC OPTIONS"
 				if own < 0
-				else "P%d   %d MS   N NETWORK   WAIT FOR HOST" % [own + 1, rtt]
+				else "P%d   %d MS   N NETWORK" % [own + 1, rtt]
 			)
 		game.label(line, 160, 128, game.MINT, 1, true)
 	elif role != "local":
@@ -553,7 +574,7 @@ func overlay():
 		elif role == "client":
 			lines.append("HOST " + address + "   RTT %d MS" % rtt)
 			lines.append("REPLAY %d   CORRECTION %.2f PX" % [pending.size(), error_px])
-			lines.append("1 WASD  2 ARROWS  PAD A IN LOBBY")
+			lines.append("1 WASD  2 ARROWS" + ("  PAD A IN LOBBY" if game.has_pad() else ""))
 		else:
 			lines.append("CLOSE PANEL THEN H HOST OR J JOIN")
 		lines.append("RX %d B/S   FRAMES %d   GAPS %d" % [rate, received, skipped])

@@ -7,12 +7,15 @@ const DOWN = 8
 const JUMP = 16
 const GRAB = 32
 const FIRE = 64
+const DASH = 128
+var movement = preload("res://code/gameplay/movement.gd").new()
 
 const Arenas = preload("res://assets/maps/arenas.gd")
 const NAMES = Arenas.NAMES
 const MEDIUM = Arenas.MEDIUM
 const LARGE = Arenas.LARGE
 const MAPS = Arenas.MAPS
+const TRAINING = Arenas.TRAINING
 
 var bounds: Vector2:
 	get:
@@ -63,7 +66,7 @@ func start(count, seed_value):
 func next(chosen = -1):
 	if chosen < 0:
 		if bag.is_empty():
-			bag = range(MAPS.size())
+			bag = range(TRAINING)
 		var pool = bag.duplicate()
 		pool.erase(map)
 		if pool.is_empty():
@@ -92,6 +95,7 @@ func next(chosen = -1):
 			last_pos = pos,
 			stride = 0.0,
 			land = 0.0,
+			land_pos = pos,
 			v = Vector2.ZERO,
 			face = 1 if pos.x < bounds.x * 0.5 else -1,
 			alive = true,
@@ -105,7 +109,15 @@ func next(chosen = -1):
 			prev = 0,
 			aim = Vector2.RIGHT,
 			respawn = 0.0,
-			kick = 0.0
+			kick = 0.0,
+			dash = 0.0,
+			dash_start = pos,
+			spent = false,
+			slide = 0.0,
+			lock = 0.0,
+			cling = 0.0,
+			clinging = false,
+			diving = false
 		}
 		p.aim.x = p.face
 		players.append(p)
@@ -128,7 +140,7 @@ func kill(p):
 	if not p.alive:
 		return
 	p.alive = false
-	p.respawn = 0.75
+	p.respawn = 0.0 if map == TRAINING else 0.75
 	emit("ko", p.pos - Vector2(0, 22), p.id)
 
 
@@ -176,7 +188,7 @@ func grab(p):
 
 func fire(p):
 	var g = p.gun
-	var start_pos = p.pos - Vector2(0, 22)
+	var start_pos = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
 	var speed = tune["Shot speed"] * [1.0, 0.84, 0.62, 0.92][g]
 	for i in 5 if g == 3 else 1:
 		var vel = p.aim.rotated((i - 2) * 0.115 if g == 3 else 0.0) * speed
@@ -194,10 +206,16 @@ func fire(p):
 				life = tune["Fuse ms"] * 0.001 if g == 2 else (0.32 if g == 3 else 2.0)
 			}
 		)
+	emit("fire", start_pos + p.aim * 34, p.id)
+	finish_shot(p)
+
+
+func finish_shot(p):
+	var g = p.gun
+	movement.recoil(p, g)
 	p.ammo -= 1
 	p.cd = DELAY[g]
 	p.kick = 0.09
-	emit("fire", start_pos + p.aim * 34, p.id)
 	if p.ammo == 0:
 		p.gun = -1
 
@@ -211,6 +229,15 @@ func move_player(p, keys, dt, prediction = false):
 		p.respawn -= dt
 		if practice and p.respawn <= 0:
 			p.alive = true
+			p.ground = true
+			p.spent = false
+			p.clinging = false
+			p.diving = false
+			for k in [
+				"land", "dash", "slide", "lock", "cling", "drop", "buffer", "coyote", "cd", "kick"
+			]:
+				p[k] = 0.0
+			p.buffer = -1.0
 			p.pos = p.home
 			p.last_pos = p.home
 			p.v = Vector2.ZERO
@@ -223,49 +250,23 @@ func move_player(p, keys, dt, prediction = false):
 	p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
 	p.cd -= dt
 	p.kick = max(0, p.kick - dt)
-	p.drop -= dt
-	p.buffer -= dt
-	p.coyote = tune["Coyote ms"] * 0.001 if p.ground else p.coyote - dt
-	if press & JUMP:
-		if keys & DOWN and p.ground:
-			p.drop = 0.11
-			p.coyote = -1
-			p.buffer = -1
-		else:
-			p.buffer = tune["Buffer ms"] * 0.001
-	if p.buffer >= 0 and p.coyote >= 0:
-		p.v.y = -tune.Jump
-		p.coyote = -1
-		p.buffer = -1
-		emit("jump", p.pos, p.id)
-	if not keys & JUMP and p.v.y < -340:
-		p.v.y = -340
-	p.v.x = move_toward(p.v.x, dx * tune.Speed, dt * (8200 if p.ground else tune["Air accel"]))
-	p.v.y = min(p.v.y + dt * tune.Gravity, 1250)
-	var dest = p.pos + p.v * dt
-	dest.x = clampf(dest.x, 16, bounds.x - 16)
-	var ceiling = 122 * bounds.y / 720
-	if dest.y < ceiling:
-		dest.y = ceiling
-		p.v.y = maxf(0, p.v.y)
-	var y = land_y(p.pos, dest) if p.drop <= 0 else 10000
-	p.ground = y < 10000
-	if p.ground:
-		if p.v.y > 420:
-			p.land = 0.067
-		p.stride += abs(dest.x - p.pos.x) / 15.0
-		dest.y = y
-		p.v.y = 0
-	p.pos = dest
+	movement.advance(self, p, keys, press, dx, dt)
 	if prediction:
+		if keys & FIRE and p.gun >= 0 and p.cd <= 0 and not press & GRAB:
+			finish_shot(p)
 		return
-	if dest.y > bounds.y + 35:
+	if p.pos.y > bounds.y + 35:
 		kill(p)
 		return
 	if press & GRAB:
 		grab(p)
 	if keys & FIRE and p.gun >= 0 and p.cd <= 0:
 		fire(p)
+
+
+func hurtbox(p):
+	var height = 18 if p.slide > 0 else 44
+	return Rect2(p.pos - Vector2(17, height), Vector2(34, height))
 
 
 func projectile(s, dt):
@@ -291,11 +292,7 @@ func projectile(s, dt):
 			return true
 	else:
 		for p in players:
-			if (
-				p.alive
-				and p.id != s.owner
-				and Rect2(p.pos - Vector2(17, 44), Vector2(34, 44)).has_point(dest)
-			):
+			if p.alive and p.id != s.owner and hurtbox(p).has_point(dest):
 				kill(p)
 				return true
 	s.pos = dest

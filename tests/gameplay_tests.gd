@@ -20,8 +20,9 @@ func run():
 	sim.start(4, 43)
 	for cycle in 6:
 		var seen = []
-		for i in Sim.MAPS.size():
+		for i in Sim.TRAINING:
 			var prev = sim.map
+			check(prev != Sim.TRAINING, "training excluded")
 			check(not seen.has(prev), "map repeated within bag")
 			seen.append(prev)
 			sim.tick([32, 32, 32, 32], DT)
@@ -71,14 +72,14 @@ func run():
 	for map in Sim.MAPS.size():
 		sim.next(map)
 		for i in 1200:
-			sim.tick([randi() % 128, randi() % 128, randi() % 128, randi() % 128], DT)
+			sim.tick([randi() % 256, randi() % 256, randi() % 256, randi() % 256], DT)
 	var scene = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(scene)
 	scene.set_physics_process(false)
 	scene.muted = true
 	scene.set_debug(true)
 	for id in [-2, -1]:
-		for index in 7:
+		for index in 8:
 			var key = InputEventKey.new()
 			key.physical_keycode = scene.KEYS[id + 2][index]
 			key.pressed = true
@@ -89,7 +90,7 @@ func run():
 			key.pressed = false
 			Input.parse_input_event(key)
 			Input.flush_buffered_events()
-	for index in 7:
+	for index in 8:
 		var btn = InputEventJoypadButton.new()
 		btn.device = 10
 		btn.button_index = [
@@ -99,7 +100,8 @@ func run():
 			JOY_BUTTON_DPAD_DOWN,
 			JOY_BUTTON_A,
 			JOY_BUTTON_X,
-			JOY_BUTTON_RIGHT_SHOULDER
+			JOY_BUTTON_RIGHT_SHOULDER,
+			JOY_BUTTON_LEFT_SHOULDER
 		][index]
 		btn.pressed = true
 		Input.parse_input_event(btn)

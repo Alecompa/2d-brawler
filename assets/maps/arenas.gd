@@ -8,10 +8,12 @@ const NAMES = [
 	"Switchyard",
 	"Twin Peaks",
 	"Sky Market",
-	"Neon Canyon"
+	"Neon Canyon",
+	"Claw Lab"
 ]
 const MEDIUM = 5
 const LARGE = 6
+const TRAINING = 7
 # Simulation coordinates have four units per sprite pixel.
 const SIZES = [
 	Vector2(1280, 720),
@@ -20,7 +22,8 @@ const SIZES = [
 	Vector2(1280, 720),
 	Vector2(1280, 720),
 	Vector2(1920, 1080),
-	Vector2(2560, 1440)
+	Vector2(2560, 1440),
+	Vector2(1280, 720)
 ]
 
 # One-way ledges [left, height, right]. The first four also host fighters.
@@ -121,5 +124,16 @@ const MAPS = [
 		[948, 488, 1228],
 		[1332, 488, 1612],
 		[1172, 628, 1388]
+	],
+	# Claw Lab: a sprint lane, a central dash gap and staggered wall exits.
+	[
+		[40, 492, 300],
+		[980, 492, 1240],
+		[280, 348, 488],
+		[792, 348, 1000],
+		[0, 212, 176],
+		[1104, 212, 1280],
+		[540, 216, 740],
+		[0, 632, 1280]
 	]
 ]

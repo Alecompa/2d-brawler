@@ -45,7 +45,7 @@ func _process(dt):
 			ready_at = t
 		if tested and t - ready_at > 3600:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
-			var ok = n.links.size() == 3 and n.peak > 0
+			var ok = n.links.size() == 3 and n.peak > 0 and n.peak <= 1320
 			n.leave()
 			quit(0 if ok else 1)
 	elif n.own > 0 and a.mode == "play":

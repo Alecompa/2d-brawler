@@ -8,6 +8,10 @@ Use the same project version on all computers. Unzip it, import `project.godot` 
 4. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then **L** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
 5. Press **N**, then **X** to leave or stop hosting. Closing the host ends the session for everyone.
 
+## Training together
+
+Use the Phase 1 build on every computer. It uses protocol 3 with eight input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** to change movement mid-session. Guests receive the same switches, values and movement state. Their local settings return after disconnecting. Camera and audio remain local.
+
 ## Playing from different homes
 
 Install [Tailscale](https://tailscale.com/download) on each computer and connect before hosting. The host can [share the host computer](https://tailscale.com/kb/1084/sharing) with each friend from the Machines page. After accepting the invite, each friend uses the shared host's IPv4 address shown in their own Tailscale app. This avoids router port forwarding. Sharing grants access to the machine subject to network policy and may expose other services. Use trusted friends only.

@@ -1,9 +1,29 @@
 # Playtesting Fuse Cats
 
+## Claw Lab
+
+In the default lobby, press **2** to remove the second keyboard seat for solo practice. Alternatively, keep both players, join controllers, add bots or invite guests. Press **T** or controller **X** to train. **Y** followed by **X** gives you a single controller from the default local lobby. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Press **Esc → L** or **Start → B** to leave.
+
+| Drill | What to try |
+| --- | --- |
+| Dash gap | Jump from an upper ledge, then use R, the physical key immediately right of L on a US keyboard, or LB. You get one horizontal burst until you land. The DASH label dims while spent. Bullets can still hit you. |
+| Wall route | Hold toward either striped boundary as you fall. Grip slows the descent briefly. Jump against the wall to launch away. A wall jump keeps the current dash charge. |
+| Slide jump | Run along the base and tap down to slide under level shots. Jump during the slide and keep steering forward to carry speed. From a normal stance, down and jump together still drop through a ledge. |
+| Fast fall | Hold down as you reach the top of a jump to dive to the next ledge. |
+| Recoil | Pick up Scatter or select it with Kit. Jump and fire away from your destination. Blaster and Bow have lighter kicks. Bomb throws have none. |
+
+### Movement editor
+
+Open **G** or **Tab → Movement**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
+
+On a controller, press **Back → Y**, select rows with up/down, adjust with left/right, toggle with **A** and close with **B**. Only the controller operating the editor is reserved. Other local players, bots and guests can keep moving. Prompts follow connected controllers and the lobby shows input guides for active keyboard seats.
+
+Speeds use simulation units per second and durations use milliseconds. **Carry** reduces air braking above run speed while steering forward. **Recoil** scales gun kick. **Echoes**, **Dust** and **Squash** control dash silhouettes, landing particles and the landing pose. Use the main tuning page for run speed, jump, gravity, air acceleration, coyote time and input buffering. Changes last for the session.
+
 ## Match controls
 
 - **F1**, **Tab** or controller Back opens the tuning menu. Play continues while it is open. Use the mouse to adjust sliders and the ↔ button to move the panel. Settings last for the session.
-- Try **Respawns** for continuous practice. **Kit** cycles the starting weapon. Both restart the round. **R** while the panel is open restarts the current arena. Use **Next map** to test each layout.
+- Try **Respawns** for continuous practice. **Kit** cycles the starting weapon. Both restart the round. **F8** while the panel is open restarts the current arena. Use **Next map** to test each layout.
 - Use **Hitboxes** to check damage areas and pickup range. The panel lists each player's active actions. If simultaneous keyboard inputs disappear, try controllers to avoid keyboard rollover limits.
 - **Esc** closes the menu or pauses. **Start** toggles pause during play. **L** returns to the lobby while paused, tuning or after a match. **F4** opens the audio mixer. Use arrows to adjust levels or **Enter** to skip tracks. **M** toggles sound. **F11** toggles fullscreen.
 

@@ -8,13 +8,23 @@ func _draw():
 	var lifts = game.lifts
 	var hitboxes = game.hitboxes
 	clock_time = game.clock_time
+	if sim.movement.enabled("Cling") or sim.movement.enabled("Wall jump"):
+		for x in [0, roundi(sim.bounds.x * 0.25) - 2]:
+			for y in range(roundi(sim.bounds.y * 0.04), roundi(sim.bounds.y * 0.25), 12):
+				box(x, y, 2, 8, Color(MINT, 0.42))
+				box(x, y, 2, 2, MINT)
+	if sim.map == sim.TRAINING:
+		for x in range(8, 320, 8):
+			box(x, 168, 1, 3 if x % 32 else 5, MINT)
+		for x in [126, 182]:
+			stamp(["c..c..", "cc.cc.", ".cc.cc", "cc.cc.", "c..c.."], x, 90, {"c": MINT})
 	for f in sim.floors:
 		var x = roundi(f[0] * 0.25)
 		ledge(
 			x,
 			roundi(f[1] * 0.25),
 			roundi(f[2] * 0.25) - x,
-			[MINT, PINK, GOLD, MINT, COLORS[1], GOLD, MINT][sim.map],
+			[MINT, PINK, GOLD, MINT, COLORS[1], GOLD, MINT, MINT][sim.map],
 			f[1] >= sim.bounds.y * 0.85
 		)
 	for i in sim.loot.size():
@@ -34,7 +44,7 @@ func _draw():
 			draw_circle(pos, 20, MINT, false, -1)
 	for p in sim.players:
 		if p.alive:
-			fighter(p, game.screen_pos(p), hitboxes)
+			fighter(p, game.screen_pos(p), hitboxes, sim.movement)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)
 		if s.gun == 2:

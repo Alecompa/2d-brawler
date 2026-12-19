@@ -121,6 +121,32 @@ func decide(sim, p):
 			cooldown = rng.randf_range(0.25, 0.48)
 			if p.ground and edge < sim.bounds.y:
 				jump = false
+	# Cross long gaps at the apex and dive onto lower targets.
+	if not p.ground and p.clinging and not held & Sim.JUMP:
+		jump = true
+		dir = -sim.movement.wall_side(p, sim.bounds.x)
+	elif (
+		not p.ground
+		and not p.spent
+		and abs(dx) > 260
+		and abs(p.v.y) < 320
+		and dir
+		and not keys & Sim.FIRE
+	):
+		keys |= Sim.DASH
+	elif not p.ground and dy > 90 and abs(dx) < 78 and p.v.y >= 0 and below < sim.bounds.y:
+		keys |= Sim.DOWN
+	elif p.ground and not jump and not drop and dir and abs(p.v.x) > 200 and not keys & Sim.FIRE:
+		for shot in sim.shots:
+			var gap = shot.pos.x - p.pos.x
+			if (
+				shot.owner != p.id
+				and abs(gap) < 220
+				and gap * shot.v.x < 0
+				and abs(shot.pos.y - p.pos.y + 22) < 12
+			):
+				keys |= Sim.DOWN
+				break
 	if dir < 0:
 		keys |= Sim.LEFT
 	if dir > 0:

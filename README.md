@@ -10,6 +10,12 @@ A 2–4 player pixel-art arena brawler built with **Godot 4.7.2**. Each cat gets
 
 On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) launches the game if Godot is installed at `/Applications/Godot.app`. From a terminal with Godot on your PATH, run `godot --path .` in the folder containing `project.godot`.
 
+## Try the movement course
+
+Press **T** or **X on a controller** in the lobby to enter Claw Lab with the current roster. For solo play, press **2** first to remove the second keyboard seat. For training against bots, press **B** up to three times before entering. Everyone respawns on the next physics tick. Claw Lab stays out of normal matches.
+
+Press **G** or controller **Back → Y** to tune movement. See the [movement drills and settings](docs/playtesting.md#claw-lab) and [Phase 1 development record](docs/phase-1.md).
+
 ## Players and controls
 
 Press **1** or **2** to toggle a keyboard layout. On a controller, **A** joins, **B** leaves and **Y** switches to controllers only. In a full lobby a new controller can replace a keyboard seat. Check the roster at the top before starting.
@@ -18,6 +24,11 @@ Press **1** or **2** to toggle a keyboard layout. On a controller, **A** joins, 
 | --- | --- | --- | --- |
 | Move | A / D | ← / → | Stick or D-pad |
 | Jump | W | ↑ | A |
+| Air dash | R | Semicolon key | LB |
+| Slide while running | S | ↓ | Down |
+| Fast fall after the apex | Hold S | Hold ↓ | Hold down |
+| Wall cling | Hold toward wall | Hold toward wall | Hold toward wall |
+| Wall jump | W at wall | ↑ at wall | A at wall |
 | Drop through a ledge | S + W | ↓ + ↑ | Down + A |
 | Grab, swap or drop | E | Comma | X |
 | Shoot or throw | F | Period | RT or RB |
@@ -50,7 +61,7 @@ assets/
   shaders/                Pixel scaling and CRT shaders
 code/
   arena.gd                Input, lobby, round transitions, HUD and tuning
-  gameplay/               Match simulation and bot decisions
+  gameplay/               Movement, tuning, match simulation and bot decisions
   audio/                  Playlist, mixer, controls and effect synthesis
   network/                ENet sessions, prediction and diagnostics
   rendering/              World drawing, camera, parallax and pixel primitives
@@ -74,20 +85,22 @@ The game generates its art and sound effects at runtime and plays pre-rendered M
 | Skyline colors and parallax | [Skyline data](assets/art/skylines.gd) and [renderer](code/rendering/skyline.gd). Keep palette and sun entries in the same order as maps. |
 | Music | [Score and renderer](tools/render_music.py) and [playlist](code/audio/mixer.gd). To rebuild both MP3s, run `python tools/render_music.py` with NumPy, SciPy and FFmpeg installed. |
 | Sound effects | [Presets](assets/audio/effects.gd) and [synthesizer](code/audio/synth.gd) |
-| Movement, weapons or scoring | [Match simulation](code/gameplay/match.gd) and [bot decisions](code/gameplay/bot.gd) |
+| Movement and tuning | [Movement simulation](code/gameplay/movement.gd) and [live controls](code/gameplay/movement_panel.gd) |
+| Weapons or scoring | [Match simulation](code/gameplay/match.gd) and [bot decisions](code/gameplay/bot.gd) |
 | Camera and filters | [Framing](code/rendering/framing.gd), [pixel zoom](assets/shaders/pixel_zoom.gdshader) and [CRT](assets/shaders/crt.gdshader) |
 | Multiplayer | [Network session](code/network/network.gd) |
 
-[The main scene](scenes/arena.tscn) loads [arena.gd](code/arena.gd). The host or local game passes one seven-bit input mask per fighter to the simulation at 120 Hz. [The world renderer](code/rendering/world.gd) draws the result at native art resolution. Each computer controls its own camera.
+[The main scene](scenes/arena.tscn) loads [arena.gd](code/arena.gd). The host or local game passes one eight-bit input mask per fighter to the simulation at 120 Hz. [The world renderer](code/rendering/world.gd) draws the result at native art resolution. Each computer controls its own camera.
 
 ## Tests
 
 Run these commands from the project root. Substitute the path to your Godot executable for `godot` if needed.
 
 ```sh
-# Simulation, input mappings, all 84 bot rounds and camera tracking
+# Simulation, input mappings, 96 bot rounds and camera tracking
 godot --headless --script tests/audio_tests.gd
 godot --headless --script tests/gameplay_tests.gd
+godot --headless --script tests/movement_tests.gd
 godot --headless --script tests/bot_tests.gd
 godot --headless --script tests/camera_tests.gd
 

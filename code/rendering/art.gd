@@ -4,6 +4,7 @@ const Sprites = preload("res://assets/art/sprites.gd")
 
 var clock_time = 0.0
 
+
 func palette(c):
 	return {"#": INK, "S": Color("392557"), "s": c.darkened(0.37), "w": MILK, "c": c}
 
@@ -29,7 +30,13 @@ func hero(x, y, id, d):
 	box(-17, -25 + bob, 1, 3, c)
 	box(-16, -2, 10, 2, INK)
 	box(6, -2, 10, 2, INK)
-	stamp(Sprites.ARMS[3 if id % 2 == 0 else 0], 10, -18 + bob, palette(GOLD if id % 2 == 0 else MINT), 2)
+	stamp(
+		Sprites.ARMS[3 if id % 2 == 0 else 0],
+		10,
+		-18 + bob,
+		palette(GOLD if id % 2 == 0 else MINT),
+		2
+	)
 	stamp([".###.", "#wcS#", "#ccS#", ".###."], 9, -12 + bob, pal, 2)
 	draw_set_transform(Vector2.ZERO)
 
@@ -48,46 +55,94 @@ func weapon(pos, g, aim = Vector2.RIGHT):
 	draw_set_transform(Vector2.ZERO)
 
 
-func fighter(p, pos, debug_boxes):
+func movement_fx(p, pos, m):
+	var c = COLORS[p.id]
+	if p.dash > 0 and m.enabled("Trail"):
+		var count = m.values.Echoes
+		for i in range(count, 0, -1):
+			var center = pos.lerp(p.dash_start * 0.25, float(i) / count).round()
+			var ink = Color(c, 0.65 - 0.45 * i / count)
+			stamp(
+				Sprites.HEAD,
+				center.x - 6,
+				center.y - 14,
+				{"#": ink, "c": ink, "S": ink, "s": ink, "w": ink}
+			)
+			box(center.x - 5, center.y - 4, 10, 2, ink)
+	if p.land > 0 and m.enabled("Dust"):
+		var t = 1.0 - p.land / 0.18
+		var point = (p.land_pos * 0.25).round()
+		for i in m.values.Dust:
+			var dir = 1 if i % 2 else -1
+			var x = point.x + dir * (4 + t * (6 + i * 1.6))
+			var y = point.y - 1 - 4 * t * (1 - t) * (2 + i % 4)
+			box(x, y, 2 if t < 0.6 else 1, 1, Color(c if i % 3 else MILK, 1 - t))
+	if p.diving:
+		for i in [-5, 0, 5]:
+			box(pos.x + i, pos.y - 21 - abs(i), 1, 7, Color(c, 0.8))
+
+
+func fighter(p, pos, debug_boxes, m):
+	movement_fx(p, pos, m)
 	var c = COLORS[p.id]
 	var pal = palette(c)
 	var run = abs(p.v.x) > 45
 	var step = int(p.stride) % 6
 	var bob = ([0, 1, 0, 0, 1, 0][step] if run else 0) if p.ground else -1
-	if p.land > 0:
+	if p.land > 0.18 - m.values["Squash ms"] * 0.001 and p.ground and m.enabled("Squash"):
+		bob = 2
+	if p.dash > 0:
 		bob = 2
 	var d = p.face
 	draw_set_transform(pos, 0, Vector2(d, 1))
-	var wave = round(sin(clock_time * 9 + p.id))
-	box(-9, -5, 6, 2, INK)
-	box(-10, -8 + wave, 2, 5 - wave, INK)
-	box(-9, -7 + wave, 1, 4 - wave, c)
-	box(-8, -4, 5, 1, c)
-	if run:
-		box(-12, -8 + bob + wave, 7, 2, c)
-		box(-10, -6 + bob + wave, 3, 1, pal.s)
-	for side in [-1, 1]:
-		var reach = [4, 2, 1, 4, 2, 1][step] if run else 3
-		var lift = 0
-		if not p.ground:
-			lift = 2 if side == -1 else 1
-			reach = 4
-		elif run and side * (step - 2.5) > 0:
-			lift = 1
-		box(side * reach - 2, -3 - lift, 4, 3, INK)
-		box(side * reach - 1, -2 - lift, 2, 1, c)
-	box(-4, -8 + bob, 8, 6, INK)
-	box(-2, -5 + bob, 5, 2, pal.S)
-	box(0, -5 + bob, 2, 2, MILK)
-	box(-5, -7 + bob, 10, 2, c)
-	var rows = Sprites.HEAD
-	if fmod(clock_time + p.id, 3.8) < 0.09:
-		rows = Sprites.HEAD.duplicate()
-		rows[6] = rows[8]
-	stamp(rows, -6, -16 + bob, pal)
+	if p.slide > 0:
+		box(-15, -3, 14, 2, c)
+		box(-10, -5, 18, 5, INK)
+		box(-9, -4, 16, 2, c)
+		stamp([".#......#.", "#c######c#", "#c##ww##w#", "#c########", ".##ssss##."], -2, -6, pal)
+	else:
+		if p.clinging:
+			box(1, -12, 4, 10, c)
+			box(3, -11, 2, 2, MILK)
+			box(3, -5, 2, 2, MILK)
+			draw_set_transform(pos + Vector2(-3 * d, 0), 0, Vector2(d, 1))
+		if p.dash > 0:
+			box(-18, -6, 16, 2, c)
+			box(-13, -3, 10, 1, MILK)
+		var wave = round(sin(clock_time * 9 + p.id))
+		box(-9, -5, 6, 2, INK)
+		box(-10, -8 + wave, 2, 5 - wave, INK)
+		box(-9, -7 + wave, 1, 4 - wave, c)
+		box(-8, -4, 5, 1, c)
+		if run:
+			box(-12, -8 + bob + wave, 7, 2, c)
+			box(-10, -6 + bob + wave, 3, 1, pal.s)
+		for side in [-1, 1]:
+			var reach = [4, 2, 1, 4, 2, 1][step] if run else 3
+			var lift = 0
+			if not p.ground:
+				lift = 2 if side == -1 else 1
+				reach = 4
+			elif run and side * (step - 2.5) > 0:
+				lift = 1
+			box(side * reach - 2, -3 - lift, 4, 3, INK)
+			box(side * reach - 1, -2 - lift, 2, 1, c)
+		box(-4, -8 + bob, 8, 6, INK)
+		box(-2, -5 + bob, 5, 2, pal.S)
+		box(0, -5 + bob, 2, 2, MILK)
+		box(-5, -7 + bob, 10, 2, c)
+		var rows = Sprites.HEAD
+		if fmod(clock_time + p.id, 3.8) < 0.09:
+			rows = Sprites.HEAD.duplicate()
+			rows[6] = rows[8]
+		stamp(rows, -6, -16 + bob, pal)
 	draw_set_transform(Vector2.ZERO)
 	if p.gun >= 0:
-		weapon(pos + Vector2(0, -5) + p.aim * (7 - round(p.kick * 18)), p.gun, p.aim)
+		weapon(
+			pos + Vector2(0, -2 if p.slide > 0 else -5) + p.aim * (7 - round(p.kick * 18)),
+			p.gun,
+			p.aim
+		)
 		if p.kick > 0.045:
 			var flash = pos + Vector2(0, -5) + p.aim * 14
 			stamp(
@@ -97,7 +152,8 @@ func fighter(p, pos, debug_boxes):
 				palette(GOLD)
 			)
 	if debug_boxes:
-		draw_rect(Rect2(pos - Vector2(4, 11), Vector2(9, 11)), Color.RED, false, -1)
+		var height = 5 if p.slide > 0 else 11
+		draw_rect(Rect2(pos - Vector2(4, height), Vector2(9, height)), Color.RED, false, -1)
 
 
 func ledge(x, y, w, accent, base = false):

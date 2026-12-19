@@ -8,8 +8,8 @@ var brains = []
 var crt = ColorRect.new()
 var swapped_keyboard = false
 const KEYS = [
-	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F],
-	[KEY_LEFT, KEY_RIGHT, KEY_SLASH, KEY_DOWN, KEY_UP, KEY_COMMA, KEY_PERIOD]
+	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R],
+	[KEY_LEFT, KEY_RIGHT, KEY_SLASH, KEY_DOWN, KEY_UP, KEY_COMMA, KEY_PERIOD, KEY_SEMICOLON]
 ]
 const LIMITS = [
 	[200, 820, 10],
@@ -32,6 +32,9 @@ var picture = TextureRect.new()
 var world = preload("res://code/rendering/world.gd").new()
 var camera = preload("res://code/rendering/framing.gd").new()
 var camera_page = false
+var movement_panel = preload("res://code/gameplay/movement_panel.gd").new()
+
+var pads = Input.get_connected_joypads()
 var devices = [-2, -1]
 var mode = "lobby"
 var timer = 0.0
@@ -151,7 +154,18 @@ func bots(delta):
 	lobby()
 
 
+func has_pad():
+	return not pads.is_empty()
+
+
 func connection(id, connected):
+	if connected:
+		if not pads.has(id):
+			pads.append(id)
+	else:
+		pads.erase(id)
+		if movement_panel.controller == id:
+			set_debug(false)
 	if net.role == "client":
 		if not connected and net.pad == id:
 			net.pad = -2
@@ -190,6 +204,19 @@ func reset_view():
 	rings.clear()
 
 
+func train():
+	if net.role == "client" or devices.is_empty() or missing():
+		return
+	set_debug(false)
+	sim.practice = true
+	sim.start(devices.size(), randi())
+	sim.round_no = 0
+	sim.next(Sim.TRAINING)
+	reset_view()
+	mode = "play"
+	paused = false
+
+
 func launch():
 	if devices.size() < 2 or missing():
 		return
@@ -203,7 +230,7 @@ func launch():
 
 func missing():
 	for device in devices:
-		if device >= 0 and not Input.get_connected_joypads().has(device):
+		if device >= 0 and not pads.has(device):
 			return true
 	return false
 
@@ -243,6 +270,23 @@ func _input(e):
 	if not net.panel and not net.editing and audio_panel.handle(self, e):
 		return
 	if not net.panel and not net.editing:
+		if net.role != "client":
+			if movement_panel.opened and movement_panel.handle(self, e):
+				return
+			if (
+				(e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G)
+				or (
+					debug
+					and e is InputEventJoypadButton
+					and e.pressed
+					and e.button_index == JOY_BUTTON_Y
+				)
+			):
+				set_debug(true)
+				movement_panel.opened = true
+				if e is InputEventJoypadButton:
+					movement_panel.controller = e.device
+				return
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3:
 			if debug and camera_page:
 				set_debug(false)
@@ -268,7 +312,9 @@ func _input(e):
 		and e.pressed
 		and e.button_index == MOUSE_BUTTON_LEFT
 	):
-		if Rect2(109, 74, 28, 11).has_point(source_point(e.position)):
+		if Rect2(109, 111, 102, 12).has_point(source_point(e.position)):
+			train()
+		elif Rect2(109, 74, 28, 11).has_point(source_point(e.position)):
 			bots(-1)
 		elif Rect2(183, 74, 28, 11).has_point(source_point(e.position)):
 			bots(1)
@@ -293,11 +339,17 @@ func _input(e):
 	if key == KEY_ESCAPE and debug:
 		set_debug(false)
 		return
-	if key == KEY_L and (paused or debug or mode == "over"):
-		devices = devices.filter(func(d): return d < 0 or Input.get_connected_joypads().has(d))
+	if btn == JOY_BUTTON_B and debug:
+		set_debug(false)
+		return
+	if (key == KEY_L or btn == JOY_BUTTON_B) and (paused or debug or mode == "over"):
+		devices = devices.filter(func(d): return d < 0 or pads.has(d))
 		lobby()
 		return
 	if mode == "lobby":
+		if key == KEY_T or btn == JOY_BUTTON_X:
+			train()
+			return
 		if key in [KEY_B, KEY_EQUAL, KEY_PLUS, KEY_KP_ADD] or btn == JOY_BUTTON_RIGHT_SHOULDER:
 			bots(1)
 		if key in [KEY_MINUS, KEY_KP_SUBTRACT] or btn == JOY_BUTTON_LEFT_SHOULDER:
@@ -322,22 +374,24 @@ func _input(e):
 			paused = not paused
 	if key == KEY_ESCAPE and mode != "lobby" and not missing():
 		paused = not paused
-	if key == KEY_R and debug:
+	if key == KEY_F8 and debug:
 		restart_round(sim.map)
 
 
 func controls(id):
+	if movement_panel.opened and id >= 0 and movement_panel.controller == id:
+		return 0
 	if audio_panel.opened and id < 0:
 		return 0
 	var mask = 0
 	if id < 0:
-		for i in 7:
+		for i in 8:
 			if Input.is_physical_key_pressed(KEYS[id + 2][i]):
 				mask |= 1 << i
 	else:
 		var x = Input.get_joy_axis(id, JOY_AXIS_LEFT_X)
 		var y = Input.get_joy_axis(id, JOY_AXIS_LEFT_Y)
-		for i in 7:
+		for i in 8:
 			if Input.is_joy_button_pressed(
 				id,
 				[
@@ -347,7 +401,8 @@ func controls(id):
 					JOY_BUTTON_DPAD_DOWN,
 					JOY_BUTTON_A,
 					JOY_BUTTON_X,
-					JOY_BUTTON_RIGHT_SHOULDER
+					JOY_BUTTON_RIGHT_SHOULDER,
+					JOY_BUTTON_LEFT_SHOULDER
 				][i]
 			):
 				mask |= 1 << i
@@ -461,13 +516,21 @@ func play(sound):
 
 func set_debug(state):
 	debug = state
+	movement_panel.opened = false
+	movement_panel.controller = -1
+	movement_panel.drag = -1
 	camera_page = false
 	drag = -1
 
 
 func restart_round(index):
+	if index == Sim.TRAINING:
+		train()
+		return
 	if devices.size() < 2 or missing():
 		return
+	if sim.map == Sim.TRAINING:
+		sim.practice = false
 	if mode in ["lobby", "over"]:
 		launch()
 	elif sim.done and sim.winner >= 0:
@@ -490,7 +553,8 @@ const MENU_BUTTONS = [
 	[4, 119, 35, "RESTART"],
 	[41, 119, 32, "NEXT"],
 	[75, 119, 53, "KIT"],
-	[76, 131, 52, "F3 CAMERA"]
+	[76, 131, 52, "F3 CAMERA"],
+	[4, 131, 70, "G MOVEMENT"]
 ]
 
 const CAMERA_BUTTONS = [
@@ -553,6 +617,8 @@ func menu_input(e):
 			return
 		for i in buttons.size():
 			var b = buttons[i]
+			if not camera_page and hidden_button(i):
+				continue
 			if Rect2(b[0], b[1], b[2], 10).has_point(pt):
 				if camera_page:
 					camera_button(i)
@@ -563,9 +629,7 @@ func menu_input(e):
 					1:
 						paused = not paused
 					2:
-						devices = devices.filter(
-							func(d): return d < 0 or Input.get_connected_joypads().has(d)
-						)
+						devices = devices.filter(func(d): return d < 0 or pads.has(d))
 						lobby()
 					3:
 						menu_x = 185 if menu_x == 3 else 3
@@ -579,7 +643,9 @@ func menu_input(e):
 					7:
 						restart_round(sim.map)
 					8:
-						restart_round((sim.map + 1) % Sim.MAPS.size())
+						restart_round((sim.map + 1) % Sim.TRAINING)
+					11:
+						movement_panel.opened = true
 					10:
 						camera_page = true
 					9:
@@ -596,7 +662,18 @@ func menu_input(e):
 		)
 
 
+func hidden_button(i):
+	return (
+		(i in [1, 2] and mode == "lobby")
+		or (i == 6 and sim.map == Sim.TRAINING)
+		or (i == 8 and devices.size() < 2)
+	)
+
+
 func menu():
+	if movement_panel.opened:
+		movement_panel.draw(self)
+		return
 	var settings = camera.tuning if camera_page else sim.tune
 	var ranges = camera.RANGES if camera_page else LIMITS
 	var buttons = CAMERA_BUTTONS if camera_page else MENU_BUTTONS
@@ -605,7 +682,11 @@ func menu():
 	plate(0, 0, 132, 174, MINT, INK)
 	for i in buttons.size():
 		var b = buttons[i]
+		if not camera_page and hidden_button(i):
+			continue
 		var title = b[3]
+		if i == 11 and has_pad():
+			title = "Y MOVEMENT"
 		if camera_page and net.role == "client":
 			if i == 1:
 				title = "BACK"
@@ -640,17 +721,13 @@ func menu():
 		label("FIXED SHOWS THE FULL ARENA", 5, 157, DIM)
 		draw_set_transform(Vector2.ZERO)
 		return
-	label(
-		"%d FPS  /  " % Engine.get_frames_per_second() + ("PAUSED" if paused else mode),
-		5,
-		133,
-		MINT
-	)
+	if mode == "lobby":
+		label("X TRAIN" if has_pad() else "T TRAIN", 44, 6, GOLD)
 	for i in devices.size():
 		var line = ("B%d " if devices[i] == BOT else "P%d ") % (i + 1)
-		for k in 7:
+		for k in 8:
 			if bits[i] & (1 << k):
-				line += ["L ", "R ", "UP ", "DN ", "JUMP ", "PICK ", "FIRE"][k]
+				line += ["L ", "R ", "UP ", "DN ", "JUMP ", "PICK ", "FIRE ", "DASH"][k]
 		label(line, 5, 141 + i * 8, COLORS[i])
 	draw_set_transform(Vector2.ZERO)
 
@@ -660,6 +737,8 @@ func seats():
 	for i in 4:
 		var x = i * 80
 		var active = i < devices.size()
+		if not active and mode != "lobby":
+			continue
 		var c = COLORS[i] if active else VIOLET
 		box(x + 1, 1, 78, 14, NAVY)
 		box(x + 1, 15, 78, 1, c)
@@ -667,7 +746,8 @@ func seats():
 		stamp(Sprites.HEAD, x + 5, 2, palette(c))
 		label(("B" if active and devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
 		if not active:
-			label("A + JOIN", x + 37, 5, DIM)
+			if mode == "lobby":
+				label("OPEN", x + 37, 5, DIM)
 			continue
 		var id = devices[i]
 		var device = (
@@ -684,7 +764,15 @@ func seats():
 			stamp(["....c", "...cc", "c.cc.", ".cc.."], x + 68, 6, {"c": MINT})
 		else:
 			var p = sim.players[i]
-			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
+			if sim.map == Sim.TRAINING:
+				label(
+					"DASH" if sim.movement.enabled("Dash") else "LAB",
+					x + 34,
+					5,
+					DIM if p.spent else c
+				)
+			else:
+				label("%02d" % sim.scores[i], x + 34, 3, c, 2)
 			if not p.alive:
 				label("OUT", x + 56, 5, PINK)
 			elif p.gun >= 0:
@@ -696,92 +784,69 @@ func seats():
 
 func lobby_art():
 	logo()
-	plate(74, 59, 172, 11, INK)
-	label(
-		(
-			"1 WASD   2 ARROWS   A PAD   N NETWORK"
-			if net.role == "client"
-			else "1/2 KEYS   A JOIN   B LEAVE   Y PAD ONLY"
-		),
-		160,
-		62,
-		MILK,
-		1,
-		true
-	)
-	var n = devices.size()
-	plate(109, 74, 28, 11, PINK)
-	label("- LB", 123, 77, MILK, 1, true)
-	plate(138, 74, 44, 11, INK)
-	label("BOTS %d/3" % devices.count(BOT), 160, 77, GOLD, 1, true)
-	plate(183, 74, 28, 11, MINT)
-	label("+ RB", 197, 77, MILK, 1, true)
+	var pad = has_pad()
+	var guest = net.role == "client"
+	var roster = "1 WASD   2 ARROWS"
+	if pad:
+		roster += "   A PAD" if guest else "   A JOIN   B LEAVE   Y PAD ONLY"
+	plate(53, 59, 214, 11, INK)
+	label(roster, 160, 62, MILK, 1, true)
 	for side in 2:
 		var x = 52 + 216 * side
-		var d = 1 - 2 * side
 		ledge(10 + 216 * side, 119, 84, COLORS[side])
-		hero(x, 119, side, d)
-	if net.role == "client":
-		plate(106, 74, 108, 11, INK)
+		hero(x, 119, side, 1 - 2 * side)
+	if guest:
+		plate(101, 83, 118, 28, MINT)
+		label("WAIT FOR HOST", 160, 88, MINT, 1, true)
 		label(
-			"CONTROLS " + ("WASD" if net.pad == -2 else "ARROWS" if net.pad == -1 else "PAD"),
+			"INPUT  " + ("WASD" if net.pad == -2 else "ARROWS" if net.pad == -1 else "PAD"),
 			160,
-			77,
-			MINT,
-			1,
-			true
-		)
-	var hover = (
-		not debug and Rect2(111, 87, 98, 22).has_point(source_point(get_local_mouse_position()))
-	)
-	plate(111, 87, 98, 22, INK, (MILK if hover else GOLD) if n >= 2 else VIOLET)
-	box(115, 89, 90, 1, MILK)
-	label("WAIT" if net.role == "client" else "PLAY" if n >= 2 else "OPEN", 160, 93, INK, 2, true)
-	for side in 2:
-		label(
-			">" if side == 0 else "<",
-			122 + 70 * side + round(sin(clock_time * 5)) * (1 - 2 * side),
-			93,
-			INK,
-			2
-		)
-	plate(119, 111, 82, 11, INK)
-	label(
-		"HOST STARTS" if net.role == "client" else "SPACE / START" if n >= 2 else "NEED 2 PLAYERS",
-		160,
-		114,
-		MILK,
-		1,
-		true
-	)
-	box(0, 139, 320, 41, INK)
-	for i in 3:
-		var x = [0, 107, 214][i]
-		var c = [COLORS[0], COLORS[1], MINT][i]
-		box(x + 1, 139, 104, 1, c)
-		label(["WASD", "ARROWS", "GAMEPAD"][i], x + 53, 144, c, 1, true)
-		label(
-			["W JUMP   E GRAB", "UP JUMP   , GRAB", "A JUMP   X GRAB"][i],
-			x + 53,
-			153,
+			100,
 			MILK,
 			1,
 			true
 		)
-		label(
-			["F FIRE   Q AIM", ". FIRE    / AIM", "RT FIRE  UP AIM"][i], x + 53, 161, MILK, 1, true
-		)
+	else:
+		var count = devices.count(BOT)
+		var room = count < 3 and (devices.size() < 4 or devices == [-2, -1])
+		plate(109, 74, 28, 11, PINK if count else VIOLET)
+		label("LB" if pad else "-", 123, 77, MILK if count else DIM, 1, true)
+		plate(138, 74, 44, 11, INK)
+		label("BOTS %d/3" % count, 160, 77, GOLD, 1, true)
+		plate(183, 74, 28, 11, MINT if room else VIOLET)
+		label("RB" if pad else "B +", 197, 77, MILK if room else DIM, 1, true)
+		var ready = devices.size() >= 2
+		var mouse = source_point(get_local_mouse_position())
+		var hot = Rect2(111, 87, 98, 22).has_point(mouse)
+		plate(111, 87, 98, 22, INK, (MILK if hot else GOLD) if ready else VIOLET)
+		label(("START" if pad else "SPACE") if ready else "NEED 2", 160, 90, INK, 2, true)
+		label("PLAY" if ready else "PLAYERS", 160, 101, INK, 1, true)
+		if devices.size() > 0:
+			plate(
+				109,
+				111,
+				102,
+				12,
+				MINT,
+				VIOLET if Rect2(109, 111, 102, 12).has_point(mouse) else INK
+			)
+			label(("X" if pad else "T") + "  TRAINING", 160, 114, MINT, 1, true)
+	box(0, 139, 320, 41, INK)
+	var layouts = [net.pad] if guest else devices
+	var guides = []
+	if -2 in layouts:
+		guides.append(["WASD", "W JUMP   R DASH   E GRAB   F FIRE"])
+	if -1 in layouts:
+		guides.append(["ARROWS", "UP JUMP  ; DASH   , GRAB   . FIRE"])
+	if pad:
+		guides.append(["PAD", "A JUMP   LB DASH  X GRAB  RT FIRE"])
+	for i in guides.size():
+		var y = 141 + (3 - guides.size()) * 4 + i * 9
+		label(guides[i][0], 73, y, [MINT, GOLD, PINK][i])
+		label(guides[i][1], 111, y, MILK)
 	box(0, 170, 320, 10, NAVY)
-	label(
-		(
-			"N NETWORK  ESC OPTIONS   F11 FULL"
-			if net.role == "client"
-			else "B ADD BOT   - REMOVE   TAB TUNE   F11 FULL"
-		),
-		6,
-		173,
-		DIM
-	)
+	if not guest:
+		label("BACK TUNE" if pad else "TAB TUNE   G MOVEMENT", 6, 173, DIM)
 	label("F4 AUDIO" if not muted else "F4 MUTED", 206, 173, GOLD if muted else MINT)
 	label("C CRT " + ("ON" if crt.visible else "OFF"), 261, 173, MINT)
 
@@ -796,15 +861,32 @@ func banner(title, subtitle, c):
 func hud():
 	box(0, 164, 320, 16, INK)
 	box(0, 164, 320, 1, VIOLET)
-	label("R%02d" % sim.round_no, 5, 170, MINT)
-	label(Sim.NAMES[sim.map], 24, 170)
-	label("PRACTICE" if sim.practice else "FIRST TO " + str(sim.tune.Wins), 160, 170, GOLD, 1, true)
-	label(
-		"C CRT  N NET  ESC OPTIONS" if net.role == "client" else "C CRT  TAB TUNE  ESC PAUSE",
-		211,
-		170,
-		DIM
-	)
+	if sim.map != Sim.TRAINING:
+		label("R%02d" % sim.round_no, 5, 170, MINT)
+	label(Sim.NAMES[sim.map], 5 if sim.map == Sim.TRAINING else 24, 170)
+	if sim.map == Sim.TRAINING:
+		var hint = (
+			"INSTANT RESPAWN"
+			if net.role == "client"
+			else ("BACK / Y  MOVEMENT" if has_pad() else "G  MOVEMENT")
+		)
+		label(hint, 160, 170, GOLD, 1, true)
+	else:
+		label(
+			"PRACTICE" if sim.practice else "FIRST TO " + str(sim.tune.Wins),
+			160,
+			170,
+			GOLD,
+			1,
+			true
+		)
+	if mode == "play" and not paused and not debug and not audio_panel.opened and not net.panel:
+		var action = (
+			("BACK NET" if has_pad() else "ESC NET")
+			if net.role == "client"
+			else ("START PAUSE" if has_pad() else "ESC PAUSE")
+		)
+		label(action, 267, 170, DIM)
 	if mode == "ready":
 		plate(114, 22, 92, 18, INK, GOLD)
 		label("GET READY", 160, 26, INK, 2, true)
@@ -818,7 +900,11 @@ func hud():
 		banner(
 			caption,
 			(
-				("WAIT FOR HOST" if net.role == "client" else "SPACE REMATCH  /  L LOBBY")
+				(
+					"WAIT FOR HOST"
+					if net.role == "client"
+					else "START REMATCH  /  B LOBBY" if has_pad() else "SPACE REMATCH  /  L LOBBY"
+				)
 				if mode == "over"
 				else "NEXT ARENA..."
 			),
@@ -861,11 +947,19 @@ func _draw():
 			(
 				"HOST PAUSED   /   N NETWORK"
 				if net.role == "client"
-				else "L LOBBY  /  ESC OR START RESUME"
+				else "B LOBBY  /  START RESUME" if has_pad() else "L LOBBY  /  ESC RESUME"
 			),
 			GOLD
 		)
-		label("HOLD JUMP FOR HEIGHT   /   DOWN + JUMP TO DROP", 160, 116, MILK, 1, true)
+		if net.role != "client":
+			label(
+				"BACK TUNE" if has_pad() else "G MOVEMENT   TAB TUNE   F4 AUDIO",
+				160,
+				116,
+				MILK,
+				1,
+				true
+			)
 	if debug:
 		menu()
 	net.overlay()

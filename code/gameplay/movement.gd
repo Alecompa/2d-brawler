@@ -1,0 +1,170 @@
+extends RefCounted
+
+# Default, minimum, maximum, increment, switch shared by related rows.
+const ROWS = {
+	"Dash speed": [1350, 600, 2400, 50, "Dash"],
+	"Dash ms": [110, 40, 250, 5, "Dash"],
+	"Cling ms": [290, 50, 900, 10, "Cling"],
+	"Wall kick": [720, 200, 1400, 20, "Wall jump"],
+	"Wall rise": [890, 400, 1400, 10, "Wall jump"],
+	"Slide speed": [830, 400, 1600, 10, "Slide"],
+	"Slide ms": [240, 80, 600, 10, "Slide"],
+	"Fall speed": [1550, 600, 2500, 50, "Fast fall"],
+	"Carry %": [90, 0, 100, 5, "Momentum"],
+	"Recoil %": [100, 0, 250, 5, "Recoil"],
+	"Echoes": [3, 1, 6, 1, "Trail"],
+	"Dust": [6, 2, 12, 1, "Dust"],
+	"Squash ms": [70, 20, 180, 5, "Squash"]
+}
+var values = {}
+var disabled = []
+
+
+func _init():
+	reset()
+
+
+func reset():
+	disabled.clear()
+	for k in ROWS:
+		values[k] = ROWS[k][0]
+
+
+func enabled(feature):
+	return not disabled.has(feature)
+
+
+func toggle(feature):
+	if enabled(feature):
+		disabled.append(feature)
+	else:
+		disabled.erase(feature)
+
+
+func recoil(p, gun):
+	if not enabled("Recoil"):
+		return
+	var force = [95, 55, 0, 560][gun] * values["Recoil %"] * 0.01
+	if force <= 0:
+		return
+	p.dash = 0.0
+	p.slide = 0.0
+	p.v -= p.aim * force
+	p.v.x = clampf(p.v.x, -2400, 2400)
+	p.lock = 0.085 if gun == 3 else 0.025
+
+
+func wall_side(p, width):
+	if p.pos.x <= 16:
+		return -1
+	if p.pos.x >= width - 16:
+		return 1
+	return 0
+
+
+func advance(sim, p, keys, press, dx, dt):
+	var t = sim.tune
+	var down = keys & sim.DOWN
+	var wall = wall_side(p, sim.bounds.x)
+	var was_dashing = p.dash > 0
+	p.dash = maxf(0, p.dash - dt) if enabled("Dash") else 0.0
+	if was_dashing and p.dash <= 0:
+		p.v.x = clampf(p.v.x, -t.Speed, t.Speed)
+	p.slide = maxf(0, p.slide - dt) if enabled("Slide") else 0.0
+	p.lock = maxf(0, p.lock - dt)
+	p.drop -= dt
+	p.buffer -= dt
+	p.coyote = t["Coyote ms"] * 0.001 if p.ground else p.coyote - dt
+	if not wall or p.ground:
+		p.cling = 0.0
+	if press & sim.JUMP:
+		if down and p.ground and p.slide <= 0:
+			p.drop = 0.11
+			p.coyote = -1
+			p.buffer = -1
+			p.slide = 0.0
+		else:
+			p.buffer = t["Buffer ms"] * 0.001
+	if p.buffer >= 0 and (p.coyote >= 0 or (wall and enabled("Wall jump") and p.lock <= 0)):
+		if p.coyote >= 0:
+			p.v.y = -t.Jump
+			if p.slide > 0 and not enabled("Momentum"):
+				p.v.x = clampf(p.v.x, -t.Speed, t.Speed)
+		else:
+			p.face = -wall
+			p.v = Vector2(-wall * values["Wall kick"], -values["Wall rise"])
+			p.lock = 0.105
+		p.slide = 0.0
+		p.dash = 0.0
+		p.ground = false
+		p.coyote = -1
+		p.buffer = -1
+		sim.emit("jump", p.pos, p.id)
+	if (
+		p.ground
+		and press & sim.DOWN
+		and not keys & sim.JUMP
+		and dx
+		and abs(p.v.x) > t.Speed * 0.35
+		and enabled("Slide")
+	):
+		p.slide = values["Slide ms"] * 0.001
+		p.v.x = dx * values["Slide speed"]
+	if not p.ground and press & sim.DASH and not p.spent and enabled("Dash"):
+		p.spent = true
+		p.dash = values["Dash ms"] * 0.001
+		p.dash_start = p.pos
+		p.v = Vector2(p.face * values["Dash speed"], 0)
+		p.coyote = -1
+		p.lock = 0.0
+	p.clinging = false
+	p.diving = false
+	if p.dash <= 0:
+		if not keys & sim.JUMP and p.v.y < -340:
+			p.v.y = -340
+		if p.slide <= 0 and p.lock <= 0:
+			var accel = 8200 if p.ground else t["Air accel"]
+			# Preserve excess speed only while steering with the impulse.
+			if not p.ground and dx * p.v.x > t.Speed and enabled("Momentum"):
+				accel *= 1.0 - values["Carry %"] * 0.01
+			p.v.x = move_toward(p.v.x, dx * t.Speed, dt * accel)
+		p.diving = not p.ground and down and p.v.y >= 0 and p.drop <= 0 and enabled("Fast fall")
+		p.v.y = minf(p.v.y + dt * t.Gravity, 1250)
+		if p.diving:
+			p.v.y = values["Fall speed"]
+		elif (
+			not p.ground
+			and wall
+			and dx == wall
+			and p.v.y >= 0
+			and p.cling < values["Cling ms"] * 0.001
+			and enabled("Cling")
+		):
+			p.clinging = true
+			p.cling += dt
+			p.v.y = 55
+	var dest = p.pos + p.v * dt
+	dest.x = clampf(dest.x, 16, sim.bounds.x - 16)
+	if dest.x == 16 or dest.x == sim.bounds.x - 16:
+		p.v.x = 0
+		p.dash = 0.0
+		p.slide = 0.0
+	var ceiling = 122 * sim.bounds.y / 720
+	if dest.y < ceiling:
+		dest.y = ceiling
+		p.v.y = maxf(0, p.v.y)
+	var y = sim.land_y(p.pos, dest) if p.drop <= 0 and p.dash <= 0 else 10000
+	p.ground = y < 10000
+	if p.ground:
+		if p.v.y > 420:
+			p.land = 0.18
+			p.land_pos = Vector2(dest.x, y)
+		p.stride += abs(dest.x - p.pos.x) / 15.0
+		dest.y = y
+		p.v.y = 0
+		p.spent = false
+		p.clinging = false
+		p.diving = false
+	else:
+		p.slide = 0.0
+	p.pos = dest
