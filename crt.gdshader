@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 uniform bool wide=false;
-uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_nearest;
+uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
 
 // Sample the center of each original pixel, then reconstruct a scanning beam
 // at the physical display resolution. Keep the integer letterbox outside it.
@@ -13,6 +13,9 @@ void fragment() {
  vec2 curved = q*(1.0+0.016*q.yx*q.yx);
  vec2 pos = (curved*0.5+0.5)*size;
  vec2 uv = origin + (floor(pos)+0.5)*step_uv;
+ // Preserve the filtered arena edges through the curved glass. The mask
+ // and scanlines still follow the CRT grid, independent of camera motion.
+ if (wide) { uv = origin + pos * step_uv; }
  vec2 x = vec2(step_uv.x,0.0);
  vec2 y = vec2(0.0,step_uv.y);
  vec3 center=texture(screen,uv).rgb;

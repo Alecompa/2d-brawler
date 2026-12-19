@@ -55,6 +55,17 @@ func run():
 		)
 		cam.dynamic = true
 
+	# Oscillate around the 125% switching point without forcing a zoom-out.
+	sim.start(2, 42)
+	sim.next(0)
+	cam.fresh = true
+	for frame in 120:
+		var spread = 397 if frame % 2 == 0 else 402
+		for p in sim.players:
+			p.pos = Vector2(640 + spread * (2 * p.id - 1), 394)
+		cam.update(sim, 1.0 / 60, 4, false)
+		check(cam.zoom == 1.25, "zoom oscillated near cap")
+
 	sim.start(2, 23)
 	sim.next(Sim.LARGE)
 	sim.players[0].pos = Vector2(140, 600)
@@ -78,7 +89,7 @@ func run():
 	check(a.sim.map == Sim.LARGE, "large map selector")
 	click(a, 88, 88)
 	a.update_view(0.1)
-	check(not a.camera.dynamic and a.world.scale.x == 0.5, "fixed in menu")
+	check(not a.camera.dynamic and a.camera.zoom == 0.5, "fixed in menu")
 	click(a, 20, 121)
 	click(a, 20, 88)
 	click(a, 72, 74)

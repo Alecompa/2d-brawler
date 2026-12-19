@@ -1,8 +1,9 @@
 extends "res://art.gd"
 
+var game
+
 
 func _draw():
-	var game = get_parent()
 	var sim = game.sim
 	var lifts = game.lifts
 	var hitboxes = game.hitboxes

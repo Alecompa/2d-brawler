@@ -33,8 +33,14 @@ func update(sim, dt, scale_factor, lobby):
 		fresh = true
 	else:
 		follow(sim, size, fit, dt, scale_factor)
-	# Snap the common origin only after smoothing, so all art scrolls together.
-	offset = ((MID - center * zoom) * scale_factor).round() / scale_factor
+	# Rounding a moving origin independently of the zoom causes the image
+	# to seesaw around the focus point. Snap only at settled integral scales.
+	offset = MID - center * zoom
+	if (
+		is_equal_approx(zoom, goal)
+		and is_equal_approx(zoom * scale_factor, round(zoom * scale_factor))
+	):
+		offset = (offset * scale_factor).round() / scale_factor
 
 
 func follow(sim, size, fit, dt, scale_factor):
@@ -59,16 +65,12 @@ func follow(sim, size, fit, dt, scale_factor):
 	var cap = maxf(fit, tuning["Max zoom %"] * 0.01)
 	var wanted = clampf(minf((320 - 2 * margin) / span.x, (144 - 1.5 * margin) / span.y), fit, cap)
 	# Favor whole display pixels. Hysteresis avoids jumping between levels near a boundary.
-	var level = maxf(fit, floor(wanted * scale_factor + 0.001) / scale_factor)
-	# At small window sizes a full integer step may span the entire zoom range.
-	if scale_factor <= 2:
-		level = maxf(fit, floor(wanted * 4.0 + 0.001) / 4.0)
-	if (
-		fresh
-		or level < goal
-		or wanted > goal + 1.08 / maxf(3, scale_factor)
-		or is_equal_approx(wanted, cap)
-	):
+	var steps = 4.0 if scale_factor <= 2 else scale_factor
+	var level = maxf(fit, floor(wanted * steps + 0.001) / steps)
+	# At the zoom cap there is no room for an upward threshold. Hold the
+	# current level until the spacing crosses the lower threshold instead.
+	var band = 0.16 / steps
+	if fresh or goal > cap or wanted < goal - band or level > goal:
 		goal = level
 	if fresh:
 		zoom = goal

@@ -25,6 +25,9 @@ const LIMITS = [
 var sim = Sim.new()
 var net = preload("res://network.gd").new()
 var sky = Skyline.new()
+const ART_BORDER = 32
+var surface = SubViewport.new()
+var picture = TextureRect.new()
 var world = preload("res://world.gd").new()
 var camera = preload("res://framing.gd").new()
 var camera_page = false
@@ -52,9 +55,26 @@ func _ready():
 	add_child(net)
 	add_child(sky)
 	sky.show_behind_parent = true
-	add_child(world)
-	world.show_behind_parent = true
-	world.visible = false
+	# Keep the entire stage on a single native pixel grid, including
+	# effects just outside its bounds. The HUD and skyline remain independent.
+	surface.transparent_bg = true
+	surface.disable_3d = true
+	surface.gui_disable_input = true
+	add_child(surface)
+	surface.canvas_transform = Transform2D(0, Vector2.ONE * ART_BORDER)
+	world.game = self
+	surface.add_child(world)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.size = Vector2(320, 180)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.show_behind_parent = true
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	picture.texture = surface.get_texture()
+	picture.material = ShaderMaterial.new()
+	picture.material.shader = preload("res://pixel_zoom.gdshader")
+	picture.material.set_shader_parameter("border", float(ART_BORDER))
+	picture.visible = false
+	add_child(picture)
 	Input.use_accumulated_input = false
 	get_window().min_size = Vector2i(320, 180)
 	make_sounds()
@@ -89,10 +109,15 @@ func update_view(dt):
 	update_display()
 	var scale_factor = maxf(1, get_window().get_final_transform().get_scale().x)
 	camera.update(sim, dt, scale_factor, mode == "lobby")
-	world.visible = mode != "lobby"
-	world.scale = Vector2.ONE * camera.zoom
-	world.position = camera.offset
-	world.queue_redraw()
+	picture.visible = mode != "lobby"
+	# WHEN_VISIBLE discovers a newly shown texture one frame too late.
+	surface.render_target_update_mode = (
+		SubViewport.UPDATE_ALWAYS if picture.visible else SubViewport.UPDATE_DISABLED
+	)
+	if picture.visible:
+		picture.material.set_shader_parameter("zoom", camera.zoom)
+		picture.material.set_shader_parameter("origin", camera.offset)
+		world.queue_redraw()
 	var shift = (camera.center - sim.bounds * 0.125) * camera.tuning["Parallax %"] * 0.01
 	sky.scroll(shift)
 	if crt.visible:
@@ -147,6 +172,7 @@ func lobby():
 
 func reset_view():
 	net.reset_round()
+	surface.size = Vector2i(sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
 	brains.clear()
 	for i in devices.size():
 		brains.append(Brain.new(randi()) if devices[i] == BOT else null)
@@ -836,7 +862,7 @@ func _draw():
 		for p in sim.players:
 			if not p.alive:
 				continue
-			var pos = world.transform * screen_pos(p)
+			var pos = camera.offset + camera.zoom * screen_pos(p)
 			var x = clampi(roundi(pos.x), 6, 314)
 			var y = roundi(pos.y - 17 * camera.zoom) - 9
 			if y < 17 or y > 154:
