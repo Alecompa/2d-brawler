@@ -1,0 +1,80 @@
+extends SceneTree
+# Run with a graphics driver. Capture only the virtual game viewport.
+var failures = 0
+
+
+func check(ok, description):
+	if not ok:
+		failures += 1
+		push_error(description)
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func run():
+	var a = load("res://arena.tscn").instantiate()
+	root.add_child(a)
+	a.set_physics_process(false)
+	a.muted = true
+	for i in 8:
+		if i == 1:
+			a.devices = [-2, -1, 2, 3]
+			a.sim.start(4, 22)
+			a.mode = "play"
+		if i in range(1, 6):
+			a.sim.next(i - 1)
+			a.reset_view()
+			for p in a.sim.players:
+				p.gun = p.id
+				p.ammo = 3
+		if i == 6:
+			a.set_debug(true)
+		if i == 7:
+			a.set_debug(false)
+			a.mode = "over"
+			a.sim.winner = 2
+		a.paused = false
+		a._process(0.25)
+		a.queue_redraw()
+		await RenderingServer.frame_post_draw
+		var frame = root.get_texture().get_image()
+		check(frame.get_size() == Vector2i(320, 180), "native frame size")
+		frame.resize(1280, 720, Image.INTERPOLATE_NEAREST)
+		check(frame.save_png("user://preview-%d.png" % i) == OK, "save preview")
+		await process_frame
+	for size in [Vector2i(1280, 720), Vector2i(1024, 630), Vector2i(720, 450), Vector2i(640, 360)]:
+		root.size = size
+		await process_frame
+		await process_frame
+		var scale_factor = floor(minf(root.size.x / 320.0, root.size.y / 180.0))
+		check(root.get_final_transform().get_scale() == Vector2.ONE * scale_factor, "integer scale")
+		var point = root.get_final_transform() * Vector2(129, 22)
+		a.set_debug(true)
+		var event = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = point
+		event.pressed = true
+		a.sim.tune.Speed = 300
+		root.push_input(event, false)
+		check(a.sim.tune.Speed == 820, "slider in scaled viewport")
+	a.set_debug(false)
+	a.sim.tune.Speed = 470
+	a.sim.next(0)
+	a.reset_view()
+	a.mode = "play"
+	a.paused = false
+	var fighter = a.sim.players[0]
+	var last_x = a.screen_pos(fighter).x
+	for step in 45:
+		a.sim.tick([2, 0, 0, 0], 1.0 / 120)
+		var pos = a.screen_pos(fighter)
+		check(
+			pos == pos.round() and pos.x >= last_x and pos.x <= last_x + 1,
+			"smooth horizontal movement"
+		)
+		last_x = pos.x
+	check(last_x > 85, "fighter moved")
+	print("Render checks finished with ", failures, " failures")
+	quit(failures)

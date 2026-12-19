@@ -1,0 +1,132 @@
+extends SceneTree
+
+const Sim = preload("res://match.gd")
+const DT = 1.0 / 120
+var sim = Sim.new()
+var errors = 0
+
+
+func check(ok, label):
+	if not ok:
+		push_error(label)
+		errors += 1
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func run():
+	sim.start(4, 43)
+	for cycle in 6:
+		var seen = []
+		for i in 5:
+			var prev = sim.map
+			check(not seen.has(prev), "map repeated within bag")
+			seen.append(prev)
+			sim.tick([32, 32, 32, 32], DT)
+			for p in sim.players:
+				check(p.gun >= 0, "spawn pickup")
+			sim.next()
+			check(sim.map != prev, "immediate repeat")
+	sim.start(2, 44)
+	sim.next(0)
+	var p = sim.players[0]
+	sim.tick([16, 0], DT)
+	sim.tick([0, 0], DT)
+	check(p.v.y > -340 and not p.ground, "short hop")
+	for i in 60:
+		sim.tick([0, 0], DT)
+	check(p.ground, "land")
+	sim.tick([24, 0], DT)
+	check(not p.ground and p.pos.y > 506, "drop through")
+	for i in 60:
+		sim.tick([0, 0], DT)
+	check(p.pos.y == 622, "land on base")
+	for g in [0, 1, 3]:
+		sim.starter = g
+		sim.start(2, 88)
+		sim.next(0)
+		sim.players[1].pos = Vector2(309, 506)
+		sim.tick([64, 0], DT)
+		for i in 45:
+			sim.tick([0, 0], DT)
+		check(sim.done and sim.scores == [1, 0], "single KO and scoring for " + str(g))
+	sim.starter = 2
+	sim.start(2, 7)
+	sim.next(0)
+	sim.players[1].pos = sim.players[0].pos
+	sim.tick([68, 0], DT)
+	check(sim.shots.size() == 1, "bomb spawned")
+	sim.shots[0].life = DT
+	sim.tick([0, 0], DT)
+	check(sim.done and sim.winner == -1 and sim.scores == [0, 0], "blast draw")
+	sim.practice = true
+	sim.next()
+	sim.kill(sim.players[0])
+	for i in 100:
+		sim.tick([0, 0], DT)
+	check(sim.players[0].alive and not sim.done, "practice respawn")
+	sim.start(4, 81)
+	for map in 5:
+		sim.next(map)
+		for i in 1200:
+			sim.tick([randi() % 128, randi() % 128, randi() % 128, randi() % 128], DT)
+	var scene = load("res://arena.tscn").instantiate()
+	root.add_child(scene)
+	scene.set_physics_process(false)
+	scene.muted = true
+	scene.set_debug(true)
+	for id in [-2, -1]:
+		for index in 7:
+			var key = InputEventKey.new()
+			key.physical_keycode = scene.KEYS[id + 2][index]
+			key.pressed = true
+			Input.parse_input_event(key)
+			Input.flush_buffered_events()
+			check(scene.controls(id) == 1 << index, "keyboard action " + str(index))
+			key = key.duplicate()
+			key.pressed = false
+			Input.parse_input_event(key)
+			Input.flush_buffered_events()
+	for index in 7:
+		var btn = InputEventJoypadButton.new()
+		btn.device = 10
+		btn.button_index = [
+			JOY_BUTTON_DPAD_LEFT,
+			JOY_BUTTON_DPAD_RIGHT,
+			JOY_BUTTON_DPAD_UP,
+			JOY_BUTTON_DPAD_DOWN,
+			JOY_BUTTON_A,
+			JOY_BUTTON_X,
+			JOY_BUTTON_RIGHT_SHOULDER
+		][index]
+		btn.pressed = true
+		Input.parse_input_event(btn)
+		Input.flush_buffered_events()
+		check(scene.controls(10) == 1 << index, "pad action " + str(index))
+		btn = btn.duplicate()
+		btn.pressed = false
+		Input.parse_input_event(btn)
+		Input.flush_buffered_events()
+	if scene.devices.has(10):
+		scene.toggle_device(10)
+	scene.toggle_device(10)
+	scene.toggle_device(11)
+	check(scene.sim.players.size() == 4, "four seats")
+	scene.toggle_device(10)
+	scene.toggle_device(11)
+	scene.sim.tune.Wins = 1
+	scene.launch()
+	for i in 150:
+		scene._physics_process(DT)
+	scene.sim.kill(scene.sim.players[0])
+	for i in 200:
+		scene._physics_process(DT)
+	check(scene.mode == "over", "match win")
+	scene.launch()
+	check(scene.sim.scores == [0, 0], "rematch reset")
+	scene.queue_free()
+	await process_frame
+	print("Fuse Cats checks finished with ", errors, " failures")
+	quit(errors)
