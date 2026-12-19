@@ -1,6 +1,6 @@
 extends SceneTree
 
-const Sim = preload("res://match.gd")
+const Sim = preload("res://code/gameplay/match.gd")
 const DT = 1.0 / 120
 var sim = Sim.new()
 var errors = 0
@@ -72,7 +72,7 @@ func run():
 		sim.next(map)
 		for i in 1200:
 			sim.tick([randi() % 128, randi() % 128, randi() % 128, randi() % 128], DT)
-	var scene = load("res://arena.tscn").instantiate()
+	var scene = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(scene)
 	scene.set_physics_process(false)
 	scene.muted = true

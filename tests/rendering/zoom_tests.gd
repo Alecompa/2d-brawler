@@ -8,7 +8,7 @@ func _initialize():
 
 
 func run():
-	var a = load("res://arena.tscn").instantiate()
+	var a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.set_process(false)
@@ -53,6 +53,12 @@ func sweep(a):
 		a.update_view(1.0 / 60)
 		a.queue_redraw()
 		await RenderingServer.frame_post_draw
+		# Focus may change after update_view. Redraw that same camera sample
+		# without the pause overlay before reading brightness from the stripe.
+		if a.paused:
+			a.paused = false
+			a.queue_redraw()
+			await RenderingServer.frame_post_draw
 		if i == 89 and a.camera.zoom <= 1.1:
 			return false
 		var im = root.get_texture().get_image()

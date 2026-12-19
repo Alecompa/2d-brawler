@@ -1,16 +1,8 @@
-extends "res://pixels.gd"
+extends "res://code/rendering/pixels.gd"
+
+const Skies = preload("res://assets/art/skylines.gd")
 
 var index = 0
-const THEMES = [
-	["120b36", "5f208a", "f02a92", "ff976e", "ff379c", "29cdff"],
-	["080e34", "163b92", "8257fc", "ff84e1", "ad5aff", "31e6fa"],
-	["051636", "005782", "08c7b7", "dcffab", "39ecc4", "c564f7"],
-	["200833", "831561", "fc5149", "ffdb70", "ff4b56", "ffa35a"],
-	["100636", "44298b", "9452fd", "82ffff", "745dff", "ff46b9"],
-	["170e42", "71255c", "ed5445", "ffe397", "ff637b", "ffa439"],
-	["0b1034", "263083", "8552dd", "80ebff", "38e0ff", "ff498d"]
-]
-
 var shift = Vector2.ZERO
 var traffic = Node2D.new()
 
@@ -54,8 +46,8 @@ func stripe(x, y, w, h, c):
 func _draw():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 582 + index
-	var t = THEMES[index].map(func(s): return Color(s))
-	var sun = [160, 95, 208, 140, 230, 182, 128][index]
+	var t = Skies.THEMES[index].map(func(s): return Color(s))
+	var sun = Skies.SUN_X[index]
 	for y in range(0, 180, 2):
 		var a = clampf((y - 14) / 58.0, 0, 2)
 		box(0, y, 320, 2, t[0].lerp(t[1], a) if a < 1 else t[1].lerp(t[2], a - 1))

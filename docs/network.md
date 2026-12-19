@@ -1,0 +1,25 @@
+# Network play
+
+Use the same project version on all computers. Unzip it, import `project.godot` into Godot 4.7.2 and press **F5**. Use the game window for all shortcuts. Playing on one computer still works without a network session.
+
+1. On the host computer, press **H** in the lobby. The network panel shows local IPv4 addresses. Choose the host's Wi-Fi or Ethernet address for a shared LAN. Press **N** to close the panel.
+2. On each other computer, press **J** in the lobby. Type or paste the host IPv4 address without a port, then press **Enter**. Wait for the **YOU** seat. Each guest has one fighter and can press **1** for WASD, **2** for arrows, or **A** on a controller in the lobby.
+3. Hosting from the default lobby keeps WASD and frees the second keyboard seat. Use **2** to restore it. Host controllers and bots still work. Each guest needs an open seat out of four. Remove bots with **-** if necessary.
+4. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then **L** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
+5. Press **N**, then **X** to leave or stop hosting. Closing the host ends the session for everyone.
+
+## Playing from different homes
+
+Install [Tailscale](https://tailscale.com/download) on each computer and connect before hosting. The host can [share the host computer](https://tailscale.com/kb/1084/sharing) with each friend from the Machines page. After accepting the invite, each friend uses the shared host's IPv4 address shown in their own Tailscale app. This avoids router port forwarding. Sharing grants access to the machine subject to network policy and may expose other services. Use trusted friends only.
+
+The game has no password and listens on all interfaces while hosting. Use a trusted LAN or private network. Keep public port forwarding off. If joining fails, confirm everyone is running this build, enough lobby seats are free, and the host firewall and network policy allow Godot's inbound UDP 28741 from the players. Guest Wi-Fi can isolate devices. Test with the LAN address on the same network or `127.0.0.1` in a second game instance on the host.
+
+## Network diagnostics
+
+**N** or **F2** toggles the live panel without pausing. The host sees per-seat round-trip times. Clients see the echoed round-trip time, pending inputs and movement correction in art pixels. RX is approximate application data per second, excluding transport headers. Gaps count missed or out-of-order updates. **[** and **]** change outgoing delay by 25 ms, **-** and **+** change outgoing loss by 5 points, and **0** clears both. Apply 50 ms on both ends to simulate about 100 ms extra round-trip time. Only real-time input and snapshot packets are affected. Close the panel before using bot or match hotkeys.
+
+## How synchronization works
+
+The host runs the match at 120 Hz and sends compressed snapshots at 60 Hz. Each guest sends recent input masks at 60 Hz and predicts local movement. After each host update, the guest replays unacknowledged inputs and interpolates remote fighters and shots. The host resolves pickups, hits, deaths and scoring. Closing the host ends the match. There is no host migration, rollback or matchmaking.
+
+[Back to the README](../README.md)

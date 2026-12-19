@@ -1,7 +1,7 @@
 extends SceneTree
-const Sim = preload("res://match.gd")
-const Brain = preload("res://bot.gd")
-const Framing = preload("res://framing.gd")
+const Sim = preload("res://code/gameplay/match.gd")
+const Brain = preload("res://code/gameplay/bot.gd")
+const Framing = preload("res://code/rendering/framing.gd")
 var failures = 0
 
 
@@ -79,7 +79,7 @@ func run():
 	sim.players[1].alive = true
 	cam.update(sim, 1.0 / 60, 4, false)
 	check(cam.zoom < 0.56, "emergency zoom out on respawn")
-	var a = load("res://arena.tscn").instantiate()
+	var a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
 	a.muted = true
 	a.set_debug(true)

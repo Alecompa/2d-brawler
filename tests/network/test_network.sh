@@ -1,6 +1,7 @@
 #!/bin/sh
-# Run from the project directory. Override GODOT to use a different executable.
+# Resolve the project root from this script. Override GODOT to use a different executable.
 set -eu
+cd "$(dirname "$0")/../.."
 if [ -z "${GODOT:-}" ]; then
     GODOT=godot
     if [ -x /Applications/Godot.app/Contents/MacOS/Godot ]; then
@@ -15,7 +16,7 @@ run_case() {
     pids=""
     for role in "$@"; do
         prefix="$logs/$script-$role"
-        "$GODOT" --headless --path . --log-file "$prefix.log" --script "$script.gd" -- "$role" >"$prefix.txt" 2>&1 &
+        "$GODOT" --headless --path . --log-file "$prefix.log" --script "tests/network/$script.gd" -- "$role" >"$prefix.txt" 2>&1 &
         pids="$pids $!"
         sleep 0.4
     done

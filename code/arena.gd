@@ -1,8 +1,9 @@
-extends "res://art.gd"
-const Sim = preload("res://match.gd")
-const Skyline = preload("res://skyline.gd")
+extends "res://code/rendering/art.gd"
+const Mixer = preload("res://code/audio/mixer.gd")
+const Sim = preload("res://code/gameplay/match.gd")
+const Skyline = preload("res://code/rendering/skyline.gd")
 const BOT = -3
-const Brain = preload("res://bot.gd")
+const Brain = preload("res://code/gameplay/bot.gd")
 var brains = []
 var crt = ColorRect.new()
 var swapped_keyboard = false
@@ -23,13 +24,13 @@ const LIMITS = [
 	[1, 15, 1]
 ]
 var sim = Sim.new()
-var net = preload("res://network.gd").new()
+var net = preload("res://code/network/network.gd").new()
 var sky = Skyline.new()
 const ART_BORDER = 32
 var surface = SubViewport.new()
 var picture = TextureRect.new()
-var world = preload("res://world.gd").new()
-var camera = preload("res://framing.gd").new()
+var world = preload("res://code/rendering/world.gd").new()
+var camera = preload("res://code/rendering/framing.gd").new()
 var camera_page = false
 var devices = [-2, -1]
 var mode = "lobby"
@@ -46,8 +47,13 @@ var sparks = []
 var lifts = []
 var rings = []
 
-var sounds = {}
-var muted = false
+var mixer = Mixer.new()
+var audio_panel = preload("res://code/audio/panel.gd").new()
+var muted: bool:
+	get:
+		return mixer.muted
+	set(value):
+		mixer.muted = value
 
 
 func _ready():
@@ -71,18 +77,18 @@ func _ready():
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	picture.texture = surface.get_texture()
 	picture.material = ShaderMaterial.new()
-	picture.material.shader = preload("res://pixel_zoom.gdshader")
+	picture.material.shader = preload("res://assets/shaders/pixel_zoom.gdshader")
 	picture.material.set_shader_parameter("border", float(ART_BORDER))
 	picture.visible = false
 	add_child(picture)
 	Input.use_accumulated_input = false
 	get_window().min_size = Vector2i(320, 180)
-	make_sounds()
+	add_child(mixer)
 	crt.visible = false
 	crt.size = Vector2(320, 180)
 	crt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	crt.material = ShaderMaterial.new()
-	crt.material.shader = preload("res://crt.gdshader")
+	crt.material.shader = preload("res://assets/shaders/crt.gdshader")
 	add_child(crt)
 	lobby()
 	Input.joy_connection_changed.connect(connection)
@@ -234,6 +240,8 @@ func source_point(point):
 
 
 func _input(e):
+	if not net.panel and not net.editing and audio_panel.handle(self, e):
+		return
 	if not net.panel and not net.editing:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3:
 			if debug and camera_page:
@@ -276,7 +284,7 @@ func _input(e):
 	if key == KEY_C:
 		toggle_crt()
 	if key == KEY_M:
-		muted = not muted
+		mixer.toggle_mute()
 	if key == KEY_F11:
 		var win = get_window()
 		win.mode = (
@@ -319,6 +327,8 @@ func _input(e):
 
 
 func controls(id):
+	if audio_panel.opened and id < 0:
+		return 0
 	var mask = 0
 	if id < 0:
 		for i in 7:
@@ -445,39 +455,8 @@ func effect(e):
 		)
 
 
-func make_sounds():
-	for spec in [
-		["jump", 300, 770, 0.1],
-		["fire", 680, 45, 0.09],
-		["ko", 330, 32, 0.31],
-		["boom", 150, 30, 0.36],
-		["grab", 670, 1250, 0.09]
-	]:
-		var stream = AudioStreamWAV.new()
-		stream.format = AudioStreamWAV.FORMAT_16_BITS
-		stream.mix_rate = 22050
-		var bytes = PackedByteArray()
-		var n = int(spec[3] * 22050)
-		bytes.resize(n * 2)
-		var phase = 0.0
-		for i in n:
-			var t = float(i) / n
-			phase += lerpf(spec[1], spec[2], t) * TAU / 22050
-			var wave = sign(sin(phase)) * 0.5
-			if spec[0] in ["fire", "boom", "ko"]:
-				wave += randf_range(-0.65, 0.65)
-			bytes.encode_s16(i * 2, int(wave * 6200 * (1 - t)))
-		stream.data = bytes
-		var player = AudioStreamPlayer.new()
-		player.stream = stream
-		player.max_polyphony = 4
-		add_child(player)
-		sounds[spec[0]] = player
-
-
 func play(sound):
-	if not muted:
-		sounds[sound].play()
+	mixer.play_effect(sound)
 
 
 func set_debug(state):
@@ -685,7 +664,7 @@ func seats():
 		box(x + 1, 1, 78, 14, NAVY)
 		box(x + 1, 15, 78, 1, c)
 		box(x + 1, 1, 2, 14, c)
-		stamp(HEAD, x + 5, 2, palette(c))
+		stamp(Sprites.HEAD, x + 5, 2, palette(c))
 		label(("B" if active and devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
 		if not active:
 			label("A + JOIN", x + 37, 5, DIM)
@@ -795,14 +774,15 @@ func lobby_art():
 	box(0, 170, 320, 10, NAVY)
 	label(
 		(
-			"N NETWORK  ESC OPTIONS   F11 FULL   M AUDIO"
+			"N NETWORK  ESC OPTIONS   F11 FULL"
 			if net.role == "client"
-			else "B ADD BOT   - REMOVE   TAB TUNE   F11 FULL   M AUDIO"
+			else "B ADD BOT   - REMOVE   TAB TUNE   F11 FULL"
 		),
 		6,
 		173,
 		DIM
 	)
+	label("F4 AUDIO" if not muted else "F4 MUTED", 206, 173, GOLD if muted else MINT)
 	label("C CRT " + ("ON" if crt.visible else "OFF"), 261, 173, MINT)
 
 
@@ -889,3 +869,5 @@ func _draw():
 	if debug:
 		menu()
 	net.overlay()
+	if audio_panel.opened:
+		audio_panel.draw(self)

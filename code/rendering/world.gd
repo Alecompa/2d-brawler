@@ -1,4 +1,4 @@
-extends "res://art.gd"
+extends "res://code/rendering/art.gd"
 
 var game
 

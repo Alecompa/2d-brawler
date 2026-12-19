@@ -1,7 +1,7 @@
 extends SceneTree
 
-const Sim = preload("res://match.gd")
-const Brain = preload("res://bot.gd")
+const Sim = preload("res://code/gameplay/match.gd")
+const Brain = preload("res://code/gameplay/bot.gd")
 const DT = 1.0 / 120
 var errors = 0
 
@@ -17,7 +17,7 @@ func _initialize():
 
 
 func run():
-	var a = load("res://arena.tscn").instantiate()
+	var a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
 	a.muted = true
 	for i in 4:

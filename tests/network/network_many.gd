@@ -14,7 +14,7 @@ func _initialize():
 
 
 func run():
-	a = load("res://arena.tscn").instantiate()
+	a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
 	n = a.net
 	a.muted = true

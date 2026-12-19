@@ -29,7 +29,7 @@ func key(code, unicode = 0):
 
 
 func start():
-	a = load("res://arena.tscn").instantiate()
+	a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
 	a.muted = true
 	net = a.net

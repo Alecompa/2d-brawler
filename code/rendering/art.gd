@@ -1,90 +1,8 @@
-extends "res://pixels.gd"
+extends "res://code/rendering/pixels.gd"
+
+const Sprites = preload("res://assets/art/sprites.gd")
 
 var clock_time = 0.0
-const HEAD = [
-	".##.......##.",
-	".#w#.....#w#.",
-	".#cc#####cc#.",
-	"#sccwwwwcccS#",
-	"#scccccccccS#",
-	"#Sc##########",
-	"#Sc##ww###ww#",
-	"#Sc##ww###ww#",
-	"#SS##########",
-	".##ssccccss#.",
-	"...########.."
-]
-const HERO = [
-	"...##...........##...",
-	"...#w#.........#w#...",
-	"...#cw#.......#wc#...",
-	"...#cSc#######cSc#...",
-	"..#wcSccwwwwwccScw#..",
-	"..#cccccwccccccccc#..",
-	".#scScccccccccScccS#.",
-	".#scSScccccccSScccS#.",
-	".#sc###############..",
-	"##S##SSSSSSSSSSSSS##.",
-	"#cS#S####w######w###.",
-	"#cS#S###ww#####ww###.",
-	"#SS#S###ww#####ww###.",
-	".#S##SSSSSSSSSSSSS##.",
-	".#scc##############..",
-	"..##sscccwwwwccss#...",
-	"..#w##############...",
-	"..#ccwwwwwwwwwwcc#...",
-	"...#sscccccccsss#....",
-	"...##SSSSSwwSSS##....",
-	"...#sc#SSSwwSS#c#....",
-	"..#ccc#########cc#...",
-	"..#sss#......#sss#...",
-	"..#####......#####..."
-]
-const ARMS = [
-	[
-		"..######....",
-		"###########.",
-		"#wwwwwwwwS##",
-		"#ccSSSSccSc#",
-		"##SS########",
-		".#cS#.......",
-		".###........"
-	],
-	[
-		"..##.......",
-		"..#c##.....",
-		"..#w#c#....",
-		"..#w.#c#...",
-		"..#w.#c#.c.",
-		"#wwwwwwwwww",
-		"..#w.#c#.c.",
-		"..#w.#c#...",
-		"..#w#c#....",
-		"..#c##.....",
-		"..##......."
-	],
-	[
-		".....w.c.",
-		"....ccw..",
-		"...###...",
-		"..#SSS#..",
-		".#cwSSS#.",
-		"#cwSSSSS#",
-		"#cSSccSS#",
-		"#SSSSSSS#",
-		".#SSSSS#.",
-		"..#####.."
-	],
-	[
-		"..####.........",
-		"###############",
-		"#ccccwwwwwwwSc#",
-		"#ssSSSSSSSSSSc#",
-		"###S#cccc######",
-		"..##.####......"
-	]
-]
-
 
 func palette(c):
 	return {"#": INK, "S": Color("392557"), "s": c.darkened(0.37), "w": MILK, "c": c}
@@ -99,7 +17,7 @@ func hero(x, y, id, d):
 		var top = -16 + round(2 * sin(i * 0.32 - clock_time * 6)) + bob
 		box(-15 - i, top, 1, 6, INK)
 		box(-15 - i, top + 1, 1, 3, c)
-	stamp(HERO, -20, -48 + bob, pal, 2)
+	stamp(Sprites.HERO, -20, -48 + bob, pal, 2)
 	if fmod(clock_time + id * 1.7, 4.3) < 0.12:
 		box(-6, -28 + bob, 20, 4, INK)
 	# Visor reflection sweeps across the glass in discrete steps.
@@ -111,14 +29,14 @@ func hero(x, y, id, d):
 	box(-17, -25 + bob, 1, 3, c)
 	box(-16, -2, 10, 2, INK)
 	box(6, -2, 10, 2, INK)
-	stamp(ARMS[3 if id % 2 == 0 else 0], 10, -18 + bob, palette(GOLD if id % 2 == 0 else MINT), 2)
+	stamp(Sprites.ARMS[3 if id % 2 == 0 else 0], 10, -18 + bob, palette(GOLD if id % 2 == 0 else MINT), 2)
 	stamp([".###.", "#wcS#", "#ccS#", ".###."], 9, -12 + bob, pal, 2)
 	draw_set_transform(Vector2.ZERO)
 
 
 func weapon(pos, g, aim = Vector2.RIGHT):
 	var d = -1 if aim.x < 0 else 1
-	var rows = ARMS[g]
+	var rows = Sprites.ARMS[g]
 	var angle = atan2(aim.y, abs(aim.x))
 	draw_set_transform(pos.round(), angle * d, Vector2(d, 1))
 	stamp(
@@ -162,9 +80,9 @@ func fighter(p, pos, debug_boxes):
 	box(-2, -5 + bob, 5, 2, pal.S)
 	box(0, -5 + bob, 2, 2, MILK)
 	box(-5, -7 + bob, 10, 2, c)
-	var rows = HEAD
+	var rows = Sprites.HEAD
 	if fmod(clock_time + p.id, 3.8) < 0.09:
-		rows = HEAD.duplicate()
+		rows = Sprites.HEAD.duplicate()
 		rows[6] = rows[8]
 	stamp(rows, -6, -16 + bob, pal)
 	draw_set_transform(Vector2.ZERO)
@@ -203,23 +121,12 @@ func ledge(x, y, w, accent, base = false):
 		box(x, y + 7, w, 16, INK)
 
 
-const LOGO = {
-	"F": ["111111", "111111", "110000", "111110", "110000", "110000", "110000"],
-	"U": ["110011", "110011", "110011", "110011", "110011", "111111", "011110"],
-	"S": ["011111", "111111", "110000", "011110", "000011", "111111", "111110"],
-	"E": ["111111", "111111", "110000", "111110", "110000", "111111", "111111"],
-	"C": ["011111", "111111", "110000", "110000", "110000", "111111", "011111"],
-	"A": ["011110", "111111", "110011", "111111", "111111", "110011", "110011"],
-	"T": ["111111", "111111", "001100", "001100", "001100", "001100", "001100"]
-}
-
-
 func logo():
 	for layer in 3:
 		for i in 8:
 			var x = 74 + i * 21 + (7 if i > 3 else 0)
 			var col = MINT if i < 4 else PINK
-			var letter = LOGO["FUSECATS"[i]]
+			var letter = Sprites.LOGO["FUSECATS"[i]]
 			for y in 21:
 				var tone = [
 					INK,

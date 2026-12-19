@@ -1,5 +1,5 @@
 extends RefCounted
-const Sim = preload("res://match.gd")
+const Sim = preload("res://code/gameplay/match.gd")
 
 # Decisions are spaced apart. Between them the bot holds ordinary player controls.
 var delay = 0.0
