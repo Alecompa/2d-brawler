@@ -19,7 +19,7 @@ Two keyboard seats are ready by default. **1** and **2** toggle the two layouts 
 
 Tap jump for a short hop, hold for height. Combine up aim and movement to shoot diagonally. Shots pass through platforms. Bombs bounce and can take out their owner. Grab a glowing weapon within reach, even from your starting spot. The number beside your weapon in the top bar shows ammo. Fixed pickups replenish after four seconds with another weapon.
 
-One hit or a fall ends your round. The last cat standing scores. Simultaneous elimination gives nobody a point. First to five wins by default. All five maps appear once per shuffle, with no consecutive repeats. Press Space or Start to rematch.
+One hit or a fall ends your round. The last cat standing scores. Simultaneous elimination gives nobody a point. First to five wins by default. All seven maps appear once per shuffle, with no consecutive repeats. Press Space or Start to rematch.
 
 ## Network play
 
@@ -41,6 +41,19 @@ The game has no password and listens on all interfaces while hosting. Use a trus
 
 **N** or **F2** toggles the live panel without pausing. The host sees per-seat round-trip times. Clients see the echoed round-trip time, pending inputs and movement correction in art pixels. RX is approximate application data per second, excluding transport headers. Gaps count missed or out-of-order updates. **[** and **]** change outgoing delay by 25 ms, **-** and **+** change outgoing loss by 5 points, and **0** clears both. Apply 50 ms on both ends to simulate about 100 ms extra round-trip time. Only real-time input and snapshot packets are affected. Close the panel before using bot or match hotkeys.
 
+## Camera and larger arenas
+
+Press **F3** to open or close the camera panel. The host and local players can also select **Tab → F3 Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
+
+**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. The original five arenas fill the screen at 100%. The new stages fit at 67% and 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, press B in the lobby, enable **Respawn** in the tuning menu and select a map on the camera page.
+
+| Arena | Size in art pixels | Layout |
+| --- | --- | --- |
+| Sky Market | 480 × 270 | Suspended stalls, central high route and continuous street |
+| Neon Canyon | 640 × 360 | Two towers, a suspended bridge and a gap in the lower floor |
+
+**Max zoom** limits the close view. The camera favors whole display pixels at stable levels, so a small adjustment may keep the same level. **Margin** leaves room around players. **Dead zone** ignores small position changes. Higher **Pan speed** and **Zoom speed** respond faster. **Jump lead** adds upward framing during ascent. Set **Parallax** to 0 to lock the skyline. The camera can widen immediately to keep a respawning or fast-moving cat in view.
+
 ## Playtest
 
 - **F1**, **Tab** or controller Back opens the tuning menu. Play continues while it is open. Use the mouse to adjust sliders and the ↔ button to move the panel. Settings last for the session.
@@ -54,15 +67,17 @@ The game has no password and listens on all interfaces while hosting. Use a trus
 - `arena.gd` owns device assignments, round transitions, HUD, tuning, fighter drawing, effects and audio. `skyline.gd` draws the cached background.
 - Run `godot --headless --script tests.gd` to check gameplay, input mappings, map rotation and match transitions.
 - `network.gd` runs an ENet session on UDP 28741. The host advances physics at 120 Hz and sends compressed snapshots at 60 Hz. Each guest sends recent input masks at 60 Hz, predicts its own movement locally, and replays unacknowledged inputs after each authoritative update. Remote fighters and projectiles interpolate between snapshots. The host resolves weapons, hits, deaths and scoring. There is no rollback, matchmaking, or host migration.
-- Run `./test_network.sh` on macOS or Linux with the game server closed. Set `GODOT` to the executable path if needed. The first test uses two processes with two host keyboards, a bot and a guest, 50 ms added delay per direction and 10% simulated loss. The second starts a host and three clients. Both use loopback and temporarily open the normal game port.
+- Run `./test_network.sh` on macOS or Linux with the game server closed. Set `GODOT` to the executable path if needed. The first test uses two processes with two host keyboards, a bot and a guest, 50 ms added delay per direction and 10% simulated loss. The second starts a host and three clients. These tests exercise Sky Market and Neon Canyon, respectively, with different camera choices on each side. Use the same build on every computer because older versions lack the larger maps. Both use loopback and temporarily open the normal game port.
+
+- `framing.gd` computes a local view from player positions. `world.gd` draws arena elements under this transform. Run `godot --headless --script camera_tests.gd` for framing, camera controls, parallax and bot tracking across all seven maps.
 
 ## Pixel rendering
 
-The world, fighters, type, HUD and tuning menu share a 320 × 180 viewport. The default 1280 × 720 window displays each pixel as a 4 × 4 block. Godot uses integer scaling and centers the picture with borders when the window is between sizes. Try 960 × 540, 1280 × 720 or 1920 × 1080 for an exact fit.
+The HUD, controls and lobby use a 320 × 180 grid. The default 1280 × 720 window displays each UI pixel as a 4 × 4 block. The camera scales the original world art separately at display resolution using nearest sampling. Fractional scales during transitions and on some full-map views can produce uneven pixel widths. Godot uses integer scaling and centers the picture with borders when the window is between sizes. Try 960 × 540, 1280 × 720 or 1920 × 1080 for an exact fit.
 
-Movement and collision still use the original 1280 × 720 world coordinates. Each rendered frame interpolates the last two physics samples for players and shots, then rounds once to the nearest art pixel. Animation follows distance travelled. The tuning sliders also accept mouse wheel steps for fine adjustments.
+Movement and collision use four simulation units per art pixel and each arena supplies its own bounds. Each rendered frame interpolates the last two physics samples for players and shots, then rounds once to the nearest art pixel. Animation follows distance travelled. The tuning sliders also accept mouse wheel steps for fine adjustments.
 
-Edit the bitmap alphabet and shared drawing primitives in `pixels.gd`, the logo and sprite patterns in `art.gd`, and the five skyline palettes in `skyline.gd`. Run `godot --script render_tests.gd` with a graphics driver to check integer scaling, motion and menu input. It saves eight preview frames in the Godot user data folder.
+Edit the bitmap alphabet and shared drawing primitives in `pixels.gd`, the logo and sprite patterns in `art.gd`, and the seven skyline palettes in `skyline.gd`. Run `godot --script render_tests.gd` with a graphics driver to check integer scaling, motion and menu input. It saves ten preview frames in the Godot user data folder.
 
 ## Solo matches and bots
 

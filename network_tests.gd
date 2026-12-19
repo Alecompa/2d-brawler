@@ -88,7 +88,7 @@ func _process(_dt):
 			a.sim.practice = true
 			a.launch()
 			a.sim.round_no = 0
-			a.sim.next(0)
+			a.sim.next(a.sim.MEDIUM)
 			a.reset_view()
 			a.brains[2].delay = 100
 			started = now
@@ -113,6 +113,13 @@ func _process(_dt):
 			quit()
 	else:
 		if phase == 0 and net.own == 3 and a.mode == "play":
+			if a.sim.map != a.sim.MEDIUM or a.sim.bounds.x != 1920:
+				push_error("Remote medium map mismatch")
+				quit(1)
+				return false
+			key(KEY_F3)
+			a.camera_button(5)
+			key(KEY_F3)
 			phase = 1
 			press(KEY_E, true)
 			started = now
@@ -135,7 +142,15 @@ func _process(_dt):
 			saw_pause = saw_pause or a.paused
 			synced = synced or (a.sim.scores[0] == 1 and a.mode == "result")
 			saw_round = saw_round or a.sim.round_no == 2
-			if saw_pause and synced and saw_round and jumped and net.rtt >= 90 and net.skipped > 0:
+			if (
+				saw_pause
+				and synced
+				and saw_round
+				and jumped
+				and net.rtt >= 90
+				and net.skipped > 0
+				and not a.camera.dynamic
+			):
 				print(
 					"CLIENT PASS prediction, pause, round, score, RTT ",
 					net.rtt,

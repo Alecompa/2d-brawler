@@ -85,13 +85,13 @@ func decide(sim, p):
 				cost = score
 				dir = signf(x - p.pos.x)
 	if p.ground:
-		drop = dy > 65 and below < 800 and abs(dx) < 148
-		jump = not drop and (dy < -52 or edge > 800 or (p.gun >= 0 and dodge <= 0))
+		drop = dy > 65 and below < sim.bounds.y and abs(dx) < 148
+		jump = not drop and (dy < -52 or edge > sim.bounds.y or (p.gun >= 0 and dodge <= 0))
 		if jump:
 			dodge = rng.randf_range(0.7, 1.8)
 	elif p.v.y < 0:
 		jump = true
-	elif p.pos.y > 455 and platform_below(sim, p.pos.x, p.pos.y) > 800:
+	elif p.pos.y > sim.bounds.y * 0.6 and platform_below(sim, p.pos.x, p.pos.y) > sim.bounds.y:
 		var nearest = INF
 		for f in sim.floors:
 			if f[1] < p.pos.y:
@@ -119,7 +119,7 @@ func decide(sim, p):
 				keys |= Sim.UP
 			keys |= Sim.FIRE
 			cooldown = rng.randf_range(0.25, 0.48)
-			if p.ground and edge < 800:
+			if p.ground and edge < sim.bounds.y:
 				jump = false
 	if dir < 0:
 		keys |= Sim.LEFT

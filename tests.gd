@@ -20,7 +20,7 @@ func run():
 	sim.start(4, 43)
 	for cycle in 6:
 		var seen = []
-		for i in 5:
+		for i in Sim.MAPS.size():
 			var prev = sim.map
 			check(not seen.has(prev), "map repeated within bag")
 			seen.append(prev)
@@ -68,7 +68,7 @@ func run():
 		sim.tick([0, 0], DT)
 	check(sim.players[0].alive and not sim.done, "practice respawn")
 	sim.start(4, 81)
-	for map in 5:
+	for map in Sim.MAPS.size():
 		sim.next(map)
 		for i in 1200:
 			sim.tick([randi() % 128, randi() % 128, randi() % 128, randi() % 128], DT)

@@ -130,7 +130,7 @@ func weapon(pos, g, aim = Vector2.RIGHT):
 	draw_set_transform(Vector2.ZERO)
 
 
-func fighter(p, pos, debug_boxes, is_bot = false):
+func fighter(p, pos, debug_boxes):
 	var c = COLORS[p.id]
 	var pal = palette(c)
 	var run = abs(p.v.x) > 45
@@ -178,16 +178,11 @@ func fighter(p, pos, debug_boxes, is_bot = false):
 				flash.y - 2,
 				palette(GOLD)
 			)
-	if pos.y > 39:
-		var tx = clampi(pos.x, 6, 314)
-		box(tx - 5, pos.y - 25, 11, 7, INK)
-		label(("B" if is_bot else "P") + str(p.id + 1), tx - 3, pos.y - 24, c)
-		box(tx - 1, pos.y - 18, 3, 1, c)
 	if debug_boxes:
 		draw_rect(Rect2(pos - Vector2(4, 11), Vector2(9, 11)), Color.RED, false, -1)
 
 
-func ledge(x, y, w, accent):
+func ledge(x, y, w, accent, base = false):
 	box(x, y, w, 7, INK)
 	box(x + 2, y + 7, w - 4, 2, INK)
 	box(x + 5, y + 9, w - 10, 1, INK)
@@ -204,7 +199,7 @@ func ledge(x, y, w, accent):
 		box(i + 1, y + 5, 2, 1, accent)
 	box(x + 6, y + 8, w - 12, 1, Color(accent, 0.34))
 	box(x + w * 0.5 - 4, y + 8, 8, 1, accent)
-	if y >= 154:
+	if base:
 		box(x, y + 7, w, 16, INK)
 
 

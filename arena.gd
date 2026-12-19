@@ -25,6 +25,9 @@ const LIMITS = [
 var sim = Sim.new()
 var net = preload("res://network.gd").new()
 var sky = Skyline.new()
+var world = preload("res://world.gd").new()
+var camera = preload("res://framing.gd").new()
+var camera_page = false
 var devices = [-2, -1]
 var mode = "lobby"
 var timer = 0.0
@@ -49,6 +52,9 @@ func _ready():
 	add_child(net)
 	add_child(sky)
 	sky.show_behind_parent = true
+	add_child(world)
+	world.show_behind_parent = true
+	world.visible = false
 	Input.use_accumulated_input = false
 	get_window().min_size = Vector2i(320, 180)
 	make_sounds()
@@ -64,12 +70,35 @@ func _ready():
 
 func toggle_crt():
 	crt.visible = not crt.visible
-	# Physical subpixels are needed only when the post-processing pass is on.
-	get_window().content_scale_mode = (
+	update_display()
+
+
+func update_display():
+	# Keep 320x180 HUD coordinates but give the world access to physical pixels.
+	var display_mode = (
 		Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		if crt.visible
+		if crt.visible or (mode != "lobby" and (camera.dynamic or sim.map >= Sim.MEDIUM))
 		else Window.CONTENT_SCALE_MODE_VIEWPORT
 	)
+
+	if get_window().content_scale_mode != display_mode:
+		get_window().content_scale_mode = display_mode
+
+
+func update_view(dt):
+	update_display()
+	var scale_factor = maxf(1, get_window().get_final_transform().get_scale().x)
+	camera.update(sim, dt, scale_factor, mode == "lobby")
+	world.visible = mode != "lobby"
+	world.scale = Vector2.ONE * camera.zoom
+	world.position = camera.offset
+	world.queue_redraw()
+	var shift = (camera.center - sim.bounds * 0.125) * camera.tuning["Parallax %"] * 0.01
+	sky.scroll(shift)
+	if crt.visible:
+		crt.material.set_shader_parameter(
+			"wide", mode != "lobby" and (camera.dynamic or sim.map >= Sim.MEDIUM)
+		)
 
 
 func bots(delta):
@@ -121,6 +150,7 @@ func reset_view():
 	brains.clear()
 	for i in devices.size():
 		brains.append(Brain.new(randi()) if devices[i] == BOT else null)
+	camera.fresh = true
 	sky.index = sim.map
 	sky.queue_redraw()
 	sparks.clear()
@@ -178,6 +208,21 @@ func source_point(point):
 
 
 func _input(e):
+	if not net.panel and not net.editing:
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3:
+			if debug and camera_page:
+				set_debug(false)
+			else:
+				set_debug(true)
+				camera_page = true
+			return
+		if debug and camera_page:
+			if e is InputEventMouse:
+				menu_input(e)
+				return
+			if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE, KEY_TAB, KEY_F1]:
+				set_debug(false)
+				return
 	if net.handle(e):
 		return
 	if debug and e is InputEventMouse:
@@ -330,6 +375,7 @@ func step_game(dt):
 
 
 func _process(dt):
+	update_view(dt)
 	if not paused:
 		clock_time += dt
 		# Ease crowded pickups apart without moving the grab radius.
@@ -410,6 +456,7 @@ func play(sound):
 
 func set_debug(state):
 	debug = state
+	camera_page = false
 	drag = -1
 
 
@@ -437,23 +484,60 @@ const MENU_BUTTONS = [
 	[87, 107, 41, "RESPAWN"],
 	[4, 119, 35, "RESTART"],
 	[41, 119, 32, "NEXT"],
-	[75, 119, 53, "KIT"]
+	[75, 119, 53, "KIT"],
+	[76, 131, 52, "F3 CAMERA"]
+]
+
+const CAMERA_BUTTONS = [
+	[4, 4, 31, "CLOSE"],
+	[37, 4, 31, "TUNE"],
+	[70, 4, 31, "RESET"],
+	[103, 4, 25, "<>"],
+	[4, 83, 60, "DYNAMIC"],
+	[68, 83, 60, "FIXED"],
+	[4, 116, 60, "MEDIUM"],
+	[68, 116, 60, "LARGE"]
 ]
 
 
+func camera_button(i):
+	match i:
+		0:
+			set_debug(false)
+		1:
+			if net.role == "client":
+				set_debug(false)
+			else:
+				camera_page = false
+		2:
+			camera.tuning = camera.DEFAULTS.duplicate()
+			camera.dynamic = true
+			camera.fresh = true
+		3:
+			menu_x = 185 if menu_x == 3 else 3
+		4, 5:
+			camera.dynamic = i == 4
+		6, 7:
+			if net.role != "client":
+				restart_round(Sim.MEDIUM if i == 6 else Sim.LARGE)
+
+
 func menu_input(e):
+	var settings = camera.tuning if camera_page else sim.tune
+	var ranges = camera.RANGES if camera_page else LIMITS
+	var buttons = CAMERA_BUTTONS if camera_page else MENU_BUTTONS
 	var pt = source_point(e.position) - Vector2(menu_x, 3)
 	if (
 		e is InputEventMouseButton
 		and e.pressed
 		and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
-		and Rect2(0, 16, 130, 90).has_point(pt)
+		and Rect2(0, 16, 130, settings.size() * 9).has_point(pt)
 	):
 		var row = int((pt.y - 16) / 9)
-		var limit = LIMITS[row]
-		var key = sim.tune.keys()[row]
-		sim.tune[key] = clampi(
-			sim.tune[key] + limit[2] * (1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1),
+		var limit = ranges[row]
+		var key = settings.keys()[row]
+		settings[key] = clampi(
+			settings[key] + limit[2] * (1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1),
 			limit[0],
 			limit[1]
 		)
@@ -462,9 +546,12 @@ func menu_input(e):
 		drag = -1
 		if not e.pressed:
 			return
-		for i in MENU_BUTTONS.size():
-			var b = MENU_BUTTONS[i]
+		for i in buttons.size():
+			var b = buttons[i]
 			if Rect2(b[0], b[1], b[2], 10).has_point(pt):
+				if camera_page:
+					camera_button(i)
+					return
 				match i:
 					0:
 						set_debug(false)
@@ -488,46 +575,66 @@ func menu_input(e):
 						restart_round(sim.map)
 					8:
 						restart_round((sim.map + 1) % Sim.MAPS.size())
+					10:
+						camera_page = true
 					9:
 						sim.starter = (sim.starter + 2) % 5 - 1
 						restart_round(sim.map)
 				return
-		if Rect2(70, 16, 60, 90).has_point(pt):
+		if Rect2(70, 16, 60, settings.size() * 9).has_point(pt):
 			drag = int((pt.y - 16) / 9)
 	if drag >= 0:
-		var limit = LIMITS[drag]
+		var limit = ranges[drag]
 		var v = lerpf(limit[0], limit[1], clampf((pt.x - 72) / 54.0, 0, 1))
-		sim.tune[sim.tune.keys()[drag]] = clampi(
+		settings[settings.keys()[drag]] = clampi(
 			roundi(v / limit[2]) * limit[2], limit[0], limit[1]
 		)
 
 
 func menu():
+	var settings = camera.tuning if camera_page else sim.tune
+	var ranges = camera.RANGES if camera_page else LIMITS
+	var buttons = CAMERA_BUTTONS if camera_page else MENU_BUTTONS
 	var mouse = source_point(get_local_mouse_position()) - Vector2(menu_x, 3)
 	draw_set_transform(Vector2(menu_x, 3))
 	plate(0, 0, 132, 174, MINT, INK)
-	for i in MENU_BUTTONS.size():
-		var b = MENU_BUTTONS[i]
+	for i in buttons.size():
+		var b = buttons[i]
 		var title = b[3]
-		if i == 1 and paused:
+		if camera_page and net.role == "client":
+			if i == 1:
+				title = "BACK"
+			if i >= 6:
+				continue
+		if not camera_page and i == 1 and paused:
 			title = "RUN"
 		if i == 9:
 			title = "KIT " + ("EMPTY" if sim.starter < 0 else Sim.GUNS[sim.starter])
 		var hot = Rect2(b[0], b[1], b[2], 10).has_point(mouse)
 		var active = (i == 5 and hitboxes) or (i == 6 and sim.practice)
+		if camera_page:
+			active = (i == 4 and camera.dynamic) or (i == 5 and not camera.dynamic)
 		box(b[0], b[1], b[2], 10, MINT if hot else PINK if active else VIOLET)
 		label(title, b[0] + b[2] * 0.5, b[1] + 2, INK if hot else MILK, 1, true)
-	for i in 10:
+	for i in settings.size():
 		var y = 18 + i * 9
-		var key = sim.tune.keys()[i]
-		var value = sim.tune[key]
-		var limits = LIMITS[i]
+		var key = settings.keys()[i]
+		var value = settings[key]
+		var limits = ranges[i]
 		var fill = round(54.0 * (value - limits[0]) / (limits[1] - limits[0]))
 		label(key, 5, y, DIM)
 		label(str(value), 68 - str(value).length() * 4, y, MILK)
 		box(72, y + 1, 55, 3, NAVY)
 		box(72, y + 1, fill, 3, MINT)
 		box(71 + fill, y - 1, 3, 7, GOLD if drag == i else MILK)
+	if camera_page:
+		label("ZOOM %d%%   %s" % [roundi(camera.zoom * 100), Sim.NAMES[sim.map]], 5, 98, MINT)
+		label("LOCAL VIEW ONLY" if net.role == "client" else "START MAP / RESET ROUND", 5, 108, DIM)
+		label("F3   CLOSE CAMERA", 5, 135, GOLD)
+		label("SCROLL OR DRAG TO ADJUST", 5, 146, DIM)
+		label("FIXED SHOWS THE FULL ARENA", 5, 157, DIM)
+		draw_set_transform(Vector2.ZERO)
+		return
 	label(
 		"%d FPS  /  " % Engine.get_frames_per_second() + ("PAUSED" if paused else mode),
 		5,
@@ -721,68 +828,25 @@ func screen_pos(body):
 	return (body.last_pos.lerp(body.pos, alpha) * 0.25).round()
 
 
-func arena_art():
-	for f in sim.floors:
-		var x = roundi(f[0] * 0.25)
-		ledge(
-			x,
-			roundi(f[1] * 0.25),
-			roundi(f[2] * 0.25) - x,
-			[MINT, PINK, GOLD, MINT, COLORS[1]][sim.map]
-		)
-	for i in sim.loot.size():
-		var item = sim.loot[i]
-		if item.wait > 0:
-			continue
-		var pos = (item.pos * 0.25).round()
-		var lift = round(lifts[i]) if i < lifts.size() else 3
-		var center = pos + Vector2(0, -lift + round(sin(clock_time * 4 + item.pos.x)))
-		box(pos.x - 5, pos.y + 3, 11, 1, GOLD)
-		box(pos.x - 3, pos.y + 2, 7, 1, Color(GOLD, 0.5))
-		if lift > 3:
-			box(pos.x - 2, center.y + 4, 5, 9, Color(GOLD, 0.15))
-		box(center.x - 6, center.y - 4, 13, 8, Color(GOLD, 0.15))
-		weapon(center, item.gun)
-		if hitboxes:
-			draw_circle(pos, 20, MINT, false, -1)
-	for p in sim.players:
-		if p.alive:
-			fighter(p, screen_pos(p), hitboxes, devices[p.id] == BOT)
-	for s in sim.shots:
-		var pos = screen_pos(s)
-		if s.gun == 2:
-			weapon(pos - Vector2(0, 4), 2)
-			if hitboxes:
-				draw_circle(pos, round(sim.tune["Blast radius"] * 0.25), GOLD, false, -1)
-		else:
-			var tail = pos - (s.v.normalized() * (9 if s.gun == 1 else 6)).round()
-			draw_line(tail, pos, COLORS[s.owner], 3)
-			draw_line(tail, pos, MILK, 1)
-			box(pos.x - 1, pos.y - 1, 3, 3, MILK)
-	for s in rings:
-		var radius = round(sim.tune["Blast radius"] * 0.25)
-		draw_circle((s.p * 0.25).round(), radius, Color(1, 0.35, 0.16, s.life * 2))
-		draw_circle((s.p * 0.25).round(), round(radius * (1 - s.life * 3)), MILK, false, 2)
-	for s in sparks:
-		box(s.p.x * 0.25, s.p.y * 0.25, 2, 2, s.c)
-	hud()
-
-
 func _draw():
-	# Distant traffic stays below the contrast of weapons and fighters.
-	for i in 3:
-		var x = round(fmod(clock_time * (14 + i * 4) + i * 122, 360)) - 20
-		var y = 39 + i * 15
-		var glow = Color(MINT if i == 1 else PINK, 0.53)
-		box(x - 8, y, 11, 1, Color(glow, 0.22))
-		box(x, y - 1, 7, 2, NAVY)
-		box(x + 2, y - 2, 3, 1, glow)
-		box(x + 6, y - 1, 2, 1, glow)
-		box(x - 1, y, 2, 1, glow)
 	if mode == "lobby":
 		lobby_art()
 	else:
-		arena_art()
+		# Labels stay readable at every zoom level.
+		for p in sim.players:
+			if not p.alive:
+				continue
+			var pos = world.transform * screen_pos(p)
+			var x = clampi(roundi(pos.x), 6, 314)
+			var y = roundi(pos.y - 17 * camera.zoom) - 9
+			if y < 17 or y > 154:
+				continue
+			box(x - 5, y, 11, 7, INK)
+			label(
+				("B" if devices[p.id] == BOT else "P") + str(p.id + 1), x - 3, y + 1, COLORS[p.id]
+			)
+			box(x - 1, y + 7, 3, 1, COLORS[p.id])
+		hud()
 	seats()
 	if paused and not debug:
 		box(0, 0, 320, 180, Color(INK, 0.74))

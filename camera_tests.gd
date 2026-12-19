@@ -1,0 +1,101 @@
+extends SceneTree
+const Sim = preload("res://match.gd")
+const Brain = preload("res://bot.gd")
+const Framing = preload("res://framing.gd")
+var failures = 0
+
+
+func check(ok, msg):
+	if not ok:
+		if failures < 10:
+			push_error(msg)
+		failures += 1
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func run():
+	var sim = Sim.new()
+	var cam = Framing.new()
+	sim.practice = true
+	for map in Sim.MAPS.size():
+		sim.start(4, map)
+		sim.next(map)
+		var brains = []
+		for i in 4:
+			brains.append(Brain.new(7 + i))
+		cam.fresh = true
+		var low = 10.0
+		var high = 0.0
+		for step in 1800:
+			var bits = []
+			for p in sim.players:
+				bits.append(brains[p.id].controls(sim, p, 1.0 / 120))
+			sim.tick(bits, 1.0 / 120)
+			cam.update(sim, 1.0 / 120, 4, false)
+			low = minf(low, cam.zoom)
+			high = maxf(high, cam.zoom)
+			for p in sim.players:
+				if not p.alive or p.pos.y > sim.bounds.y * 0.87:
+					continue
+				var pos = cam.offset + p.pos * 0.25 * cam.zoom
+				check(
+					pos.x >= 0 and pos.x <= 320 and pos.y <= 164 and pos.y - 16 * cam.zoom >= 13,
+					"Clipping on %d: %s" % [map, pos]
+				)
+		print(Sim.NAMES[map], " zoom ", low, " to ", high)
+		check(high - low > 0.04, "camera never moves")
+		cam.dynamic = false
+		cam.update(sim, 0.1, 4, false)
+		check(
+			cam.offset == Vector2.ZERO and is_equal_approx(cam.zoom, 1280.0 / sim.bounds.x),
+			"fixed full-stage view"
+		)
+		cam.dynamic = true
+
+	sim.start(2, 23)
+	sim.next(Sim.LARGE)
+	sim.players[0].pos = Vector2(140, 600)
+	sim.players[1].pos = Vector2(2400, 600)
+	cam.update(sim, 0.1, 4, false)
+	var wide = cam.zoom
+	sim.kill(sim.players[1])
+	for i in 120:
+		cam.update(sim, 1.0 / 60, 4, false)
+	check(cam.zoom > wide and cam.center.x < 160, "ignore eliminated player")
+	sim.players[1].alive = true
+	cam.update(sim, 1.0 / 60, 4, false)
+	check(cam.zoom < 0.56, "emergency zoom out on respawn")
+	var a = load("res://arena.tscn").instantiate()
+	root.add_child(a)
+	a.muted = true
+	a.set_debug(true)
+	click(a, 95, 135)
+	check(a.camera_page, "camera tab")
+	click(a, 88, 121)
+	check(a.sim.map == Sim.LARGE, "large map selector")
+	click(a, 88, 88)
+	a.update_view(0.1)
+	check(not a.camera.dynamic and a.world.scale.x == 0.5, "fixed in menu")
+	click(a, 20, 121)
+	click(a, 20, 88)
+	click(a, 72, 74)
+	a.update_view(0.1)
+	check(
+		a.camera.dynamic and a.sim.map == Sim.MEDIUM and a.camera.tuning["Parallax %"] == 0,
+		"medium and parallax controls"
+	)
+	a.sky.scroll(Vector2(100, 20))
+	check(abs(a.sky.layer_offset(0.3).x) > abs(a.sky.layer_offset(0.09).x), "layer separation")
+	print("Camera checks: ", failures, " failures")
+	quit(failures)
+
+
+func click(a, x, y):
+	var e = InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = Vector2(x + 3, y + 3)
+	a._input(e)

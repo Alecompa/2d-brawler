@@ -7,7 +7,30 @@ const DOWN = 8
 const JUMP = 16
 const GRAB = 32
 const FIRE = 64
-const NAMES = ["Sunset Relay", "Split Summit", "High Voltage", "Switchyard", "Twin Peaks"]
+const NAMES = [
+	"Sunset Relay",
+	"Split Summit",
+	"High Voltage",
+	"Switchyard",
+	"Twin Peaks",
+	"Sky Market",
+	"Neon Canyon"
+]
+const MEDIUM = 5
+const LARGE = 6
+# Simulation coordinates have four units per sprite pixel.
+const SIZES = [
+	Vector2(1280, 720),
+	Vector2(1280, 720),
+	Vector2(1280, 720),
+	Vector2(1280, 720),
+	Vector2(1280, 720),
+	Vector2(1920, 1080),
+	Vector2(2560, 1440)
+]
+var bounds: Vector2:
+	get:
+		return SIZES[map]
 # One-way ledges [left, height, right]. The first four also host fighters.
 const MAPS = [
 	[
@@ -62,6 +85,50 @@ const MAPS = [
 		[890, 406, 1130],
 		[512, 444, 768],
 		[250, 620, 1030]
+	],
+	# Sky Market: alternating stalls above a continuous lower street.
+	[
+		[96, 768, 400],
+		[1520, 768, 1824],
+		[452, 476, 728],
+		[1192, 476, 1468],
+		[0, 464, 288],
+		[1632, 464, 1920],
+		[268, 616, 544],
+		[1376, 616, 1652],
+		[784, 624, 1136],
+		[596, 784, 844],
+		[1076, 784, 1324],
+		[812, 328, 1108],
+		[0, 928, 1920]
+	],
+	# Neon Canyon: two climbable towers, a central crossing and a split base.
+	[
+		[232, 940, 560],
+		[2000, 940, 2328],
+		[640, 628, 920],
+		[1640, 628, 1920],
+		[0, 1088, 328],
+		[2232, 1088, 2560],
+		[560, 1088, 940],
+		[1620, 1088, 2000],
+		[0, 1240, 1136],
+		[1424, 1240, 2560],
+		[1064, 1072, 1496],
+		[840, 920, 1136],
+		[1424, 920, 1720],
+		[1132, 772, 1428],
+		[452, 784, 756],
+		[1804, 784, 2108],
+		[0, 784, 232],
+		[2328, 784, 2560],
+		[188, 632, 476],
+		[2084, 632, 2372],
+		[364, 480, 688],
+		[1872, 480, 2196],
+		[948, 488, 1228],
+		[1332, 488, 1612],
+		[1172, 628, 1388]
 	]
 ]
 const GUNS = ["Blaster", "Bow", "Bomb", "Scatter"]
@@ -139,7 +206,7 @@ func next(chosen = -1):
 			stride = 0.0,
 			land = 0.0,
 			v = Vector2.ZERO,
-			face = 1 if pos.x < 640 else -1,
+			face = 1 if pos.x < bounds.x * 0.5 else -1,
 			alive = true,
 			ground = true,
 			coyote = 0.0,
@@ -159,8 +226,8 @@ func next(chosen = -1):
 		var f = floors[i]
 		var x = (f[0] + f[2]) * 0.5
 		if i < 4:
-			x += 60 if x < 640 else -60
-		var g = (round_no - 1 + [0, 0, 1, 1, 2, 3, 1, 2, 3, 0, 0][i]) % 4
+			x += 60 if x < bounds.x * 0.5 else -60
+		var g = (round_no - 1 + [0, 0, 1, 1, 2, 3, 1, 2, 3, 0, 0][i % 11]) % 4
 		loot.append(
 			{pos = Vector2(x, f[1] - 16), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
 		)
@@ -289,9 +356,10 @@ func move_player(p, keys, dt, prediction = false):
 	p.v.x = move_toward(p.v.x, dx * tune.Speed, dt * (8200 if p.ground else tune["Air accel"]))
 	p.v.y = min(p.v.y + dt * tune.Gravity, 1250)
 	var dest = p.pos + p.v * dt
-	dest.x = clampf(dest.x, 16, 1264)
-	if dest.y < 122:
-		dest.y = 122
+	dest.x = clampf(dest.x, 16, bounds.x - 16)
+	var ceiling = 122 * bounds.y / 720
+	if dest.y < ceiling:
+		dest.y = ceiling
 		p.v.y = maxf(0, p.v.y)
 	var y = land_y(p.pos, dest) if p.drop <= 0 else 10000
 	p.ground = y < 10000
@@ -304,7 +372,7 @@ func move_player(p, keys, dt, prediction = false):
 	p.pos = dest
 	if prediction:
 		return
-	if dest.y > 755:
+	if dest.y > bounds.y + 35:
 		kill(p)
 		return
 	if press & GRAB:
@@ -325,9 +393,9 @@ func projectile(s, dt):
 			dest.y = y
 			s.v.y *= -0.46
 			s.v.x *= 0.72
-		if dest.x < 0 or dest.x > 1280:
+		if dest.x < 0 or dest.x > bounds.x:
 			s.v.x *= -1
-			dest.x = clampf(dest.x, 0, 1280)
+			dest.x = clampf(dest.x, 0, bounds.x)
 		if s.life <= 0:
 			emit("boom", dest)
 			for p in players:
@@ -344,7 +412,7 @@ func projectile(s, dt):
 				kill(p)
 				return true
 	s.pos = dest
-	return s.life <= 0 or dest.y > 800 or dest.x < 0 or dest.x > 1280
+	return s.life <= 0 or dest.y > bounds.y + 80 or dest.x < 0 or dest.x > bounds.x
 
 
 func tick(inputs, dt):
@@ -363,7 +431,7 @@ func tick(inputs, dt):
 				dest.y = ground_y
 				item.vy = 0.0
 			item.pos = dest - Vector2(0, 16)
-			if dest.y > 755:
+			if dest.y > bounds.y + 35:
 				loot.remove_at(i)
 		if item.wait > 0:
 			item.wait -= dt

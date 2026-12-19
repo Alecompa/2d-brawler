@@ -1,11 +1,12 @@
 shader_type canvas_item;
 render_mode unshaded;
+uniform bool wide=false;
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_nearest;
 
 // Sample the center of each original pixel, then reconstruct a scanning beam
 // at the physical display resolution. Keep the integer letterbox outside it.
 void fragment() {
- vec2 size = vec2(320.0,180.0);
+ vec2 size = wide ? vec2(640.0,360.0) : vec2(320.0,180.0);
  vec2 step_uv = fwidth(SCREEN_UV) / fwidth(UV) / size;
  vec2 origin = SCREEN_UV - UV*size*step_uv;
  vec2 q = UV*2.0-1.0;

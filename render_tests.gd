@@ -18,20 +18,20 @@ func run():
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
-	for i in 8:
+	for i in 10:
 		if i == 1:
 			a.devices = [-2, -1, 2, 3]
 			a.sim.start(4, 22)
 			a.mode = "play"
-		if i in range(1, 6):
+		if i in range(1, 8):
 			a.sim.next(i - 1)
 			a.reset_view()
 			for p in a.sim.players:
 				p.gun = p.id
 				p.ammo = 3
-		if i == 6:
+		if i == 8:
 			a.set_debug(true)
-		if i == 7:
+		if i == 9:
 			a.set_debug(false)
 			a.mode = "over"
 			a.sim.winner = 2
@@ -40,7 +40,9 @@ func run():
 		a.queue_redraw()
 		await RenderingServer.frame_post_draw
 		var frame = root.get_texture().get_image()
-		check(frame.get_size() == Vector2i(320, 180), "native frame size")
+		check(
+			frame.get_size() == (Vector2i(320, 180) if i == 0 else root.size), "native frame size"
+		)
 		frame.resize(1280, 720, Image.INTERPOLATE_NEAREST)
 		check(frame.save_png("user://preview-%d.png" % i) == OK, "save preview")
 		await process_frame

@@ -25,10 +25,11 @@ func run():
 			a.toggle_crt()
 		if i == 2:
 			a.launch()
-			a.sim.next(0)
+			a.sim.next(a.sim.LARGE)
 			a.reset_view()
 			a.mode = "play"
 		if i == 3:
+			a.lobby()
 			a.toggle_crt()
 		a.paused = false
 		await process_frame

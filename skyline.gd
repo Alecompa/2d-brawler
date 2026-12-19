@@ -6,15 +6,56 @@ const THEMES = [
 	["080e34", "163b92", "8257fc", "ff84e1", "ad5aff", "31e6fa"],
 	["051636", "005782", "08c7b7", "dcffab", "39ecc4", "c564f7"],
 	["200833", "831561", "fc5149", "ffdb70", "ff4b56", "ffa35a"],
-	["100636", "44298b", "9452fd", "82ffff", "745dff", "ff46b9"]
+	["100636", "44298b", "9452fd", "82ffff", "745dff", "ff46b9"],
+	["170e42", "71255c", "ed5445", "ffe397", "ff637b", "ffa439"],
+	["0b1034", "263083", "8552dd", "80ebff", "38e0ff", "ff498d"]
 ]
+
+var shift = Vector2.ZERO
+var traffic = Node2D.new()
+
+
+func _ready():
+	add_child(traffic)
+	traffic.draw.connect(draw_traffic)
+
+
+func scroll(delta):
+	var next = delta.round()
+	if next != shift:
+		shift = next
+		queue_redraw()
+	traffic.queue_redraw()
+
+
+func layer_offset(depth):
+	return (-shift * Vector2(depth, depth * 0.48)).round()
+
+
+func draw_traffic():
+	var clock_time = get_parent().clock_time
+	traffic.draw_set_transform(layer_offset(0.13))
+	# Distant traffic stays below the contrast of weapons and fighters.
+	for i in 3:
+		var x = round(fmod(clock_time * (14 + i * 4) + i * 122, 360)) - 20
+		var y = 39 + i * 15
+		var glow = Color(MINT if i == 1 else PINK, 0.53)
+		stripe(x - 8, y, 11, 1, Color(glow, 0.22))
+		stripe(x, y - 1, 7, 2, NAVY)
+		stripe(x + 2, y - 2, 3, 1, glow)
+		stripe(x + 6, y - 1, 2, 1, glow)
+		stripe(x - 1, y, 2, 1, glow)
+
+
+func stripe(x, y, w, h, c):
+	traffic.draw_rect(Rect2(round(x), round(y), w, h), c)
 
 
 func _draw():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 582 + index
 	var t = THEMES[index].map(func(s): return Color(s))
-	var sun = [160, 95, 208, 140, 230][index]
+	var sun = [160, 95, 208, 140, 230, 182, 128][index]
 	for y in range(0, 180, 2):
 		var a = clampf((y - 14) / 58.0, 0, 2)
 		box(0, y, 320, 2, t[0].lerp(t[1], a) if a < 1 else t[1].lerp(t[2], a - 1))
@@ -25,6 +66,7 @@ func _draw():
 		if i % 15 == 0:
 			box(x - 1, y, 3, 1, Color(MILK, 0.44))
 			box(x, y - 1, 1, 3, Color(MILK, 0.44))
+	draw_set_transform(layer_offset(0.045))
 	for radius in [58, 49, 44, 40]:
 		draw_circle(Vector2(sun, 91), radius, Color(t[2], 0.12))
 	for y in range(-36, 37):
@@ -38,20 +80,30 @@ func _draw():
 		box(x, y, rng.randi_range(8, 50), 1, Color(t[4], 0.37))
 		box(x + 8, y - 1, rng.randi_range(3, 18), 1, Color(t[4], 0.22))
 	for layer in 3:
+		draw_set_transform(layer_offset([0.09, 0.18, 0.30][layer]))
 		var x = -7
 		var c = [t[1].darkened(0.25), Color("25134e"), Color("100e31")][layer]
+		# Extend both sides without consuming RNG from the original skyline.
+		for side in [-1, 1]:
+			for n in 7:
+				var edge_x = 320 + n * 16 if side > 0 else -23 - n * 16
+				var edge_y = 65 + layer * 16 + (n * 19 + layer * 13) % 29
+				box(edge_x, edge_y, 16, 220 - edge_y, c)
+				box(edge_x, edge_y, 12, 1, Color(t[4], 0.45))
+				for row in 10:
+					box(edge_x + 4 + (row % 3) * 3, edge_y + 4 + row * 5, 3, 1, Color(t[5], 0.4))
 		while x < 320:
 			var w = rng.randi_range(9, 19) + layer * 4
 			var y = rng.randi_range(85, 115) + layer * 19 - int(abs(x - 160) * 0.22)
 			var neon = t[4 + rng.randi_range(0, 1)]
-			box(x, y, w, 180 - y, c)
+			box(x, y, w, 230 - y, c)
 			box(x + 2, y - 3, w - 6, 3, c)
 			box(x + 3, y - 6, 2, 4, c)
 			if rng.randf() < 0.48:
 				box(x + 5, y - 18, 1, 18, c)
 				box(x + 5, y - 18, 1, 1, neon)
 				box(x + 4, y - 13, 3, 9, c)
-			box(x, y, 2, 180 - y, Color(neon, 0.2))
+			box(x, y, 2, 230 - y, Color(neon, 0.2))
 			box(x + 1, y, w - 2, 1, Color(neon, 0.38))
 			for j in range(y + 4, 162, 4):
 				for k in range(x + 3, x + w - 2, 4):
@@ -62,9 +114,15 @@ func _draw():
 				box(x + w - 3, y + 2, 1, 14, Color(neon, 0.66))
 			x += w - 1
 	for side in 2:
-		draw_set_transform(Vector2(320 * side, 0), 0, Vector2(1 - 2 * side, 1))
+		var near = layer_offset(0.46).clamp(Vector2(-38, -19), Vector2(38, 19))
+		draw_set_transform(Vector2(320 * side, 0) + near, 0, Vector2(1 - 2 * side, 1))
+		box(-40, 48, 40, 160, INK)
+		for k in range(-36, 0, 8):
+			box(k, 51, 4, 2, t[4 + side])
+			for j in 12:
+				box(k, 58 + j * 9, 4, 3, NAVY)
 		var lit = t[4 + side]
-		box(0, 48, 14, 132, INK)
+		box(0, 48, 14, 156, INK)
 		box(0, 44, 8, 4, INK)
 		box(6, 28, 1, 18, INK)
 		box(6, 27, 1, 1, lit)
