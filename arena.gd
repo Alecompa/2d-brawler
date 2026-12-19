@@ -23,6 +23,7 @@ const LIMITS = [
 	[1, 15, 1]
 ]
 var sim = Sim.new()
+var net = preload("res://network.gd").new()
 var sky = Skyline.new()
 var devices = [-2, -1]
 var mode = "lobby"
@@ -44,6 +45,8 @@ var muted = false
 
 
 func _ready():
+	net.name = "Network"
+	add_child(net)
 	add_child(sky)
 	sky.show_behind_parent = true
 	Input.use_accumulated_input = false
@@ -73,7 +76,7 @@ func bots(delta):
 	if delta > 0:
 		if devices.count(BOT) >= 3:
 			return
-		if devices == [-2, -1]:
+		if net.role == "local" and devices == [-2, -1]:
 			devices.pop_back()
 			swapped_keyboard = true
 		if devices.size() >= 4:
@@ -89,6 +92,10 @@ func bots(delta):
 
 
 func connection(id, connected):
+	if net.role == "client":
+		if not connected and net.pad == id:
+			net.pad = -2
+		return
 	if not connected and devices.has(id):
 		if mode == "lobby":
 			devices.erase(id)
@@ -110,6 +117,7 @@ func lobby():
 
 
 func reset_view():
+	net.reset_round()
 	brains.clear()
 	for i in devices.size():
 		brains.append(Brain.new(randi()) if devices[i] == BOT else null)
@@ -152,7 +160,11 @@ func toggle_device(id):
 
 
 func _notification(what):
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and mode in ["play", "ready"]:
+	if (
+		what == NOTIFICATION_APPLICATION_FOCUS_OUT
+		and net.role == "local"
+		and mode in ["play", "ready"]
+	):
 		paused = true
 
 
@@ -166,6 +178,8 @@ func source_point(point):
 
 
 func _input(e):
+	if net.handle(e):
+		return
 	if debug and e is InputEventMouse:
 		menu_input(e)
 		return
@@ -214,7 +228,7 @@ func _input(e):
 		if key == KEY_2:
 			toggle_device(-1)
 		if btn == JOY_BUTTON_Y:
-			devices = devices.filter(func(d): return d >= 0)
+			devices = devices.filter(func(d): return d >= 0 or d <= net.REMOTE)
 			if not devices.has(e.device) and devices.size() < 4:
 				devices.append(e.device)
 			lobby()
@@ -270,13 +284,23 @@ func controls(id):
 
 
 func _physics_process(dt):
+	net.begin_tick()
+	if net.role == "client":
+		return
+	step_game(dt)
+	net.publish()
+
+
+func step_game(dt):
 	for i in devices.size():
 		if devices[i] == BOT:
 			bits[i] = (
 				brains[i].controls(sim, sim.players[i], dt) if mode == "play" and not paused else 0
 			)
 		else:
-			bits[i] = controls(devices[i])
+			bits[i] = (
+				net.remote_keys(devices[i]) if devices[i] <= net.REMOTE else controls(devices[i])
+			)
 	if paused:
 		return
 	if mode == "ready":
@@ -287,6 +311,8 @@ func _physics_process(dt):
 	elif mode == "play":
 		sim.tick(bits, dt)
 		for event in sim.events:
+			if net.role == "host" and not net.links.is_empty():
+				net.events.append(event)
 			effect(event)
 		if sim.done:
 			mode = "result"
@@ -533,7 +559,13 @@ func seats():
 			continue
 		var id = devices[i]
 		var device = (
-			"BOT" if id == BOT else ["WASD", "ARROWS"][id + 2] if id < 0 else "PAD" + str(id + 1)
+			("YOU" if i == net.own else "NET")
+			if id <= net.REMOTE
+			else (
+				"BOT"
+				if id == BOT
+				else ["WASD", "ARROWS"][id + 2] if id < 0 else "PAD" + str(id + 1)
+			)
 		)
 		if mode == "lobby":
 			label(device, x + 34, 5)
@@ -553,7 +585,18 @@ func seats():
 func lobby_art():
 	logo()
 	plate(74, 59, 172, 11, INK)
-	label("1/2 KEYS   A JOIN   B LEAVE   Y PAD ONLY", 160, 62, MILK, 1, true)
+	label(
+		(
+			"1 WASD   2 ARROWS   A PAD   N NETWORK"
+			if net.role == "client"
+			else "1/2 KEYS   A JOIN   B LEAVE   Y PAD ONLY"
+		),
+		160,
+		62,
+		MILK,
+		1,
+		true
+	)
 	var n = devices.size()
 	plate(109, 74, 28, 11, PINK)
 	label("- LB", 123, 77, MILK, 1, true)
@@ -566,12 +609,22 @@ func lobby_art():
 		var d = 1 - 2 * side
 		ledge(10 + 216 * side, 119, 84, COLORS[side])
 		hero(x, 119, side, d)
+	if net.role == "client":
+		plate(106, 74, 108, 11, INK)
+		label(
+			"CONTROLS " + ("WASD" if net.pad == -2 else "ARROWS" if net.pad == -1 else "PAD"),
+			160,
+			77,
+			MINT,
+			1,
+			true
+		)
 	var hover = (
 		not debug and Rect2(111, 87, 98, 22).has_point(source_point(get_local_mouse_position()))
 	)
 	plate(111, 87, 98, 22, INK, (MILK if hover else GOLD) if n >= 2 else VIOLET)
 	box(115, 89, 90, 1, MILK)
-	label("PLAY" if n >= 2 else "JOIN", 160, 93, INK, 2, true)
+	label("WAIT" if net.role == "client" else "PLAY" if n >= 2 else "OPEN", 160, 93, INK, 2, true)
 	for side in 2:
 		label(
 			">" if side == 0 else "<",
@@ -581,7 +634,14 @@ func lobby_art():
 			2
 		)
 	plate(119, 111, 82, 11, INK)
-	label("SPACE / START" if n >= 2 else "NEED 2 PLAYERS", 160, 114, MILK, 1, true)
+	label(
+		"HOST STARTS" if net.role == "client" else "SPACE / START" if n >= 2 else "NEED 2 PLAYERS",
+		160,
+		114,
+		MILK,
+		1,
+		true
+	)
 	box(0, 139, 320, 41, INK)
 	for i in 3:
 		var x = [0, 107, 214][i]
@@ -600,7 +660,16 @@ func lobby_art():
 			["F FIRE   Q AIM", ". FIRE    / AIM", "RT FIRE  UP AIM"][i], x + 53, 161, MILK, 1, true
 		)
 	box(0, 170, 320, 10, NAVY)
-	label("B ADD BOT   - REMOVE   TAB TUNE   F11 FULL   M AUDIO", 6, 173, DIM)
+	label(
+		(
+			"N NETWORK  ESC OPTIONS   F11 FULL   M AUDIO"
+			if net.role == "client"
+			else "B ADD BOT   - REMOVE   TAB TUNE   F11 FULL   M AUDIO"
+		),
+		6,
+		173,
+		DIM
+	)
 	label("C CRT " + ("ON" if crt.visible else "OFF"), 261, 173, MINT)
 
 
@@ -617,7 +686,12 @@ func hud():
 	label("R%02d" % sim.round_no, 5, 170, MINT)
 	label(Sim.NAMES[sim.map], 24, 170)
 	label("PRACTICE" if sim.practice else "FIRST TO " + str(sim.tune.Wins), 160, 170, GOLD, 1, true)
-	label("C CRT  TAB TUNE  ESC PAUSE", 211, 170, DIM)
+	label(
+		"C CRT  N NET  ESC OPTIONS" if net.role == "client" else "C CRT  TAB TUNE  ESC PAUSE",
+		211,
+		170,
+		DIM
+	)
 	if mode == "ready":
 		plate(114, 22, 92, 18, INK, GOLD)
 		label("GET READY", 160, 26, INK, 2, true)
@@ -630,7 +704,11 @@ func hud():
 			caption += " THE MATCH"
 		banner(
 			caption,
-			"SPACE REMATCH  /  L LOBBY" if mode == "over" else "NEXT ARENA...",
+			(
+				("WAIT FOR HOST" if net.role == "client" else "SPACE REMATCH  /  L LOBBY")
+				if mode == "over"
+				else "NEXT ARENA..."
+			),
 			COLORS[w] if w >= 0 else MILK
 		)
 
@@ -708,7 +786,16 @@ func _draw():
 	seats()
 	if paused and not debug:
 		box(0, 0, 320, 180, Color(INK, 0.74))
-		banner("PAD LOST" if missing() else "PAUSED", "L LOBBY  /  ESC OR START RESUME", GOLD)
+		banner(
+			"PAD LOST" if missing() else "PAUSED",
+			(
+				"HOST PAUSED   /   N NETWORK"
+				if net.role == "client"
+				else "L LOBBY  /  ESC OR START RESUME"
+			),
+			GOLD
+		)
 		label("HOLD JUMP FOR HEIGHT   /   DOWN + JUMP TO DROP", 160, 116, MILK, 1, true)
 	if debug:
 		menu()
+	net.overlay()

@@ -1,0 +1,61 @@
+extends SceneTree
+# Three independent clients must receive the right seat and share one lobby.
+var a
+var n
+var start
+var server
+var tested = false
+var ready_at = 0
+var expected = 0
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func run():
+	a = load("res://arena.tscn").instantiate()
+	root.add_child(a)
+	n = a.net
+	a.muted = true
+	start = Time.get_ticks_msec()
+	server = OS.get_cmdline_user_args()[0] == "host"
+	n.address = "127.0.0.1"
+	n.open_session(server)
+	n.panel = false
+
+
+func _process(dt):
+	if not n:
+		return false
+	var t = Time.get_ticks_msec()
+	if t - start > 9000:
+		print("FAIL ", n.role, " ", n.notice, " ", n.received)
+		quit(1)
+		return false
+	if server:
+		if not tested and n.links.size() == 3 and n.received > 60:
+			tested = true
+			a.sim.practice = true
+			a.sim.starter = 3
+			a.launch()
+			ready_at = t
+		if tested and t - ready_at > 3600:
+			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
+			var ok = n.links.size() == 3 and n.peak > 0
+			n.leave()
+			quit(0 if ok else 1)
+	elif n.own > 0 and a.mode == "play":
+		if not tested:
+			var e = InputEventKey.new()
+			e.physical_keycode = KEY_F
+			e.pressed = true
+			Input.parse_input_event(e)
+			tested = true
+			expected = n.own
+		if a.sim.shots.size() > 0 and a.devices.size() == 4 and a.sim.players[expected].ammo < 4:
+			ready_at = 1
+	elif n.role == "local":
+		print("CLIENT ", expected, " synchronized ", ready_at, " ", n.notice)
+		quit(0 if ready_at and a.devices == [-2, -1] else 1)
+	return false

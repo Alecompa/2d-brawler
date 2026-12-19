@@ -1,6 +1,6 @@
 # Fuse Cats
 
-A local 2–4 player arena game built in Godot 4.7.2. All graphics and sounds are generated in the project. No external assets or plugins are needed.
+A local and networked 2–4 player arena game built in Godot 4.7.2. All graphics and sounds are generated in the project. No external assets or plugins are needed.
 
 ## Start a match
 
@@ -17,9 +17,29 @@ Two keyboard seats are ready by default. **1** and **2** toggle the two layouts 
 | Shoot or throw | F | Period | RT or RB |
 | Aim up | Q | Slash | Stick or D-pad up |
 
-Tap jump for a short hop, hold for height. Combine up aim and movement to shoot diagonally. Shots pass through platforms. Bombs bounce and can take out their owner. Grab a glowing weapon within reach, even from your starting spot. The number next to your player tag shows ammo. Fixed pickups replenish after four seconds with another weapon.
+Tap jump for a short hop, hold for height. Combine up aim and movement to shoot diagonally. Shots pass through platforms. Bombs bounce and can take out their owner. Grab a glowing weapon within reach, even from your starting spot. The number beside your weapon in the top bar shows ammo. Fixed pickups replenish after four seconds with another weapon.
 
 One hit or a fall ends your round. The last cat standing scores. Simultaneous elimination gives nobody a point. First to five wins by default. All five maps appear once per shuffle, with no consecutive repeats. Press Space or Start to rematch.
+
+## Network play
+
+Use the same project version on all computers. Unzip it, import `project.godot` into Godot 4.7.2 and press **F5**. Use the game window for all shortcuts. Playing on one computer still works without a network session.
+
+1. On the host computer, press **H** in the lobby. The network panel shows local IPv4 addresses. Choose the host's Wi-Fi or Ethernet address for a shared LAN. Press **N** to close the panel.
+2. On each other computer, press **J** in the lobby. Type or paste the host IPv4 address without a port, then press **Enter**. Wait for the **YOU** seat. Each guest has one fighter and can press **1** for WASD, **2** for arrows, or **A** on a controller in the lobby.
+3. Hosting from the default lobby keeps WASD and frees the second keyboard seat. Use **2** to restore it. Host controllers and bots still work. Each guest needs an open seat out of four. Remove bots with **-** if necessary.
+4. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then **L** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
+5. Press **N**, then **X** to leave or stop hosting. Closing the host ends the session for everyone.
+
+### Playing from different homes
+
+Install [Tailscale](https://tailscale.com/download) on each computer and connect before hosting. The host can [share the host computer](https://tailscale.com/kb/1084/sharing) with each friend from the Machines page. After accepting the invite, each friend uses the shared host's IPv4 address shown in their own Tailscale app. This avoids router port forwarding. Sharing grants access to the machine subject to network policy and may expose other services. Use trusted friends only.
+
+The game has no password and listens on all interfaces while hosting. Use a trusted LAN or private network. Keep public port forwarding off. If joining fails, confirm everyone is running this build, enough lobby seats are free, and the host firewall and network policy allow Godot's inbound UDP 28741 from the players. Guest Wi-Fi can isolate devices. Test with the LAN address on the same network or `127.0.0.1` in a second game instance on the host.
+
+### Network diagnostics
+
+**N** or **F2** toggles the live panel without pausing. The host sees per-seat round-trip times. Clients see the echoed round-trip time, pending inputs and movement correction in art pixels. RX is approximate application data per second, excluding transport headers. Gaps count missed or out-of-order updates. **[** and **]** change outgoing delay by 25 ms, **-** and **+** change outgoing loss by 5 points, and **0** clears both. Apply 50 ms on both ends to simulate about 100 ms extra round-trip time. Only real-time input and snapshot packets are affected. Close the panel before using bot or match hotkeys.
 
 ## Playtest
 
@@ -33,7 +53,8 @@ One hit or a fall ends your round. The last cat standing scores. Simultaneous el
 - `match.gd` owns seeded arena selection, physics, combat and scores. Feed one seven-bit input mask per player into tick() at 120 Hz. The simulation reads no device input.
 - `arena.gd` owns device assignments, round transitions, HUD, tuning, fighter drawing, effects and audio. `skyline.gd` draws the cached background.
 - Run `godot --headless --script tests.gd` to check gameplay, input mappings, map rotation and match transitions.
-- This build runs on one computer. There is no network transport, state synchronization or online lobby yet.
+- `network.gd` runs an ENet session on UDP 28741. The host advances physics at 120 Hz and sends compressed snapshots at 60 Hz. Each guest sends recent input masks at 60 Hz, predicts its own movement locally, and replays unacknowledged inputs after each authoritative update. Remote fighters and projectiles interpolate between snapshots. The host resolves weapons, hits, deaths and scoring. There is no rollback, matchmaking, or host migration.
+- Run `./test_network.sh` on macOS or Linux with the game server closed. Set `GODOT` to the executable path if needed. The first test uses two processes with two host keyboards, a bot and a guest, 50 ms added delay per direction and 10% simulated loss. The second starts a host and three clients. Both use loopback and temporarily open the normal game port.
 
 ## Pixel rendering
 

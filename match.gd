@@ -83,6 +83,7 @@ var rng = RandomNumberGenerator.new()
 var players = []
 var loot = []
 var shots = []
+var shot_serial = 0
 var events = []
 var scores = []
 var map = -1
@@ -227,8 +228,10 @@ func fire(p):
 		var vel = p.aim.rotated((i - 2) * 0.115 if g == 3 else 0.0) * speed
 		if g == 2:
 			vel.y -= 345
+		shot_serial += 1
 		shots.append(
 			{
+				uid = shot_serial,
 				pos = start_pos,
 				last_pos = start_pos,
 				v = vel,
@@ -245,7 +248,7 @@ func fire(p):
 		p.gun = -1
 
 
-func move_player(p, keys, dt):
+func move_player(p, keys, dt, prediction = false):
 	p.last_pos = p.pos
 	p.land = maxf(0, p.land - dt)
 	var press = keys & ~p.prev
@@ -299,6 +302,8 @@ func move_player(p, keys, dt):
 		dest.y = y
 		p.v.y = 0
 	p.pos = dest
+	if prediction:
+		return
 	if dest.y > 755:
 		kill(p)
 		return

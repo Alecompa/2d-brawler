@@ -1,0 +1,567 @@
+extends Node
+# Host owns the simulation. Remote seats are encoded below the local device IDs.
+const PORT = 28741
+const VERSION = 1
+const STEP = 1.0 / 120
+const REMOTE = -10
+const PLAYER_FIELDS = [
+	"id",
+	"home",
+	"pos",
+	"v",
+	"face",
+	"alive",
+	"ground",
+	"coyote",
+	"buffer",
+	"drop",
+	"cd",
+	"gun",
+	"ammo",
+	"prev",
+	"aim",
+	"respawn",
+	"kick",
+	"land",
+	"stride"
+]
+var game
+var role = "local"
+var address = ""
+var editing = false
+var panel = false
+var notice = ""
+var expires = 0
+var addresses = []
+var saved = []
+var saved_tune = {}
+var links = {}
+var generation = 0
+var clock = 0
+var last_frame = -1
+var last_receive = 0
+var own = -1
+var pad = -2
+var serial = 0
+var pending = {}
+var events = []
+var lag = 0
+var loss = 0
+var outbox = []
+var rtt = 0
+var error_px = 0.0
+var received = 0
+var skipped = 0
+var rate = 0
+var bytes = 0
+var drops = 0
+var blends = []
+var rng = RandomNumberGenerator.new()
+var peak = 0
+
+
+func _ready():
+	game = get_parent()
+	multiplayer.peer_connected.connect(connected)
+	multiplayer.peer_disconnected.connect(disconnected)
+	multiplayer.connection_failed.connect(failed)
+	multiplayer.server_disconnected.connect(failed)
+
+
+func now():
+	return Time.get_ticks_msec()
+
+
+func say(msg):
+	notice = msg
+	expires = now() + 4000
+
+
+func open_session(server):
+	if role != "local" or game.mode != "lobby":
+		return
+	if not server and (not address.is_valid_ip_address() or ":" in address):
+		say("ENTER A VALID IPV4 ADDRESS")
+		return
+	var transport = ENetMultiplayerPeer.new()
+	var err = transport.create_server(PORT, 8) if server else transport.create_client(address, PORT)
+	if err != OK:
+		say("CANNOT OPEN UDP PORT" if server else "JOIN FAILED")
+		return
+	saved = game.devices.duplicate()
+	saved_tune = game.sim.tune.duplicate()
+	role = "host" if server else "client"
+	editing = false
+	last_receive = now()
+	last_frame = -1
+	clock = 0
+	serial = 0
+	generation = 0
+	received = 0
+	skipped = 0
+	drops = 0
+	rtt = 0
+	bytes = 0
+	rate = 0
+	peak = 0
+	notice = ""
+	error_px = 0
+	multiplayer.server_relay = false
+	multiplayer.multiplayer_peer = transport
+	if server:
+		if game.devices == [-2, -1]:
+			game.devices = [-2]
+		addresses = []
+		for ip in IP.get_local_addresses():
+			if not ":" in ip and not ip.begins_with("127.") and not ip.begins_with("169.254."):
+				if ip.begins_with("100."):
+					addresses.push_front(ip)
+				else:
+					addresses.append(ip)
+		game.lobby()
+		panel = true
+	else:
+		game.set_debug(false)
+		panel = false
+		game.devices = []
+		game.lobby()
+
+
+func leave(reason = "DISCONNECTED"):
+	if role == "local":
+		return
+	role = "local"
+	multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	links.clear()
+	pending.clear()
+	outbox.clear()
+	events.clear()
+	blends.clear()
+	panel = false
+	own = -1
+	pad = -2
+	game.devices = saved.duplicate()
+	game.sim.tune = saved_tune
+	game.lobby()
+	say(reason)
+
+
+func failed():
+	if role == "client":
+		leave("HOST UNREACHABLE OR DISCONNECTED")
+
+
+func connected(id):
+	if role != "host":
+		return
+	if game.mode != "lobby" or game.devices.size() >= 4:
+		refuse.rpc_id(id, "LOBBY FULL OR MATCH IN PROGRESS")
+		return
+	links[id] = {ack = 0, latest = 0, queue = {}, held = 0, stamp = 0, seen = now(), ping = 0}
+	game.devices.append(REMOTE - id)
+	game.lobby()
+	say("PLAYER JOINED")
+
+
+@rpc("authority", "call_remote", "reliable")
+func refuse(reason):
+	if role == "client":
+		leave(reason)
+
+
+func disconnected(id):
+	if role != "host" or not links.has(id):
+		return
+	links.erase(id)
+	var i = game.devices.find(REMOTE - id)
+	if i < 0:
+		return
+	if game.mode == "lobby":
+		game.devices.remove_at(i)
+		game.lobby()
+	else:
+		game.devices[i] = game.BOT
+		game.brains[i] = game.Brain.new(randi())
+	say("PLAYER LEFT")
+
+
+func reset_round():
+	if role != "host":
+		return
+	generation += 1
+	events.clear()
+	outbox.clear()
+	for link in links.values():
+		link.queue.clear()
+		link.held = 0
+		link.latest = 0
+		link.ack = 0
+
+
+# Test impairment applies to outgoing real-time traffic, never lobby control RPCs.
+func send_packet(id, data):
+	if loss > 0 and rng.randi_range(0, 99) < loss:
+		drops += 1
+		return
+	if lag > 0:
+		outbox.append([now() + lag, id, data])
+	else:
+		deliver(id, data)
+
+
+func deliver(id, data):
+	if role == "host" and links.has(id):
+		snapshot.rpc_id(id, data)
+	elif role == "client" and own >= 0:
+		command.rpc_id(1, data)
+
+
+func begin_tick():
+	if role == "local":
+		return
+	if role == "host":
+		for id in links.keys():
+			if now() - links[id].seen > 8000:
+				disconnected(id)
+				multiplayer.multiplayer_peer.disconnect_peer(id)
+	clock += 1
+	while not outbox.is_empty() and outbox[0][0] <= now():
+		var entry = outbox.pop_front()
+		deliver(entry[1], entry[2])
+	if clock % 120 == 0:
+		rate = bytes
+		bytes = 0
+	if role == "client":
+		if now() - last_receive > 8000:
+			leave("CONNECTION TIMED OUT")
+			return
+		client_tick()
+
+
+# Redundant history preserves short input edges through packet loss.
+func client_tick():
+	if own < 0:
+		return
+	for b in blends:
+		var body = b[0]
+		body.last_pos = body.pos
+		body.pos = body.pos.lerp(b[1], 1.0 / b[2])
+		b[2] -= 1
+	blends = blends.filter(func(b): return b[2] > 0)
+	var keys = game.controls(pad)
+	if game.paused or game.mode != "play":
+		keys = 0
+	serial += 1
+	pending[serial] = keys
+	pending.erase(serial - 241)
+	if clock % 2 == 0:
+		var masks = PackedByteArray()
+		for i in range(maxi(1, serial - 11), serial + 1):
+			masks.append(pending.get(i, 0))
+		send_packet(1, [generation, serial, now(), masks, rtt])
+	if game.mode == "play" and not game.paused:
+		predict(keys)
+
+
+func predict(keys):
+	var s = game.sim
+	var p = s.players[own]
+	if p.alive:
+		s.move_player(p, keys, STEP, true)
+		s.events.clear()
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func command(data: Array):
+	var id = multiplayer.get_remote_sender_id()
+	if role != "host" or not links.has(id) or data.size() != 5:
+		return
+	if (
+		data[0] != generation
+		or typeof(data[1]) != TYPE_INT
+		or typeof(data[2]) != TYPE_INT
+		or typeof(data[3]) != TYPE_PACKED_BYTE_ARRAY
+		or typeof(data[4]) != TYPE_INT
+	):
+		return
+	var link = links[id]
+	var seq = data[1]
+	var masks = data[3]
+	if seq <= link.latest or seq > 2147483647 or masks.size() > 12 or masks.is_empty():
+		return
+	if link.latest > 0:
+		skipped += maxi(0, int((seq - link.latest) / 2.0) - 1)
+	for i in masks.size():
+		var n = seq - masks.size() + 1 + i
+		if n > link.latest:
+			link.queue[n] = masks[i] & 127
+	link.latest = seq
+	link.seen = now()
+	link.stamp = data[2]
+	link.ping = clampi(data[4], 0, 9999)
+	if link.queue.size() > 12:
+		for n in link.queue.keys():
+			if n < seq - 5:
+				link.queue.erase(n)
+	received += 1
+	bytes += masks.size() + 32
+
+
+func remote_keys(device):
+	var link = links[REMOTE - device]
+	if not link.queue.is_empty():
+		link.ack = link.queue.keys()[0]
+		link.held = link.queue[link.ack]
+		link.queue.erase(link.ack)
+	return link.held if now() - link.seen < 300 else 0
+
+
+func publish():
+	if role != "host" or links.is_empty() or clock % 2 != 0:
+		return
+	var s = game.sim
+	var players = []
+	for p in s.players:
+		var row = []
+		for k in PLAYER_FIELDS:
+			row.append(p[k])
+		players.append(row)
+	var items = []
+	for item in s.loot:
+		items.append([item.pos, item.gun, item.wait > 0])
+	var shots = []
+	for shot in s.shots:
+		shots.append([shot.uid, shot.pos, shot.v, shot.gun, shot.owner])
+	var state = [
+		VERSION,
+		generation,
+		clock,
+		game.mode,
+		game.paused,
+		s.map,
+		s.round_no,
+		s.scores,
+		s.winner,
+		s.practice,
+		s.tune.values(),
+		game.devices,
+		players,
+		items,
+		shots,
+		events
+	]
+	# Serialize once so queued frames never alias live simulation dictionaries.
+	var raw = var_to_bytes(state)
+	var packet = raw.compress(FileAccess.COMPRESSION_FASTLZ)
+	peak = maxi(peak, packet.size())
+	events = []
+	for id in links:
+		var link = links[id]
+		send_packet(id, [link.ack, link.stamp, packet, raw.size()])
+
+
+@rpc("authority", "call_remote", "unreliable")
+func snapshot(data: Array):
+	if role != "client" or data.size() != 4:
+		return
+	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
+		return
+	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_FASTLZ))
+	if not state is Array or state.size() != 16 or state[0] != VERSION:
+		leave("GAME VERSION MISMATCH")
+		return
+	if state[2] <= last_frame:
+		return
+	var gap = 2 if last_frame < 0 else state[2] - last_frame
+	skipped += maxi(0, int(gap / 2.0) - 1)
+	received += 1
+	bytes += data[2].size()
+	last_receive = now()
+	if data[1] > 0:
+		rtt = maxi(0, last_receive - data[1])
+	last_frame = state[2]
+	var changed = generation != state[1]
+	generation = state[1]
+	var s = game.sim
+	var old_players = s.players
+	var old_shots = s.shots
+	game.devices = state[11]
+	own = game.devices.find(REMOTE - multiplayer.get_unique_id())
+	if own < 0:
+		leave("SEAT LOST")
+		return
+	if changed:
+		pending.clear()
+		serial = 0
+		outbox.clear()
+		s.map = state[5]
+		s.floors = s.MAPS[s.map]
+		game.reset_view()
+	game.mode = state[3]
+	game.paused = state[4]
+	s.round_no = state[6]
+	s.scores = state[7]
+	s.winner = state[8]
+	s.practice = state[9]
+	for i in state[10].size():
+		s.tune[s.tune.keys()[i]] = state[10][i]
+	s.players = []
+	s.shots = []
+	s.loot = []
+	blends.clear()
+	var smooth = not changed and game.mode == "play" and not game.paused
+	for row in state[12]:
+		var p = {}
+		for i in PLAYER_FIELDS.size():
+			p[PLAYER_FIELDS[i]] = row[i]
+		p.last_pos = p.pos
+		s.players.append(p)
+		if smooth and p.id != own and p.alive and old_players[p.id].alive:
+			interpolate(p, old_players[p.id], gap)
+	for row in state[13]:
+		s.loot.append({pos = row[0], gun = row[1], wait = 1 if row[2] else 0})
+	var previous = {}
+	for shot in old_shots:
+		previous[shot.uid] = shot
+	for row in state[14]:
+		var shot = {
+			uid = row[0], pos = row[1], last_pos = row[1], v = row[2], gun = row[3], owner = row[4]
+		}
+		s.shots.append(shot)
+		if smooth and previous.has(shot.uid):
+			interpolate(shot, previous[shot.uid], gap)
+	for e in state[15]:
+		game.effect(e)
+	for n in pending.keys():
+		if n <= data[0] or not smooth:
+			pending.erase(n)
+		elif n > serial - 60:
+			predict(pending[n])
+	if smooth:
+		error_px = s.players[own].pos.distance_to(old_players[own].pos) * 0.25
+
+
+func interpolate(body, prior, gap):
+	if body.pos.distance_to(prior.pos) > 120:
+		return
+	blends.append([body, body.pos, mini(gap, 4)])
+	body.pos = prior.pos
+	body.last_pos = prior.pos
+
+
+func handle(e):
+	var key = e.keycode if e is InputEventKey and e.pressed else 0
+	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
+	if editing:
+		if key == KEY_ESCAPE:
+			editing = false
+		elif key == KEY_ENTER or key == KEY_KP_ENTER:
+			open_session(false)
+		elif key == KEY_BACKSPACE:
+			address = address.left(-1)
+		elif key == KEY_V and (e.meta_pressed or e.ctrl_pressed):
+			address = DisplayServer.clipboard_get().strip_edges().left(15)
+		elif (
+			key
+			and e.unicode in [46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57]
+			and address.length() < 15
+		):
+			address += String.chr(e.unicode)
+		return true
+	if key == KEY_N or key == KEY_F2:
+		game.set_debug(false)
+		panel = not panel
+		return true
+	if role == "local" and game.mode == "lobby" and not game.debug:
+		if key == KEY_H:
+			open_session(true)
+			return true
+		if key == KEY_J:
+			panel = false
+			editing = true
+			address = ""
+			return true
+	if panel:
+		match key:
+			KEY_ESCAPE:
+				panel = false
+			KEY_X:
+				leave()
+			KEY_BRACKETLEFT:
+				lag = maxi(0, lag - 25)
+			KEY_BRACKETRIGHT:
+				lag = mini(300, lag + 25)
+			KEY_MINUS:
+				loss = maxi(0, loss - 5)
+			KEY_EQUAL, KEY_PLUS:
+				loss = mini(50, loss + 5)
+			KEY_0:
+				lag = 0
+				loss = 0
+		return true
+	if role == "client":
+		if key == KEY_ESCAPE or key in [KEY_TAB, KEY_F1] or btn == JOY_BUTTON_BACK:
+			panel = true
+		if btn == JOY_BUTTON_A and game.mode == "lobby":
+			pad = e.device
+		if key == KEY_1:
+			pad = -2
+		if key == KEY_2:
+			pad = -1
+		return key not in [KEY_M, KEY_C, KEY_F11]
+	return false
+
+
+func overlay():
+	if game.mode == "lobby":
+		game.plate(51, 125, 218, 11, game.INK)
+		var line = "H HOST   J JOIN   N NETWORK   UDP " + str(PORT)
+		if role == "host":
+			line = "HOST   N ADDRESS / NETWORK   SPACE START"
+		elif role == "client":
+			line = (
+				"CONNECTING...  ESC OPTIONS"
+				if own < 0
+				else "P%d   %d MS   N NETWORK   WAIT FOR HOST" % [own + 1, rtt]
+			)
+		game.label(line, 160, 128, game.MINT, 1, true)
+	elif role != "local":
+		game.box(125, 17, 70, 8, game.INK)
+		game.label(
+			"N NET  " + ("HOST" if role == "host" else "P%d %dMS" % [own + 1, rtt]),
+			160,
+			18,
+			game.MINT,
+			1,
+			true
+		)
+	if editing:
+		game.banner("JOIN BY IPV4", address + "-", game.MINT)
+		game.plate(79, 108, 162, 11, game.INK)
+		game.label("TYPE OR PASTE   ENTER JOIN   ESC BACK", 160, 111, game.MINT, 1, true)
+	if panel:
+		game.plate(45, 19, 230, 142, game.MINT)
+		var lines = ["NETWORK   /   " + role.to_upper() + "   /   UDP " + str(PORT)]
+		if role == "host":
+			for ip in addresses.slice(0, 3):
+				lines.append("HOST IP   " + ip)
+			for id in links:
+				lines.append(
+					"P%d   %d MS RTT" % [game.devices.find(REMOTE - id) + 1, links[id].ping]
+				)
+		elif role == "client":
+			lines.append("HOST " + address + "   RTT %d MS" % rtt)
+			lines.append("REPLAY %d   CORRECTION %.2f PX" % [pending.size(), error_px])
+			lines.append("1 WASD  2 ARROWS  PAD A IN LOBBY")
+		else:
+			lines.append("CLOSE PANEL THEN H HOST OR J JOIN")
+		lines.append("RX %d B/S   FRAMES %d   GAPS %d" % [rate, received, skipped])
+		lines.append("[ ] DELAY %d MS    - + LOSS %d%%" % [lag, loss])
+		lines.append("OUTBOUND ONLY   DROPPED %d   0 RESET" % drops)
+		lines.append("N CLOSE" + ("    X DISCONNECT" if role != "local" else ""))
+		for i in lines.size():
+			game.label(lines[i], 54, 26 + i * 11, game.GOLD if i == 0 else game.MILK)
+	if now() < expires:
+		game.plate(55, 64, 210, 12, game.INK)
+		game.label(notice, 160, 67, game.GOLD, 1, true)

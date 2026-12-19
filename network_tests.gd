@@ -1,0 +1,149 @@
+extends SceneTree
+
+# Launch in separate headless processes with -- host and -- client.
+var a
+var net
+var server
+var start_time
+var phase = 0
+var started = 0
+var jumped = false
+var moved = false
+var picked = false
+var fired = false
+var synced = false
+var saw_pause = false
+var saw_round = false
+
+
+func _initialize():
+	start.call_deferred()
+
+
+func key(code, unicode = 0):
+	var e = InputEventKey.new()
+	e.keycode = code
+	e.unicode = unicode
+	e.pressed = true
+	a._input(e)
+
+
+func start():
+	a = load("res://arena.tscn").instantiate()
+	root.add_child(a)
+	a.muted = true
+	net = a.net
+	server = OS.get_cmdline_user_args()[0] == "host"
+	if server:
+		key(KEY_H)
+		key(KEY_N)
+	else:
+		key(KEY_J)
+		for ch in "127.0.0.1":
+			key(ch.unicode_at(0), ch.unicode_at(0))
+		key(KEY_ENTER)
+	if server:
+		a.toggle_device(-1)
+		a.bots(1)
+	key(KEY_N)
+	key(KEY_BRACKETRIGHT)
+	key(KEY_BRACKETRIGHT)
+	key(KEY_EQUAL)
+	key(KEY_EQUAL)
+	key(KEY_N)
+	if net.loss != 10 or net.lag != 50 or net.panel:
+		push_error("Network panel controls failed")
+		quit(1)
+		return
+	start_time = Time.get_ticks_msec()
+	print("START ", net.role, " ", net.notice)
+
+
+func press(key, down):
+	var e = InputEventKey.new()
+	e.physical_keycode = key
+	e.pressed = down
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+func _process(_dt):
+	if net == null:
+		return false
+	var now = Time.get_ticks_msec()
+	if now - start_time > 14000 or net.role == "local":
+		print(
+			"FAIL phase ",
+			phase,
+			" ",
+			net.notice,
+			" ",
+			[jumped, moved, picked, fired, synced, saw_pause, saw_round]
+		)
+		quit(1)
+		return false
+	if server:
+		if phase == 0 and a.devices.size() == 4 and net.received > 5:
+			phase = 1
+			a.sim.practice = true
+			a.launch()
+			a.sim.round_no = 0
+			a.sim.next(0)
+			a.reset_view()
+			a.brains[2].delay = 100
+			started = now
+		if phase == 1:
+			var p = a.sim.players[3]
+			moved = moved or p.pos.x < p.home.x - 35
+			jumped = jumped or p.pos.y < p.home.y - 45
+			picked = picked or p.gun >= 0
+			fired = fired or (p.gun >= 0 and p.ammo < a.sim.LOAD[p.gun])
+			if now - started > 3400 and moved and jumped and picked and fired:
+				phase = 2
+				a.paused = true
+				started = now
+		elif phase == 2 and now - started > 400:
+			phase = 3
+			a.paused = false
+			a.sim.practice = false
+			for i in [1, 2, 3]:
+				a.sim.kill(a.sim.players[i])
+		elif phase == 3 and a.sim.round_no == 2 and a.devices[3] == a.BOT:
+			print("HOST PASS input, jump, grab, fire, score, disconnect bot ", net.received)
+			quit()
+	else:
+		if phase == 0 and net.own == 3 and a.mode == "play":
+			phase = 1
+			press(KEY_E, true)
+			started = now
+		if phase == 1 and now - started > 160:
+			phase = 2
+			press(KEY_E, false)
+			press(KEY_A, true)
+			press(KEY_W, true)
+			press(KEY_F, true)
+		if phase == 2:
+			var p = a.sim.players[3]
+			if now - started < 225 and p.pos.y < p.home.y:
+				jumped = true
+			if now - started > 520:
+				press(KEY_A, false)
+				press(KEY_W, false)
+				press(KEY_F, false)
+				phase = 3
+		if phase == 3:
+			saw_pause = saw_pause or a.paused
+			synced = synced or (a.sim.scores[0] == 1 and a.mode == "result")
+			saw_round = saw_round or a.sim.round_no == 2
+			if saw_pause and synced and saw_round and jumped and net.rtt >= 90 and net.skipped > 0:
+				print(
+					"CLIENT PASS prediction, pause, round, score, RTT ",
+					net.rtt,
+					" gaps ",
+					net.skipped,
+					" RX ",
+					net.rate
+				)
+				net.leave()
+				quit()
+	return false
