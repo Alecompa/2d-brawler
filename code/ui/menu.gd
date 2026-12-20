@@ -1,0 +1,700 @@
+extends RefCounted
+
+const UP = JOY_BUTTON_DPAD_UP
+const DOWN = JOY_BUTTON_DPAD_DOWN
+const LEFT = JOY_BUTTON_DPAD_LEFT
+const RIGHT = JOY_BUTTON_DPAD_RIGHT
+const OKAY = JOY_BUTTON_A
+const CANCEL = JOY_BUTTON_B
+const KEYS = {
+	KEY_UP: UP,
+	KEY_DOWN: DOWN,
+	KEY_LEFT: LEFT,
+	KEY_RIGHT: RIGHT,
+	KEY_ENTER: OKAY,
+	KEY_KP_ENTER: OKAY,
+	KEY_ESCAPE: CANCEL
+}
+const PROFILES = ["Keyboard 1", "Keyboard 2", "Controller"]
+var page = ""
+var index = 0
+var profile = 2
+var capturing = false
+var message = ""
+var axes = {}
+var debug_index = 0
+var net_index = 0
+var digit = 0
+var last_base = ""
+var return_settings = false
+var layout_page = ""
+var pointer = []
+
+
+func open(name):
+	page = name
+	index = 0
+	capturing = false
+	message = ""
+	pointer.clear()
+
+
+func base(g):
+	if g.paused and g.net.role != "client":
+		return "Pause"
+	if g.mode == "lobby":
+		return "Lobby"
+	if g.mode == "over":
+		return "Awards"
+	return ""
+
+
+func sync(g):
+	var current = base(g)
+	if current != last_base:
+		last_base = current
+		index = 0
+		pointer.clear()
+		if page in ["Cats", "Replay", "Network", "Party"]:
+			open("")
+
+
+func choices(g, screen):
+	var guest = g.net.role == "client"
+	match screen:
+		"Lobby":
+			if guest:
+				return ["Cats", "Settings", "Network"]
+			return ["Play", "Training", "Bots", "Cats", "Settings", "Network"]
+		"Pause":
+			return ["Resume", "Settings", "Tuning", "Lobby"]
+		"Awards":
+			var items = [] if guest else ["Rematch"]
+			if not g.highlights.best.is_empty():
+				items.append("Replay")
+			items.append("Settings")
+			items.append("Network" if guest else "Lobby")
+			return items
+		"Settings":
+			var items = ["Audio", "Display", "Button mapping", "Controller guide"]
+			if not guest:
+				items += ["Party", "Tuning"]
+			items += ["Camera", "Back"]
+			return items
+		"Display":
+			return ["CRT", "Fullscreen", "Dynamic camera", "Back"]
+		"Network":
+			return (
+				["Host", "Join", "Diagnostics", "Back"]
+				if g.net.role == "local"
+				else ["Diagnostics", "Disconnect", "Back"]
+			)
+		"Party":
+			return g.sim.party.rules.keys() + ["Glitch pool", "Back"]
+		"Glitch pool":
+			return g.sim.party.MODES.slice(1) + ["Back"]
+		"Button mapping":
+			return (
+				["Layout"]
+				+ g.bindings.ACTIONS
+				+ ["Reset pad" if profile == 2 else "Reset keyboards", "Back"]
+			)
+		"Controller guide":
+			return ["Button mapping", "Back"]
+		"Cats":
+			var rows = []
+			for i in g.devices.size():
+				if guest and i != g.net.own or (not guest and g.devices[i] <= g.net.REMOTE):
+					continue
+				rows.append("P" + str(i + 1))
+			return rows + ["Back"]
+	return []
+
+
+func value(g, row):
+	match row:
+		"Layout":
+			return "< " + PROFILES[profile] + " >"
+		"Bots":
+			return "<  %d  >" % g.devices.count(g.BOT)
+		"CRT":
+			return flag(g.crt.visible)
+		"Fullscreen":
+			return flag(g.get_window().mode == Window.MODE_FULLSCREEN)
+		"Dynamic camera":
+			return flag(g.camera.dynamic)
+		"Adaptive music":
+			return flag(g.bindings.adaptive)
+		"Glitches":
+			var v = g.sim.party.rules.Glitches
+			return "OFF" if not v else "EVERY %d" % v
+	if row in g.sim.party.MODES:
+		return flag(g.sim.party.MODES.find(row) in g.sim.party.pool)
+	if row in g.sim.party.rules:
+		return flag(g.sim.party.rules[row])
+	if page == "Cats" and row != "Back":
+		return "< " + g.sim.party.CATS[g.sim.party.skins[int(row[1]) - 1]] + " >"
+	if row in g.bindings.ACTIONS:
+		return g.bindings.title(profile, g.bindings.ACTIONS.find(row))
+	return ""
+
+
+func flag(v):
+	return "ON" if v else "OFF"
+
+
+func back(g):
+	if page == "":
+		if g.paused and not g.missing():
+			g.paused = false
+		elif g.mode == "over" and g.net.role != "client":
+			g.lobby()
+		elif g.mode == "lobby":
+			open("Settings")
+	elif page == "Glitch pool":
+		open("Party")
+	elif page in ["Button mapping", "Controller guide", "Party", "Display"]:
+		open("Settings")
+	else:
+		open("")
+
+
+func act(g, row, d, device):
+	var cfg = g.bindings
+	var r = g.sim.party.rules
+	match row:
+		"Play", "Rematch":
+			g.launch()
+		"Resume":
+			if not g.missing():
+				g.paused = false
+		"Lobby":
+			g.devices = g.devices.filter(func(x): return x < 0 or x in g.pads)
+			g.lobby()
+		"Bots":
+			g.bots(d)
+		"Back":
+			back(g)
+		"Training":
+			g.train()
+		"Replay":
+			g.highlights.time = 0
+			open(row)
+		"Settings", "Display", "Controller guide", "Cats", "Network", "Button mapping", "Party", "Glitch pool":
+			open(row)
+		"Layout":
+			profile = posmod(profile + d, 3)
+		"Reset pad", "Reset keyboards":
+			cfg.reset(profile)
+			message = "DEFAULTS RESTORED"
+		"CRT":
+			g.toggle_crt()
+		"Fullscreen":
+			g.fullscreen()
+		"Adaptive music":
+			cfg.adaptive = not cfg.adaptive
+			cfg.save()
+		"Dynamic camera":
+			g.camera.dynamic = not g.camera.dynamic
+			cfg.dynamic = g.camera.dynamic
+			cfg.save()
+		"Glitches":
+			r.Glitches = [0, 4, 5][posmod([0, 4, 5].find(r.Glitches) + d, 3)]
+		"Audio", "Tuning", "Camera", "Diagnostics":
+			return_settings = page == "Settings"
+			open("")
+			if row == "Audio":
+				g.audio_panel.opened = true
+			elif row == "Diagnostics":
+				g.net.panel = true
+			else:
+				g.set_debug(true)
+				g.camera_page = row == "Camera"
+				debug_index = 0
+		"Host":
+			open("")
+			g.net.open_session(true)
+		"Join":
+			open("")
+			g.net.address = ""
+			g.net.editing = true
+		"Disconnect":
+			open("")
+			g.net.leave()
+		_:
+			if row in g.sim.party.MODES:
+				var mode = g.sim.party.MODES.find(row)
+				var pool = g.sim.party.pool
+				if mode in pool:
+					pool.erase(mode)
+				else:
+					pool.append(mode)
+			elif row in r:
+				r[row] = not r[row]
+			elif row in cfg.ACTIONS:
+				capturing = true
+				message = (
+					"PRESS A BUTTON  /  ESC CANCEL"
+					if profile == 2
+					else "PRESS A KEY  /  ESC CANCEL"
+				)
+			elif page == "Cats":
+				var i = int(row[1]) - 1
+				var choice = posmod(g.sim.party.skins[i] + d, g.sim.party.CATS.size())
+				if g.net.role == "client":
+					g.net.choose_cat.rpc_id(1, choice)
+				else:
+					g.sim.party.skins[i] = choice
+
+
+func capture(g, e):
+	var code = -1
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode == KEY_ESCAPE:
+			capturing = false
+			message = ""
+			return
+		if profile != 2:
+			code = e.physical_keycode if e.physical_keycode else e.keycode
+	elif e is InputEventJoypadButton and e.pressed:
+		if e.button_index == JOY_BUTTON_BACK or (profile != 2 and e.button_index == CANCEL):
+			capturing = false
+			message = ""
+			return
+		if profile == 2:
+			code = e.button_index
+	elif profile == 2 and e is InputEventJoypadMotion and e.axis_value > 0.65:
+		if e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+			code = 100 if e.axis == JOY_AXIS_TRIGGER_LEFT else 101
+	if code < 0:
+		return
+	if g.bindings.bind(profile, index - 1, code):
+		capturing = false
+		message = "SAVED  /  DUPLICATES SWAP"
+	else:
+		message = "RESERVED  /  TRY ANOTHER"
+
+
+func nav(e):
+	if e is InputEventKey and e.pressed:
+		return KEYS.get(e.keycode, -1)
+	if e is InputEventJoypadButton and e.pressed:
+		return e.button_index
+	if e is InputEventJoypadMotion and e.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var id = e.device * 10 + e.axis
+		if abs(e.axis_value) < 0.35:
+			axes[id] = 0
+		if abs(e.axis_value) > 0.65 and axes.get(id, 0) != sign(e.axis_value):
+			axes[id] = sign(e.axis_value)
+			if e.axis == JOY_AXIS_LEFT_X:
+				return RIGHT if e.axis_value > 0 else LEFT
+			return DOWN if e.axis_value > 0 else UP
+	return -1
+
+
+func handle(g, e):
+	sync(g)
+	if capturing:
+		capture(g, e)
+		return true
+	var n = nav(e)
+	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
+	if return_settings and not (g.audio_panel.opened or g.debug or g.net.panel):
+		return_settings = false
+		open("Settings")
+	if g.net.editing and e is InputEventKey and key in [KEY_ENTER, KEY_KP_ENTER]:
+		return false
+	if g.net.editing or g.net.panel:
+		return network(g, n)
+	if g.audio_panel.opened:
+		if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+			var keys = {
+				UP: KEY_UP,
+				DOWN: KEY_DOWN,
+				LEFT: KEY_LEFT,
+				RIGHT: KEY_RIGHT,
+				OKAY: KEY_ENTER,
+				CANCEL: KEY_ESCAPE,
+				JOY_BUTTON_X: KEY_M,
+				JOY_BUTTON_Y: KEY_Y
+			}
+			if keys.has(n):
+				var k = InputEventKey.new()
+				k.keycode = keys[n]
+				k.pressed = true
+				g.audio_panel.handle(g, k)
+			return true
+		return false
+	if g.debug:
+		if g.movement_panel.opened:
+			if e is InputEventJoypadButton and g.movement_panel.controller < 0 and n >= 0:
+				g.movement_panel.controller = e.device
+			if n in [UP, DOWN, LEFT, RIGHT, OKAY] and not e is InputEventJoypadButton:
+				var j = InputEventJoypadButton.new()
+				j.pressed = true
+				j.device = g.movement_panel.controller
+				j.button_index = n
+				g.movement_panel.handle(g, j)
+				return true
+			return false
+		return debug_nav(g, n, e)
+	if n == JOY_BUTTON_START and g.net.role == "client" and g.mode != "lobby":
+		open("Settings" if page == "" else "")
+		return true
+	if page == "" and g.mode == "lobby" and key == KEY_ESCAPE:
+		open("Settings")
+		return true
+	if key == KEY_F10:
+		open("Settings" if page == "" else "")
+		return true
+	var screen = page if page else base(g)
+	if not screen:
+		return false
+	if screen == "Replay":
+		if n in [OKAY, CANCEL]:
+			open("")
+		return true
+	var rows = choices(g, screen)
+	if rows.is_empty():
+		return false
+	index = posmod(index, rows.size())
+	if screen == "Lobby" and index == 0 and n == OKAY and e is InputEventJoypadButton:
+		if (
+			(g.net.role == "client" and g.net.pad != e.device)
+			or (g.net.role != "client" and not e.device in g.devices)
+		):
+			return false
+	if e is InputEventMouseMotion and layout_page == screen:
+		for i in mini(pointer.size(), rows.size()):
+			if pointer[i].has_point(g.source_point(e.position)):
+				index = i
+	if (
+		e is InputEventMouseButton
+		and e.pressed
+		and e.button_index == MOUSE_BUTTON_LEFT
+		and layout_page == screen
+	):
+		var pt = g.source_point(e.position)
+		for i in mini(pointer.size(), rows.size()):
+			if pointer[i].has_point(pt):
+				index = i
+				act(
+					g,
+					rows[i],
+					-1 if pt.x < pointer[i].get_center().x and rows[i] in ["Bots", "Layout"] else 1,
+					e.device
+				)
+				return true
+	if n in [UP, DOWN]:
+		index = posmod(index + (1 if n == DOWN else -1), rows.size())
+		message = ""
+	elif n == CANCEL:
+		if screen == "Lobby" and e is InputEventJoypadButton:
+			return false
+		back(g)
+	elif (
+		n == OKAY
+		or (
+			n in [LEFT, RIGHT]
+			and not value(g, rows[index]).is_empty()
+			and not rows[index] in g.bindings.ACTIONS
+		)
+	):
+		act(g, rows[index], -1 if n == LEFT else 1, e.device)
+	else:
+		return page != ""
+	return true
+
+
+func debug_rows(g):
+	var buttons = g.CAMERA_BUTTONS if g.camera_page else g.MENU_BUTTONS
+	var out = []
+	for i in buttons.size():
+		if g.camera_page:
+			if g.net.role == "client" and i >= 6:
+				continue
+		elif g.hidden_button(i):
+			continue
+		out.append(i)
+	return out
+
+
+func debug_nav(g, n, e):
+	if n == CANCEL:
+		g.set_debug(false)
+		return true
+	if not n in [UP, DOWN, LEFT, RIGHT, OKAY]:
+		return false
+	var settings = g.camera.tuning if g.camera_page else g.sim.tune
+	var ranges = g.camera.RANGES if g.camera_page else g.LIMITS
+	var ids = debug_rows(g)
+	var count = settings.size() + ids.size()
+	debug_index = posmod(debug_index, count)
+	if n in [UP, DOWN]:
+		debug_index = posmod(debug_index + (1 if n == DOWN else -1), count)
+	elif debug_index < settings.size():
+		var k = settings.keys()[debug_index]
+		var r = ranges[debug_index]
+		settings[k] = clampi(settings[k] + r[2] * (-1 if n == LEFT else 1), r[0], r[1])
+	elif n == OKAY:
+		var i = ids[debug_index - settings.size()]
+		if g.camera_page:
+			g.camera_button(i)
+		else:
+			var b = g.MENU_BUTTONS[i]
+			var click = InputEventMouseButton.new()
+			click.position = Vector2(g.menu_x + b[0] + b[2] * 0.5, b[1] + 8)
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = true
+			g.menu_input(click)
+			if g.movement_panel.opened and e is InputEventJoypadButton:
+				g.movement_panel.controller = e.device
+		debug_index = 0
+	else:
+		debug_index = (
+			settings.size()
+			+ posmod(debug_index - settings.size() + (1 if n == RIGHT else -1), ids.size())
+		)
+	return true
+
+
+func network(g, n):
+	var net = g.net
+	if net.editing:
+		if n == CANCEL:
+			net.editing = false
+		elif n in [LEFT, RIGHT, UP, DOWN]:
+			digit = posmod(digit + {LEFT: -1, RIGHT: 1, UP: -4, DOWN: 4}[n], 12)
+		elif n == OKAY:
+			if digit == 11:
+				net.open_session(false)
+			elif net.address.length() < 15:
+				net.address += "1234567890."[digit]
+		elif n == JOY_BUTTON_X:
+			net.address = net.address.left(-1)
+		else:
+			return false
+	elif net.panel:
+		if n in [UP, DOWN]:
+			net_index = posmod(net_index + (1 if n == DOWN else -1), 4)
+		elif n in [LEFT, RIGHT, OKAY]:
+			var d = 1 if n != LEFT else -1
+			match net_index:
+				0:
+					net.lag = clampi(net.lag + 25 * d, 0, 300)
+				1:
+					net.loss = clampi(net.loss + 5 * d, 0, 50)
+				2:
+					net.loss = 0
+					net.lag = 0
+				3:
+					if n == OKAY:
+						if net.role == "local":
+							net.panel = false
+						else:
+							net.leave()
+		else:
+			return false
+	return true
+
+
+func draw_guide(g):
+	var x = 90
+	var y = 69
+	g.box(x - 47, y - 22, 94, 43, g.VIOLET)
+	g.box(x - 42, y - 24, 84, 47, g.VIOLET)
+	for side in [-1, 1]:
+		var h = x + side * 35
+		g.box(h - 12, y + 15, 24, 17, g.VIOLET)
+		g.box(h - 9, y + 29, 18, 6, g.VIOLET)
+		g.box(h - 9, y - 30, 18, 6, g.MINT)
+		g.label("LB" if side < 0 else "RB", h, y - 30, g.INK, 1, true)
+		g.label("LT" if side < 0 else "RT", h, y - 38, g.DIM, 1, true)
+		g.box(x + side * 15 - 5, y + 7, 11, 10, g.INK)
+		g.box(x + side * 15 - 3, y + 8, 7, 6, g.DIM)
+	g.box(x - 38, y - 9, 19, 7, g.INK)
+	g.box(x - 32, y - 15, 7, 19, g.INK)
+	for b in [
+		[29, 1, "A", g.MINT],
+		[37, -7, "B", g.PINK],
+		[21, -7, "X", g.COLORS[1]],
+		[29, -15, "Y", g.GOLD]
+	]:
+		g.box(x + b[0] - 3, y + b[1] - 3, 7, 7, b[3])
+		g.label(b[2], x + b[0] - 1, y + b[1] - 2, g.INK)
+	g.label("STICK  MOVE / AIM", x, 114, g.MILK, 1, true)
+	g.label("START  PAUSE", x, 124, g.MILK, 1, true)
+	g.label("BACK  TUNING", x, 134, g.MILK, 1, true)
+	var bits = 0
+	for id in g.pads:
+		bits |= g.bindings.mask(id)
+	for i in 10:
+		var c = g.GOLD if bits & (1 << i) else g.MINT
+		g.label(g.bindings.title(2, i), 162, 37 + i * 10, c)
+		g.label(g.bindings.ACTIONS[i], 203, 37 + i * 10, g.MILK)
+
+
+func draw(g):
+	sync(g)
+	if g.net.editing:
+		for i in 12:
+			var x = 110 + i % 4 * 25
+			var y = 119 + floori(i / 4.0) * 12
+			g.box(x, y, 24, 11, g.GOLD if digit == i else g.NAVY)
+			g.label(
+				"JOIN" if i == 11 else "1234567890."[i],
+				x + 12,
+				y + 3,
+				g.INK if digit == i else g.MILK,
+				1,
+				true
+			)
+		g.label("D-PAD   A TYPE   X DELETE   B BACK", 160, 158, g.MILK, 1, true)
+		return
+	if g.net.panel:
+		g.box(47, 145, 226, 14, g.NAVY)
+		(
+			g
+			. label(
+				(
+					"< "
+					+ ["DELAY", "LOSS", "RESET", "CLOSE" if g.net.role == "local" else "DISCONNECT"][net_index]
+					+ " >"
+				),
+				160,
+				149,
+				g.GOLD,
+				1,
+				true
+			)
+		)
+		return
+	if g.debug or g.audio_panel.opened:
+		return
+	if return_settings:
+		open("Settings")
+		return_settings = false
+	var screen = page if page else base(g)
+	if not screen:
+		return
+	if screen == "Replay":
+		g.highlights.draw(g)
+		return
+	layout_page = screen
+	pointer.clear()
+	var rows = choices(g, screen)
+	index = posmod(index, rows.size())
+	var lobby = screen == "Lobby"
+	var guide = screen == "Controller guide"
+	var awards = screen == "Awards"
+	var mapping = screen == "Button mapping"
+	var height = 10 if mapping else 13 if lobby or awards else 15
+	var width = 110 if lobby else 202
+	var top = (
+		62
+		if lobby
+		else 145 if guide else 101 if awards else 28 if mapping else 91 - rows.size() * height / 2
+	)
+	if not lobby:
+		g.box(0, 0, 320, 180, Color(g.INK, 0.78))
+		g.plate(29, 6, 262, 168, g.MINT, g.INK)
+		g.label(screen, 160, 12, g.MINT, 2, true)
+		if guide:
+			draw_guide(g)
+		if awards:
+			g.label("P%d WINS" % (g.sim.winner + 1), 104, 35, g.GOLD, 1, true)
+			var order = range(g.devices.size())
+			order.sort_custom(func(a, b): return g.sim.scores[a] > g.sim.scores[b])
+			for place in mini(3, order.size()):
+				var winner = order[place]
+				var x = [188, 161, 215][place]
+				var y = [39, 44, 47][place]
+				g.box(x - 12, y, 25, 54 - y, g.COLORS[winner])
+				g.label(str(place + 1), x, y + 1, g.INK, 1, true)
+				g.cat_icon(Vector2(x, y - 8), g.sim.party.skins[winner], g.COLORS[winner])
+			for i in order.size():
+				var id = order[i]
+				var y = 58 + i * 10
+				g.label(
+					"%d  P%d  %s" % [i + 1, id + 1, g.sim.party.CATS[g.sim.party.skins[id]]],
+					57,
+					y,
+					g.COLORS[id]
+				)
+				g.label(g.sim.party.award(id), 124, y, g.MILK)
+				g.label(str(g.sim.scores[id]), 248, y, g.GOLD)
+	for i in rows.size():
+		var row = rows[i]
+		var rect = Rect2(160 - width / 2, top + height * i, width, height - 1)
+		if guide:
+			rect = Rect2(51 + i * 111, 143, 107, 13)
+		pointer.append(rect)
+		var focus = index == i
+		var x = rect.position.x
+		var y = rect.position.y
+		var text = value(g, row)
+		if row == "Play" and g.devices.size() < 2:
+			text = "NEED 2"
+		if row == "Training" and g.devices.is_empty():
+			text = "JOIN FIRST"
+		var c = g.INK if focus else g.MILK
+		g.plate(
+			x,
+			y,
+			rect.size.x,
+			rect.size.y,
+			g.GOLD if focus else g.VIOLET,
+			g.GOLD if focus else g.NAVY
+		)
+		var baseline = y + floori((rect.size.y - 5) / 2)
+		if text == "":
+			g.label(row, rect.get_center().x, baseline, c, 1, true)
+		else:
+			g.label(row, x + 8, baseline, c)
+			g.label(
+				text, x + rect.size.x - 8 - 4 * text.length(), baseline, g.INK if focus else g.MINT
+			)
+			if page == "Cats" and row != "Back":
+				var id = int(row[1]) - 1
+				g.cat_icon(Vector2(133, baseline + 3), g.sim.party.skins[id], g.COLORS[id])
+	if lobby:
+		g.box(0, 145, 320, 35, g.INK)
+		var info = "1 / 2  KEYBOARDS    B / -  BOTS"
+		if g.has_pad():
+			info = "A JOIN ON PLAY    B LEAVE    Y PAD ONLY    START PLAY"
+		if g.net.role == "client":
+			info = "WAIT FOR HOST    1 / 2 INPUT" + ("    A PAD" if g.has_pad() else "")
+		g.label(info, 160, 151, g.MILK, 1, true)
+		g.label(
+			"D-PAD MOVE   A SELECT" if g.has_pad() else "ARROWS MOVE   ENTER SELECT   SPACE PLAY",
+			160,
+			166,
+			g.MINT,
+			1,
+			true
+		)
+	else:
+		var hint = (
+			"D-PAD MOVE   A SELECT   B BACK"
+			if g.has_pad()
+			else "ARROWS MOVE   ENTER SELECT   ESC BACK"
+		)
+		if mapping and message:
+			hint = message
+		if screen == "Party":
+			var help = {
+				"Overcharge": "TRICKS CHARGE A THREE SECOND BOOST",
+				"Arena toys": "SPRING  /  PORTALS  /  VENDING MACHINE",
+				"Ghost cats": "FLY AFTER A KO   GRAB TO FOLLOW",
+				"Ghost nudges": "GHOST EMOTES CAN BUMP DROPPED GEAR",
+				"Glitches": "OFF OR EVERY FOUR OR FIVE ROUNDS",
+				"Glitch pool": "PICK THE MODIFIERS IN ROTATION"
+			}
+			g.label(help.get(rows[index], ""), 160, 149, g.GOLD, 1, true)
+		if screen == "Glitch pool" and g.sim.party.pool.is_empty():
+			g.label("EMPTY POOL  /  CLASSIC ONLY", 160, 149, g.GOLD, 1, true)
+		if screen == "Pause" and g.missing():
+			hint = "PAD LOST   RECONNECT OR RETURN TO LOBBY"
+		if page == "Cats":
+			hint = "LEFT / RIGHT  CHANGE CAT"
+		g.label(hint, 160, 162, g.PINK if capturing else g.DIM, 1, true)

@@ -14,6 +14,7 @@ var fired = false
 var synced = false
 var saw_pause = false
 var saw_round = false
+var picked_cat = false
 var lab = false
 var thrown = false
 var slow = false
@@ -86,7 +87,7 @@ func _process(_dt):
 		quit(1)
 		return false
 	if server:
-		if phase == 0 and a.devices.size() == 4 and net.received > 5:
+		if phase == 0 and a.devices.size() == 4 and net.received > 5 and a.sim.party.skins[3] == 7:
 			phase = 1
 			a.sim.practice = true
 			a.launch()
@@ -111,6 +112,7 @@ func _process(_dt):
 			a.sim.movement.toggle("Cling")
 			a.sim.starter = 5
 			a.sim.combat.values["Throw speed"] = 1300
+			a.sim.party.rules.Glitches = 5
 			a.train()
 			a.brains[2].delay = 100
 		elif phase == 4 and a.sim.players[3].spent and a.sim.players[3].gun == -1:
@@ -131,6 +133,9 @@ func _process(_dt):
 			print("HOST PASS input, jump, grab, fire, score, disconnect bot ", net.received)
 			quit()
 	else:
+		if net.own == 3 and a.mode == "lobby" and not picked_cat:
+			net.choose_cat.rpc_id(1, 7)
+			picked_cat = true
 		if phase == 0 and net.own == 3 and a.mode == "play":
 			if a.sim.map != a.sim.MEDIUM or a.sim.bounds.x != 1920:
 				push_error("Remote medium map mismatch")
@@ -164,6 +169,8 @@ func _process(_dt):
 					or a.sim.movement.values["Dash speed"] != 1750
 					or a.sim.movement.enabled("Cling")
 					or a.sim.combat.values["Throw speed"] != 1300
+					or a.sim.party.rules.Glitches != 5
+					or a.sim.party.skins[3] != 7
 				):
 					push_error("Training settings mismatch")
 					quit(1)

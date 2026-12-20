@@ -18,7 +18,7 @@ func run():
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
-	for i in 16:
+	for i in 25:
 		if i == 1:
 			a.devices = [-2, -1, 2, 3]
 			a.sim.start(4, 22)
@@ -74,6 +74,25 @@ func run():
 			a.set_debug(true)
 			a.movement_panel.opened = true
 			a.movement_panel.combat = true
+		if i in range(16, 23):
+			a.set_debug(false)
+			a.ui.open(
+				["Settings", "Controller guide", "Button mapping", "Display", "Party", "Cats", ""][
+					i - 16
+				]
+			)
+			if i == 22:
+				a.sim.players[0].boost = 1.5
+				a.sim.players[2].alive = false
+				a.sim.practice = false
+				a.sim.players[3].voice = 0.5
+		if i == 23:
+			a.ui.open("Glitch pool")
+		if i == 24:
+			a.highlights.sample(a, 0.1)
+			a.sim.kill(a.sim.players[0])
+			a.highlights.sample(a, 0.1)
+			a.ui.open("Replay")
 		if i == 12:
 			a.set_debug(false)
 			a.paused = true
@@ -91,6 +110,7 @@ func run():
 		check(frame.save_png("user://preview-%d.png" % i) == OK, "save preview")
 		await process_frame
 	a.set_debug(false)
+	a.ui.open("")
 	a.connection(9, false)
 	check(not a.pads.has(9), "Controller removed")
 	for size in [Vector2i(1280, 720), Vector2i(1024, 630), Vector2i(720, 450), Vector2i(640, 360)]:

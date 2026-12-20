@@ -4,11 +4,14 @@ const Sim = preload("res://code/gameplay/match.gd")
 const Skyline = preload("res://code/rendering/skyline.gd")
 const BOT = -3
 const Brain = preload("res://code/gameplay/bot.gd")
+var ui = preload("res://code/ui/menu.gd").new()
+var bindings = preload("res://code/ui/bindings.gd").new()
+var highlights = preload("res://code/ui/highlights.gd").new()
 var brains = []
 var crt = ColorRect.new()
 var swapped_keyboard = false
 const KEYS = [
-	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X],
+	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X, KEY_Z],
 	[
 		KEY_LEFT,
 		KEY_RIGHT,
@@ -18,7 +21,8 @@ const KEYS = [
 		KEY_COMMA,
 		KEY_PERIOD,
 		KEY_SEMICOLON,
-		KEY_APOSTROPHE
+		KEY_APOSTROPHE,
+		KEY_BRACKETRIGHT
 	]
 ]
 const LIMITS = [
@@ -70,6 +74,10 @@ var muted: bool:
 
 
 func _ready():
+	bindings.setup(KEYS)
+	camera.dynamic = bindings.dynamic
+	if bindings.fullscreen:
+		get_window().mode = Window.MODE_FULLSCREEN
 	net.name = "Network"
 	add_child(net)
 	add_child(sky)
@@ -97,7 +105,7 @@ func _ready():
 	Input.use_accumulated_input = false
 	get_window().min_size = Vector2i(320, 180)
 	add_child(mixer)
-	crt.visible = false
+	crt.visible = bindings.crt
 	crt.size = Vector2(320, 180)
 	crt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	crt.material = ShaderMaterial.new()
@@ -107,8 +115,17 @@ func _ready():
 	Input.joy_connection_changed.connect(connection)
 
 
+func fullscreen():
+	var win = get_window()
+	bindings.fullscreen = win.mode != Window.MODE_FULLSCREEN
+	win.mode = Window.MODE_FULLSCREEN if bindings.fullscreen else Window.MODE_WINDOWED
+	bindings.save()
+
+
 func toggle_crt():
 	crt.visible = not crt.visible
+	bindings.crt = crt.visible
+	bindings.save()
 	update_display()
 
 
@@ -277,6 +294,8 @@ func source_point(point):
 
 
 func _input(e):
+	if ui.handle(self, e):
+		return
 	if not net.panel and not net.editing and audio_panel.handle(self, e):
 		return
 	if not net.panel and not net.editing:
@@ -319,23 +338,6 @@ func _input(e):
 	if debug and e is InputEventMouse:
 		menu_input(e)
 		return
-	if (
-		mode == "lobby"
-		and e is InputEventMouseButton
-		and e.pressed
-		and e.button_index == MOUSE_BUTTON_LEFT
-	):
-		if Rect2(109, 111, 102, 12).has_point(source_point(e.position)):
-			train()
-		elif Rect2(109, 74, 28, 11).has_point(source_point(e.position)):
-			bots(-1)
-		elif Rect2(183, 74, 28, 11).has_point(source_point(e.position)):
-			bots(1)
-		elif Rect2(250, 170, 70, 10).has_point(source_point(e.position)):
-			toggle_crt()
-		elif Rect2(111, 87, 98, 22).has_point(source_point(e.position)):
-			launch()
-		return
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
 	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
 	if key in [KEY_F1, KEY_TAB] or btn == JOY_BUTTON_BACK:
@@ -345,10 +347,7 @@ func _input(e):
 	if key == KEY_M:
 		mixer.toggle_mute()
 	if key == KEY_F11:
-		var win = get_window()
-		win.mode = (
-			Window.MODE_WINDOWED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-		)
+		fullscreen()
 	if key == KEY_ESCAPE and debug:
 		set_debug(false)
 		return
@@ -392,45 +391,19 @@ func _input(e):
 
 
 func controls(id):
-	if movement_panel.opened and id >= 0 and movement_panel.controller == id:
+	if ui.page != "" or audio_panel.opened or net.panel or net.editing:
 		return 0
-	if audio_panel.opened and id < 0:
+	if (
+		movement_panel.opened
+		and (
+			(id >= 0 and movement_panel.controller == id)
+			or (id == -1 and movement_panel.controller < 0)
+		)
+	):
 		return 0
-	var mask = 0
-	if id < 0:
-		for i in 9:
-			if Input.is_physical_key_pressed(KEYS[id + 2][i]):
-				mask |= 1 << i
-	else:
-		var x = Input.get_joy_axis(id, JOY_AXIS_LEFT_X)
-		var y = Input.get_joy_axis(id, JOY_AXIS_LEFT_Y)
-		for i in 9:
-			if Input.is_joy_button_pressed(
-				id,
-				[
-					JOY_BUTTON_DPAD_LEFT,
-					JOY_BUTTON_DPAD_RIGHT,
-					JOY_BUTTON_DPAD_UP,
-					JOY_BUTTON_DPAD_DOWN,
-					JOY_BUTTON_A,
-					JOY_BUTTON_X,
-					JOY_BUTTON_RIGHT_SHOULDER,
-					JOY_BUTTON_LEFT_SHOULDER,
-					JOY_BUTTON_B
-				][i]
-			):
-				mask |= 1 << i
-		if x < -0.28:
-			mask |= 1
-		if x > 0.28:
-			mask |= 2
-		if y < -0.55:
-			mask |= 4
-		if y > 0.55:
-			mask |= 8
-		if Input.get_joy_axis(id, JOY_AXIS_TRIGGER_RIGHT) > 0.3:
-			mask |= 64
-	return mask
+	if debug and mode == "play" and not movement_panel.opened and (id >= 0 or id == -1):
+		return 0
+	return bindings.mask(id)
 
 
 func _physics_process(dt):
@@ -477,10 +450,35 @@ func step_game(dt):
 				sim.next()
 				reset_view()
 				mode = "ready"
-				timer = 0.85
+				timer = 1.4 if sim.party.glitch else 0.85
+				if sim.party.glitch:
+					play("warp")
 
 
 func _process(dt):
+	highlights.sample(self, dt)
+	if ui.page == "Replay":
+		highlights.time += dt
+	var intense = (
+		mode == "play"
+		and not paused
+		and (
+			sim.party.glitch != 0
+			or sim.players.any(func(p): return p.boost > 0)
+			or (sim.players.size() > 2 and sim.players.filter(func(p): return p.alive).size() <= 2)
+		)
+	)
+	var pitch = 1.0
+	if bindings.adaptive:
+		if mode == "ready" and sim.party.glitch:
+			pitch = 0.70 if int(clock_time * 9) % 2 else 1.24
+		elif sim.slow > 0:
+			pitch = 0.76
+		elif intense:
+			pitch = 1.08
+		elif mode == "lobby":
+			pitch = 0.96
+	mixer.music.pitch_scale = move_toward(mixer.music.pitch_scale, pitch, dt * 0.6)
 	update_view(dt)
 	if not paused:
 		if sim.slow > 0:
@@ -519,8 +517,13 @@ func _process(dt):
 
 func effect(e):
 	var kind = e[0]
-	if kind != "shell":
+	if kind == "meow":
+		play("meow" + str(sim.party.skins[e[2]]))
+	elif kind != "shell":
 		play(kind)
+	if kind == "heart":
+		sparks.append({kind = kind, p = e[1], v = Vector2(0, -280), life = 0.46, c = PINK})
+		return
 	if kind == "boom":
 		rings.append({p = e[1], life = 0.24})
 		for particle in sparks:
@@ -567,6 +570,7 @@ func play(sound):
 
 
 func set_debug(state):
+	ui.debug_index = 0
 	debug = state
 	movement_panel.opened = false
 	movement_panel.combat = false
@@ -764,7 +768,10 @@ func menu():
 			title = "RUN"
 		if i == 9:
 			title = "KIT " + ("EMPTY" if sim.starter < 0 else Sim.GUNS[sim.starter])
-		var hot = Rect2(b[0], b[1], b[2], 10).has_point(mouse)
+		var hot = (
+			Rect2(b[0], b[1], b[2], 10).has_point(mouse)
+			or ui.debug_index == settings.size() + ui.debug_rows(self).find(i)
+		)
 		var active = (i == 5 and hitboxes) or (i == 6 and sim.practice)
 		if camera_page:
 			active = (i == 4 and camera.dynamic) or (i == 5 and not camera.dynamic)
@@ -776,7 +783,9 @@ func menu():
 		var value = settings[key]
 		var limits = ranges[i]
 		var fill = round(54.0 * (value - limits[0]) / (limits[1] - limits[0]))
-		label(key, 5, y, DIM)
+		if i == ui.debug_index:
+			box(3, y - 2, 126, 9, VIOLET)
+		label(key, 5, y, MILK if i == ui.debug_index else DIM)
 		label(str(value), 68 - str(value).length() * 4, y, MILK)
 		box(72, y + 1, 55, 3, NAVY)
 		box(72, y + 1, fill, 3, MINT)
@@ -811,7 +820,7 @@ func seats():
 		box(x + 1, 1, 78, 14, NAVY)
 		box(x + 1, 15, 78, 1, c)
 		box(x + 1, 1, 2, 14, c)
-		stamp(Sprites.HEAD, x + 5, 2, palette(c))
+		cat_icon(Vector2(x + 11, 8), sim.party.skins[i], c)
 		label(("B" if active and devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
 		if not active:
 			if mode == "lobby":
@@ -828,10 +837,20 @@ func seats():
 			)
 		)
 		if mode == "lobby":
+			if id in [-1, -2] and bindings.maps[id + 2] != bindings.defaults[id + 2]:
+				device = "KEYS " + str(id + 3)
 			label(device, x + 34, 5)
 			stamp(["....c", "...cc", "c.cc.", ".cc.."], x + 68, 6, {"c": MINT})
 		else:
 			var p = sim.players[i]
+			if sim.party.rules.Overcharge:
+				box(
+					x + 3,
+					14,
+					roundi(74 * (p.boost / 3.0 if p.boost > 0 else p.charge / 100.0)),
+					1,
+					GOLD if p.boost > 0 else MINT
+				)
 			if sim.map == Sim.TRAINING:
 				label(
 					"DASH" if sim.movement.enabled("Dash") else "LAB",
@@ -852,71 +871,11 @@ func seats():
 
 func lobby_art():
 	logo()
-	var pad = has_pad()
-	var guest = net.role == "client"
-	var roster = "1 WASD   2 ARROWS"
-	if pad:
-		roster += "   A PAD" if guest else "   A JOIN   B LEAVE   Y PAD ONLY"
-	plate(53, 59, 214, 11, INK)
-	label(roster, 160, 62, MILK, 1, true)
 	for side in 2:
 		var x = 52 + 216 * side
 		ledge(10 + 216 * side, 119, 84, COLORS[side])
 		hero(x, 119, side, 1 - 2 * side)
-	if guest:
-		plate(101, 83, 118, 28, MINT)
-		label("WAIT FOR HOST", 160, 88, MINT, 1, true)
-		label(
-			"INPUT  " + ("WASD" if net.pad == -2 else "ARROWS" if net.pad == -1 else "PAD"),
-			160,
-			100,
-			MILK,
-			1,
-			true
-		)
-	else:
-		var count = devices.count(BOT)
-		var room = count < 3 and (devices.size() < 4 or devices == [-2, -1])
-		plate(109, 74, 28, 11, PINK if count else VIOLET)
-		label("LB" if pad else "-", 123, 77, MILK if count else DIM, 1, true)
-		plate(138, 74, 44, 11, INK)
-		label("BOTS %d/3" % count, 160, 77, GOLD, 1, true)
-		plate(183, 74, 28, 11, MINT if room else VIOLET)
-		label("RB" if pad else "B +", 197, 77, MILK if room else DIM, 1, true)
-		var ready = devices.size() >= 2
-		var mouse = source_point(get_local_mouse_position())
-		var hot = Rect2(111, 87, 98, 22).has_point(mouse)
-		plate(111, 87, 98, 22, INK, (MILK if hot else GOLD) if ready else VIOLET)
-		label(("START" if pad else "SPACE") if ready else "NEED 2", 160, 90, INK, 2, true)
-		label("PLAY" if ready else "PLAYERS", 160, 101, INK, 1, true)
-		if devices.size() > 0:
-			plate(
-				109,
-				111,
-				102,
-				12,
-				MINT,
-				VIOLET if Rect2(109, 111, 102, 12).has_point(mouse) else INK
-			)
-			label(("X" if pad else "T") + "  TRAINING", 160, 114, MINT, 1, true)
-	box(0, 139, 320, 41, INK)
-	var layouts = [net.pad] if guest else devices
-	var guides = []
-	if -2 in layouts:
-		guides.append(["WASD", "W JUMP  R DASH  E GRAB  F FIRE  X THROW"])
-	if -1 in layouts:
-		guides.append(["ARROWS", "UP JUMP ; DASH  , GRAB  . FIRE  ' THROW"])
-	if pad:
-		guides.append(["PAD", "A JUMP LB DASH  X GRAB RT FIRE  B THROW"])
-	for i in guides.size():
-		var y = 141 + (3 - guides.size()) * 4 + i * 9
-		label(guides[i][0], 54, y, [MINT, GOLD, PINK][i])
-		label(guides[i][1], 93, y, MILK)
-	box(0, 170, 320, 10, NAVY)
-	if not guest:
-		label("BACK TUNE" if pad else "TAB TUNE   G MOVE   V COMBAT", 6, 173, DIM)
-	label("F4 AUDIO" if not muted else "F4 MUTED", 206, 173, GOLD if muted else MINT)
-	label("C CRT " + ("ON" if crt.visible else "OFF"), 261, 173, MINT)
+		label(sim.party.CATS[sim.party.skins[side]], x, 132, COLORS[side], 1, true)
 
 
 func banner(title, subtitle, c):
@@ -932,7 +891,9 @@ func hud():
 	if sim.map != Sim.TRAINING:
 		label("R%02d" % sim.round_no, 5, 170, MINT)
 	label(Sim.NAMES[sim.map], 5 if sim.map == Sim.TRAINING else 24, 170)
-	if sim.map == Sim.TRAINING:
+	if sim.party.glitch:
+		label(sim.party.MODES[sim.party.glitch], 160, 170, PINK, 1, true)
+	elif sim.map == Sim.TRAINING:
 		var hint = (
 			"INSTANT RESPAWN"
 			if net.role == "client"
@@ -950,32 +911,29 @@ func hud():
 		)
 	if mode == "play" and not paused and not debug and not audio_panel.opened and not net.panel:
 		var action = (
-			("BACK NET" if has_pad() else "ESC NET")
+			("START MENU" if has_pad() else "F10 MENU")
 			if net.role == "client"
 			else ("START PAUSE" if has_pad() else "ESC PAUSE")
 		)
 		label(action, 267, 170, DIM)
-	if mode == "ready":
+	if mode == "ready" and sim.party.glitch:
+		for i in 8:
+			box(
+				posmod(roundi(clock_time * 370) + i * 81, 320),
+				40 + i * 12,
+				32 + i * 4,
+				2,
+				Color(PINK if i % 2 else MINT, 0.55)
+			)
+		banner("SYSTEM GLITCH", sim.party.MODES[sim.party.glitch], PINK)
+	elif mode == "ready":
 		plate(114, 22, 92, 18, INK, GOLD)
 		label("GET READY", 160, 26, INK, 2, true)
-	if mode in ["result", "over"] and sim.slow <= 0:
+	if mode == "result" and sim.slow <= 0:
 		var w = sim.winner
-		var caption = (
-			"DRAW" if w < 0 else ("BOT %d WINS" if devices[w] == BOT else "P%d WINS") % (w + 1)
-		)
-		if mode == "over":
-			caption += " THE MATCH"
 		banner(
-			caption,
-			(
-				(
-					"WAIT FOR HOST"
-					if net.role == "client"
-					else "START REMATCH  /  B LOBBY" if has_pad() else "SPACE REMATCH  /  L LOBBY"
-				)
-				if mode == "over"
-				else "NEXT ARENA..."
-			),
+			"DRAW" if w < 0 else "P%d WINS" % (w + 1),
+			"NEXT ARENA...",
 			COLORS[w] if w >= 0 else MILK
 		)
 
@@ -1008,28 +966,11 @@ func _draw():
 			box(x - 1, y + 7, 3, 1, COLORS[p.id])
 		hud()
 	seats()
-	if paused and not debug:
-		box(0, 0, 320, 180, Color(INK, 0.74))
-		banner(
-			"PAD LOST" if missing() else "PAUSED",
-			(
-				"HOST PAUSED   /   N NETWORK"
-				if net.role == "client"
-				else "B LOBBY  /  START RESUME" if has_pad() else "L LOBBY  /  ESC RESUME"
-			),
-			GOLD
-		)
-		if net.role != "client":
-			label(
-				"BACK TUNE" if has_pad() else "G MOVEMENT   TAB TUNE   F4 AUDIO",
-				160,
-				116,
-				MILK,
-				1,
-				true
-			)
+	if paused and net.role == "client":
+		banner("HOST PAUSED", "F10 SETTINGS", GOLD)
 	if debug:
 		menu()
 	net.overlay()
 	if audio_panel.opened:
 		audio_panel.draw(self)
+	ui.draw(self)

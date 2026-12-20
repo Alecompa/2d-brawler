@@ -134,6 +134,8 @@ func grab(sim, p):
 			target.ammo = 0
 			target.guard = 0.42
 			p.guard = 0.42
+			sim.party.stats[p.id][2] += 1
+			sim.party.reward(sim, p, 40)
 			sim.emit("steal", center, p.id)
 			return
 	var nearest = null
@@ -163,6 +165,7 @@ func catch_weapon(sim, p, shot):
 	p.gun = shot.gun
 	p.ammo = shot.ammo
 	p.guard = 0.3
+	sim.party.reward(sim, p, 35)
 	sim.emit("catch", shot.pos, p.id)
 
 
@@ -188,7 +191,12 @@ func projectile(sim, p, velocity, life):
 func toss(sim, p):
 	if p.gun < 0 or not enabled("Throw"):
 		return
-	var shot = projectile(sim, p, p.aim * values["Throw speed"] + Vector2(0, -95), 1.25)
+	var shot = projectile(
+		sim,
+		p,
+		p.aim * values["Throw speed"] * (1.35 if p.boost > 0 else 1.0) + Vector2(0, -95),
+		1.25
+	)
 	shot.thrown = true
 	shot.ammo = p.ammo
 	clear_action(p)
@@ -230,7 +238,10 @@ func fire(sim, p, predict = false):
 		if g in [3, DOUBLE]:
 			sim.events.append(["shell", origin, p.id, p.face])
 	sim.movement.recoil(p, g)
-	p.ammo -= 1
+	if not predict:
+		sim.party.stats[p.id][0] += 1
+	if sim.party.glitch != 2:
+		p.ammo -= 1
 	p.cd = DELAY[g]
 	p.kick = 0.09
 	if p.ammo == 0:
@@ -327,7 +338,7 @@ func melee(sim, p):
 			continue
 		p.struck |= 1 << q.id
 		if blade:
-			sim.kill(q)
+			sim.kill(q, p.id, "melee")
 		else:
 			launch(q, Vector2(p.face, -0.26) * values["Bat launch"], 0.24)
 			q.slam = 0.45
@@ -341,11 +352,13 @@ func melee(sim, p):
 				continue
 			sim.shots.erase(shot)
 		else:
+			shot.returned = true
 			shot.owner = p.id
 			shot.v = p.swing_dir * maxf(shot.v.length(), 1100)
 			shot.stuck = -1
 			shot.erase("pickup")
 			shot.banks = 0
+		sim.party.reward(sim, p, 30)
 		sim.emit("bonk", shot.pos, p.id)
 
 
@@ -400,12 +413,15 @@ func advance_shot(sim, s, dt):
 				s.v.x *= -1
 				dest.x = clampf(dest.x, 0, sim.bounds.x)
 		if s.life <= 0:
+			sim.party.stats[s.owner][6] += 1
 			sim.emit("boom", dest)
 			for q in sim.players:
 				if (q.pos - Vector2(0, 22)).distance_to(dest) <= sim.tune["Blast radius"]:
-					sim.kill(q)
+					sim.kill(q, s.owner)
 			return true
 	else:
+		if not thrown and sim.party.cabinet(sim, dest, s.owner):
+			return true
 		if s.gun == RICO and not thrown and (wall or floor_y < 10000 or dest.y < 82):
 			if s.banks >= values.Banks:
 				return true
@@ -428,8 +444,16 @@ func advance_shot(sim, s, dt):
 			):
 				catch_weapon(sim, q, s)
 				return true
+			if (
+				q.slide > 0
+				and not s.get("graze", false)
+				and sim.hurtbox(q).grow(25).has_point(dest)
+				and dest.y < q.pos.y - 18
+			):
+				s.graze = true
+				sim.party.reward(sim, q, 25)
 			if sim.hurtbox(q).grow(5 if thrown else 0).has_point(dest):
-				sim.kill(q)
+				sim.kill(q, s.owner, "return" if s.get("returned", false) else "")
 				if thrown:
 					loose(sim, dest, s.gun, s.ammo)
 				return true

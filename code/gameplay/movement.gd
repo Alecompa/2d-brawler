@@ -87,7 +87,7 @@ func advance(sim, p, keys, press, dx, dt):
 			p.buffer = t["Buffer ms"] * 0.001
 	if p.buffer >= 0 and (p.coyote >= 0 or (wall and enabled("Wall jump") and p.lock <= 0)):
 		if p.coyote >= 0:
-			p.v.y = -t.Jump
+			p.v.y = -t.Jump * (1.2 if p.boost > 0 else 1.0)
 			if p.slide > 0 and not enabled("Momentum"):
 				p.v.x = clampf(p.v.x, -t.Speed, t.Speed)
 		else:
@@ -114,13 +114,20 @@ func advance(sim, p, keys, press, dx, dt):
 		p.spent = true
 		p.dash = values["Dash ms"] * 0.001
 		p.dash_start = p.pos
-		p.v = Vector2(p.face * values["Dash speed"], 0)
+		p.v = Vector2(p.face * values["Dash speed"] * (1.35 if p.boost > 0 else 1.0), 0)
 		p.coyote = -1
 		p.lock = 0.0
 	p.clinging = false
 	p.diving = false
 	if p.dash <= 0:
-		if not keys & sim.JUMP and p.v.y < -340 and p.hook <= 0 and p.swing <= 0 and p.slam <= 0:
+		if (
+			not keys & sim.JUMP
+			and p.v.y < -340
+			and p.hook <= 0
+			and p.swing <= 0
+			and p.slam <= 0
+			and p.launch_time <= 0
+		):
 			p.v.y = -340
 		if p.slide <= 0 and p.lock <= 0:
 			var accel = 8200 if p.ground else t["Air accel"]
@@ -129,7 +136,7 @@ func advance(sim, p, keys, press, dx, dt):
 				accel *= 1.0 - values["Carry %"] * 0.01
 			p.v.x = move_toward(p.v.x, dx * t.Speed, dt * accel)
 		p.diving = not p.ground and down and p.v.y >= 0 and p.drop <= 0 and enabled("Fast fall")
-		p.v.y = minf(p.v.y + dt * t.Gravity, 1250)
+		p.v.y = minf(p.v.y + dt * t.Gravity * (0.5 if sim.party.glitch == 1 else 1.0), 1250)
 		if p.diving:
 			p.v.y = values["Fall speed"]
 		elif (

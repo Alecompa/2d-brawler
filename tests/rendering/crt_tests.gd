@@ -15,6 +15,7 @@ func _initialize():
 
 func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://crt-test-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
@@ -43,8 +44,9 @@ func run():
 			var point = Vector2(301, 174)
 			check(a.source_point(point).x > 302 and a.source_point(point).y > 174, "curved click")
 			check(im.get_pixel(0, 0).r < 0.02, "rounded corner")
-			var x = im.get_width() / 2
-			var y = im.get_height() * 89 / 180
+			var play = a.ui.pointer[0]
+			var x = roundi((play.position.x + 22) * im.get_width() / 320.0)
+			var y = roundi(play.get_center().y * im.get_height() / 180.0)
 			check(im.get_pixel(x, y).r > 0.5, "play button")
 		im.save_png("user://crt-%d.png" % i)
 	print("CRT checks: ", failures, " failures")

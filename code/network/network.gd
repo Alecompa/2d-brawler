@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 4
+const VERSION = 5
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -41,7 +41,13 @@ const PLAYER_FIELDS = [
 	"attack",
 	"hook",
 	"anchor",
-	"pulling"
+	"pulling",
+	"charge",
+	"boost",
+	"warp",
+	"voice",
+	"watch",
+	"launch_time"
 ]
 var game
 var role = "local"
@@ -53,6 +59,7 @@ var expires = 0
 var addresses = []
 var saved = []
 var saved_tune = {}
+var saved_party
 var saved_combat
 var saved_movement
 var links = {}
@@ -111,8 +118,10 @@ func open_session(server):
 	saved = game.devices.duplicate()
 	saved_tune = game.sim.tune.duplicate()
 	saved_movement = game.sim.movement
+	saved_party = game.sim.party
 	saved_combat = game.sim.combat
 	if not server:
+		game.sim.party = preload("res://code/gameplay/party.gd").new()
 		game.sim.combat = preload("res://code/gameplay/combat.gd").new()
 		game.sim.movement = preload("res://code/gameplay/movement.gd").new()
 	role = "host" if server else "client"
@@ -170,6 +179,7 @@ func leave(reason = "DISCONNECTED"):
 	game.sim.tune = saved_tune
 	game.sim.movement = saved_movement
 	game.sim.combat = saved_combat
+	game.sim.party = saved_party
 	game.lobby()
 	say(reason)
 
@@ -295,7 +305,7 @@ func predict(keys):
 	var s = game.sim
 	var p = s.players[own]
 	if p.alive:
-		s.move_player(p, keys, STEP, true)
+		s.move_player(p, keys, STEP * 1.3 if s.party.glitch == 5 else STEP, true)
 		s.events.clear()
 
 
@@ -322,7 +332,7 @@ func command(data: Array):
 	for i in masks.size():
 		var n = seq - masks.size() + 1 + i
 		if n > link.latest:
-			link.queue[n] = masks[i] & 511
+			link.queue[n] = masks[i] & 1023
 	link.latest = seq
 	link.seen = now()
 	link.stamp = data[2]
@@ -342,6 +352,15 @@ func remote_keys(device):
 		link.held = link.queue[link.ack]
 		link.queue.erase(link.ack)
 	return link.held if now() - link.seen < 300 else 0
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func choose_cat(choice: int):
+	if role != "host" or game.mode != "lobby" or choice < 0 or choice >= game.sim.party.CATS.size():
+		return
+	var seat = game.devices.find(REMOTE - multiplayer.get_remote_sender_id())
+	if seat >= 0:
+		game.sim.party.skins[seat] = choice
 
 
 func publish():
@@ -391,7 +410,12 @@ func publish():
 		s.movement.disabled,
 		s.combat.values.values(),
 		s.combat.disabled,
-		s.slow
+		s.slow,
+		s.party.skins,
+		s.party.rules.values(),
+		s.party.glitch,
+		s.party.toy_ready,
+		s.party.stats if game.mode == "over" else []
 	]
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
@@ -410,7 +434,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 21 or state[0] != VERSION:
+	if not state is Array or state.size() != 26 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -453,6 +477,13 @@ func snapshot(data: Array):
 		s.combat.values[s.combat.values.keys()[i]] = state[18][i]
 	s.combat.disabled = state[19]
 	s.slow = state[20]
+	s.party.skins = state[21]
+	for i in state[22].size():
+		s.party.rules[s.party.rules.keys()[i]] = state[22][i]
+	s.party.glitch = state[23]
+	s.party.toy_ready = state[24]
+	if not state[25].is_empty():
+		s.party.stats = state[25]
 	for i in state[10].size():
 		s.tune[s.tune.keys()[i]] = state[10][i]
 	s.players = []
@@ -572,24 +603,11 @@ func handle(e):
 
 
 func overlay():
-	if game.mode == "lobby":
-		game.plate(51, 125, 218, 11, game.INK)
-		var line = "H HOST   J JOIN   N NETWORK"
-		if role == "host":
-			line = "HOST   N ADDRESS / NETWORK"
-		elif role == "client":
-			line = (
-				"CONNECTING...  ESC OPTIONS"
-				if own < 0
-				else "P%d   %d MS   N NETWORK" % [own + 1, rtt]
-			)
-		game.label(line, 160, 128, game.MINT, 1, true)
-	elif role != "local":
-		game.box(125, 17, 70, 8, game.INK)
+	if game.mode == "lobby" and role != "local":
 		game.label(
-			"N NET  " + ("HOST" if role == "host" else "P%d %dMS" % [own + 1, rtt]),
+			"HOST" if role == "host" else "ONLINE" if own >= 0 else "CONNECTING",
 			160,
-			18,
+			137,
 			game.MINT,
 			1,
 			true
@@ -597,7 +615,7 @@ func overlay():
 	if editing:
 		game.banner("JOIN BY IPV4", address + "-", game.MINT)
 		game.plate(79, 108, 162, 11, game.INK)
-		game.label("TYPE OR PASTE   ENTER JOIN   ESC BACK", 160, 111, game.MINT, 1, true)
+		game.label("IP ADDRESS   ENTER JOIN   ESC BACK", 160, 111, game.MINT, 1, true)
 	if panel:
 		game.plate(45, 19, 230, 142, game.MINT)
 		var lines = ["NETWORK   /   " + role.to_upper() + "   /   UDP " + str(PORT)]

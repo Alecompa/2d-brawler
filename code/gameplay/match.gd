@@ -9,6 +9,8 @@ const GRAB = 32
 const FIRE = 64
 const DASH = 128
 const THROW = 256
+const MEOW = 512
+var party = preload("res://code/gameplay/party.gd").new()
 const Combat = preload("res://code/gameplay/combat.gd")
 var combat = Combat.new()
 var slow = 0.0
@@ -61,6 +63,7 @@ var practice = false
 
 func start(count, seed_value):
 	rng.seed = seed_value
+	party.start(count)
 	scores.resize(count)
 	scores.fill(0)
 	round_no = 0
@@ -86,6 +89,7 @@ func next(chosen = -1):
 		starter = -1
 	floors = MAPS[map]
 	round_no += 1
+	party.next_round(self)
 	winner = -1
 	done = false
 	elapsed = 0.0
@@ -96,6 +100,7 @@ func next(chosen = -1):
 	for i in scores.size():
 		var f = floors[i]
 		var pos = Vector2((f[0] + f[2]) * 0.5, f[1])
+		var kit = party.kit(self)
 		var p = {
 			id = i,
 			home = pos,
@@ -112,8 +117,14 @@ func next(chosen = -1):
 			buffer = 0.0,
 			drop = 0.0,
 			cd = 0.0,
-			gun = starter,
-			ammo = LOAD[starter] if starter >= 0 else 0,
+			gun = kit,
+			ammo = 1 if party.glitch == 4 else LOAD[kit] if kit >= 0 else 0,
+			charge = 0,
+			boost = 0.0,
+			warp = 0.0,
+			voice = 0.0,
+			watch = -1,
+			launch_time = 0.0,
 			prev = 0,
 			aim = Vector2.RIGHT,
 			respawn = 0.0,
@@ -156,6 +167,13 @@ func next(chosen = -1):
 				{pos = Vector2(pair[0], 616), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
 			)
 	fixed_count = loot.size()
+	if party.glitch == 3:
+		for item in loot:
+			item.gun = Combat.BLADE
+			item.ammo = LOAD[item.gun]
+	if party.glitch == 4:
+		loot.clear()
+		fixed_count = 0
 
 
 func toggle_combat(feature):
@@ -166,7 +184,7 @@ func toggle_combat(feature):
 		starter = -1
 	for item in loot:
 		if not combat.available(item.gun):
-			item.gun = combat.cycle(item.gun + 1)
+			item.gun = Combat.BLADE if party.glitch == 3 else combat.cycle(item.gun + 1)
 			item.ammo = LOAD[item.gun]
 	for p in players:
 		if not combat.available(p.gun):
@@ -179,10 +197,19 @@ func emit(kind, pos, id = -1):
 	events.append([kind, pos, id])
 
 
-func kill(p):
+func kill(p, source = -1, kind = ""):
 	if not p.alive:
 		return
+	if source == p.id:
+		party.stats[p.id][7] += 1
+	elif source >= 0:
+		if kind == "melee":
+			party.stats[source][4] += 1
+		if kind == "return":
+			party.stats[source][3] += 1
 	p.alive = false
+	p.boost = 0.0
+	p.charge = 0
 	p.respawn = 0.0 if map == TRAINING else 0.75
 	emit("ko", p.pos - Vector2(0, 22), p.id)
 
@@ -203,6 +230,8 @@ func move_player(p, keys, dt, prediction = false):
 	p.land = maxf(0, p.land - dt)
 	var press = keys & ~p.prev
 	p.prev = keys
+	party.before(self, p, keys, press, dt, prediction)
+	p.launch_time = maxf(0, p.launch_time - dt)
 	if not p.alive:
 		p.respawn -= dt
 		if practice and p.respawn <= 0:
@@ -222,17 +251,31 @@ func move_player(p, keys, dt, prediction = false):
 			p.pos = p.home
 			p.last_pos = p.home
 			p.v = Vector2.ZERO
-			p.gun = starter
-			p.ammo = LOAD[starter] if starter >= 0 else 0
+			p.gun = party.kit(self)
+			p.ammo = 1 if party.glitch == 4 else LOAD[p.gun] if p.gun >= 0 else 0
 		return
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))
 	if dx:
 		p.face = dx
 	p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
-	p.cd -= dt
+	p.cd -= dt * (1.35 if p.boost > 0 else 1.0)
 	p.kick = max(0, p.kick - dt)
 	combat.reel(p, keys, self, dt)
+	var airborne = not p.ground
+	var dash_ready = not p.spent
 	movement.advance(self, p, keys, press, dx, dt)
+	party.interact(self, p, prediction)
+	if not prediction:
+		if dash_ready and p.spent:
+			party.reward(self, p, 12)
+		if (
+			airborne
+			and press & JUMP
+			and p.v.y < 0
+			and (p.last_pos.x == 16 or p.last_pos.x == bounds.x - 16)
+		):
+			party.stats[p.id][1] += 1
+			party.reward(self, p, 35)
 	if (
 		not prediction
 		and (p.pos.y > bounds.y + 35 or (p.slam > 0 and movement.wall_side(p, bounds.x) != 0))
@@ -277,7 +320,12 @@ func tick(inputs, dt):
 	events.clear()
 	if done:
 		return
+	if party.glitch == 5:
+		dt *= 1.3
 	elapsed += dt
+	party.refill -= dt
+	if party.refill <= 0:
+		party.toy_ready = true
 	for i in range(loot.size() - 1, -1, -1):
 		var item = loot[i]
 		if not item.fixed:
@@ -294,7 +342,7 @@ func tick(inputs, dt):
 		if item.wait > 0:
 			item.wait -= dt
 			if item.wait <= 0:
-				item.gun = combat.cycle(item.gun + 1)
+				item.gun = Combat.BLADE if party.glitch == 3 else combat.cycle(item.gun + 1)
 				item.ammo = LOAD[item.gun]
 	for p in players:
 		move_player(p, inputs[p.id], dt)

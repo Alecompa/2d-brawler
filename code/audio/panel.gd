@@ -1,6 +1,7 @@
 extends RefCounted
 
 const WINDOW = Rect2(67, 31, 186, 118)
+const ADAPT = Rect2(83, 5, 94, 12)
 const MUTE = Rect2(8, 86, 50, 14)
 const NEXT = Rect2(62, 86, 58, 14)
 const CLOSE = Rect2(124, 86, 54, 14)
@@ -20,22 +21,15 @@ func handle(game, e):
 		game.set_debug(false)
 		return true
 	if not opened:
-		if (
-			game.mode == "lobby"
-			and not game.debug
-			and e is InputEventMouseButton
-			and e.pressed
-			and e.button_index == MOUSE_BUTTON_LEFT
-			and Rect2(200, 170, 56, 10).has_point(game.source_point(e.position))
-		):
-			opened = true
-			return true
 		return false
 	var names = mixer.levels.keys()
 	match key:
 		KEY_ESCAPE:
 			opened = false
 			drag = -1
+		KEY_Y:
+			if not e.echo:
+				game.ui.act(game, "Adaptive music", 1, e.device)
 		KEY_M:
 			if not e.echo:
 				mixer.toggle_mute()
@@ -55,7 +49,9 @@ func handle(game, e):
 			drag = -1
 			if not e.pressed:
 				return true
-			if CLOSE.has_point(point):
+			if ADAPT.has_point(point):
+				game.ui.act(game, "Adaptive music", 1, e.device)
+			elif CLOSE.has_point(point):
 				opened = false
 			elif MUTE.has_point(point):
 				mixer.toggle_mute()
@@ -82,7 +78,10 @@ func draw(game):
 	game.draw_set_transform(WINDOW.position)
 	game.plate(0, 0, 186, 118, game.MINT, game.INK)
 	game.label("AUDIO", 9, 7, game.MINT, 2)
-	game.label("F4", 166, 9, game.DIM)
+	game.box(83, 5, 94, 12, game.VIOLET)
+	game.label(
+		"Y   ADAPTIVE  " + ("ON" if game.bindings.adaptive else "OFF"), 130, 8, game.MILK, 1, true
+	)
 	game.box(8, 21, 170, 9, game.NAVY)
 	game.label("NOW PLAYING", 12, 23, game.DIM)
 	game.label(m.title, 64, 23, game.GOLD)
@@ -119,5 +118,16 @@ func draw(game):
 			1,
 			true
 		)
-	game.label("ARROWS LEVEL   ENTER SKIP   ESC BACK", 93, 106, game.DIM, 1, true)
+	game.label(
+		(
+			"PAD LEVEL  A SKIP  X MUTE  B BACK"
+			if game.has_pad()
+			else "ARROWS LEVEL   ENTER SKIP   ESC BACK"
+		),
+		93,
+		106,
+		game.DIM,
+		1,
+		true
+	)
 	game.draw_set_transform(Vector2.ZERO)

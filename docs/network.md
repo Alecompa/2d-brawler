@@ -8,9 +8,11 @@ Use the same project version on all computers. Unzip it, import `project.godot` 
 4. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then **L** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
 5. Press **N**, then **X** to leave or stop hosting. Closing the host ends the session for everyone.
 
+The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. Guests choose their own cat from Cats. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
+
 ## Training together
 
-Use the Phase 2 build on every computer. It uses protocol 4 with nine input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and the round-ending slow motion. Guests receive the same switches, values and movement state. Their local settings return after disconnecting. Camera and audio remain local.
+Use the Phase 3 build on every computer. It uses protocol 5 with ten input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and the round-ending slow motion. Guests receive the same switches, values and movement state. Their local settings return after disconnecting. Camera and audio remain local.
 
 ## Playing from different homes
 

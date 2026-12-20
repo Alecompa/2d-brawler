@@ -27,6 +27,34 @@ func _draw():
 			[MINT, PINK, GOLD, MINT, COLORS[1], GOLD, MINT, MINT][sim.map],
 			f[1] >= sim.bounds.y * 0.85
 		)
+	for spot in sim.party.toys(sim):
+		var x = roundi(spot.x * 0.25)
+		var y = roundi(spot.y * 0.25)
+		match sim.map:
+			0:
+				plate(x - 9, y - 4, 18, 5, MINT, NAVY)
+				for k in 3:
+					label("^", x - 6 + k * 5, y - 9 - roundi(sin(clock_time * 9)), GOLD)
+			1:
+				for k in 3:
+					var shift = roundi(sin(clock_time * 5 + k) * 2)
+					draw_arc(
+						Vector2(x, y - 8),
+						6 + k + shift,
+						clock_time + k,
+						clock_time + k + 4,
+						18,
+						MINT if k == 1 else PINK,
+						1
+					)
+			2:
+				if not sim.party.toy_ready:
+					box(x - 9, y - 4, 18, 4, DIM)
+					box(x - 6, y - 7, 5, 3, VIOLET)
+					continue
+				plate(x - 9, y - 16, 18, 16, PINK, NAVY)
+				box(x - 6, y - 5, 12, 2, INK)
+				label("KIT" if sim.party.toy_ready else "---", x, y - 12, GOLD, 1, true)
 	for i in sim.loot.size():
 		var item = sim.loot[i]
 		if item.wait > 0:
@@ -43,7 +71,47 @@ func _draw():
 		if hitboxes:
 			draw_circle(pos, 20, MINT, false, -1)
 	for p in sim.players:
+		var head = game.screen_pos(p)
+		var c = COLORS[p.id]
+		if p.voice > 0:
+			plate(head.x + 5, head.y - 23, 21, 9, c, INK)
+			label("MEOW", head.x + 8, head.y - 21, MILK)
+		if (
+			not p.alive
+			and not sim.practice
+			and sim.party.rules["Ghost cats"]
+			and game.mode == "play"
+		):
+			var ghost = head + Vector2(0, roundi(sin(clock_time * 7) * 2))
+			stamp(
+				["c.....c", "ccccccc", "cwcccwc", "ccccccc", "cc.c.cc"],
+				ghost.x - 3,
+				ghost.y - 6,
+				{"c": Color(c, 0.65), "w": MILK}
+			)
+			for k in 3:
+				box(
+					ghost.x - 4 - k * 2,
+					ghost.y - 3 + roundi(sin(clock_time * 11 + k) * 2),
+					1,
+					1,
+					Color(c, 0.7 - 0.18 * k)
+				)
 		if p.alive:
+			if p.boost > 0:
+				for side in [-1, 1]:
+					box(head.x + side * 5, head.y - 18, 2, 3, GOLD)
+				for i in 6:
+					var a = clock_time * 7 + i * TAU / 6
+					box(head.x + cos(a) * 10, head.y - 8 + sin(a) * 10, 2, 2, GOLD if i % 2 else c)
+				for i in range(1, 4):
+					var echo = head - Vector2(p.v.x, p.v.y) * 0.004 * i
+					stamp(
+						["c.....c", "ccccccc", "ccccccc", "cc...cc"],
+						echo.x - 3,
+						echo.y - 10,
+						{"c": Color(c, 0.5 - i * 0.12)}
+					)
 			var danger = false
 			for bomb in sim.shots:
 				if bomb.gun in [2, 8] and not bomb.thrown and bomb.pos.distance_to(p.pos) < 150:
@@ -57,6 +125,8 @@ func _draw():
 				danger,
 				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
 			)
+			if p.slide <= 0 and game.mode == "play":
+				accessory(head + Vector2(0, -10 if p.ground else -11), sim.party.skins[p.id], c)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)
 		if s.thrown:
@@ -79,7 +149,9 @@ func _draw():
 		draw_circle((s.p * 0.25).round(), round(radius * (1 - s.life * 3)), MILK, false, 2)
 	for s in game.sparks:
 		var pt = (s.p * 0.25).round()
-		if s.kind == "ghost" and s.life > 0.59:
+		if s.kind == "heart":
+			stamp(["c.c", "ccc", ".c."], pt.x - 1, pt.y - 2, {"c": PINK})
+		elif s.kind == "ghost" and s.life > 0.59:
 			stamp(
 				["c.....c", "ccccccc", "cwcccwc", "ccwwwcc", "ccccccc"],
 				pt.x - 3,

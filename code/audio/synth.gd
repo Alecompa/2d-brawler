@@ -17,6 +17,8 @@ static func build(parent: Node) -> Dictionary:
 			var t = float(i) / n
 			phase += lerpf(spec[1], spec[2], t) * TAU / 22050
 			var wave = sign(sin(phase)) * 0.5
+			if spec[0].begins_with("meow"):
+				wave = (sin(phase) + 0.4 * sin(phase * 2)) * sin(PI * t) * 0.65
 			if spec[0] in ["fire", "boom", "ko"]:
 				wave += randf_range(-0.65, 0.65)
 			bytes.encode_s16(i * 2, int(wave * 6200 * (1 - t)))

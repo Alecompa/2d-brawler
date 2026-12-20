@@ -259,3 +259,36 @@ func logo():
 		for j in 3:
 			box(49 + j * 5, 34 + j * 5, 21 - j * 4, 2, [PINK, MILK, MINT][j])
 		draw_set_transform(Vector2.ZERO)
+
+
+func accessory(pos, skin, c):
+	var x = pos.x
+	var y = pos.y
+	match skin:
+		0:
+			box(x - 5, y, 11, 1, MINT)
+		1:
+			box(x - 5, y + 4, 10, 2, PINK)
+			box(x - 7, y + 6, 3, 2, PINK)
+		2:
+			box(x - 4, y, 3, 2, PINK)
+			box(x - 3, y, 1, 1, MILK)
+		3:
+			box(x - 6, y + 3, 12, 2, GOLD)
+		4:
+			box(x - 3, y - 7, 7, 1, MILK)
+			box(x - 4, y - 6, 9, 1, Color(MINT, 0.6))
+		5:
+			box(x - 6, y - 4, 12, 3, DIM)
+			box(x - 2, y - 5, 4, 4, MILK)
+		6:
+			box(x - 6, y - 2, 12, 2, Color("81ff46"))
+			box(x - 9, y - 3, 4, 1, c)
+		7:
+			for i in 5:
+				box(x - 4 + 2 * i, y, 2, 2, PINK if (i + int(clock_time * 5)) % 2 else MINT)
+
+
+func cat_icon(pos, skin, c):
+	stamp(Sprites.HEAD, pos.x - 6, pos.y - 6, palette(c))
+	accessory(pos, skin, c)

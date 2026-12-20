@@ -31,14 +31,16 @@ Keep movement inputs intact. Use grab for stealing and timed catches, a dedicate
 
 ## Phase 3 — identity
 
-- [ ] Overcharge from wall jumps, evasions, near misses, deflections, disarms and movement chains. Try three seconds of glowing ears, electricity, extra echoes, faster dashes, larger jumps, quicker handling and stronger throws. Keep one-hit eliminations.
-- [ ] Interactive arenas and destructible props
-- [ ] Optional System Glitch rounds with a glitch transition and distorted music every four or five rounds
-- [ ] Character selection with equal hitboxes and abilities
-- [ ] Ghost cats for eliminated players. Fly, spectate, emote, meow and leave cosmetic trails. Optionally nudge pickups in party mode.
-- [ ] Podium, match awards and instant replay of the best elimination
-- [ ] Music intensity that follows the action
-- [ ] Dedicated meow button with individual cat voices
+- [x] Overcharge from dashes, wall jumps, slide dodges, catches, steals and deflections. Three seconds of glowing ears, echoes, faster dashes, larger jumps, quicker handling and stronger throws. Keep one-hit eliminations.
+- [x] Interactive spring, portals and a breakable vending machine on three existing stages
+- [x] Optional System Glitch every four or five rounds, six selectable modifiers, visual transition and music pitch changes
+- [x] Eight selectable cats with identical abilities and hitboxes
+- [x] Ghost flight, follow mode, heart emotes, voices, trails and optional pickup nudges
+- [x] Podium, match awards and a local highlight replay
+- [x] Adaptive music and eight meow pitches
+- [x] Settings, controller guide, gameplay remapping and directional navigation
+
+See the [Phase 3 record](phase-3.md) for what shipped, controls and tests.
 
 ## Idea bank
 
@@ -66,20 +68,22 @@ Keep movement inputs intact. Use grab for stealing and timed catches, a dedicate
 - [ ] Skyline Express flying cars, destructible Reactor Core and Data Centre teleporters
 - [ ] Rooftop Ramen with explosive stoves and slippery noodles, Gravity Lab zones and Waste Processing conveyors and crushers
 - [ ] Nightclub beat platforms, Neon Pinball bumpers and Satellite Station low gravity and thrusters
-- [ ] Shattering glass, breakable wood, explosive barrels, falling neon signs and vending machine drops. Keep structural platforms intact.
+- [ ] Shattering glass, breakable wood, explosive barrels, falling neon signs and additional vending machine locations. Keep structural platforms intact.
 
 ### System Glitch pool
 
-- [ ] Bullet Hell doubles shots, Moon Cats lowers gravity, Tiny Trouble halves size and Big Heads enlarges hitboxes
-- [ ] Infinite Ammo, rising Hot Floor, mirrored layout and One in the Chamber
-- [ ] Sword Night, Bomb Delivery, 130% Hyperdrive and universal Ricochet Madness
-- [ ] Invisible Cats when stationary, Random Loadout and Musical Guns swapping every four seconds
-- [ ] Enable modifiers individually in the lobby or debug menu
+- [x] Moon Cats, Infinite Ammo, One Shot, Sword Night, 130% Hyperdrive and Random Kit
+- [ ] Bullet Hell doubles shots, Tiny Trouble halves size and Big Heads enlarges hitboxes
+- [ ] Rising Hot Floor and mirrored layout
+- [ ] Bomb Delivery and universal Ricochet Madness
+- [ ] Invisible Cats when stationary and Musical Guns swapping every four seconds
+- [x] Enable modifiers individually in the lobby or debug menu
 
 ### Characters and animation
 
-- [ ] Byte with cyan visor, Miso with red scarf, Vex with cybernetic eye and Pip in oversized jacket
-- [ ] Ghost with translucent tail, Tank in industrial armour, Nori the ninja and Pixel with animated glasses
+- [x] Byte, Miso, Vex, Pip, Ghost, Tank, Nori and Pixel with distinctive pixel accessories
+- [ ] Expanded sprites with an oversized jacket for Pip and a flowing scarf for Miso
+- [ ] Translucent tail for Ghost and full industrial armour for Tank
 - [x] Ears flatten at speed, tail follows vertical motion and fur rises near grenades
 - [ ] Tail leans with horizontal acceleration
 - [x] Idle paw licks, wide falling eyes, happy catches, victory dances and little ghost cats
@@ -94,8 +98,9 @@ Keep movement inputs intact. Use grab for stealing and timed catches, a dedicate
 - [x] Classic one-life rounds and continuous training with selectable kits and bots
 - [ ] Nine Lives across rounds, Gun Ladder, 30-second Crown Chase and 2v2 teams
 - [ ] King of the Rooftop moving zone, Hot Potato, Juggernaut and Chaos Arcade with modifiers every round
-- [ ] Trigger Happy for shots, Street Samurai for melee, Professional Thief for steals and Parkour Master for wall jumps
-- [ ] Wrong Button for self-eliminations, Friendly Fire for accidental team kills, Pacifist for fewest shots, Return to Sender for reflected kills and Catastrophe for explosions
+- [x] Trigger Happy for attacks, Street Samurai for melee, Thief for steals and Parkour Master for wall jumps
+- [x] Wrong Button for self-eliminations, Pacifist for zero attacks, Return to Sender for reflected kills, Catastrophe for explosions and Cat Choir for meows
+- [ ] Friendly Fire for accidental team kills when teams are implemented
 
 ## Phase 2 implementation record
 

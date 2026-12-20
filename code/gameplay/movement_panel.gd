@@ -5,7 +5,20 @@ var combat = false
 var controller = -1
 var selected = 0
 var drag = -1
+var toolbar = 0
 const BUTTONS = [[4, 29, "BACK"], [35, 30, "RESET"], [67, 38, "TRAIN"], [107, 21, "<>"]]
+
+
+func action(game, m, i):
+	match i:
+		0:
+			game.set_debug(true)
+		1:
+			m.reset()
+		2:
+			game.train()
+		3:
+			game.menu_x = 185 if game.menu_x == 3 else 3
 
 
 func adjust(m, i, direction):
@@ -42,11 +55,17 @@ func handle(game, e):
 		game.set_debug(false)
 		return true
 	if btn in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
-		selected = posmod(selected + (1 if btn == JOY_BUTTON_DPAD_DOWN else -1), m.ROWS.size())
-	if btn in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
-		adjust(m, selected, 1 if btn == JOY_BUTTON_DPAD_RIGHT else -1)
-	if btn == JOY_BUTTON_A:
-		toggle_row(game, m)
+		selected = posmod(selected + (1 if btn == JOY_BUTTON_DPAD_DOWN else -1), m.ROWS.size() + 1)
+	if selected == m.ROWS.size():
+		if btn in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+			toolbar = posmod(toolbar + (1 if btn == JOY_BUTTON_DPAD_RIGHT else -1), BUTTONS.size())
+		if btn == JOY_BUTTON_A:
+			action(game, m, toolbar)
+	else:
+		if btn in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+			adjust(m, selected, 1 if btn == JOY_BUTTON_DPAD_RIGHT else -1)
+		if btn == JOY_BUTTON_A:
+			toggle_row(game, m)
 	if combat and (btn == JOY_BUTTON_LEFT_SHOULDER or (key == KEY_K and not e.echo)):
 		game.cycle_kit()
 		return true
@@ -67,15 +86,7 @@ func handle(game, e):
 			for i in BUTTONS.size():
 				var b = BUTTONS[i]
 				if Rect2(b[0], 4, b[1], 10).has_point(pt):
-					match i:
-						0:
-							game.set_debug(true)
-						1:
-							m.reset()
-						2:
-							game.train()
-						3:
-							game.menu_x = 185 if game.menu_x == 3 else 3
+					action(game, m, i)
 					return true
 		if Rect2(4, 26, 124, 130).has_point(pt):
 			selected = int((pt.y - 26) / 10)
@@ -99,7 +110,13 @@ func draw(game):
 	game.draw_set_transform(Vector2(game.menu_x, 3))
 	game.plate(0, 0, 132, 174, game.MINT, game.INK)
 	for b in BUTTONS:
-		game.box(b[0], 4, b[1], 10, game.VIOLET)
+		game.box(
+			b[0],
+			4,
+			b[1],
+			10,
+			game.PINK if selected == m.ROWS.size() and b == BUTTONS[toolbar] else game.VIOLET
+		)
 		game.label(b[2], b[0] + b[1] * 0.5, 6, game.MILK, 1, true)
 	if combat:
 		var kit = "EMPTY" if game.sim.starter < 0 else game.sim.GUNS[game.sim.starter]

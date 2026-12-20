@@ -10,6 +10,17 @@ A 2–4 player pixel-art arena brawler built with **Godot 4.7.2**. Each cat gets
 
 On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) launches the game if Godot is installed at `/Applications/Godot.app`. From a terminal with Godot on your PATH, run `godot --path .` in the folder containing `project.godot`.
 
+## Settings and controller navigation
+
+Use the **D-pad**, left stick or keyboard arrows to move through menus. **A / Enter** selects, **B / Esc** goes back, and left/right adjusts a value. In the lobby, choose **Settings**. During a match, press **Start / Esc** and select **Settings**. Guests can use Start for local settings. **F10** opens settings directly without pausing.
+
+- **Controller guide** shows the current pad layout. Highlighted actions respond to held inputs.
+- **Button mapping** lets you switch between both keyboard layouts and a shared controller layout. Select an action and press the replacement key, button or trigger. Reusing an input swaps actions. Back on the controller or Esc cancels capture. Reset restores both keyboards together or just the controller. Menu navigation and left-stick movement stay available.
+- **Audio** controls volume, mute, playlist and adaptive music. **Display** controls fullscreen, CRT and dynamic camera. Each computer stores bindings and display preferences in `user://preferences.cfg`.
+- **Party** controls overcharge, interactive arenas, ghost play and glitch rounds. **Tuning** and **Camera** provide fine adjustments. Party rules are set by the host and last for the session.
+
+Choose **Cats** in the lobby to change a seat's character with left/right. The eight cats share hitboxes and abilities. [Phase 3 details](docs/phase-3.md) cover the arena features, ghost controls and highlight replay.
+
 ## Try the training arena
 
 Press **T** or **X on a controller** in the lobby to enter Claw Lab with the current roster. For solo play, press **2** first to remove the second keyboard seat. For training against bots, press **B** up to three times before entering. Everyone respawns on the next physics tick. Claw Lab stays out of normal matches.
@@ -20,7 +31,7 @@ Press **V** or **Back → RB** to tune combat. In that panel, **K** or **LB** cy
 
 ## Players and controls
 
-Press **1** or **2** to toggle a keyboard layout. On a controller, **A** joins, **B** leaves and **Y** switches to controllers only. In a full lobby a new controller can replace a keyboard seat. Check the roster at the top before starting.
+Press **1** or **2** to toggle a keyboard layout. On a controller, **A** on Play joins, **B** leaves and **Y** switches to controllers only. In a full lobby a new controller can replace a keyboard seat. Check the roster at the top before starting.
 
 | Action | Keyboard 1 | Keyboard 2 | Controller |
 | --- | --- | --- | --- |
@@ -35,6 +46,7 @@ Press **1** or **2** to toggle a keyboard layout. On a controller, **A** joins, 
 | Grab, swap, drop, steal or catch | E | Comma | X |
 | Fire, swing or grapple | F | Period | RT or RB |
 | Throw held weapon | X | Apostrophe | B |
+| Meow | Z | Right bracket | Y |
 | Aim up | Q | Slash | Stick or D-pad up |
 
 Hold jump for height. Combine up aim with movement to shoot diagonally. Ordinary bullets pass through platforms. Ricochets bounce off the tops of ledges and can come back at you. Bombs bounce and can take out their owner. Ammo appears beside the weapon in the top bar. Pickups replenish after four seconds. A simultaneous elimination awards no points.
@@ -47,7 +59,7 @@ Hold jump for height. Combine up aim with movement to shoot diagonally. Ordinary
 
 Fuse Cats picks [Voltage Alley](assets/audio/music/voltage_alley.mp3) or [Midnight Express](assets/audio/music/midnight_express.mp3) at random on startup, then alternates between them. Music continues across rounds and lobby transitions.
 
-Press **F4** or click **Audio** in the lobby. Drag a slider, scroll over it or use **↑ / ↓** to select and **← / →** to adjust. **Enter** skips to the next track and **Esc** closes the mixer. **M** toggles mute even with the mixer closed. The game keeps running while the mixer is open.
+Press **F4** or choose **Settings → Audio**. Drag a slider, scroll over it or use **↑ / ↓** to select and **← / →** to adjust. **Enter** skips to the next track and **Esc** closes the mixer. **M** toggles mute even with the mixer closed. The game keeps running while the mixer is open.
 
 Master starts at 85%, music at 42% and effects at 85%. Each computer saves its own mix and mute setting in `user://audio.cfg`. Set music to zero to play with effects alone.
 
@@ -63,6 +75,7 @@ assets/
   maps/                   Arena names, bounds and platform layouts
   shaders/                Pixel scaling and CRT shaders
 code/
+  ui/                     Settings, bindings, controller guide and highlights
   arena.gd                Input, lobby, round transitions, HUD and tuning
   gameplay/               Movement, tuning, match simulation and bot decisions
   audio/                  Playlist, mixer, controls and effect synthesis
@@ -94,7 +107,7 @@ The game generates its art and sound effects at runtime and plays pre-rendered M
 | Camera and filters | [Framing](code/rendering/framing.gd), [pixel zoom](assets/shaders/pixel_zoom.gdshader) and [CRT](assets/shaders/crt.gdshader) |
 | Multiplayer | [Network session](code/network/network.gd) |
 
-[The main scene](scenes/arena.tscn) loads [arena.gd](code/arena.gd). The host or local game passes one nine-bit input mask per fighter to the simulation at 120 Hz. [The world renderer](code/rendering/world.gd) draws the result at native art resolution. Each computer controls its own camera.
+[The main scene](scenes/arena.tscn) loads [arena.gd](code/arena.gd). The host or local game passes one ten-bit input mask per fighter to the simulation at 120 Hz. [The world renderer](code/rendering/world.gd) draws the result at native art resolution. Each computer controls its own camera.
 
 ## Tests
 
@@ -106,6 +119,7 @@ godot --headless --script tests/audio_tests.gd
 godot --headless --script tests/gameplay_tests.gd
 godot --headless --script tests/movement_tests.gd
 godot --headless --script tests/combat_tests.gd
+godot --headless --script tests/party_tests.gd
 godot --headless --script tests/bot_tests.gd
 godot --headless --script tests/camera_tests.gd
 
