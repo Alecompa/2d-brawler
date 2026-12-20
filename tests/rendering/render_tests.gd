@@ -15,6 +15,7 @@ func _initialize():
 
 func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://render-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true

@@ -4,6 +4,7 @@ extends RefCounted
 # The separate match owns its geometry. No input, AI or combat ticks run here.
 const Contacts = preload("res://code/rendering/contacts.gd")
 var sim = preload("res://code/gameplay/match.gd").new()
+var collection = {"looks":[]}
 var sky
 var hitboxes = false
 var mode = "play"
@@ -26,7 +27,8 @@ func screen_pos(body):
 func load_frame(g, frame, focus, push):
 	sky = g.sky
 	sim.party.rules = g.sim.party.rules
-	sim.party.skins = g.sim.party.skins
+	sim.party.skins = frame.get("skins",g.sim.party.skins)
+	collection.looks = frame.get("looks",g.collection.looks)
 	sim.party.toy_ready = frame.toy
 	sim.movement = g.sim.movement
 	sim.tune = g.sim.tune

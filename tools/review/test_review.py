@@ -30,7 +30,10 @@ def check():
         items = request()["items"]
         by_id = {i["id"]: i for i in items}
         assert request()["phase"] == server.PHASE
-        if server.PHASE == 5:
+        if server.PHASE == 6:
+            assert list(by_id) == ["wardrobe"]
+            assert set(server.MODES) == {"studio", "unlock"}
+        elif server.PHASE == 5:
             assert len(items) == len(by_id) == 33
             assert sum(i["batches"] == [1] for i in items) == 12
             assert sum(i["batches"] == [2] for i in items) == 10

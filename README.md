@@ -4,6 +4,8 @@
 
 **One life. Four cats. Ten arenas.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
 
+**Phase 6 · Wardrobe is ready for review.** Start [Review Phase 6.command](Review%20Phase%206.command) and open the [collection](http://127.0.0.1:8746/) for all eight looks and a short unlock match. These previews leave real saves untouched. In Cat Select click **Wardrobe**, press **C** for WASD, **K** for arrows or click the **left stick**. See the [unlock goals](docs/design/phase6-plan.md#collection) and [playtest guide](docs/playtesting.md#phase-6-wardrobe-drills).
+
 **Phase 5 · Batch 3 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [weapon dashboard](http://127.0.0.1:8745/) to try the Magnet Gun, Gravity Cannon and charged Teleport Ball. Select an earlier batch to revisit its drills and approvals. [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
 
 **Phase 4 is live.** Five new chiptunes join the shuffle. Each cat has a voice, close calls make ears twitch and the last knockout gets a skippable replay.

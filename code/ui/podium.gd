@@ -30,19 +30,29 @@ func update(g, dt):
 		elapsed = fmod(elapsed + dt, LOOP)
 
 
-func dancer(g, id, x, y, place):
+func dancer(g, id, x, y, place, preview = null):
 	var first = place == 0
 	var beat = elapsed / 0.4
 	var phase = beat * PI + id * 1.7
 	var arc = clampf((elapsed - 0.32) / 0.48, 0, 1)
 	var toss = 4 * arc * (1 - arc)
 	var hop = maxf(0, sin((beat - 0.9) * PI)) if first else maxf(0, sin(phase))
+	var look = g.collection.looks[id] if preview == null else preview
+	var pose = look[6] if first else 0
 	var jump = roundi(hop * (4 if first else 2))
 	var c = g.COLORS[id]
 	g.box(x - 13, y - 2, 26, 2, Color(g.INK, 0.75))
-	g.draw_set_transform(Vector2(x, y - jump), 0, Vector2(2, 2))
+	if pose == 3:
+		jump = -3
+		g.label("Zzz",x+17,y-30-roundi(beat),c)
+	var turn = int(beat*4)%8 if pose == 8 else 0
+	var angle = [0,0,1,2,2,2,3,0][turn] * PI/2
+	var pivot = Vector2(0,20)
+	var feet = Vector2(x,y-jump) - pivot + pivot.rotated(angle).round()
+	g.draw_set_transform(feet,angle,Vector2(2,2))
 	var ink = g.palette(c)
-	for i in 6:
+	g.layer(look[4],"tail",0,0,c)
+	for i in (0 if look[4] else 6):
 		var h = roundi(sin(phase + i * 0.4) * i * 0.4)
 		g.box(2 + i, -4 - i / 2 + h, 3, 3, g.INK)
 		g.box(3 + i, -3 - i / 2 + h, 1, 1, c)
@@ -58,8 +68,14 @@ func dancer(g, id, x, y, place):
 	elif place == 2:
 		head[6] = "#Sc#www##www#"
 		head[7] = head[8]
+	if pose == 3:
+		head[6] = head[8]
+		head[7] = "#Sc##ww###ww#"
 	g.stamp(head, -6, -17, ink)
-	g.accessory(Vector2(0, -11), g.sim.party.skins[id], c)
+	if g.Closet.original(look):
+		g.accessory(Vector2(0, -11), g.sim.party.skins[id], c)
+	else:
+		g.outfit(look,0,-1,c)
 	for side in [-1, 1]:
 		var paw = -5
 		var reach = 6
@@ -83,10 +99,23 @@ func dancer(g, id, x, y, place):
 			var cover = smoothstep(0.2, 1.0, beat) * (1 - smoothstep(6.7, 7.7, beat))
 			paw = -5 - roundi(6 * cover) + roundi(4 * peek)
 			reach = 5 - roundi(3 * cover)
+		match pose:
+			3:
+				reach = 3
+				paw = -2
+			4:
+				reach = 4
+				paw = -7 - roundi(4 * absf(sin(beat*PI))) if side > 0 else -3
+			6:
+				reach = 8
+				paw = -9 - roundi(2*hop)
+				g.box(side*8-1,paw,3,-paw-3,c)
+			8:
+				paw = -6 + side*roundi(5*sin(beat*TAU))
 		g.stamp([".##.", "#ww#", "#cc#", ".##."], side * reach - 2, paw - 1, ink)
 	g.draw_set_transform(Vector2.ZERO)
 	if first:
-		var top = y - jump - 46 - roundi(6 * toss)
+		var top = y - jump - (53 if look[1] or pose == 8 else 46) - roundi(4 * toss)
 		g.stamp(CROWN, x - 8, top, {"g": g.GOLD, "w": g.MILK, "o": g.PALETTE[5]}, 2)
 		for side in [-1, 1]:
 			var flash = fmod(beat + 0.5 * side, 2)
@@ -163,6 +192,9 @@ func draw(g, ui, rows):
 			rect.position.x, 147, 74, 15, g.GOLD if hot else g.VIOLET, g.GOLD if hot else g.NAVY
 		)
 		g.label(rows[i], rect.get_center().x, 152, g.INK if hot else g.MILK, 1, true)
+	if g.collection.notice:
+		g.label(g.collection.notice.left(76),160,168,g.GOLD,1,true)
+		return
 	g.prompts(
 		(
 			[["LB/RB", "MOVE"], ["A", "SELECT"]]

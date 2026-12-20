@@ -36,13 +36,15 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Prepare two new drills, a charged throw test, seven GIFs and four sound effects for Batch 3.
 - [ ] Review Stolen gear and the Teleport Ball revision before starting Arena hazards.
 
-## Phase 6 · Wardrobe planned
+## Phase 6 · Wardrobe in review
 
-The [implementation plan](design/phase6-plan.md) proposes two starter outfits and six earned sets, with one collection review. [Playtest drills](playtesting.md#phase-6-wardrobe-drills) cover visibility, saving and LAN.
+The [implementation plan](design/phase6-plan.md) covers two starter outfits and six earned sets, with one collection review. [Playtest drills](playtesting.md#phase-6-wardrobe-drills) cover visibility, saving and LAN.
 
-- [ ] Fit Pip’s bomber and Miso’s scarf to the existing poses, then complete six more looks.
-- [ ] Add local profiles, try-on, unlocks, voice and podium choices.
-- [ ] Verify replay and LAN consistency and prepare one review page.
+- [x] Fit Pip’s bomber and Miso’s scarf to the existing poses, then complete six more looks.
+- [x] Add local profiles, try-on, unlocks, voice and podium choices.
+- [x] Verify replay and LAN consistency and prepare one review page.
+
+- [ ] Review all eight looks on the [wardrobe page](http://127.0.0.1:8746/).
 
 ## Playable features
 
@@ -111,8 +113,8 @@ The [implementation plan](design/phase6-plan.md) proposes two starter outfits an
 
 ### Characters, effects and sound
 
-- [ ] Expanded sprites with an oversized jacket for Pip and a flowing scarf for Miso
-- [ ] Translucent tail for Ghost and full industrial armour for Tank
+- [x] Expanded sprites with an oversized jacket for Pip and a flowing scarf for Miso
+- [x] Translucent tail for Ghost and full industrial armour for Tank
 - [ ] Tail leans with horizontal acceleration
 - [ ] Look toward approaching enemies
 - [x] Distinct weapon reports and a round start cue

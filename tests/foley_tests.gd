@@ -47,7 +47,7 @@ func run():
 		var fingerprint = hash(stream.data)
 		check(fingerprint not in distinct, key + " duplicates another cue")
 		distinct.append(fingerprint)
-	check(Synth.Performances.CALLS.size() == sim.party.CATS.size(), "Every cat has a voice")
+	check(Synth.Performances.CALLS.size() == sim.party.CATS.size() + 4, "Every cat has a voice")
 	for skin in sim.party.CATS.size():
 		sim.party.skins[0] = skin
 		game.effect(["meow", Vector2.ZERO, 0])

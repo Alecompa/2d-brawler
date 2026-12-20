@@ -41,6 +41,9 @@ func run():
 		a.roster.rotation = [a.sim.LARGE, 3]
 	else:
 		a.roster.rotation = [7, 0]
+	if not server:
+		a.collection.looks[0] = a.Closet.preset(2)
+		a.collection.remember(a,0)
 	n.open_session(server)
 	n.panel = false
 
@@ -58,6 +61,7 @@ func _process(dt):
 		if (
 			not tested
 			and n.links.size() == 3
+			and a.collection.looks.count(a.Closet.preset(2)) == 3
 			and n.links.values().all(func(link): return link.latest >= 12)
 		):
 			tested = true
@@ -99,6 +103,7 @@ func _process(dt):
 			a.sim.scores = [1, 2, 4, 0]
 			a.series.record([0, 2, 5, 0], 2)
 			a.series.record(a.sim.scores, 2)
+			a.collection.finish(a)
 			a.mode = "over"
 		if tested and t - ready_at > 3900:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
@@ -164,7 +169,7 @@ func _process(dt):
 		):
 			ready_at = 1
 	elif n.own > 0 and a.mode == "over":
-		saw_podium = a.series.streak == 2 and a.series.wins[2] == 2 and a.series.points[2] == 9
+		saw_podium = a.series.streak == 2 and a.series.wins[2] == 2 and a.series.points[2] == 9 and a.collection.profiles[0].counts[8] == 1 and a.collection.looks[n.own] == a.Closet.preset(2)
 	elif n.role == "local":
 		print(
 			"CLIENT ",

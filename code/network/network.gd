@@ -1,7 +1,9 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 14
+const VERSION = 15
+var local_seats = []
+var local_looks = []
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -133,6 +135,10 @@ func open_session(server):
 	saved_rotation = game.roster.rotation.duplicate()
 	saved_combat = game.sim.combat
 	if not server:
+		local_seats = game.collection.seats.duplicate()
+		local_looks = game.collection.looks.duplicate(true)
+		game.collection.seats.fill(-1)
+		game.collection.looks.fill(game.Closet.EMPTY)
 		game.sim.party = preload("res://code/gameplay/party.gd").new()
 		game.sim.combat = preload("res://code/gameplay/combat.gd").new()
 		game.sim.movement = preload("res://code/gameplay/movement.gd").new()
@@ -180,6 +186,13 @@ func leave(reason = "DISCONNECTED"):
 				game.remove_seat(i)
 		saved = game.devices.duplicate()
 	else:
+		if own >= 0:
+			var local = saved.find(pad)
+			var profile = game.collection.seats[own]
+			if local >= 0 and profile == local_seats[local] and profile >= 0:
+				local_looks[local] = game.collection.profiles[profile].look.duplicate()
+		game.collection.seats = local_seats
+		game.collection.looks = local_looks
 		game.sim.tune = saved_tune
 		game.sim.starter = saved_starter
 		game.roster.rotation = saved_rotation
@@ -239,6 +252,7 @@ func disconnected(id):
 		game.lobby()
 	else:
 		game.devices[i] = game.BOT
+		game.collection.looks[i] = game.Closet.EMPTY
 		game.brains[i] = game.Brain.new(randi())
 	say("PLAYER LEFT")
 
@@ -385,6 +399,7 @@ func cycle_cat(direction: int):
 		game.roster.selecting_color[game.devices[seat]] = false
 		var party = game.sim.party
 		party.skins[seat] = posmod(party.skins[seat] + direction, party.CATS.size())
+		preference.rpc_id(multiplayer.get_remote_sender_id(),party.skins[seat],-1)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -398,6 +413,41 @@ func cycle_color(direction: int, swatch: int = -1):
 			game.select_color(seat, swatch)
 		else:
 			game.change_color(seat, direction)
+		preference.rpc_id(multiplayer.get_remote_sender_id(),-1,game.sim.party.colors[seat])
+
+
+@rpc("authority", "call_remote", "reliable")
+func preference(cat: int, color: int):
+	if role != "client" or own < 0:
+		return
+	var profile = game.collection.seats[own]
+	if profile >= 0:
+		var p = game.collection.profiles[profile]
+		if cat >= 0 and cat < game.sim.party.CATS.size():
+			p.cat = cat
+		if color >= 0 and color < game.PALETTE.size():
+			p.color = color
+		game.collection.save()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func dress(parts: PackedByteArray, cat: int, color: int):
+	if role != "host" or game.mode != "lobby" or parts.size() != 7:
+		return
+	var i = game.devices.find(REMOTE - multiplayer.get_remote_sender_id())
+	if i < 0:
+		return
+	game.collection.looks[i] = game.Closet.clean(parts)
+	if cat >= 0 and cat < game.sim.party.CATS.size():
+		game.sim.party.skins[i] = cat
+	if color >= 0 and color < game.PALETTE.size():
+		game.select_color(i,color)
+
+
+@rpc("authority", "call_remote", "reliable")
+func credit(key: String, ticks: int, gains: Array):
+	if role == "client" and gains.all(func(n): return n is int):
+		game.collection.credit(own,key,ticks,gains)
 
 
 func publish():
@@ -473,7 +523,8 @@ func publish():
 		s.party.bot_levels.map(func(v): return game.bindings.bot_level if v < 0 else v),
 		game.series.snapshot() if game.mode == "over" else [],
 		s.elapsed,
-		s.combat.preview
+		s.combat.preview,
+		game.collection.looks.map(func(parts): return PackedByteArray(parts))
 	]
 	# Protocol 11 permits extra lobby metadata after the party settings.
 	if game.mode == "lobby":
@@ -495,7 +546,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 34 or state[0] != VERSION:
+	if not state is Array or state.size() != 35 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -514,10 +565,29 @@ func snapshot(data: Array):
 	var old_players = s.players
 	var old_shots = s.shots
 	game.devices = state[11]
+	var old_seat = own
 	own = game.devices.find(REMOTE - multiplayer.get_unique_id())
 	if own < 0:
 		leave("SEAT LOST")
 		return
+	if not state[34] is Array or state[34].size() != 4:
+		leave("INVALID WARDROBE")
+		return
+	game.collection.looks = state[34].map(func(parts): return game.Closet.clean(parts))
+	if old_seat != own:
+		game.wardrobe.seat = -1
+		if old_seat == -1:
+			var local = saved.find(pad)
+			game.collection.bind_seat(game,own,local_seats[local])
+			if local_seats[local] < 0:
+				dress.rpc_id(1,PackedByteArray(local_looks[local]),-1,-1)
+		else:
+			game.collection.seats[own] = game.collection.seats[old_seat]
+			game.collection.seats[old_seat] = -1
+	if state[3] != "lobby":
+		game.wardrobe.seat = -1
+	if game.mode == "over" and state[3] != "over":
+		game.collection.notice = ""
 	s.round_no = state[6]
 	s.combat.preview = state[33]
 	if changed:

@@ -12,8 +12,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-PHASE = 5 if "--phase5" in sys.argv else 4
-if PHASE == 5:
+PHASE = 6 if "--phase6" in sys.argv else 5 if "--phase5" in sys.argv else 4
+if PHASE == 6:
+    ROOT = Path(__file__).resolve().parents[2]
+    DIST = ROOT / "dist/phase6"
+    ITEMS = {"wardrobe": (DIST / "atlas.png", "Wardrobe", "Collection", "", "")}
+    MODES = {"unlock": ["--unlock"], "studio": []}
+    FRAMES, PAIRINGS, SHEETS, BATCHES = {}, {}, {}, {}
+elif PHASE == 5:
     from phase5_catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
     MODES = {"magnet": ["--magnet"], "gravity": ["--gravity"], "rocket": ["--rocket"], "ball": ["--ball"], "blade": ["--blade"], "lid": ["--lid"], "match": [], "lobby": ["--lobby"]}
 else:
@@ -21,9 +27,13 @@ else:
     MODES = {"tour": [], "lobby": ["--lobby"], "quick": ["--one-round"]}
 
 HERE = Path(__file__).resolve().parent
-PORT = 8745 if PHASE == 5 else 8744
+PORT = 8740 + PHASE
 FEEDBACK = DIST / "feedback.json"
 STATIC = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js"}
+
+
+if PHASE == 6:
+    STATIC = {"/": "wardrobe.html", "/wardrobe.js": "wardrobe.js", "/wardrobe.css": "wardrobe.css"}
 
 
 def catalog():

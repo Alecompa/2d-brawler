@@ -8,11 +8,15 @@ With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- -
 
 ## Phase 6 wardrobe drills
 
-Planned for the [wardrobe build](design/phase6-plan.md). Use isolated saves. These controls and rewards are still proposals.
+Run [Review Phase 6.command](../Review%20Phase%206.command) and open [the collection](http://127.0.0.1:8746/). Select a look for its [real unlock goal](design/phase6-plan.md#collection). Pause the loop and drag to a frame. Approve once or list exceptions in the notes. Feedback stays in `dist/phase6/feedback.json`.
+
+Choose **Try all looks** or **Play unlock match**, then join with Space or controller A. Close one preview before starting the other. Both use temporary profiles. For persistence drills use the normal launcher with a separate test profile.
+
+In Cat Select, click Wardrobe or press **C** for WASD, **K** for arrows or **LS** on your own pad. Up/down selects a slot and left/right changes it. Change Voice to hear a sample and Victory to preview the podium. Enter or A applies the draft. Esc or B cancels. Guest is temporary. Each saved profile can occupy one seat.
 
 1. **Track a friend.** Give four seats the same cat and outfit with different colours. Cross at centre, slide, reverse and fire near a crown pickup. At maximum zoom out, identify each seat before and after the crossing. Repeat with follow camera and CRT. Flag the first frame where a player, weapon or warning becomes unclear.
 2. **Try before earning.** Join two local profiles and a temporary Guest. Preview a locked set, back out, then equip a starter. Check keyboard, pointer and controller. Remove the middle seat and confirm the remaining players keep their looks. Restart and check saved choices.
-3. **Count matches.** Finish a multi-round match against bots while losing. Check that Byte’s set appears once at the podium. Replay the finish and reopen results. The count stays at one. Finish a rematch for Nori’s set. Abort the next game and run a lab drill. Neither advances the counter. Verify Guest leaves no save.
+3. **Check the gates.** Play the unlock match. The temporary profile has already made 50 attacks and needs one tick of play to reach ten minutes. Finish against three bots, even with a loss. Check the Live Wire notice, return to the lobby and equip the set. In a regular game verify that a replay, abandoned match and lab drill leave progress unchanged. Each completed rematch should advance the counter once.
 4. **Compare machines.** With three loopback guests, equip mixed sets, contend for one colour and start a match. Compare host and guest looks during play, highlights and podium under simulated loss. Disconnect one guest before completion. Only connected saved profiles receive credit, once each. Rejoin and check for stale gear. Repeat on separate computers when available.
 
 ## Phase 5 weapon tests
