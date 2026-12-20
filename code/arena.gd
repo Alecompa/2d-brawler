@@ -1,4 +1,5 @@
 extends "res://code/rendering/art.gd"
+const Contacts = preload("res://code/rendering/contacts.gd")
 const Mixer = preload("res://code/audio/mixer.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Skyline = preload("res://code/rendering/skyline.gd")
@@ -68,6 +69,9 @@ var lifts = []
 var rings = []
 
 var mixer = Mixer.new()
+const Impact = preload("res://code/rendering/impact.gd")
+var impact = Impact.new()
+var alerts = preload("res://code/audio/alerts.gd").new()
 var audio_panel = preload("res://code/audio/panel.gd").new()
 var muted: bool:
 	get:
@@ -148,7 +152,22 @@ func update_display():
 func update_view(dt):
 	update_display()
 	var scale_factor = maxf(1, get_window().get_final_transform().get_scale().x)
-	camera.update(sim, dt, scale_factor, mode == "lobby", render_fraction())
+	var source = highlights.view if highlights.showing else self
+	if world.game != source:
+		world.game = source
+		world.poses = Poses.new()
+		camera.fresh = true
+	if source != self:
+		camera.offset = source.origin
+		camera.zoom = source.zoom
+		camera.center = (Vector2(160, 90) - source.origin) / source.zoom
+	else:
+		camera.update(sim, dt, scale_factor, mode == "lobby", render_fraction())
+		camera.offset += impact.kick
+	if sky.index != source.sim.map:
+		sky.index = source.sim.map
+		sky.queue_redraw()
+		surface.size = Vector2i(source.sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
 	picture.visible = mode != "lobby"
 	# WHEN_VISIBLE discovers a newly shown texture one frame too late.
 	surface.render_target_update_mode = (
@@ -157,8 +176,9 @@ func update_view(dt):
 	if picture.visible:
 		picture.material.set_shader_parameter("zoom", camera.zoom)
 		picture.material.set_shader_parameter("origin", camera.offset)
-		world.queue_redraw()
-	var shift = (camera.center - sim.bounds * 0.125) * camera.tuning["Parallax %"] * 0.01
+		if not impact.hold or highlights.showing:
+			world.queue_redraw()
+	var shift = (camera.center - source.sim.bounds * 0.125) * camera.tuning["Parallax %"] * 0.01
 	sky.scroll(shift)
 	if crt.visible:
 		crt.material.set_shader_parameter(
@@ -266,6 +286,9 @@ func lobby():
 
 
 func reset_view():
+	impact = Impact.new()
+	if sim.round_no <= 1:
+		highlights.reset()
 	net.reset_round()
 	surface.size = Vector2i(sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
 	brains.clear()
@@ -277,6 +300,8 @@ func reset_view():
 	sparks.clear()
 	lifts.clear()
 	rings.clear()
+	world.poses = Poses.new()
+	alerts = preload("res://code/audio/alerts.gd").new()
 
 
 func open_lab(index):
@@ -329,7 +354,7 @@ func launch():
 	mode = "ready"
 	timer = 1.15
 	paused = false
-	play("grab")
+	play("ui_pick")
 
 
 func missing():
@@ -376,6 +401,10 @@ func _input(e):
 		ui.pad_input = true
 	elif e is InputEventKey and e.pressed or e is InputEventMouseButton and e.pressed:
 		ui.pad_input = false
+	if highlights.automatic and mode == "over":
+		if highlights.skip(e):
+			highlights.automatic = false
+		return
 	if roster.title and ui.page == "":
 		roster.start_input(self, e)
 		if quick_lab and not roster.title:
@@ -508,7 +537,7 @@ func step_game(dt):
 		timer -= dt
 		if timer <= 0:
 			mode = "play"
-			play("grab")
+			play("round")
 	elif mode == "play":
 		sim.tick(bits, dt)
 		for event in sim.events:
@@ -535,10 +564,14 @@ func step_game(dt):
 
 
 func _process(dt):
+	impact.update(self, dt)
+	highlights.update(self, dt)
+	if not highlights.automatic:
+		ui.podium.update(self, dt)
+	mixer.update_ambience(sim.map if mode in ["ready", "play", "result"] else -1, paused, dt)
+	if mode == "play" and not paused:
+		alerts.update(self)
 	ui.picker.update(self, ui)
-	highlights.sample(self, dt)
-	if ui.page == "Replay":
-		highlights.time += dt
 	var intense = (
 		mode == "play"
 		and not paused
@@ -596,6 +629,7 @@ func _process(dt):
 
 
 func effect(e):
+	impact.react(self, e)
 	var kind = e[0]
 	if kind in ["break", "collapse"]:
 		var collapse = kind == "collapse"
@@ -620,7 +654,9 @@ func effect(e):
 			if sparks.size() > 320:
 				sparks = sparks.slice(-320)
 		return
-	if kind == "meow":
+	if kind == "fire" and e.size() > 3:
+		play("fire" + str(e[3]))
+	elif kind == "meow":
 		play("meow" + str(sim.party.skins[e[2]]))
 	elif kind != "shell":
 		play(kind)
@@ -635,6 +671,9 @@ func effect(e):
 				particle.v += delta.normalized() * 420
 	if not sim.combat.enabled("Sparks"):
 		return
+	if kind in ["catch", "bonk", "bank"] and sim.combat.values["Sparks %"] > 0:
+		var outgoing = e[3] if kind == "bank" and e.size() > 3 else Vector2.UP
+		rings.append({kind = kind, p = e[1], life = Contacts.LIFE, outgoing = outgoing})
 	if kind == "shell":
 		sparks.append(
 			{kind = kind, p = e[1], v = Vector2(-e[3] * 150, -240), life = 0.82, c = GOLD}
@@ -980,7 +1019,10 @@ func hud():
 			upcoming = "MATCH COMPLETE"
 		elif sim.party.fixed_rounds and sim.round_no >= sim.tune.Wins:
 			upcoming = "TIED / OVERTIME"
-		banner("DRAW" if w < 0 else "P%d WINS" % (w + 1), upcoming, COLORS[w] if w >= 0 else MILK)
+		var winner = (
+			"DRAW" if w < 0 else ("B%d WINS" if devices[w] == BOT else "P%d WINS") % (w + 1)
+		)
+		banner(winner, upcoming, COLORS[w] if w >= 0 else MILK)
 
 
 # Interpolate simulation samples before rounding once to the virtual display.
@@ -993,6 +1035,9 @@ func screen_pos(body):
 
 
 func _draw():
+	if highlights.showing:
+		highlights.draw(self)
+		return
 	if mode == "lobby":
 		roster.draw(self)
 	else:

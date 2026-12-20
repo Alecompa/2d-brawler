@@ -20,6 +20,7 @@ const ACCENTS = {
 	"Back": 4,
 	"Exit": 0
 }
+const STRIP_Y = 130
 const EXIT_RECT = Rect2(273, 4, 38, 13)
 const BACK_RECT = Rect2(9, 4, 38, 13)
 var title = true
@@ -27,9 +28,53 @@ var rotation = []
 var focus = false
 var driver = -2
 var action = 0
+# Keep the marker attached to the input when another seat leaves.
+var selecting_color = {}
+var remote_colors = 0
+var hover = -1
+
+
+func seat_for(g, id):
+	if g.net.role == "client":
+		return g.net.own if id == g.net.pad else -1
+	return g.devices.find(id)
+
+
+# Only the selected row on each card is shared. Each computer owns its menus.
+func color_mask(devices):
+	var mask = 0
+	for i in devices.size():
+		if selecting_color.get(devices[i], false):
+			mask |= 1 << i
+	return mask
+
+
+func cursor(g, i):
+	if g.devices[i] == g.BOT:
+		return ""
+	if g.net.role == "client" and i != g.net.own:
+		return "color" if remote_colors & (1 << i) else "cat"
+	var device = g.net.pad if g.net.role == "client" else g.devices[i]
+	if device == null:
+		return ""
+	if focus and driver == device:
+		return "menu"
+	return "color" if selecting_color.get(device, false) else "cat"
+
+
+func toggle(g, id):
+	selecting_color.erase(id)
+	# Joining and leaving reinitializes the scene. The menu still belongs
+	# to the original player unless that player was the one who left.
+	var keep_focus = focus and driver != id
+	g.toggle_device(id)
+	if keep_focus:
+		focus = true
 
 
 func return_to_title(g):
+	selecting_color.clear()
+	hover = -1
 	g.net.leave()
 	g.net.expires = 0
 	g.devices.clear()
@@ -50,6 +95,9 @@ func start_input(g, e):
 			g.ui.open("Exit game?")
 			return
 		title = false
+		var point = g.source_point(e.position)
+		if Rect2(115, 154, 90, 12).has_point(point):
+			toggle(g, -2 if point.x < 160 else -1)
 	elif (
 		e is InputEventJoypadButton
 		and e.pressed
@@ -65,7 +113,7 @@ func start_input(g, e):
 			title = false
 			g.toggle_device(-1)
 	if not title:
-		g.play("grab")
+		g.play("ui_pick")
 
 
 func can_explore(g):
@@ -92,6 +140,10 @@ func actions(g):
 
 func activate(g, row, d):
 	focus = false
+	if row in ["Rules", "Arena", "Exit"]:
+		g.play("ui_pick")
+	elif row == "Back":
+		g.play("ui_back")
 	if row == "Back":
 		if g.net.role == "local":
 			return_to_title(g)
@@ -128,6 +180,9 @@ func edit(g, i, cat, d, swatch = -1):
 		or (i != g.net.own if guest else g.devices[i] <= g.net.REMOTE)
 	):
 		return
+	var device = g.net.pad if guest else g.devices[i]
+	if device != null and device >= -2:
+		selecting_color[device] = not cat
 	if cat:
 		var choice = posmod(party.skins[i] + d, party.CATS.size())
 		if guest:
@@ -154,6 +209,7 @@ func switch_input(g, i, d):
 	if not guest:
 		available = available.filter(func(id): return id == current or id not in g.devices)
 	var next = available[posmod(available.find(current) + d, available.size())]
+	selecting_color.erase(next)
 	if guest:
 		g.net.pad = next
 	else:
@@ -166,6 +222,7 @@ func click(g, pt):
 	for j in rows.size():
 		var rect = button_rect(rows.size(), j)
 		if rect.has_point(pt):
+			hover = -1
 			activate(g, rows[j], -1 if pt.x < rect.get_center().x else 1)
 			return
 	for i in 4:
@@ -173,11 +230,12 @@ func click(g, pt):
 		if not Rect2(x - 36, 27, 72, 93).has_point(pt):
 			continue
 		var d = -1 if pt.x < x else 1
+		focus = false
 		if i >= g.devices.size():
 			if g.net.role != "client":
 				for id in [-2, -1]:
 					if id not in g.devices:
-						g.toggle_device(id)
+						toggle(g, id)
 						return
 				g.ui.open_bots(g)
 			return
@@ -186,13 +244,31 @@ func click(g, pt):
 		elif pt.y < 44:
 			switch_input(g, i, d)
 		else:
-			var swatch = floori((pt.x - x + 28) / 7) if pt.y >= 101 and abs(pt.x - x) < 28 else -1
+			var swatch = (
+				floori((pt.x - x + 28) / 7)
+				if pt.y >= 101 and pt.y < 110 and abs(pt.x - x) < 28
+				else -1
+			)
 			edit(g, i, pt.y < 101, d, swatch)
 
 
 func handle(g, e, n, key):
 	var m = g.ui
 	var guest = g.net.role == "client"
+	if n == m.CANCEL and e is InputEventMouseButton:
+		if focus:
+			focus = false
+		else:
+			activate(g, "Back", 1)
+		return true
+	if e is InputEventMouseMotion:
+		hover = -1
+		var point = g.source_point(e.position)
+		var count = actions(g).size()
+		for j in count:
+			if button_rect(count, j).has_point(point):
+				hover = j
+		return true
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		click(g, g.source_point(e.position))
 		return true
@@ -200,10 +276,17 @@ func handle(g, e, n, key):
 		return true
 	var pad = e is InputEventJoypadButton or e is InputEventJoypadMotion
 	var id = e.device if pad else -2 if key in WASD else -1
+	if key != 0 or n >= 0:
+		hover = -1
+	if key in [KEY_ENTER, KEY_KP_ENTER, KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		id = -1 if seat_for(g, -1) >= 0 else -2
+	if key in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		n = JOY_BUTTON_LEFT_SHOULDER if key == KEY_BRACKETLEFT else JOY_BUTTON_RIGHT_SHOULDER
 	if n in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
 		if focus and driver != id:
 			return true
 		driver = id
+		g.play("ui_move")
 		var tabs = actions(g).size() - 2
 		var step = 1 if n == JOY_BUTTON_RIGHT_SHOULDER else -1
 		action = posmod(
@@ -218,14 +301,25 @@ func handle(g, e, n, key):
 		if guest:
 			g.net.pad = -2 if key == KEY_1 else -1
 		else:
-			g.toggle_device(-2 if key == KEY_1 else -1)
+			toggle(g, -2 if key == KEY_1 else -1)
 		return true
-	var seat = (g.net.own if id == g.net.pad else -1) if guest else g.devices.find(id)
+	if focus and key == KEY_ESCAPE:
+		focus = false
+		g.play("ui_back")
+		return true
+	var seat = seat_for(g, id)
 	if pad and seat < 0 and n in [m.OKAY, JOY_BUTTON_START]:
 		if guest:
 			g.net.pad = id
 		else:
-			g.toggle_device(id)
+			toggle(g, id)
+		return true
+	if (
+		focus
+		and id != driver
+		and (pad or driver >= 0)
+		and n in [m.OKAY, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_START]
+	):
 		return true
 	if (
 		focus
@@ -233,6 +327,8 @@ func handle(g, e, n, key):
 		and n in [m.OKAY, m.CANCEL, m.LEFT, m.RIGHT, m.UP, m.DOWN]
 	):
 		var rows = actions(g)
+		if n != m.OKAY:
+			g.play("ui_back" if n == m.CANCEL else "ui_move")
 		action = posmod(action, rows.size())
 		if n == m.CANCEL:
 			focus = false
@@ -248,13 +344,14 @@ func handle(g, e, n, key):
 			activate(g, rows[action], 1)
 		return true
 	if n == m.OKAY:
+		g.play("ui_pick")
 		driver = id
 		focus = true
 		action = 0
 		return true
 	if pad and n == m.CANCEL:
 		if seat >= 0 and not guest:
-			g.toggle_device(id)
+			toggle(g, id)
 		return true
 	if key in WASD:
 		n = WASD[key]
@@ -333,27 +430,20 @@ func card(g, i):
 		return
 	var id = g.devices[i]
 	var own = guest and i == g.net.own
+	var marker = cursor(g, i)
 	var editable = own if guest else id > g.net.REMOTE
 	var c = g.COLORS[i]
 	var skin = g.sim.party.skins[i]
 	g.plate(x - 36, 27, 72, 93, c, g.INK)
 	g.box(x - 34, 29, 68, 13, c)
-	g.label(
-		(
-			("YOU" if own else ("B%d" if id == g.BOT else "P%d") % (i + 1))
-			+ "  "
-			+ (
-				g.Brain.LEVELS[g.bot_level(i)]
-				if id == g.BOT
-				else input_name(g, g.net.pad if own else id)
-			)
-		),
-		x,
-		33,
-		g.INK,
-		1,
-		true
-	)
+	var caption = input_name(g, g.net.pad if own else id)
+	if id == g.BOT:
+		caption = "B%d  %s" % [i + 1, g.Brain.LEVELS[g.bot_level(i)]]
+	elif own:
+		caption = "YOU  " + caption
+	elif not editable:
+		caption = "P%d  ONLINE" % (i + 1)
+	g.label(caption, x, 33, g.INK, 1, true)
 	if editable:
 		g.label("<", x - 31, 33, g.INK)
 		g.label(">", x + 29, 33, g.INK)
@@ -367,7 +457,16 @@ func card(g, i):
 	g.draw_set_transform(Vector2(x, center + bob), 0, Vector2(3, 3))
 	g.cat_icon(Vector2.ZERO, skin, c)
 	g.draw_set_transform(Vector2.ZERO)
-	g.label(g.sim.party.CATS[skin], x, 88, g.MILK, 2, true)
+	if marker != "":
+		var badge = "P%d" % (i + 1)
+		var by = 109 if marker == "color" else 45
+		g.plate(x - 33, by, 13, 9, g.INK, c)
+		g.label(badge, x - 30, by + 2, g.INK)
+		if marker == "cat":
+			g.stamp(["c..", "cc.", "ccc", "cc.", "c.."], x - 20, by + 2, {"c": c})
+		elif marker == "menu":
+			g.stamp(["ccccc", ".ccc.", "..c.."], x - 29, by + 9, {"c": c})
+	g.label(g.sim.party.CATS[skin], x, 88, c if marker == "cat" else g.MILK, 2, true)
 	if editable:
 		g.label("<", x - 30, 91, c)
 		g.label(">", x + 28, 91, c)
@@ -376,6 +475,8 @@ func card(g, i):
 		var sx = x - 27 + j * 7
 		if j == tint:
 			g.box(sx - 1, 102, 7, 7, g.MILK)
+			if marker == "color":
+				g.stamp(["ccccc", ".ccc.", "..c.."], sx, 98, {"c": c})
 		var owner = g.sim.party.colors.find(j)
 		var taken = j != tint and owner >= 0 and owner < g.devices.size()
 		g.box(sx, 103, 5, 5, g.PALETTE[j].darkened(0.65) if taken else g.PALETTE[j])
@@ -392,9 +493,25 @@ func button_rect(count, i):
 	if count == 9:
 		# Give the long labels a few more pixels without changing the strip width.
 		var edges = [10, 50, 91, 130, 171, 212, 264, 312]
-		return Rect2(edges[i], 125, edges[i + 1] - edges[i] - 2, 14)
+		return Rect2(edges[i], STRIP_Y, edges[i + 1] - edges[i] - 2, 14)
 	var width = 300 / (count - 2)
-	return Rect2(11 + i * width, 125, width - 2, 14)
+	return Rect2(11 + i * width, STRIP_Y, width - 2, 14)
+
+
+func card_hints(g, pad):
+	var available = [g.net.pad] if g.net.role == "client" else g.devices.duplicate()
+	if focus:
+		available.erase(driver)
+	var arrows = -1 in available
+	var wasd = -2 in available
+	var controller = available.any(func(id): return id != null and id >= 0)
+	if not (wasd or arrows or controller):
+		return []
+	if wasd and not (pad and controller):
+		if arrows:
+			return [["AD/←→", "CAT"], ["WS/↑↓", "COLOR"]]
+		return [["AD", "CAT"], ["WS", "COLOR"]]
+	return [["←→", "CAT"], ["↑↓", "COLOR"]]
 
 
 func draw(g):
@@ -419,16 +536,27 @@ func draw(g):
 		"%s   /   %s   /   %s"
 		% [party.VARIANTS[party.variant], g.sim.goal_label(), rotation_label(g)]
 	)
-	g.label(summary, 160, 143, g.GOLD, 1, true)
+	g.label(summary, 160, STRIP_Y + 19, g.GOLD, 1, true)
 	for i in rows.size():
 		var r = button_rect(rows.size(), i)
 		var row = rows[i]
-		var hot = focus and action == i
+		var hot = (action if focus else hover) == i
 		var color = g.GOLD if hot else g.MINT if row == "Play" else g.VIOLET
 		if row == "Exit" and not hot:
 			color = g.PINK
 		var lit = hot or (row == "Play" and (g.devices.size() >= 2 or can_explore(g)))
 		g.plate(r.position.x, r.position.y, r.size.x, r.size.y, color, color if lit else g.NAVY)
+		if hot and focus:
+			var seat = seat_for(g, driver)
+			if seat >= 0:
+				var point_x = roundi(r.get_center().x) - 3
+				var point_y = 18 if i >= rows.size() - 2 else int(r.position.y) - 5
+				g.stamp(
+					["ccccccc", ".ccccc.", "..ccc..", "...c..."],
+					point_x,
+					point_y,
+					{"c": g.COLORS[seat]}
+				)
 		var caption = row
 		if row == "Play" and can_explore(g):
 			caption = "Lab"
@@ -450,4 +578,10 @@ func draw(g):
 			if pad
 			else [["B/-", "BOTS"], ["SPACE", "LAB" if can_explore(g) else "PLAY"]]
 		)
-	g.prompts(tips, 160)
+	# The menu owner steers the strip. Other players can still edit their cards.
+	var hints = card_hints(g, pad)
+	g.prompts(hints + tips, 162)
+	if g.net.editing or g.net.panel:
+		g.box(0, 0, 320, 180, Color(g.INK, 0.9))
+		if g.net.editing:
+			g.plate(60, 109, 200, 66, g.VIOLET, g.INK)

@@ -1,0 +1,41 @@
+# Fuse Cats development roadmap
+
+[Playable features and backlog](../roadmap.md) · [Detailed design ideas](ideas.md) · [Playtesting](../playtesting.md)
+
+Aim for a first round someone can understand in ten seconds, a movement system worth mastering and eliminations that make the losing player laugh. Keep the 320 × 180 art grid, shared screen, identical competitive hitboxes and immediate access to the full competitive kit. Cosmetics can carry progression. A new mechanic needs a readable tell, a response and a way to test it alone.
+
+## Starting point
+
+Phases 1–4 delivered movement and practice tools, weapons and effects, party rules, controller settings, music, character reactions and match replays. The current game adds ten remastered arenas, bots, an ordered rotation, LAN play, rematches and a podium. Keep the [feature inventory](../roadmap.md) as the record of what is playable. The ranges below are design targets.
+
+## Milestones
+
+| Phase | Intended experience | Work and completion check |
+| --- | --- | --- |
+| 4 · Feel and sound · Complete | Know what happened with a glance or a sound | Seven songs, a victory theme, eight cat voices, reactive animation, controller feedback, a live button guide and skippable replays. All 64 review items approved. |
+| [5 · Weapon playground](phase5-plan.md) · Proposed | Improvise a ridiculous escape or reversal | Prototype 8–10 new weapons in small batches. Try playing dead, perfect catches, stomps and environmental kills after the presentation pass. Every prototype should have a counter and a bot drill. |
+| 6 · Wardrobe | Recognise a friend instantly | Layer fur, outfits, faces, tails, voices and celebrations. Save local profiles and unlock cosmetics. Verify four similar cats remain distinct at maximum zoom out. |
+| 7 · World expansion | Read a new arena through one landmark and one rule | Add 6–8 locations first, then variants toward 20–24 locations. Check every spawn, traversal with disabled assists, preview and host snapshot. |
+| 8 · Party | Build a memorable evening from a short ruleset | New modes, modifier cards, teams, saved presets, favourite rotations and weapon pools. Check ties, team scoring and host control. |
+| 9 · Solo challenges | Retry a skill room instantly and see improvement | Author a small reusable room format, medals, time trials, ghosts, survival and daily seeds. Prove a short course before producing 50–100 rooms. |
+| 10 · Arcade | Finish a 20–30 minute run with a story to tell | Rival encounters, mini-bosses, a rooftop finale and optional co-op. Verify every encounter with the starter kit. |
+| 11 · Release | Join quickly and recover gracefully | Online play, reconnects, accessibility, performance and signed builds where available. Test fresh installs on macOS, Windows and Linux with physical pads and separate hosts. |
+
+## Phase 4 review cycle
+
+The [review guide](phase4-review.md) covers the four batches and three playtest shortcuts. The local dashboard keeps feedback with each version. The first four reviews covered 64 distinct items.
+
+| Batch | Delivered | Feedback |
+| --- | --- | --- |
+| 1 | Seven animation and contact clips, three songs and sixteen sound cues | All 26 approved |
+| 2 | Three reactions, two scores, three ambient loops, flybys, fuse warnings and three menu cues | 13 approved. Keep both eye rows clear of the weapon |
+| 3 | Revised regrip, four podium performances, a victory theme and eight voices | 10 approved. Move the left eye with the right after the regrip |
+| 4 | Corrected regrip, knockout and replay clips, twelve UI screenshots | 13 approved. Lower the lobby rows, explain colour selection and compare two controller diagrams |
+
+**Final revisions approved.** The action and match rows moved down five art pixels. The footer shows separate cat and colour controls for the players editing their cards. Controller A, the cat gamepad with live binding lists, was selected after comparing two layouts. The revised local lobby, guest view and controller guide were approved. All 64 current versions passed review.
+
+**Verification.** Automated coverage includes gameplay, bots, input, menus, replay framing, audio, CRT, native rendering and a host with three loopback guests. Check the mix on real speakers, rumble on physical controllers and host and guest timing across separate machines in the next group playtest.
+
+## Next milestone
+
+The [Phase 5 proposal](phase5-plan.md) opens with the Boomerang Blade and a repeatable counter in Claw Lab. It groups eight weapon candidates into four reviews and reserves a separate pass for universal tricks. Implementation has not started.

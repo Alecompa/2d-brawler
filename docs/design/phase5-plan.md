@@ -1,0 +1,43 @@
+# Phase 5 · Weapon playground
+
+**Proposal only. Development has not started.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+
+## First playtest
+
+Can a player turn an incoming attack against its owner after seeing it once? Start with the **Boomerang Blade** in Claw Lab. A rival can duck the outward pass, catch the returning blade and throw it back. The owner has to watch both directions. The review should show whether the losing player understood the danger and had a fair chance to react.
+
+Build this first test around the existing Fire, Grab and Throw inputs. Keep the ten current weapons available for comparison. Add prototypes to normal match rotations only after testing them in isolation.
+
+## Proposed batches
+
+| Batch | What to try | What the reviewer should see |
+| --- | --- | --- |
+| 1 · Return fire | Boomerang Blade first, then Trash Can Lid | The blade changes direction and can hit its owner. The lid blocks a frontal shot, leaves the back exposed and costs its protection when thrown. |
+| 2 · Escapes | Rocket Launcher and Teleport Ball | Recoil can save a falling cat or cause a self-KO. A rival can bat the ball away before the swap. Show the destination before it commits. |
+| 3 · Stolen gear | Magnet Gun and Gravity Cannon | A bomb can intercept a disarm. A charging cannon pulls gear into view and gives another player time to flank. Check ownership after release. |
+| 4 · Arena hazards | Electric Tuna and Bubble Gun | A visible charge warns cats to leave connected metal. A trapped cat can escape a rising bubble, and another player can burst it. |
+| 5 · Optional tricks | Perfect catch, head stomp, playing dead and lift crushes, one switch at a time | Compare each with the same encounter disabled. Watch for accidental activation, a misleading death pose, repeated stuns and ambiguous kill credit. |
+
+Eight weapon candidates are enough for the first pass. Keep the Railgun and Decoy Cat in reserve. Drop or rework a candidate if players cannot identify a counter or it duplicates an existing weapon.
+
+## First implementation brief
+
+1. **Flight.** Give the blade one outward trip and one return. Try a short spin and two different tones at the turn. Use shape and motion so direction stays readable with sound off. Compare a return to the launch point with a return toward the moving owner.
+2. **Ownership.** Start with one blade per pickup. A successful grab transfers that blade. A missed catch leaves one recoverable pickup after the return. Test a full inventory, an owner falling off the map, deflection, a simultaneous grab and a round reset. Each outcome must account for exactly one blade.
+3. **Counters.** Reuse the normal catch window first. Tune speed, reach and turn delay separately. Keep the tighter perfect catch experiment for the tricks batch. Decide how the bat, katana and broken scenery interact with each leg before opening the weapon to public matches.
+4. **Bots and network.** Teach each bot level to recognise the return path without reacting to unseen inputs. The host resolves flight, contact and credit at the existing 120 Hz. Check which fields clients and local replays need for the return. Update protocol compatibility and the network guide if the wire format changes.
+
+## Review and testing
+
+For each candidate, propose a dashboard entry with a normal-speed exchange, a frame-steppable counter, a failure or self-KO, isolated cues and a four-cat mix. Include a repeatable Claw Lab setup with a fixed seed, a quick match with bots and the settings used. Keep revisions and approvals together. Ask which cue gave away the attack, what the defender tried and whether they would fight over the pickup again.
+
+| Check | Evidence to collect before keeping a candidate |
+| --- | --- |
+| Rules | Repeat the same inputs and seed. Compare scores, ammo, pickups and owner after every contact. Verify disabled weapons stay out of drops, starting kits and Arms Race. |
+| Readability | Compare a close duel on Sunset Relay and a wide fight on Neon Canyon, with CRT on and off, muted and with the full mix. Check the replay at the instant ownership changes. |
+| Local play | Try two keyboards, remapped pads and four seats. Compare round length, self-KOs, failed grabs and time spent unable to act against the same rotation with the current pool. |
+| Bots | Run Chill, Normal and Fierce on every arena. Inspect falls, stalled pursuits, return-path dodges and whether bots monopolise contested pickups. |
+| Network | Run a host and three clients, then repeat across two machines with delay and loss. Check the same winner, inventory and arena state after a simultaneous catch, disconnect, replay skip and rematch. |
+| Regression | Run `./tests/run.sh all` and inspect the logs. Replay the Phase 4 audio tour and check that new sounds leave the fuse, near miss and final hit audible. |
+
+End each batch with a **keep, revise or shelve** decision per item. Record the chosen counter, approved visuals and sounds, remaining risks and a way to reproduce each issue. Update the playable inventory only for accepted features.

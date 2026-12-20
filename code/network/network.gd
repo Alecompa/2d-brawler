@@ -192,6 +192,7 @@ func leave(reason = "DISCONNECTED"):
 	blends.clear()
 	panel = false
 	own = -1
+	game.roster.remote_colors = 0
 	pad = null
 	game.devices = saved.duplicate()
 	game.sim.movement = saved_movement
@@ -228,6 +229,7 @@ func disconnected(id):
 	if role != "host" or not links.has(id):
 		return
 	links.erase(id)
+	game.roster.selecting_color.erase(REMOTE - id)
 	var i = game.devices.find(REMOTE - id)
 	if i < 0:
 		return
@@ -379,6 +381,7 @@ func cycle_cat(direction: int):
 		return
 	var seat = game.devices.find(REMOTE - multiplayer.get_remote_sender_id())
 	if seat >= 0:
+		game.roster.selecting_color[game.devices[seat]] = false
 		var party = game.sim.party
 		party.skins[seat] = posmod(party.skins[seat] + direction, party.CATS.size())
 
@@ -389,6 +392,7 @@ func cycle_color(direction: int, swatch: int = -1):
 		return
 	var seat = game.devices.find(REMOTE - multiplayer.get_remote_sender_id())
 	if seat >= 0:
+		game.roster.selecting_color[game.devices[seat]] = true
 		if swatch >= 0 and swatch < game.PALETTE.size():
 			game.select_color(seat, swatch)
 		else:
@@ -464,6 +468,9 @@ func publish():
 		game.series.snapshot() if game.mode == "over" else [],
 		s.elapsed
 	]
+	# Protocol 11 permits extra lobby metadata after the party settings.
+	if game.mode == "lobby":
+		state[27].append(game.roster.color_mask(game.devices))
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
 	var packet = raw.compress(FileAccess.COMPRESSION_ZSTD)
@@ -512,6 +519,8 @@ func snapshot(data: Array):
 		s.machines.reset(s)
 		s.scenery.reset(s)
 		game.reset_view()
+	if game.mode == "ready" and state[3] == "play":
+		game.play("round")
 	game.mode = state[3]
 	game.paused = state[4]
 	s.round_no = state[6]
@@ -538,6 +547,7 @@ func snapshot(data: Array):
 	s.starter = state[27][2]
 	game.roster.rotation = Array(state[27][3])
 	s.party.pool = state[27][4]
+	game.roster.remote_colors = state[27][5] if state[27].size() > 5 else 0
 	s.scenery.broken = state[28]
 	game.sync_colors()
 	for i in state[22].size():

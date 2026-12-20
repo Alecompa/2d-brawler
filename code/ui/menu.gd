@@ -16,6 +16,7 @@ const KEYS = {
 	KEY_ESCAPE: CANCEL
 }
 const PROFILES = ["Keyboard 1", "Keyboard 2", "Controller"]
+const FEEDBACK = {"Final replay": "auto_replay", "Hit effects": "impacts", "Rumble": "rumble"}
 var pool_parent = "Party"
 var page = ""
 var index = 0
@@ -26,12 +27,18 @@ var axes = {}
 var debug_index = 0
 var net_index = 0
 var digit = 0
+var network_parent = ""
+const KEYPAD_BACK = Rect2(66, 131, 40, 11)
+const KEYPAD_DELETE = Rect2(214, 131, 40, 11)
+const NET_CLOSE = Rect2(260, 21, 12, 12)
+const CANCEL_BIND = Rect2(131, 159, 58, 12)
 var last_base = "Lobby"
 var return_settings = false
 var layout_page = ""
 var pointer = []
 var pad_input = null
 const Sheets = preload("res://code/ui/sheets.gd")
+var guide_art = preload("res://code/ui/pad_guide.gd").new()
 var picker = preload("res://code/ui/arena_picker.gd").new()
 var podium = preload("res://code/ui/podium.gd").new()
 var next_bot = 1
@@ -223,7 +230,9 @@ func choices(g, screen):
 			items += ["Camera"] + ([] if guest else ["Bot level"]) + ["Back"]
 			return items
 		"Display":
-			return ["CRT", "Fullscreen", "Dynamic camera", "Debug text", "Back"]
+			return (
+				["CRT", "Fullscreen", "Dynamic camera"] + FEEDBACK.keys() + ["Debug text", "Back"]
+			)
 		"Network":
 			return (
 				["Host", "Join", "Diagnostics", "Back"]
@@ -248,6 +257,8 @@ func choices(g, screen):
 func value(g, row):
 	var s = g.sim
 	var party = s.party
+	if row in FEEDBACK:
+		return flag(g.bindings.get(FEEDBACK[row]))
 	if page == "Debug text" and row in g.diagnostics.flags:
 		return flag(g.diagnostics.flags[row])
 	if page == "Bots" and row != "Back" and not row.begins_with("Remove"):
@@ -311,6 +322,7 @@ func flag(v):
 
 
 func back(g):
+	g.play("ui_back")
 	if page == "":
 		if g.paused and not g.missing():
 			g.paused = false
@@ -352,7 +364,14 @@ func back(g):
 
 
 func act(g, row, d, device):
+	if row != "Back":
+		g.play("ui_pick")
 	var cfg = g.bindings
+	if row in FEEDBACK:
+		var setting = FEEDBACK[row]
+		cfg.set(setting, not cfg.get(setting))
+		cfg.save()
+		return
 	var s = g.sim
 	var party = s.party
 	var r = party.rules
@@ -473,6 +492,8 @@ func act(g, row, d, device):
 			if row == "Audio":
 				g.audio_panel.opened = true
 			elif row == "Diagnostics":
+				net_index = 0
+				network_parent = row
 				g.net.panel = true
 			else:
 				g.set_debug(true)
@@ -482,6 +503,8 @@ func act(g, row, d, device):
 			open("")
 			g.net.open_session(true)
 		"Join":
+			digit = 0
+			network_parent = row
 			open("")
 			g.net.address = ""
 			g.net.editing = true
@@ -500,11 +523,7 @@ func act(g, row, d, device):
 				r[row] = not r[row]
 			elif row in cfg.ACTIONS:
 				capturing = true
-				message = (
-					"PRESS A BUTTON  /  ESC CANCEL"
-					if profile == 2
-					else "PRESS A KEY  /  ESC CANCEL"
-				)
+				message = ""
 			elif page == "Lab arena":
 				open("")
 				g.open_lab(s.NAMES.find(row))
@@ -533,9 +552,9 @@ func capture(g, e):
 		return
 	if g.bindings.bind(profile, index - 1, code):
 		capturing = false
-		message = "SAVED  /  DUPLICATES SWAP"
+		message = "SAVED"
 	else:
-		message = "RESERVED  /  TRY ANOTHER"
+		message = "RESERVED"
 
 
 func nav(e):
@@ -572,6 +591,12 @@ func tab_input(g, e, n, key):
 		var pt = g.source_point(e.position)
 		if g.debug:
 			pt -= Vector2(g.menu_x, 3)
+		elif pt.y >= 5 and pt.y < 22:
+			for side in [-1, 1]:
+				var x = 29 if side < 0 else 294
+				if absf(pt.x - x) <= 7:
+					switch_tab(g, side, device)
+					return true
 		var current = tuning_index(g) if g.debug else pages.find(page)
 		for i in pages.size():
 			if Sheets.rect(i, pages.size(), g.debug).has_point(pt):
@@ -583,16 +608,35 @@ func tab_input(g, e, n, key):
 
 func handle(g, e):
 	sync(g)
+	var click = e is InputEventMouseButton and e.pressed
+	var go_back = click and e.button_index == MOUSE_BUTTON_RIGHT
 	if capturing:
+		if (
+			go_back
+			or (
+				click
+				and e.button_index == MOUSE_BUTTON_LEFT
+				and CANCEL_BIND.has_point(g.source_point(e.position))
+			)
+		):
+			capturing = false
+			message = ""
+			return true
 		capture(g, e)
 		return true
-	var n = nav(e)
+	if e is InputEventKey and e.echo and e.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
+		return true
+	var n = CANCEL if go_back else nav(e)
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
 	if return_settings and not (g.audio_panel.opened or g.debug or g.net.panel or return_debug):
 		restore_settings(g)
+	if not g.net.editing and not g.net.panel:
+		network_parent = ""
 	if g.net.editing and e is InputEventKey and key in [KEY_ENTER, KEY_KP_ENTER]:
 		return false
 	if g.net.editing or g.net.panel:
+		if click and e.button_index == MOUSE_BUTTON_LEFT:
+			return network_click(g, g.source_point(e.position))
 		return network(g, n)
 	if g.audio_panel.opened:
 		if e is InputEventJoypadButton or e is InputEventJoypadMotion:
@@ -623,6 +667,7 @@ func handle(g, e):
 		# Another player's dash or fire must not change the live editor tab.
 		return true
 	if tab_input(g, e, n, key):
+		g.play("ui_move")
 		return true
 	if g.debug:
 		if g.movement_panel.opened:
@@ -652,10 +697,15 @@ func handle(g, e):
 	if screen == "Lobby":
 		return g.roster.handle(g, e, n, key)
 	if screen == "Replay":
-		if n in [OKAY, CANCEL]:
+		if (
+			n in [OKAY, CANCEL]
+			or (
+				e is InputEventMouseButton
+				and e.pressed
+				and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
+			)
+		):
 			back(g)
-		return true
-	if screen == "Arena" and n == OKAY and e is InputEventKey and e.echo:
 		return true
 	var rows = choices(g, screen)
 	if rows.is_empty():
@@ -672,7 +722,7 @@ func handle(g, e):
 		and layout_page == screen
 	):
 		var pt = g.source_point(e.position)
-		if screen == "Arena" and picker.DONE.has_point(pt):
+		if screen in ["Arena", "Lab arena"] and picker.DONE.has_point(pt):
 			back(g)
 			return true
 		for i in mini(pointer.size(), rows.size()):
@@ -687,17 +737,28 @@ func handle(g, e):
 					else:
 						change_bot(g, row.right(1).to_int() - 1, direction)
 				else:
-					act(g, row, -1 if dx < 0 else 1, e.device)
+					# The arrows flank the value on the right, not the row centre.
+					var text = row_text(g, screen, row)
+					var direction = 1
+					if text.begins_with("< "):
+						var pivot = pointer[i].end.x - 8 - text.length() * 2
+						if pt.x >= pivot - text.length() * 2 - 4 and pt.x < pivot:
+							direction = -1
+					act(g, row, direction, e.device)
 				return true
 	if (
-		screen == "Awards"
-		and n in [LEFT, RIGHT, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]
+		(screen == "Controller guide" and n in [LEFT, RIGHT])
+		or (
+			screen == "Awards"
+			and n in [LEFT, RIGHT, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]
+		)
 	):
 		index = posmod(index + (1 if n in [RIGHT, JOY_BUTTON_RIGHT_SHOULDER] else -1), rows.size())
 	elif rows[index] == "Add bot" and n in [LEFT, RIGHT]:
 		next_bot = posmod(next_bot + (1 if n == RIGHT else -1), 3)
 	elif n in [UP, DOWN]:
 		index = posmod(index + (1 if n == DOWN else -1), rows.size())
+		g.play("ui_move")
 		message = ""
 	elif n == CANCEL:
 		back(g)
@@ -766,6 +827,35 @@ func debug_nav(g, n):
 	return true
 
 
+func keypad_rect(i):
+	return Rect2(110 + i % 4 * 25, 119 + floori(i / 4.0) * 12, 24, 11)
+
+
+func net_rect(i):
+	return Rect2(49 + 56 * i, 135, 54, 12)
+
+
+func network_click(g, pt):
+	if g.net.editing:
+		if KEYPAD_BACK.has_point(pt):
+			return network(g, CANCEL)
+		if KEYPAD_DELETE.has_point(pt):
+			return network(g, JOY_BUTTON_X)
+		for i in 12:
+			if keypad_rect(i).has_point(pt):
+				digit = i
+				return network(g, OKAY)
+	elif NET_CLOSE.has_point(pt):
+		return network(g, CANCEL)
+	else:
+		for i in 4:
+			var r = net_rect(i)
+			if r.has_point(pt):
+				net_index = i
+				return network(g, OKAY if i >= 2 else LEFT if pt.x < r.get_center().x else RIGHT)
+	return true
+
+
 func network(g, n):
 	var net = g.net
 	if net.editing:
@@ -795,8 +885,9 @@ func network(g, n):
 				1:
 					net.loss = clampi(net.loss + 5 * d, 0, 50)
 				2:
-					net.loss = 0
-					net.lag = 0
+					if n == OKAY:
+						net.loss = 0
+						net.lag = 0
 				3:
 					if n == OKAY:
 						if net.role == "local":
@@ -805,51 +896,49 @@ func network(g, n):
 							net.leave()
 		else:
 			return false
+	if (
+		network_parent
+		and not (net.editing or net.panel)
+		and (n == CANCEL or (n == OKAY and net.role == "local"))
+	):
+		open("Network")
+		index = maxi(0, choices(g, page).find(network_parent))
+		network_parent = ""
 	return true
 
 
-func draw_guide(g):
-	var x = 90
-	var y = 69
-	g.box(x - 47, y - 22, 94, 43, g.VIOLET)
-	g.box(x - 42, y - 24, 84, 47, g.VIOLET)
-	for side in [-1, 1]:
-		var h = x + side * 35
-		g.box(h - 12, y + 15, 24, 17, g.VIOLET)
-		g.box(h - 9, y + 29, 18, 6, g.VIOLET)
-		g.box(h - 9, y - 30, 18, 6, g.MINT)
-		g.label("LB" if side < 0 else "RB", h, y - 30, g.INK, 1, true)
-		g.label("LT" if side < 0 else "RT", h, y - 38, g.DIM, 1, true)
-		g.box(x + side * 15 - 5, y + 7, 11, 10, g.INK)
-		g.box(x + side * 15 - 3, y + 8, 7, 6, g.DIM)
-	g.box(x - 38, y - 9, 19, 7, g.INK)
-	g.box(x - 32, y - 15, 7, 19, g.INK)
-	for b in [
-		[29, 1, "A", g.MINT],
-		[37, -7, "B", g.PINK],
-		[21, -7, "X", g.PALETTE[1]],
-		[29, -15, "Y", g.GOLD]
-	]:
-		g.box(x + b[0] - 3, y + b[1] - 3, 7, 7, b[3])
-		g.label(b[2], x + b[0] - 1, y + b[1] - 2, g.INK)
-	g.label("STICK  MOVE / AIM", x, 114, g.MILK, 1, true)
-	g.label("START  PAUSE", x, 124, g.MILK, 1, true)
-	g.label("BACK  TUNING", x, 134, g.MILK, 1, true)
-	var bits = 0
-	for id in g.pads:
-		bits |= g.bindings.mask(id)
-	for i in 10:
-		var c = g.GOLD if bits & (1 << i) else g.MINT
-		g.label(g.bindings.title(2, i), 162, 37 + i * 10, c)
-		g.label(g.bindings.ACTIONS[i], 203, 37 + i * 10, g.MILK)
+func row_text(g, screen, row):
+	var text = value(g, row)
+	if (
+		screen == "Rules"
+		and row in ["Mode", "Victory", "Target", "Starting kit", "Glitches"]
+		and g.net.role != "client"
+		and text not in ["By score", "Every round"]
+		and not (row == "Glitches" and g.sim.party.variant != 0)
+	):
+		return "< " + text + " >"
+	return text
 
 
 func draw(g):
 	sync(g)
 	if g.net.editing:
+		for button in [KEYPAD_BACK, KEYPAD_DELETE]:
+			g.plate(
+				button.position.x, button.position.y, button.size.x, button.size.y, g.VIOLET, g.NAVY
+			)
+			g.label(
+				"BACK" if button == KEYPAD_BACK else "DELETE",
+				button.get_center().x,
+				button.position.y + 3,
+				g.MILK,
+				1,
+				true
+			)
 		for i in 12:
-			var x = 110 + i % 4 * 25
-			var y = 119 + floori(i / 4.0) * 12
+			var r = keypad_rect(i)
+			var x = r.position.x
+			var y = r.position.y
 			g.box(x, y, 24, 11, g.GOLD if digit == i else g.NAVY)
 			g.label(
 				"JOIN" if i == 11 else "1234567890."[i],
@@ -865,12 +954,32 @@ func draw(g):
 			g.prompts([["ENTER", "JOIN"], ["ESC", "BACK"]], 157)
 		return
 	if g.net.panel:
-		var actions = ["DELAY", "LOSS", "RESET", "CLOSE" if g.net.role == "local" else "DISCONNECT"]
+		g.plate(
+			NET_CLOSE.position.x,
+			NET_CLOSE.position.y,
+			NET_CLOSE.size.x,
+			NET_CLOSE.size.y,
+			g.PINK,
+			g.NAVY
+		)
+		g.label("X", NET_CLOSE.get_center().x, NET_CLOSE.position.y + 3, g.MILK, 1, true)
+		var actions = [
+			"< DELAY >", "< LOSS >", "RESET", "CLOSE" if g.net.role == "local" else "DISCONNECT"
+		]
 		for i in actions.size():
-			var x = 49 + 56 * i
+			var r = net_rect(i)
 			var hot = net_index == i
-			g.plate(x, 135, 54, 12, g.GOLD if hot else g.VIOLET, g.GOLD if hot else g.NAVY)
-			g.label(actions[i], x + 27, 138, g.INK if hot else g.MILK, 1, true)
+			g.plate(
+				r.position.x,
+				r.position.y,
+				r.size.x,
+				r.size.y,
+				g.GOLD if hot else g.VIOLET,
+				g.GOLD if hot else g.NAVY
+			)
+			g.label(
+				actions[i], r.get_center().x, r.position.y + 3, g.INK if hot else g.MILK, 1, true
+			)
 		if pad_active(g):
 			g.prompts([["LB/RB", "TABS"], ["<>", "ADJUST"], ["A", "SELECT"], ["B", "BACK"]], 149)
 		else:
@@ -915,7 +1024,7 @@ func draw(g):
 		picker.draw(g, self, rows)
 		return
 	if guide:
-		draw_guide(g)
+		guide_art.draw(g)
 	for i in rows.size():
 		var row = rows[i]
 		var rect = Rect2(160 - width / 2, top + height * i, width, height - 1)
@@ -925,15 +1034,13 @@ func draw(g):
 		var focus = index == i
 		var x = rect.position.x
 		var y = rect.position.y
-		var text = value(g, row)
-		if (
-			screen == "Rules"
-			and row in ["Mode", "Victory", "Target", "Starting kit", "Glitches"]
-			and g.net.role != "client"
-			and text not in ["By score", "Every round"]
-			and not (row == "Glitches" and g.sim.party.variant != 0)
-		):
-			text = "< " + text + " >"
+		var text = row_text(g, screen, row)
+		if capturing and focus:
+			text = (
+				"Try another"
+				if message == "RESERVED"
+				else "Press a button" if profile == 2 else "Press a key"
+			)
 		var c = g.INK if focus else g.MILK
 		g.plate(
 			x,
@@ -997,8 +1104,20 @@ func draw(g):
 		g.label("EMPTY POOL  /  CLASSIC ONLY", 160, 149, g.GOLD, 1, true)
 	if screen == "Pause" and g.missing():
 		hint = "PAD LOST   RECONNECT OR RETURN TO LOBBY"
-	if hint:
-		g.label(hint, 160, 162, g.PINK if capturing else g.DIM, 1, true)
+	if capturing:
+		g.plate(
+			CANCEL_BIND.position.x,
+			CANCEL_BIND.position.y,
+			CANCEL_BIND.size.x,
+			CANCEL_BIND.size.y,
+			g.PINK,
+			g.NAVY
+		)
+		g.label("CANCEL", 160, 162, g.MILK, 1, true)
+		g.label("ESC", 115, 162, g.DIM, 1, true)
+		g.label("BACK", 205, 162, g.DIM, 1, true)
+	elif hint:
+		g.label(hint, 160, 162, g.DIM, 1, true)
 	else:
 		var tips = (
 			[["A", "SELECT"], ["B", "BACK"]]

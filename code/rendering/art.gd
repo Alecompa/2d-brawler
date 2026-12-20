@@ -2,6 +2,8 @@ extends "res://code/rendering/pixels.gd"
 
 const Sprites = preload("res://assets/art/sprites.gd")
 
+const Poses = preload("res://code/rendering/cat_poses.gd")
+var poses = Poses.new()
 var clock_time = 0.0
 
 
@@ -99,8 +101,11 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 	movement_fx(p, pos, m)
 	var c = COLORS[p.id]
 	var pal = palette(c)
+	var state = poses.update(p, clock_time, danger, celebrate)
+	var nap = state.pose == Poses.IDLE and state.age >= Poses.NAP_AFTER
+	var acting = state.pose not in [Poses.NORMAL, Poses.IDLE] or nap
 	if celebrate:
-		pos.y -= roundi(abs(sin(clock_time * 9)) * 4)
+		pos.y -= Poses.celebration_height(state.age)
 	var run = abs(p.v.x) > 45 and not celebrate
 	var step = int(p.stride * 2) % 12
 	var bob = ([0, 0, 1, 1, 0, 0][step % 6] if run else 0) if p.ground else -1
@@ -108,6 +113,13 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		bob = 2
 	if p.dash > 0:
 		bob = 2
+	if nap:
+		bob = 1 if fmod(state.age - Poses.NAP_AFTER, 2.4) < 1.1 else 2
+	elif state.pose == Poses.PANIC:
+		bob = 1 if fmod(state.age, 0.25) < 0.08 else 0
+	elif celebrate:
+		bob = 1 if 0.2 < state.age and state.age < 0.3 else 0
+	bob = Poses.offset(state, bob)
 	var d = p.face
 	draw_set_transform(pos, 0, Vector2(d, 1))
 	if p.slide > 0 and not celebrate:
@@ -125,18 +137,23 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			box(-18, -6, 16, 2, c)
 			box(-13, -3, 10, 1, MILK)
 		var wave = round(sin(clock_time * 9 + p.id)) + clampi(roundi(p.v.y / 500), -2, 2)
-		box(-9, -5, 6, 2, INK)
-		box(-10, -8 + wave, 2, 5 - wave, INK)
-		box(-9, -7 + wave, 1, 4 - wave, c)
-		box(-8, -4, 5, 1, c)
-		if run:
-			box(-12, -8 + bob + wave, 7, 2, c)
-			box(-10, -6 + bob + wave, 3, 1, pal.s)
+		if acting and not celebrate:
+			Poses.tail(self, state, c)
+		else:
+			box(-9, -5, 6, 2, INK)
+			box(-10, -8 + wave, 2, 5 - wave, INK)
+			box(-9, -7 + wave, 1, 4 - wave, c)
+			box(-8, -4, 5, 1, c)
+			if run:
+				box(-12, -8 + bob + wave, 7, 2, c)
+				box(-10, -6 + bob + wave, 3, 1, pal.s)
 		for side in [-1, 1]:
 			var reach = [4, 3, 2, 1, 2, 3][step % 6] if run else 3
 			var lift = 0
 			if not p.ground:
 				lift = 2 if side == -1 else 1
+				if state.pose == Poses.FALL:
+					lift = 2 + side * roundi(1.5 * sin(state.age * TAU * 3))
 				reach = 4
 			elif run and side * (step - 5.5) > 0:
 				lift = [0, 1, 1, 2, 1, 1][step % 6]
@@ -150,10 +167,9 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		if abs(p.v.x) > 410:
 			rows[0] = "............."
 			rows[1] = "###......###."
-		if celebrate:
-			rows[6] = "#Sc##w###w###"
-			rows[7] = "#Sc#w#w#w#w##"
-		elif danger or p.slam > 0 or p.v.y > 1050:
+		if acting:
+			Poses.head(rows, state)
+		elif p.slam > 0:
 			rows[5] = "#Sc#www##www#"
 			rows[6] = "#Sc#w#w##w#w#"
 			rows[7] = "#Sc#www##www#"
@@ -167,12 +183,8 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			rows[6] = rows[8]
 			rows[7] = rows[8]
 		stamp(rows, -6, -16 + bob, pal)
-		if celebrate:
-			for side in [-1, 1]:
-				var paw = -8 + side * roundi(sin(clock_time * 12) * 3)
-				box(side * 7 - 1, paw, 4, 4, INK)
-				box(side * 7, paw + 1, 2, 2, c)
-				stamp(["c.c", "ccc", ".c."], side * 10, -18 + side * wave, {"c": PINK})
+		if acting:
+			Poses.gesture(self, state, c, p.gun >= 0)
 		elif p.guard > 0:
 			stamp(["c.c", "ccc", ".c."], -2, -21 + wave, {"c": PINK})
 		elif not run and p.ground and p.gun < 0 and fmod(clock_time + p.id, 4.0) > 3.15:
@@ -198,6 +210,12 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		weapon(hand + aim * 11, p.attack, aim)
 	elif p.gun >= 0:
 		weapon(hand + p.aim * (7 - round(p.kick * 18)), p.gun, p.aim)
+		if state.pose == Poses.HEFT:
+			# One paw re-grips the barrel while the other supports the stock.
+			var grip = 8 if fmod(state.age, 1.6) < 0.25 else 10
+			for x in [2, grip]:
+				var paw = hand + Vector2(x * d, 1 + maxi(0, bob))
+				stamp([".##.", "#ww#", "#cc#", ".##."], paw.x - 2, paw.y - 1, pal)
 		if p.kick > 0.045 and p.gun in [0, 3, 4, 5]:
 			var flash = hand + p.aim * 14
 			stamp(
@@ -267,13 +285,13 @@ func accessory(pos, skin, c):
 	var y = pos.y
 	match skin:
 		0:
-			box(x - 5, y, 11, 1, MINT)
+			box(x - 5, y - 2, 11, 1, MINT)
 		1:
 			box(x - 5, y + 4, 10, 2, PINK)
 			box(x - 7, y + 6, 3, 2, PINK)
 		2:
-			box(x - 4, y, 3, 2, PINK)
-			box(x - 3, y, 1, 1, MILK)
+			box(x - 4, y - 3, 3, 2, PINK)
+			box(x - 3, y - 3, 1, 1, MILK)
 		3:
 			box(x - 6, y + 3, 12, 2, GOLD)
 		4:
@@ -283,7 +301,7 @@ func accessory(pos, skin, c):
 			box(x - 6, y - 4, 12, 3, DIM)
 			box(x - 2, y - 5, 4, 4, MILK)
 		6:
-			box(x - 6, y - 2, 12, 2, Color("81ff46"))
+			box(x - 6, y - 3, 12, 2, Color("81ff46"))
 			box(x - 9, y - 3, 4, 1, c)
 		7:
 			for i in 5:

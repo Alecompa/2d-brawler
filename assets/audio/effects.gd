@@ -4,18 +4,10 @@ extends RefCounted
 const PRESETS = [
 	["jump", 300, 770, 0.1],
 	["fire", 680, 45, 0.09],
-	["ko", 330, 32, 0.31],
-	["boom", 150, 30, 0.36],
 	["grab", 670, 1250, 0.09],
-	["bonk", 180, 48, 0.16],
-	["bank", 1550, 850, 0.055],
-	["catch", 760, 1740, 0.11],
-	["slash", 1400, 90, 0.11],
-	["swing", 430, 65, 0.10],
 	["stick", 940, 720, 0.05],
 	["toss", 360, 125, 0.10],
 	["steal", 1800, 390, 0.12],
-	["hook", 285, 1620, 0.14],
 	["warp", 420, 1520, 0.2],
 	["heart", 890, 1300, 0.17],
 	["shatter", 2700, 320, 0.16],
@@ -24,12 +16,190 @@ const PRESETS = [
 	["ding", 936, 1420, 0.19],
 	["pop", 550, 108, 0.085],
 	["charge", 230, 1600, 0.34],
-	["meow0", 840, 240, 0.24],
-	["meow1", 920, 275, 0.24],
-	["meow2", 1000, 310, 0.24],
-	["meow3", 1080, 345, 0.24],
-	["meow4", 1160, 380, 0.24],
-	["meow5", 1240, 415, 0.24],
-	["meow6", 1320, 450, 0.24],
-	["meow7", 1400, 485, 0.24]
 ]
+
+# Layered one-shots. Each voice has a start and length in ms, initial and
+# final frequency in Hz, gain and optional attack in ms. For noise, frequency
+# is the chip clock. Voices share the cue's fixed gain so layers can answer
+# each other without bringing quiet tails up to full volume.
+const CUES = {
+	# Blaster. A short pulse leaves space between volleys.
+	"fire0":
+	[
+		["noise", 0, 20, 18000, 5400, 0.14],
+		["pulse", 0, 90, 1160, 130, 0.17],
+		["sine", 1, 107, 430, 67, 0.18],
+		["pulse", 36, 90, 1160, 130, 0.042],
+	],
+	# Bow. Detuned string pair and a delayed air rush.
+	"fire1":
+	[
+		["noise", 0, 24, 14000, 8000, 0.21],
+		["triangle", 2, 231, 357, 307, 0.16],
+		["triangle", 2, 218, 362, 313, 0.09],
+		["pulse", 2, 85, 1070, 917, 0.06],
+		["noise", 16, 120, 4200, 15500, 0.097, 21],
+	],
+	# Bomb. Pin, tube and launch whistle.
+	"fire2":
+	[
+		["sine", 0, 48, 2210, 1990, 0.1],
+		["noise", 5, 85, 7500, 850, 0.21],
+		["triangle", 10, 151, 221, 78, 0.25],
+		["sine", 31, 214, 515, 1180, 0.125, 31],
+	],
+	# Scatter. Wide noisy report, then the action clicks shut.
+	"fire3":
+	[
+		["noise", 0, 178, 18400, 1680, 0.31],
+		["sine", 1, 130, 238, 62, 0.225],
+		["pulse", 2, 74, 160, 53, 0.1],
+		["noise", 135, 49, 10400, 3450, 0.145],
+		["triangle", 158, 53, 687, 298, 0.087],
+	],
+	# Double. Two close attacks share a lower detuned tail.
+	"fire4":
+	[
+		["noise", 0, 93, 20400, 3100, 0.27],
+		["triangle", 0, 106, 259, 69, 0.235],
+		["noise", 31, 191, 17600, 750, 0.3],
+		["sine", 31, 243, 145, 44, 0.25],
+		["pulse", 34, 148, 112, 58, 0.105],
+	],
+	# Ricochet. Rising chirp contrasts with the downward bank sound.
+	"fire5":
+	[
+		["pulse", 0, 119, 207, 1350, 0.155],
+		["triangle", 19, 122, 414, 2700, 0.096],
+		["noise", 0, 27, 12000, 5000, 0.19],
+		["sine", 0, 86, 190, 84, 0.165],
+	],
+	# Katana. Air parts first, then the steel rings.
+	"slash":
+	[
+		["noise", 0, 102, 2800, 20800, 0.235, 21],
+		["triangle", 8, 84, 2250, 388, 0.12, 12],
+		["sine", 30, 250, 1400, 1393, 0.105],
+		["sine", 30, 167, 2297, 2271, 0.07],
+		["sine", 30, 86, 3730, 3640, 0.048],
+	],
+	# Bat. Keep the low whoosh separate from the contact cue.
+	"swing":
+	[
+		["noise", 0, 154, 2800, 760, 0.224, 51],
+		["triangle", 3, 145, 351, 78, 0.15, 41],
+		["sine", 27, 148, 228, 90, 0.11, 22],
+	],
+	# Sticky. The second bubble peels away from the first.
+	"fire8":
+	[
+		["noise", 0, 77, 7200, 1980, 0.14],
+		["triangle", 0, 136, 155, 777, 0.237],
+		["sine", 74, 101, 314, 1320, 0.16],
+		["pulse", 76, 80, 457, 1862, 0.063],
+		["sine", 139, 66, 1040, 478, 0.08],
+	],
+	# Grapple. Rising cable under a slowing ratchet.
+	"hook":
+	[
+		["triangle", 0, 179, 226, 1510, 0.19, 12],
+		["noise", 0, 47, 15000, 4100, 0.21],
+		["pulse", 14, 29, 920, 570, 0.132],
+		["pulse", 45, 28, 890, 470, 0.121],
+		["pulse", 85, 32, 805, 374, 0.117],
+		["noise", 137, 77, 9600, 1600, 0.17],
+		["sine", 137, 119, 590, 202, 0.156],
+	],
+	# Two short pickup notes and a longer octave on the downbeat.
+	"round":
+	[
+		["pulse", 0, 132, 523, 523, 0.115],
+		["triangle", 0, 139, 262, 262, 0.139],
+		["pulse", 101, 135, 784, 784, 0.115],
+		["triangle", 101, 144, 392, 392, 0.139],
+		["pulse", 202, 337, 1047, 1047, 0.108],
+		["triangle", 202, 348, 523, 523, 0.133],
+		["sine", 202, 205, 179, 66, 0.169],
+		["noise", 202, 95, 18800, 7400, 0.089],
+	],
+	"catch":
+	[
+		["triangle", 0, 69, 301, 110, 0.179],
+		["noise", 0, 41, 9900, 1470, 0.134],
+		["pulse", 6, 95, 880, 880, 0.098],
+		["pulse", 63, 135, 1319, 1319, 0.09],
+		["sine", 63, 149, 2638, 2638, 0.066],
+	],
+	"bank":
+	[
+		["noise", 0, 22, 18500, 4200, 0.125],
+		["sine", 0, 104, 2217, 814, 0.151],
+		["triangle", 3, 88, 3520, 1320, 0.099],
+	],
+	"ko":
+	[
+		["noise", 0, 101, 19800, 2400, 0.254],
+		["sine", 0, 149, 274, 59, 0.241],
+		["pulse", 20, 119, 784, 725, 0.125],
+		["pulse", 96, 123, 622, 580, 0.121],
+		["pulse", 172, 212, 392, 113, 0.113],
+		["triangle", 172, 247, 196, 56, 0.134],
+	],
+	"boom":
+	[
+		["noise", 0, 232, 21780, 2340, 0.289],
+		["sine", 0, 258, 186, 36, 0.212],
+		["noise", 37, 473, 3380, 447, 0.235],
+		["triangle", 51, 383, 108, 38, 0.155],
+		["noise", 117, 296, 8900, 1110, 0.118],
+	],
+	"bonk":
+	[
+		["noise", 0, 41, 11300, 2250, 0.265],
+		["sine", 0, 157, 418, 265, 0.186],
+		["sine", 1, 90, 850, 611, 0.134],
+		["triangle", 2, 151, 210, 74, 0.138],
+	],
+	# Flyby. A thin whistle crosses the head before its wider wake arrives.
+	"flyby":
+	[
+		["noise", 0, 98, 16700, 3800, 0.125, 22],
+		["sine", 3, 92, 2500, 580, 0.102, 14],
+		["triangle", 15, 99, 1210, 208, 0.064, 9],
+		["noise", 23, 100, 4400, 1270, 0.088, 12],
+	],
+	# Fuse ticks. Both use the same snap. The final warning jumps an octave.
+	"fuse":
+	[
+		["noise", 0, 30, 18700, 3700, 0.137],
+		["triangle", 1, 58, 822, 757, 0.142],
+		["sine", 1, 36, 1591, 1520, 0.055],
+	],
+	"urgent":
+	[
+		["noise", 0, 24, 18700, 3700, 0.137],
+		["triangle", 1, 48, 1644, 1514, 0.158],
+		["pulse", 2, 39, 822, 757, 0.089],
+	],
+	# Menu controls. The cursor is short enough for fast scrolling.
+	"ui_move":
+	[
+		["triangle", 0, 39, 590, 790, 0.144],
+		["sine", 0, 23, 1180, 1579, 0.041],
+		["noise", 0, 14, 12200, 4600, 0.065],
+	],
+	"ui_pick":
+	[
+		["triangle", 0, 74, 784, 784, 0.154],
+		["sine", 0, 62, 392, 392, 0.094],
+		["triangle", 49, 108, 1047, 1047, 0.156],
+		["pulse", 49, 87, 523, 523, 0.07],
+	],
+	"ui_back":
+	[
+		["triangle", 0, 65, 659, 659, 0.147],
+		["sine", 0, 53, 330, 330, 0.096],
+		["triangle", 46, 99, 392, 345, 0.153],
+		["pulse", 46, 67, 196, 173, 0.064],
+	],
+}

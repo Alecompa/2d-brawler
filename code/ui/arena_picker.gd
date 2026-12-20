@@ -133,12 +133,11 @@ func draw(g, ui, rows):
 		caption = feature + "  /  " + Maps.THEMES.get(id, "Mixed")
 	g.label(caption, 210, 143, g.MINT, 1, true)
 	var pad = ui.pad_active(g)
-	if lab:
-		g.label("MAP LAB", 72, 155, g.DIM, 1, true)
-		g.prompts([["A" if pad else "Enter", "Pick"], ["B" if pad else "Esc", "Back"]], 157, 210)
-		return
 	g.plate(DONE.position.x, DONE.position.y, DONE.size.x, DONE.size.y, g.VIOLET, g.NAVY)
-	g.prompts([["B" if pad else "Esc", "Done"]], 155, 72)
+	g.prompts([["B" if pad else "Esc", "Back" if lab else "Done"]], 155, 72)
+	if lab:
+		g.prompts([["A" if pad else "Enter", "Pick"]], 156, 210)
+		return
 	var status = (
 		"All shuffled"
 		if rotation.is_empty()

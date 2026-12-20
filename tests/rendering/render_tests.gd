@@ -102,6 +102,8 @@ func run():
 			a.highlights.sample(a, 0.1)
 			a.sim.kill(a.sim.players[0])
 			a.highlights.sample(a, 0.1)
+			a.mode = "over"
+			a.ui.sync(a)
 			a.ui.open("Replay")
 		if i in range(25, 28):
 			a.ui.open("")

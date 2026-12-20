@@ -234,7 +234,8 @@ func fire(sim, p, predict = false):
 				vel.y -= 345
 				life = (values["Sticky ms"] if g == STICKY else sim.tune["Fuse ms"]) * 0.001
 			projectile(sim, p, vel, life)
-		sim.emit("fire", origin + p.aim * 34, p.id)
+		# Preserve the weapon even on the last round, when the hand becomes empty.
+		sim.events.append(["fire", origin + p.aim * 34, p.id, g])
 		if g in [3, DOUBLE]:
 			sim.events.append(["shell", origin, p.id, p.face])
 	sim.movement.recoil(p, g)
@@ -436,7 +437,7 @@ func advance_shot(sim, s, dt):
 			if floor_y < 10000 or dest.y < 82:
 				s.v.y *= -1
 				dest.y = clampf(dest.y, 82, floor_y)
-			sim.emit("bank", dest, s.owner)
+			sim.events.append(["bank", dest, s.owner, s.v.normalized()])
 		for q in sim.players:
 			if not q.alive or (q.id == s.owner and s.get("banks", 0) == 0):
 				continue

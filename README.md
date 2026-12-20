@@ -4,18 +4,28 @@
 
 **One life. Four cats. Ten arenas.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
 
+**Phase 4 is live.** Five new chiptunes join the shuffle. Each cat has a voice, close calls make ears twitch and the last knockout gets a skippable replay.
+
+**Quick playtest on macOS** — Run [Play Phase 4.command](Play%20Phase%204.command) for five rounds against three bots. For a single round or the lobby, start [Review Phase 4.command](Review%20Phase%204.command), open the [local dashboard](http://127.0.0.1:8744/) and choose **Playtest**. These shortcuts launch the local Godot project with separate preferences.
+
+[Playtest guide](docs/playtesting.md) · [Roadmap](docs/design/roadmap.md) · [Phase 5 proposal](docs/design/phase5-plan.md) · [Design notebook](docs/design/ideas.md)
+
 ## Play a match
 
 1. Open [project.godot](project.godot) in **Godot 4.7.2** and press **F5**, or run `godot --path .` from this folder. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) uses Godot in Applications.
-2. Join with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. Each friend joins on their own input. Left/right changes cat, up/down changes colour. Click a seat header to change input. Press **B** on the controller from a card to leave.
+2. Join with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. Each friend joins on their own input. Choose a cat with **← / →** or **A / D** and a colour with **↑ / ↓** or **W / S**. Click a seat header to change input. Press **B** on the controller from a card to leave.
 3. For bots, press **Y** or choose **Bots**. Pick **Chill**, **Normal** or **Fierce** with left/right and confirm **Add bot**. You can mix up to three, edit each one or remove it. Keyboard **B** adds a bot using the saved default and **-** removes the last one.
 4. Open **Arena** to [preview the maps](docs/playtesting.md#arena-picker). Use **A / Enter** or click to add maps in play order. Select again to remove. **B / Esc** finishes the list. One pick loops that map. **All arenas** restores shuffle. **Rules** sets the mode and win condition. **Start / Space** plays. With just one human and no bots, Play opens Map Lab.
 
 ![Four seat lobby with individual controls and coloured button prompts](docs/previews/lobby.png)
 
-In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc** goes back and **LB / RB** or the bracket keys change tabs. In Cat Select press **A / Enter** to focus the menu. **Settings** includes remapping, a live controller guide, audio, CRT, camera and the default bot level.
+In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc** goes back and **LB / RB** or the bracket keys change tabs. In Cat Select press **A / Enter** to focus the menu. Open **Settings → Controller guide** to see your current bindings. Press a button to light it up. Choose **Button mapping** to swap controls.
+
+**F4** opens the mixer. Adjust the music, weapons, effects, voices, ambience and menus separately. **Settings → Display** controls CRT, the camera, final replays, hit effects and controller rumble. Rumble starts off.
 
 ## Default controls
+
+![Live controller guide with current bindings around the cat gamepad](docs/previews/controller-guide.png)
 
 | Action | Keyboard 1 | Keyboard 2 | Controller |
 | --- | --- | --- | --- |
@@ -43,12 +53,15 @@ Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** p
 
 Choose a race to **1–15 wins** or the highest score after **1–15 rounds**. The default is first to five. Draws count as rounds and give no points. Ties for first go to overtime.
 
-The podium shows each cat's round points, match award, match wins and total points. The streak counts consecutive match victories by the champion. **Rematch** keeps the series going. **Lobby** clears the series. Choose **Replay** to watch the highlight when available.
+The final knockout plays once in slow motion. Skip with a click, **Enter**, **Space**, **Esc** or controller **A**, **B** or **Start**. The podium’s **Replay** can show a different highlight even if automatic playback is off.
+
+The podium shows each cat's round points, match award, match wins and total points. The streak counts consecutive match victories by the champion. **Rematch** keeps the series going. **Lobby** clears the series.
 
 ![Four animated podium places with scores after three matches](docs/previews/podium.png)
 
 ## Guides
 
+- [Phase 4 tour](docs/design/phase4-review.md) lists the five arena and music pairings, review clips and local dashboard controls.
 - [Playtesting](docs/playtesting.md) covers Map Lab, all ten routes, Claw Lab, weapons, diagnostics and tuning.
 - [Play with friends](docs/network.md) covers LAN, private networks, hosting and connection checks.
 - [Features and ideas](docs/roadmap.md) lists what's playable and what to try next.

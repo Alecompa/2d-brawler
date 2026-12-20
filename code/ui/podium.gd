@@ -11,10 +11,33 @@ const BODY = [
 	"..###.###.."
 ]
 
+const LOOP = 3.2
+var elapsed = 0.0
+var active = false
 
-func dancer(g, id, x, y, first):
-	var phase = g.clock_time * 6 + id * 1.7
-	var jump = roundi(maxf(0, sin(phase)) * (6 if first else 2))
+
+func update(g, dt):
+	if g.mode != "over":
+		if active:
+			g.mixer.stop_victory()
+		active = false
+		return
+	if not active:
+		elapsed = 0.0
+		active = true
+		g.play("victory")
+	else:
+		elapsed = fmod(elapsed + dt, LOOP)
+
+
+func dancer(g, id, x, y, place):
+	var first = place == 0
+	var beat = elapsed / 0.4
+	var phase = beat * PI + id * 1.7
+	var arc = clampf((elapsed - 0.32) / 0.48, 0, 1)
+	var toss = 4 * arc * (1 - arc)
+	var hop = maxf(0, sin((beat - 0.9) * PI)) if first else maxf(0, sin(phase))
+	var jump = roundi(hop * (4 if first else 2))
 	var c = g.COLORS[id]
 	g.box(x - 13, y - 2, 26, 2, Color(g.INK, 0.75))
 	g.draw_set_transform(Vector2(x, y - jump), 0, Vector2(2, 2))
@@ -24,14 +47,53 @@ func dancer(g, id, x, y, first):
 		g.box(2 + i, -4 - i / 2 + h, 3, 3, g.INK)
 		g.box(3 + i, -3 - i / 2 + h, 1, 1, c)
 	g.stamp(BODY, -5, -7, ink)
+	var head = g.Sprites.HEAD.duplicate()
+	if first and toss > 0.1:
+		head[5] = "#Sc#www##www#"
+		head[6] = "#Sc#w#w##w#w#"
+		head[7] = "#Sc#www##www#"
+	elif first or place == 1:
+		head[6] = "#Sc##w####w##"
+		head[7] = "#Sc#w#w##w#w#"
+	elif place == 2:
+		head[6] = "#Sc#www##www#"
+		head[7] = head[8]
+	g.stamp(head, -6, -17, ink)
+	g.accessory(Vector2(0, -11), g.sim.party.skins[id], c)
 	for side in [-1, 1]:
-		var paw = roundi(side * sin(phase) * 2) - (7 if first else 5)
-		g.box(side * 6 - 1, paw, 3, 3, g.INK)
-		g.box(side * 6, paw + 1, 1, 1, g.MILK)
-	g.cat_icon(Vector2(0, -11), g.sim.party.skins[id], c)
+		var paw = -5
+		var reach = 6
+		if first:
+			reach = 8
+			paw = -7 - roundi(5 * toss + 2 * hop) + roundi(side * sin(beat * PI))
+		elif place == 1:
+			reach = 1 + roundi(4 * absf(sin(beat * PI)))
+			if reach == 1:
+				g.box(6 * side, -6, 2, 1, g.GOLD)
+				g.box(5 * side, -8, 1, 1, g.MILK)
+		elif place == 2:
+			var tear = fmod(beat + (0.5 if side > 0 else 0.0), 2)
+			if tear < 1:
+				g.box(2 * side + 1, -10 + roundi(4 * tear), 1, 2, g.MINT)
+			paw -= roundi(4 * maxf(0, sin(beat * PI + side * PI * 0.5)))
+			reach = 4
+		else:
+			# Hide both eyes, then sneak a look with just one.
+			var peek = maxf(0, sin((beat - 4.0) * PI / 1.5)) if beat > 4 and side > 0 else 0
+			var cover = smoothstep(0.2, 1.0, beat) * (1 - smoothstep(6.7, 7.7, beat))
+			paw = -5 - roundi(6 * cover) + roundi(4 * peek)
+			reach = 5 - roundi(3 * cover)
+		g.stamp([".##.", "#ww#", "#cc#", ".##."], side * reach - 2, paw - 1, ink)
 	g.draw_set_transform(Vector2.ZERO)
 	if first:
-		g.stamp(CROWN, x - 8, y - jump - 48, {"g": g.GOLD, "w": g.MILK, "o": g.PALETTE[5]}, 2)
+		var top = y - jump - 46 - roundi(6 * toss)
+		g.stamp(CROWN, x - 8, top, {"g": g.GOLD, "w": g.MILK, "o": g.PALETTE[5]}, 2)
+		for side in [-1, 1]:
+			var flash = fmod(beat + 0.5 * side, 2)
+			if flash < 0.6:
+				var px = x + side * (11 + roundi(6 * flash))
+				g.box(px, top + 3, 5, 1, g.GOLD)
+				g.box(px + 2, top + 1, 1, 5, g.MILK)
 
 
 func draw(g, ui, rows):
@@ -87,7 +149,7 @@ func draw(g, ui, rows):
 		if line.length() > 17:
 			line = "%d W  %d PTS" % [wins, total]
 		g.label(line, x, 132, g.MILK, 1, true)
-		dancer(g, id, x, y, i == 0)
+		dancer(g, id, x, y, place)
 		var award = s.party.award(id).replace("Return to sender", "Return").replace(
 			"Parkour master", "Parkour"
 		)

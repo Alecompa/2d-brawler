@@ -3,15 +3,39 @@ extends Node
 const Synth = preload("res://code/audio/synth.gd")
 const TRACKS = {
 	"Voltage Alley": "res://assets/audio/music/voltage_alley.mp3",
-	"Midnight Express": "res://assets/audio/music/midnight_express.mp3"
+	"Midnight Express": "res://assets/audio/music/midnight_express.mp3",
+	"Lantern Run": "res://assets/audio/music/lantern_run.mp3",
+	"Slag Hammer": "res://assets/audio/music/slag_hammer.mp3",
+	"Satellite Fever": "res://assets/audio/music/satellite_fever.mp3",
+	"Mango Static": "res://assets/audio/music/mango_static.mp3",
+	"Signal Rush": "res://assets/audio/music/signal_rush.mp3"
 }
-const DEFAULTS = {"Master": 85, "Music": 42, "Effects": 85}
+const DEFAULTS = {
+	"Master": 85,
+	"Music": 42,
+	"Weapons": 85,
+	"Effects": 85,
+	"Voices": 75,
+	"Ambience": 48,
+	"Menus": 60
+}
+const BEDS = {
+	3: "res://assets/audio/ambience/switchyard.wav",
+	5: "res://assets/audio/ambience/sky_market.wav",
+	9: "res://assets/audio/ambience/orbit_nine.wav",
+}
+var ambience = AudioStreamPlayer.new()
+var beds = {}
+var district = -1
+var fade = 0.0
+var suspended = false
 var levels = DEFAULTS.duplicate()
 var settings_path = "user://audio.cfg"
 var autoplay = AudioServer.get_driver_name() != "Dummy"
 var music = AudioStreamPlayer.new()
 var sounds = {}
 var tracks = {}
+var remaining = []
 var title = ""
 var muted = false:
 	set(value):
@@ -24,20 +48,36 @@ var save_timer = Timer.new()
 
 func _ready():
 	sounds = Synth.build(self)
+	sounds.victory.finished.connect(restore_music)
 	add_child(music)
+	add_child(ambience)
 	add_child(save_timer)
 	save_timer.one_shot = true
 	save_timer.timeout.connect(save_settings)
 	var cfg = ConfigFile.new()
 	if cfg.load(settings_path) == OK:
 		for key in levels:
-			var value = cfg.get_value("volume", key, levels[key])
+			var fallback = levels[key]
+			if key in ["Weapons", "Voices", "Menus"]:
+				fallback = cfg.get_value("volume", "Effects", fallback)
+			var value = cfg.get_value("volume", key, fallback)
 			if typeof(value) == TYPE_INT:
 				levels[key] = clampi(value, 0, 100)
 		muted = cfg.get_value("volume", "muted", false) == true
 	apply_mix()
 	if not autoplay:
 		return
+	for id in BEDS:
+		var file = BEDS[id]
+		var clip = (
+			AudioStreamWAV.load_from_file(file) if FileAccess.file_exists(file) else load(file)
+		)
+		if clip and clip.get_length() > 0:
+			clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			clip.loop_end = roundi(clip.get_length() * clip.mix_rate)
+			beds[id] = clip
+		else:
+			push_warning("Could not load " + file)
 	for song in TRACKS:
 		var path = TRACKS[song]
 		# A freshly unzipped project can run before the editor imports the MP3s.
@@ -57,19 +97,94 @@ func _ready():
 
 
 func next_song():
-	var pool = tracks.keys()
-	if pool.is_empty():
+	if tracks.is_empty():
 		return
+	if remaining.is_empty():
+		remaining = tracks.keys()
+	# Don't repeat the final song when a new shuffle begins.
+	var pool = remaining.duplicate()
 	if pool.size() > 1:
 		pool.erase(title)
-	title = pool[rng.randi_range(0, pool.size() - 1)]
+	play_song(pool[rng.randi_range(0, pool.size() - 1)])
+
+
+func play_song(song):
+	if not tracks.has(song):
+		return
+	remaining.erase(song)
+	title = song
 	music.stream = tracks[title]
 	music.play()
 	apply_mix()
 
 
+func update_ambience(map_id, paused, dt):
+	if beds.is_empty():
+		return
+	var target = map_id if map_id in beds else -1
+	if district != target:
+		fade = move_toward(fade, 0.0, dt * 5)
+		if fade == 0:
+			ambience.stop()
+			district = target
+			if district >= 0:
+				ambience.stream = beds[district]
+				ambience.volume_db = -100
+				ambience.play()
+	elif district >= 0 and not paused:
+		fade = move_toward(fade, 1.0, dt * 2.5)
+	suspended = paused
+	apply_ambience()
+
+
+func apply_ambience():
+	ambience.volume_db = maxf(-100, gain("Ambience") + linear_to_db(maxf(0.00001, fade)))
+	ambience.stream_paused = suspended or muted or levels.Master == 0 or levels.Ambience == 0
+
+
+func stop_victory():
+	sounds.victory.stop()
+	restore_music()
+
+
+func restore_music():
+	music.volume_db = gain("Music")
+
+
+static func channel(key):
+	if key == "victory":
+		return "Music"
+	if key.begins_with("meow"):
+		return "Voices"
+	if key.begins_with("ui_"):
+		return "Menus"
+	if (
+		key.begins_with("fire")
+		or (
+			key
+			in [
+				"slash",
+				"swing",
+				"hook",
+				"bank",
+				"bonk",
+				"boom",
+				"stick",
+				"toss",
+				"flyby",
+				"fuse",
+				"urgent"
+			]
+		)
+	):
+		return "Weapons"
+	return "Effects"
+
+
 func play_effect(key):
-	if not muted and levels.Master > 0 and levels.Effects > 0:
+	if not muted and levels.Master > 0 and levels[channel(key)] > 0:
+		if key == "victory":
+			music.volume_db = gain("Music") - 18
 		sounds[key].play()
 
 
@@ -79,10 +194,11 @@ func gain(key):
 
 
 func apply_mix():
-	music.volume_db = gain("Music")
+	music.volume_db = gain("Music") - (18 if sounds.victory.playing else 0)
 	music.stream_paused = muted or levels.Master == 0 or levels.Music == 0
-	for player in sounds.values():
-		player.volume_db = gain("Effects")
+	apply_ambience()
+	for key in sounds:
+		sounds[key].volume_db = gain(channel(key))
 
 
 func change(key, value):
@@ -107,5 +223,6 @@ func save_settings():
 
 func _exit_tree():
 	music.stop()
+	ambience.stop()
 	if save_timer.time_left > 0:
 		save_settings()

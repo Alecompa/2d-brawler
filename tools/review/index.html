@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuse Cats · Phase 4 review</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M1 1h3v2h3v2h10V3h3V1h3v15h-2v2H3v-2H1Z"/><path fill="#101020" d="M5 8h3v5H5zm11 0h3v5h-3zm-6 5h4v2h-4z"/></svg>FUSE CATS</div>
+<button id="playtest"><b>▶</b> Playtest</button>
+</header>
+<section id="launch" hidden>
+<strong>Play in Godot</strong>
+<p>Join with Space or controller A. Try the finish against three bots, test the lobby with friends or play the five-map music tour.</p>
+<div class="launchers"><button data-mode="quick">One round ↗</button><button data-mode="lobby">Lobby ↗</button><button data-mode="tour">Five rounds ↗</button></div><span id="launchStatus" role="status"></span>
+</section>
+<div class="intro"><div><h1>Asset review</h1>
+<select id="batch" aria-label="Review batch" disabled>
+<option value="4">Batch 4 · New</option><option value="3">Batch 3</option><option value="2">Batch 2</option><option value="1">Batch 1</option><option value="">All assets</option>
+</select></div>
+<div class="meter"><div id="count"></div><progress id="progress" value="0" max="15"></progress></div></div>
+<div id="error" role="alert"></div>
+<main hidden>
+<div class="browse">
+<nav id="tabs" aria-label="Asset type"></nav>
+<div class="queuehead"><h2>Review queue</h2><select id="filter" aria-label="Filter decisions"><option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="changes">Changes</option></select></div>
+<div id="queue"></div>
+</div>
+<article>
+<div class="controls"><div><span id="category" class="kicker"></span><h2 id="title"></h2></div>
+<div class="nav"><button aria-label="Previous asset" id="prev">‹</button><button aria-label="Next asset" id="next">›</button></div></div>
+<div id="preview"></div>
+<p id="desc"></p>
+<div class="feedback"><label for="notes">Feedback</label><span id="status"></span></div>
+<textarea id="notes" rows="2" maxlength="2000" placeholder="What should change? Add timing or mix notes…"></textarea>
+<div class="actions"><button id="approve">✓ Approve</button><button id="change">Request changes</button></div>
+<div class="saver"><button class="link" id="save">Save note</button><button class="link" id="reset">Reopen</button><span id="message" role="status"></span></div>
+<details id="history" hidden><summary>Previous versions</summary><div></div></details>
+</article>
+</main>
+<dialog id="zoom"><button id="closeZoom">Close ×</button><img alt=""></dialog>
+<footer><span>Saved on this Mac</span><a download="fuse-cats-feedback.json" href="/feedback.json">Export feedback ↓</a></footer>
+</body></html>
