@@ -17,6 +17,11 @@ var saw_trap = false
 var saw_field = false
 var saw_ball = false
 var saw_rocket = false
+const Maps = preload("res://assets/maps/arenas.gd")
+var tour = [Maps.LARGE, 3] + range(Maps.TRAIN, Maps.TRAINING)
+var visited = {}
+var saw_train = false
+var saw_concert = false
 var saw_gap = false
 var saw_podium = false
 
@@ -27,6 +32,7 @@ func _initialize():
 
 func run():
 	a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://network_many-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.roster.title = false
 	a.toggle_device(-2)
@@ -41,7 +47,7 @@ func run():
 		a.sim.party.fixed_rounds = true
 		a.sim.tune.Wins = 7
 		a.sim.party.pool = [1]
-		a.roster.rotation = [a.sim.LARGE, 3]
+		a.roster.rotation = tour
 	else:
 		a.roster.rotation = [7, 0]
 	n.open_session(server)
@@ -52,7 +58,7 @@ func _process(dt):
 	if not n:
 		return false
 	var t = Time.get_ticks_msec()
-	if t - start > 9000:
+	if t - start > 15000:
 		print("FAIL ", n.role, " ", n.notice, " ", n.received)
 		quit(1)
 		return false
@@ -112,13 +118,31 @@ func _process(dt):
 			a.sim.combat.projectile(a.sim, thrower, Vector2.RIGHT * 940, 1.65)
 		if tested and a.sim.map == 3 and t - ready_at > 2400 and not a.sim.machines.missing(7):
 			a.sim.scenery.blast(a.sim, Vector2(44, 190), 0)
-		if tested and t - ready_at > 3200 and a.mode != "over":
+		if tested and t - ready_at > 3200 and a.sim.map == 3:
+			a.sim.next()
+			a.reset_view()
+			a.sim.machines.time = 3.2
+		if tested and t - ready_at > 3900 and a.sim.map == a.sim.Arenas.TRAIN:
+			a.sim.next()
+			a.reset_view()
+			a.sim.machines.time = 1.4
+		if tested and t - ready_at >= 4700 and a.mode != "over":
+			var index = (t - ready_at - 4700) / 500
+			if index < 8 and a.sim.map != Maps.SKYHOOK + index:
+				a.sim.next()
+				a.reset_view()
+				a.sim.machines.time = [1.5, 0, 2.8, 3.2, 3.3, 0, 2.65, 2.9][index]
+				if a.sim.map == Maps.HARBOUR:
+					a.sim.machines.collapse(a.sim, 6)
+				if a.sim.map == Maps.SNOW:
+					a.sim.machines.timers[5] = -0.75
+		if tested and t - ready_at > 8700 and a.mode != "over":
 			a.sim.practice = false
 			a.sim.scores = [1, 2, 4, 0]
 			a.series.record([0, 2, 5, 0], 2)
 			a.series.record(a.sim.scores, 2)
 			a.mode = "over"
-		if tested and t - ready_at > 3900:
+		if tested and t - ready_at > 9400:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
 			var ok = n.links.size() == 3 and n.peak > 0 and n.peak <= 1320
 			n.leave()
@@ -133,7 +157,7 @@ func _process(dt):
 			a.sim.party.variant == a.sim.party.Variant.CHAOS
 			and a.sim.party.fixed_rounds
 			and a.sim.tune.Wins == 7
-			and a.roster.rotation == [a.sim.LARGE, 3]
+			and a.roster.rotation == tour
 			and a.sim.party.pool == [1]
 			and a.sim.combat.preview
 		)
@@ -141,6 +165,32 @@ func _process(dt):
 	elif n.own > 0 and a.mode == "play":
 		if a.sim.map == a.sim.LARGE and not a.sim.scenery.intact(0):
 			saw_break = true
+		if a.sim.map == a.sim.Arenas.TRAIN and a.sim.machines.time > 3.3:
+			saw_train = true
+		if a.sim.map == a.sim.Arenas.CONCERT:
+			var y = a.sim.floors[7][1]
+			if y > 260 and y < 480 and absf(y + a.sim.floors[8][1] - 740) < 0.01:
+				saw_concert = true
+		var m = a.sim.machines
+		match a.sim.map:
+			Maps.SKYHOOK:
+				if a.sim.floors[5][0] > 280:
+					visited[a.sim.map] = true
+			Maps.HARBOUR, Maps.FLOOD:
+				if m.missing(6) and not m.surfaces.has(a.sim.floors[6]):
+					visited[a.sim.map] = true
+			Maps.STORM, Maps.RAIN:
+				if m.time >= 3:
+					visited[a.sim.map] = true
+			Maps.SNOW:
+				if a.sim.floors[5][1] > 484:
+					visited[a.sim.map] = true
+			Maps.ERUPTION:
+				if a.sim.floors[9][1] < 544:
+					visited[a.sim.map] = true
+			Maps.DARK:
+				if m.missing(9):
+					visited[a.sim.map] = true
 		if a.sim.map == 3:
 			if a.sim.players[0].gun == a.sim.Combat.GRAVITY and a.sim.players[0].wind > 0.1:
 				saw_field = true
@@ -212,6 +262,8 @@ func _process(dt):
 			saw_rocket and saw_ball,
 			" return ",
 			saw_return,
+			" restored ", visited.keys(), " arenas ",
+			saw_train and saw_concert,
 			" gap ",
 			saw_gap,
 			" ",
@@ -226,6 +278,8 @@ func _process(dt):
 					and saw_motion
 					and saw_gap
 					and saw_podium
+					and visited.size() == 8
+					and saw_train and saw_concert
 					and saw_return
 					and saw_field
 					and saw_steal

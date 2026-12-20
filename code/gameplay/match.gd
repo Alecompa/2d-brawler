@@ -423,6 +423,8 @@ func move_player(p, keys, dt, prediction = false):
 	movement.advance(self, p, keys, press, dx, dt)
 	party.interact(self, p, prediction)
 	machines.interact(self, p, prediction)
+	if not p.alive:
+		return
 	if not prediction:
 		if dash_ready and p.spent:
 			party.reward(self, p, 12)
@@ -436,7 +438,11 @@ func move_player(p, keys, dt, prediction = false):
 			party.reward(self, p, 35)
 	if (
 		not prediction
-		and (p.pos.y > bounds.y + 35 or (p.slam > 0 and movement.wall_side(p, bounds.x) != 0))
+		and (
+			p.pos.y > bounds.y + 35
+			or (map == Arenas.TRAIN and p.pos.y >= Arenas.Train.RAIL)
+			or (p.slam > 0 and movement.wall_side(p, bounds.x) != 0)
+		)
 	):
 		kill(p)
 		return

@@ -41,6 +41,14 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Add a duel picker, bot results, eight GIFs and one revised cue to Batch 5.
 - [ ] Review Matchups, compare human play with bot results and decide which prototypes enter regular play.
 
+## Phase 7 · Review 2
+
+- [x] Add Midnight Express and Neon Concert to the rotation, Map Lab and scrolling picker.
+- [x] Prepare two clips, solo drills and a two-round match for the [local dashboard](http://127.0.0.1:8747/).
+- [x] Apply the requested train extension, lethal rails, animal audience, DJ warning and flame jets.
+- [x] Add Skyhook Construction, Frozen Harbour, Storm Tower, Flood District and four variants. Check all twenty picker entries, clips and three loopback guests.
+- [ ] Review the [ten-round tour](design/phase7-plan.md) and flag any layouts to adjust or hold back.
+
 ## Playable features
 
 | Area | Playable features |
@@ -50,7 +58,7 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 | Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, skippable final knockout, manual highlight replay, running match wins, point totals and streaks until lobby return. |
 | Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. |
 | Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Sparse dispensers, longer refills and crowned power pickups. |
-| Arenas | Ten [remastered arenas](playtesting.md#map-lab) with functional lifts, moving gear, portals, springs, fans, destructible sections, spills, collapsing stalls, vents, gravity zones and breakable props. Arena toys can be disabled. |
+| Arenas | Twenty [layouts](playtesting.md#map-lab) with functional lifts, moving gear, portals, springs, fans, destructible sections, spills, collapsing stalls, vents, gravity zones, a train with exposed rails, DJ flame jets, a girder, ice floes, lightning, tides, storm drains, snow, a lava raft and power cuts. Arena toys can be disabled. |
 | Party rules | Overcharge rewards tricks with three seconds of boosted movement and handling. Ghost cats fly, follow, emote and optionally nudge pickups. Six glitches include Moon Cats, Infinite Ammo, Sword Night, One Shot, Hyperdrive and Random Kit. |
 | Presentation | Twelve-pose run cycle, ear and tail reactions, grooming, ghost trails, muzzle flashes, spinning weapons, blinking fuses, shell casings, debris, slow-motion finishes and victory dances. Local impact accents and optional controller rumble. |
 | Sound | Seven shuffled chiptunes, a victory theme, eight cat voices and three ambient loops. Weapon cues, near misses, fuse warnings and a seven-channel mixer. Music and voice levels persist independently. |
@@ -93,10 +101,12 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 
 ### Arena experiments
 
-- [ ] Bullet Train with low signs, Neon Laundromat launchers and Voltage District warning cables
+The [Phase 7 plan](design/phase7-plan.md) covers six new arenas and four variants in the ten-round tour. The remaining experiments below stay in the backlog.
+
+- [ ] Neon Laundromat launchers and Voltage District warning cables
 - [ ] Skyline Express flying cars, destructible Reactor Core and Data Centre teleporters
 - [ ] Rooftop Ramen with explosive stoves, Gravity Lab zones outside Orbit Nine and Waste Processing conveyors and crushers
-- [ ] Nightclub beat platforms, Neon Pinball bumpers and Satellite Station low gravity and thrusters
+- [ ] Neon Pinball bumpers and Satellite Station low gravity and thrusters
 - [ ] Explosive barrels, falling neon signs and additional vending machine locations.
 
 ### System Glitch pool

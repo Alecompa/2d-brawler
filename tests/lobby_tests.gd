@@ -111,10 +111,10 @@ func run():
 	pad(id, JOY_BUTTON_A)
 	pad(id, JOY_BUTTON_B)
 	pad(id, JOY_BUTTON_START)
-	check(g.mode == "ready" and g.sim.map == g.sim.Arenas.ORBIT, "Start on chosen map")
+	check(g.mode == "ready" and g.sim.map == g.sim.Arenas.DARK, "Start on chosen map")
 	for i in g.sim.TRAINING - 1:
 		g.sim.next()
-		check(g.sim.map == g.sim.Arenas.ORBIT, "Single map loops")
+		check(g.sim.map == g.sim.Arenas.DARK, "Single map loops")
 	fresh()
 	click(120, 130)
 	check(not g.roster.title and g.devices.is_empty(), "Mouse enters empty lobby")

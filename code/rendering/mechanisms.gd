@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Spec = preload("res://assets/maps/mechanisms.gd")
+const Train = preload("res://code/rendering/train.gd")
+const Concert = preload("res://code/rendering/concert.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const ALERT = Color("ff6252")
 const METAL = Color("373858")
@@ -15,6 +17,14 @@ func arrow(g, x, y, dir, c):
 func paint(g, s):
 	var m = s.machines
 	if not m.enabled:
+		return
+	if s.map == Maps.TRAIN:
+		Train.paint(g, s)
+		return
+	if s.map == Maps.CONCERT:
+		Concert.paint(g, s)
+		return
+	if s.map >= Maps.SKYHOOK:
 		return
 	var t = m.time
 	match s.map:

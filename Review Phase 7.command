@@ -1,0 +1,25 @@
+#!/bin/zsh
+set -eu
+cd "${0:A:h}"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+out=dist/phase7
+mkdir -p "$out"
+touch "$out/.gdignore"
+scenes=(train concert skyhook harbour storm flood rain snow eruption dark)
+rebuild=0
+for scene in $scenes; do
+    [[ -s "$out/$scene.gif" ]] || rebuild=1
+done
+for scene in rain snow eruption dark; do
+    [[ -s "$out/$scene-original.png" ]] || rebuild=1
+done
+if [[ "${1:-}" == "--rebuild" || $rebuild == 1 ]]; then
+    "$GODOT" --path . --audio-driver Dummy --fixed-fps 20 --script tools/capture_phase7.gd
+    for scene in $scenes; do
+        ffmpeg -loglevel error -y -framerate 20 -i "$out/$scene-%03d.png" -frames:v 120 \
+            -filter_complex 'split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none' \
+            -loop 0 "$out/$scene.gif"
+    done
+fi
+exec python3 -B tools/review/server.py --phase7

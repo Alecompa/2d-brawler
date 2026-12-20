@@ -134,6 +134,7 @@ func run():
 	step(p, Sim.FIRE)
 	check(p.v == Vector2.ZERO, "No recoil")
 	var a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://movement-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.roster.title = false
 	a.toggle_device(-2)

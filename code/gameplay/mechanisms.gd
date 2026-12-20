@@ -1,4 +1,8 @@
 extends RefCounted
+const Districts = preload("res://code/gameplay/districts.gd")
+const Variants = preload("res://code/gameplay/variants.gd")
+const Concert = preload("res://code/gameplay/concert.gd")
+const Train = preload("res://code/gameplay/train.gd")
 const Spec = preload("res://assets/maps/mechanisms.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 var time = 0.0
@@ -32,6 +36,14 @@ func reset(s):
 			movers.append(Spec.TRAVEL[s.map][0])
 		elif s.map == Maps.LARGE:
 			movers = [11, 12]
+		elif s.map == Maps.CONCERT:
+			movers = Maps.Concert.MOVERS.duplicate()
+		elif s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
+			Districts.reset(s)
+		elif s.map == Maps.ERUPTION:
+			movers = [Maps.Variants.RAFT]
+		elif s.map == Maps.SNOW:
+			movers = [Maps.Variants.BRIDGE]
 	rebuild(s)
 
 
@@ -102,6 +114,12 @@ func place(s, i):
 		f[1] = Vector2(0, lift_y(lifts[i - base.size()])).y
 	elif s.map == Maps.LARGE:
 		f[1] = Vector2(0, base[i][1] + balance * (1 if i == 11 else -1)).y
+	elif s.map == Maps.CONCERT:
+		f[1] = Concert.height(i, time)
+	elif s.map == Maps.SKYHOOK:
+		Districts.place(s, i)
+	elif s.map in [Maps.ERUPTION, Maps.SNOW]:
+		Variants.place(s, i)
 	else:
 		var trip = Spec.TRAVEL[s.map]
 		var dx = trip[1] * sin(time * TAU / trip[2])
@@ -192,6 +210,10 @@ func advance(s, dt, predict = false):
 	time += dt
 	if Spec.BRITTLE.has(s.map):
 		step_sections(s, dt, predict)
+	if s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
+		Districts.advance(s, dt, predict)
+	elif Maps.ORIGINAL.has(s.map):
+		Variants.advance(s, dt)
 	if s.map == 0:
 		for side in 2:
 			if lifts[side] <= 0:
@@ -242,6 +264,8 @@ func carry(s, p):
 	for i in previous:
 		var old = previous[i]
 		var delta = displacement(s, i)
+		if missing(i):
+			continue
 		if s.map == 0 and delta.y > 0:
 			continue
 		if s.map != 0 and p.pulling and p.hook > 0 and on_floor(p.anchor, old):
@@ -289,7 +313,15 @@ func fan_jump(s, p):
 func interact(s, p, predict):
 	if not enabled or p.warp > 0:
 		return
-	if s.map == 4 and p.ground and abs(p.v.x) > 40:
+	if s.map == Maps.CONCERT:
+		Concert.interact(s, p, predict)
+	elif s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
+		Districts.interact(s, p, predict)
+	elif Maps.ORIGINAL.has(s.map):
+		Variants.interact(s, p, predict)
+	elif s.map == Maps.TRAIN:
+		Train.interact(s, p, predict)
+	elif s.map == 4 and p.ground and abs(p.v.x) > 40:
 		for i in s.scenery.props.size():
 			var prop = s.scenery.props[i]
 			if (

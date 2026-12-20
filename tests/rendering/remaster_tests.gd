@@ -31,7 +31,7 @@ func run():
 	game.roster.title = false
 	game.toggle_device(-2)
 	await capture("lobby")
-	var gallery = Image.create(1280, 1800, false, Image.FORMAT_RGBA8)
+	var gallery = Image.create(1280, ceili(game.sim.TRAINING / 2.0) * 360, false, Image.FORMAT_RGBA8)
 	for i in game.sim.TRAINING:
 		game.open_lab(i)
 		game.clock_time = 17.1 if i == game.sim.MEDIUM else 5.1
