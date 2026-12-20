@@ -11,6 +11,7 @@ var saw_rules = false
 var saw_break = false
 var saw_motion = false
 var saw_return = false
+var saw_field = false
 var saw_ball = false
 var saw_rocket = false
 var saw_gap = false
@@ -77,10 +78,17 @@ func _process(dt):
 			blade.thrown = true
 			blade.ammo = 1
 			a.sim.combat.ReturnFire.cast(a.sim, blade)
+			var shooter = a.sim.players[0]
+			shooter.gun = a.sim.Combat.GRAVITY
+			shooter.ammo = 2
+			var key = InputEventKey.new()
+			key.physical_keycode = KEY_F
+			key.pressed = true
+			Input.parse_input_event(key)
 			thrower.pos = Vector2(220, 152)
 			thrower.gun = a.sim.Combat.BALL
 			var ball = a.sim.combat.projectile(a.sim, thrower, Vector2.RIGHT, 1)
-			a.sim.Combat.Escapes.aim_ball(a.sim, ball, Vector2.RIGHT)
+			a.sim.Combat.Escapes.aim_ball(a.sim, ball, Vector2.RIGHT, 1.0)
 			thrower.pos = Vector2(320, 82)
 			thrower.gun = a.sim.Combat.ROCKET
 			a.sim.combat.projectile(a.sim, thrower, Vector2.RIGHT * 940, 1.65)
@@ -116,12 +124,14 @@ func _process(dt):
 		if a.sim.map == a.sim.LARGE and not a.sim.scenery.intact(0):
 			saw_break = true
 		if a.sim.map == 3:
+			if a.sim.players[0].gun == a.sim.Combat.GRAVITY and a.sim.players[0].wind > 0.1:
+				saw_field = true
 			for shot in a.sim.shots:
 				if shot.gun == a.sim.Combat.BOOMERANG and shot.banks == 1:
 					saw_return = true
 				if (
 					shot.gun == a.sim.Combat.BALL
-					and shot.target == Vector2(580, 130)
+					and shot.target == Vector2(940, 130)
 					and shot.life > 0
 				):
 					saw_ball = true
@@ -167,6 +177,8 @@ func _process(dt):
 			saw_break,
 			" motion ",
 			saw_motion,
+			" field ",
+			saw_field,
 			" escapes ",
 			saw_rocket and saw_ball,
 			" return ",
@@ -186,6 +198,7 @@ func _process(dt):
 					and saw_gap
 					and saw_podium
 					and saw_return
+					and saw_field
 					and saw_rocket
 					and saw_ball
 					and not a.sim.combat.preview

@@ -72,6 +72,10 @@ func run():
 			sim.GUNS[gun] + " cue"
 		)
 	sim.combat.preview = true
+	for key in ["magnet", "snatch", "well", "burst"]:
+		check(game.mixer.channel(key) == "Weapons", key + " channel")
+		game.effect([key, Vector2.ZERO, 0, Vector2.RIGHT, 0])
+		check(sounds[key].playing, key + " cue")
 	for key in ["rocket", "detonate", "orb", "swap"]:
 		check(game.mixer.channel(key) == "Weapons", key + " channel")
 		game.effect([key, Vector2.ZERO, 0, 152.5 if key == "detonate" else Vector2.RIGHT])

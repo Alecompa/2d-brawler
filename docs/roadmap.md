@@ -21,7 +21,7 @@
 - [x] Draw two controller layouts with live buttons and verify remapped actions on the native pixel grid.
 - [x] Approve the local and guest lobby revisions and Controller A. All 64 current previews were approved.
 
-## Phase 5 · Batch 2 in review
+## Phase 5 · Batch 3 in review
 
 The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The [review launcher](../Review%20Phase%205.command) enables these prototypes on the Phase 5 branch.
 
@@ -31,7 +31,10 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Record all 12 Batch 1 approvals with no requested revisions.
 - [x] Add the Rocket Launcher, Teleport Ball, recoil escapes, bat redirects, destination markers, bot support and network updates to preview matches.
 - [x] Prepare two sparring drills, six GIFs and four weapon cues for Batch 2.
-- [ ] Review Batch 2 before starting Stolen gear.
+- [x] Record all ten Batch 2 approvals and add the requested hold-to-charge option to both Teleport Ball inputs.
+- [x] Add Magnet Gun disarms, live bomb interceptions and directional Gravity Cannon pulls with bot and network support.
+- [x] Prepare two new drills, a charged throw test, seven GIFs and four sound effects for Batch 3.
+- [ ] Review Stolen gear and the Teleport Ball revision before starting Arena hazards.
 
 ## Playable features
 

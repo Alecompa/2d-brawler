@@ -5,6 +5,7 @@ const IGNITION = 0.10
 const ROCKET_LIFE = 1.65
 const FLIGHT = 0.45
 const SPEED = 800.0
+const CHARGE_TIME = 0.70
 
 
 static func fire(sim, p, predict):
@@ -12,7 +13,7 @@ static func fire(sim, p, predict):
 	if p.gun == c.BALL:
 		if not predict:
 			var ball = c.projectile(sim, p, p.aim * SPEED, 0)
-			aim_ball(sim, ball, p.aim)
+			aim_ball(sim, ball, p.aim, p.wind)
 			sim.emit("orb", ball.pos, p.id)
 		p.gun = -1
 		p.ammo = 0
@@ -37,10 +38,15 @@ static func fire(sim, p, predict):
 
 
 # The bat redirects the destination but never changes which cat will warp.
-static func aim_ball(sim, shot, direction):
+static func destination(sim, origin, direction, wind):
 	var edge = sim.bounds - Vector2(16, 22)
 	var ceiling = 122.0 * sim.bounds.y / 720 - 22
-	shot.target = (shot.pos + direction * SPEED * FLIGHT).clamp(Vector2(16, ceiling), edge)
+	var extra = clampf((wind - 0.15) / 0.85, 0, 1)
+	return (origin + direction * SPEED * FLIGHT * (1 + extra)).clamp(Vector2(16, ceiling), edge)
+
+
+static func aim_ball(sim, shot, direction, wind = 0.0):
+	shot.target = destination(sim, shot.pos, direction, wind)
 	shot.v = shot.pos.direction_to(shot.target) * SPEED
 	shot.life = shot.pos.distance_to(shot.target) / SPEED + sim.combat.values["Swap ms"] * 0.001
 

@@ -394,17 +394,21 @@ $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
 function configurePreview(){
   document.title='Fuse Cats · Phase 5 review'
   document.querySelector('h1').textContent='Phase 5 · Weapon review'
-  $('batch').replaceChildren(new Option('Batch 2 · Escapes','2'), new Option('Batch 1 · Return fire','1'))
+  $('batch').replaceChildren(new Option('Batch 3 · Stolen gear','3'), new Option('Batch 2 · Escapes','2'), new Option('Batch 1 · Return fire','1'))
 }
 function practiceModes(batch){
-  const escapes=batch==='2'
-  const tips=escapes
-    ? 'Jump, then press Down + Fire (S + F) in midair for a boost. Watch the violet target for the swap. Your partner bats every second shot within reach.'
-    : 'Tap E or controller X as the pink blade comes back. Face the shooter to block with the lid.'
-  $('launch').querySelector('p').textContent='Join with Space or controller A. Fire with F or RT. '+tips+' Close the game before switching modes.'
-  const modes=escapes
-    ? [['rocket','Rocket practice'],['ball','Ball practice']]
-    : [['blade','Blade practice'],['lid','Lid practice']]
+  const drills={
+    1:[['blade','Blade practice'],['lid','Lid practice']],
+    2:[['rocket','Rocket practice'],['ball','Ball practice']],
+    3:[['magnet','Magnet practice'],['gravity','Gravity practice'],['ball','Charged ball']]
+  }
+  const tips={
+    1:'Tap E or controller X as the pink blade comes back. Face the shooter to block with the lid.',
+    2:'Jump, then press Down + Fire (S + F) in midair for a boost. The partner bats every second shot within reach.',
+    3:'Tap to steal, then fire the stolen gun. Hold to gather shots with the cannon or aim a longer ball throw. Release to launch.'
+  }
+  $('launch').querySelector('p').textContent='Join with Space or controller A. Fire with F or RT. '+tips[batch]+' Close the game before switching modes.'
+  const modes=drills[batch]
   modes.push(['match','Three bots'],['lobby','Lobby'])
   $('launch').querySelector('.launchers').replaceChildren(...modes.map(([mode,label])=>{
     const button=element('button',label+' ↗')

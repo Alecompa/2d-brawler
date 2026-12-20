@@ -51,14 +51,14 @@ func rack():
 	for map in Sim.TRAINING:
 		s.start(2, 1, map)
 		check(
-			s.stations[2].gun == C.BOOMERANG and s.stations[3].gun == C.LID, "Preview seat weapons"
+			s.stations[0].gun == C.MAGNET and s.stations[1].gun == C.GRAVITY, "Preview seat weapons"
 		)
 		check(s.stations[s.Arenas.EXTRA[map][0]].gun in s.Arenas.PRIZES[map], "Crown untouched")
 		s.stations[0].wait = DT
 		frames(1)
-		check(s.stations[0].gun == C.BALL, "Refill rotates")
+		check(s.stations[0].gun == C.GRAVITY, "Refill rotates")
 		s.next(map)
-		check(s.stations[0].gun == C.BALL and s.stations[1].gun == C.BOOMERANG, "Round alternates")
+		check(s.stations[0].gun == C.GRAVITY and s.stations[1].gun == C.ROCKET, "Round alternates")
 	s.starter = C.BOOMERANG
 	s.start(2, 1, 0)
 	s.tick([Sim.FIRE, 0], DT)
@@ -71,6 +71,8 @@ func rack():
 	s.toggle_combat("Lid")
 	s.toggle_combat("Rocket")
 	s.toggle_combat("Ball")
+	s.toggle_combat("Magnet")
+	s.toggle_combat("Gravity")
 	s.party.variant = s.party.Variant.ARMS_RACE
 	s.scores[0] = 10
 	s.next(0)

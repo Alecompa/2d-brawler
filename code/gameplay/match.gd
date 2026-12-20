@@ -151,6 +151,7 @@ func next(chosen = -1):
 			gun = kit,
 			ammo = 1 if party.glitch == 4 else LOAD[kit] if kit >= 0 else 0,
 			charge = 0,
+			wind = 0.0,
 			boost = 0.0,
 			warp = 0.0,
 			voice = 0.0,
@@ -213,7 +214,16 @@ func next(chosen = -1):
 	if map == TRAINING:
 		var rack = [[120, 2], [320, 8], [900, 9], [1160, 3]]
 		if combat.preview:
-			rack.append_array([[220, 0], [1060, 1], [425, 6], [795, 7]])
+			rack.append_array(
+				[
+					[220, 0],
+					[1060, 1],
+					[425, 6],
+					[795, 7],
+					[530, Combat.BOOMERANG],
+					[690, Combat.LID]
+				]
+			)
 		for pair in rack:
 			var g = combat.cycle(pair[1])
 			loot.append(
@@ -228,8 +238,13 @@ func next(chosen = -1):
 
 # Only review matches replace seat dispensers. Leave the contested
 # weapon and the remaining map-specific loot alone.
+const PREVIEW_PICKUPS = [
+	Combat.MAGNET, Combat.GRAVITY, Combat.ROCKET, Combat.BALL, Combat.BOOMERANG, Combat.LID
+]
+
+
 func preview_gun(index, fallback):
-	var picks = [Combat.ROCKET, Combat.BALL, Combat.BOOMERANG, Combat.LID]
+	var picks = PREVIEW_PICKUPS
 	for n in picks.size():
 		var gun = picks[posmod(index + n, picks.size())]
 		if combat.available(gun):
@@ -240,7 +255,7 @@ func preview_gun(index, fallback):
 func refill(item):
 	var gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
 	if combat.preview and item.get("ledge", 4) < 4 and party.glitch != 3:
-		gun = preview_gun(item.gun - Combat.ROCKET + 1, gun)
+		gun = preview_gun(PREVIEW_PICKUPS.find(item.gun) + 1, gun)
 	item.gun = gun
 	item.ammo = LOAD[gun]
 
@@ -287,7 +302,7 @@ func toggle_combat(feature):
 		return
 	if not combat.available(starter):
 		starter = -1
-	if feature in ["Boomerang", "Lid", "Rocket", "Ball"]:
+	if feature in ["Boomerang", "Lid", "Rocket", "Ball", "Magnet", "Gravity"]:
 		shots = shots.filter(func(shot): return shot.gun != GUNS.find(feature))
 	for item in loot:
 		if not combat.available(item.gun):
@@ -314,6 +329,7 @@ func kill(p, source = -1, kind = ""):
 		if kind == "return":
 			party.stats[source][3] += 1
 	p.alive = false
+	p.wind = 0.0
 	for shot in shots:
 		if shot.gun == Combat.BALL and shot.owner == p.id:
 			shot.cancelled = true
@@ -367,7 +383,10 @@ func move_player(p, keys, dt, prediction = false):
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))
 	if dx:
 		p.face = dx
-	p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
+	# Releasing aim and the trigger together commits the direction last shown.
+	var winding = keys & FIRE or (p.gun == Combat.BALL and keys & THROW)
+	if p.wind <= 0 or winding:
+		p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
 	if p.gun == Combat.ROCKET and keys & DOWN and keys & FIRE:
 		p.aim = Vector2(dx, 1).normalized()
 		keys &= ~DOWN
@@ -397,7 +416,15 @@ func move_player(p, keys, dt, prediction = false):
 	):
 		kill(p)
 		return
-	if press & THROW:
+	if (
+		p.gun in [Combat.BALL, Combat.GRAVITY]
+		and p.ammo > 0
+		and p.cd <= 0
+		and not press & GRAB
+		and (p.gun == Combat.BALL or not press & THROW)
+	):
+		combat.wind_up(self, p, keys, dt, prediction)
+	elif press & THROW:
 		if not prediction:
 			combat.toss(self, p)
 	elif press & GRAB:

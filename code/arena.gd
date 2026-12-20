@@ -668,6 +668,10 @@ func effect(e):
 	if kind == "heart":
 		sparks.append({kind = kind, p = e[1], v = Vector2(0, -280), life = 0.46, c = PINK})
 		return
+	if kind == "magnet":
+		rings.append({kind = kind, p = e[1], end = e[3], gun = e[4], life = Contacts.LIFE})
+	if kind == "burst":
+		rings.append({kind = kind, p = e[1], outgoing = e[3], life = Contacts.LIFE})
 	if kind == "swap":
 		for point in [e[1], e[3]]:
 			rings.append({kind = kind, p = point, life = Contacts.LIFE})

@@ -1,5 +1,6 @@
 extends "res://code/rendering/art.gd"
 
+const GearArt = preload("res://code/rendering/gear_art.gd")
 const EscapeArt = preload("res://code/rendering/escape_art.gd")
 var game
 var machines = preload("res://code/rendering/mechanisms.gd").new()
@@ -142,6 +143,8 @@ func _draw():
 				danger,
 				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
 			)
+			if p.get("wind", 0) > 0.06 and p.gun in [sim.Combat.GRAVITY, sim.Combat.BALL]:
+				GearArt.charging(self, sim, p, head)
 			if p.slide <= 0 and game.mode == "play":
 				accessory(face + Vector2(0, -10), sim.party.skins[p.id], c)
 	for s in sim.shots:

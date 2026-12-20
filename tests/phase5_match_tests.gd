@@ -51,7 +51,11 @@ func run():
 					action = Sim.FIRE
 				if i == 255:
 					action = Sim.LEFT | Sim.FIRE
-			elif i == 190:
+			elif gun == Sim.Combat.MAGNET and i in [20, 100]:
+				action = Sim.FIRE
+			elif gun == Sim.Combat.GRAVITY and i >= 82 and i < 177:
+				action = Sim.FIRE
+			elif gun == Sim.Combat.LID and i == 190:
 				action = Sim.FIRE
 			s.tick([action, bits], 1.0 / 120)
 			for event in s.events:
@@ -60,12 +64,18 @@ func run():
 			Sim.Combat.BOOMERANG: "catch" in seen and seen.count("return") == 2,
 			Sim.Combat.LID: "block" in seen,
 			Sim.Combat.ROCKET: "bonk" in seen and "detonate" in seen,
+			Sim.Combat.MAGNET: "snatch" in seen and "fire" in seen,
+			Sim.Combat.GRAVITY: "burst" in seen and "ko" in seen,
 			Sim.Combat.BALL: seen.count("swap") == 2 and "bonk" in seen,
 		}
 		check(checks[gun], "Partner exchange %s" % str(seen))
 		check(
-			a.gun == gun and a.ammo == Sim.LOAD[gun] and s.loot.is_empty(),
-			"Drill rearm " + str(gun)
+			(
+				(a.gun == gun and a.ammo > 0)
+				if gun in [Sim.Combat.MAGNET, Sim.Combat.GRAVITY]
+				else (a.gun == gun and a.ammo == Sim.LOAD[gun] and s.loot.is_empty())
+			),
+			"Drill rearm %d, got %d x %d. Events %s" % [gun, a.gun, a.ammo, str(seen)]
 		)
 		game.lobby()
 		game.bots(-1)
