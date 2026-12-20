@@ -1,0 +1,48 @@
+"""Small integration test against a temporary store, never the player's decisions."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+
+import server
+
+
+def check():
+    with TemporaryDirectory() as tmp, server.ThreadingHTTPServer(("127.0.0.1", 0), server.Review) as app:
+        server.FEEDBACK = Path(tmp) / "notes.json"
+        host = f"http://127.0.0.1:{app.server_port}"
+        Thread(target=app.serve_forever, daemon=True).start()
+
+        def request(data=None, origin=host, expected=200):
+            headers = {"Content-Type": "application/json", "X-Review": "phase4", "Origin": origin}
+            req = Request(host + "/api/review", None if data is None else json.dumps(data).encode(), headers)
+            try:
+                with urlopen(req) as r:
+                    assert r.status == expected
+                    return json.load(r)
+            except HTTPError as exc:
+                assert exc.code == expected, exc
+
+        items = request()["items"]
+        assert len(items) == 26 and len(set(i["id"] for i in items)) == 26
+        for item in items:
+            with urlopen(host + item["url"]) as response:
+                assert len(response.read()) > 1000
+        row = dict(items[0], note="Faster ears, please", state="changes")
+        request(row, origin="http://example.invalid", expected=403)
+        request(dict(row, note=""), expected=400)
+        request(dict(row, revision="stale"), expected=400)
+        result = request(row)
+        request(row, expected=400)
+        row.update(state="approved", updated=result["updated"])
+        result = request(row)
+        assert request()["feedback"][row["id"]][row["revision"]] == result
+        request(dict(row, state="pending", updated=result["updated"]))
+        app.shutdown()
+        print("Review checks passed")
+
+
+if __name__ == "__main__":
+    check()

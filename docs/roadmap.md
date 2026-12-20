@@ -1,5 +1,16 @@
 # Features and ideas
 
+[Phase roadmap](design/roadmap.md) · [Detailed design notebook](design/ideas.md)
+
+## Phase 4 · In review
+
+[Review guide](design/phase4-review.md) · [Local dashboard](http://127.0.0.1:8744/)
+
+- [x] Prepare four cat reactions and three contact flashes with individual GIFs.
+- [x] Add three original tracks, a five-song shuffle and 16 distinct sound cues.
+- [x] Provide a six-round local match and a versioned per-asset feedback queue.
+- [ ] Review the assets with players, iterate on notes and check the mix on real speakers.
+
 ## On main
 
 | Area | Playable features |

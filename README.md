@@ -4,6 +4,8 @@
 
 **One life. Four cats. Ten arenas.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
 
+[Phase 4 playtest and asset review](docs/design/phase4-review.md) · [Development roadmap](docs/design/roadmap.md) · [Design notebook](docs/design/ideas.md)
+
 ## Play a match
 
 1. Open [project.godot](project.godot) in **Godot 4.7.2** and press **F5**, or run `godot --path .` from this folder. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) uses Godot in Applications.

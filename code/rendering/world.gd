@@ -160,6 +160,9 @@ func _draw():
 			draw_line(tail, pos, MILK, 1)
 			box(pos.x - 1, pos.y - 1, 3, 3, MILK)
 	for s in game.rings:
+		if s.has("kind"):
+			game.Contacts.draw(self, s)
+			continue
 		var radius = round(sim.tune["Blast radius"] * 0.25)
 		draw_circle((s.p * 0.25).round(), radius, Color(1, 0.35, 0.16, s.life * 2))
 		draw_circle((s.p * 0.25).round(), round(radius * (1 - s.life * 3)), MILK, false, 2)

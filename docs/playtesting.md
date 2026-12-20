@@ -1,5 +1,7 @@
 # Playtesting Fuse Cats
 
+For the current iteration see [Phase 4 audio and animation review](design/phase4-review.md).
+
 ## Arena picker
 
 Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a click. Highlight a row with up/down or the pointer. The preview shows the arena at the start of the round, with light platform edges and gold moving ledges. **Arena toys** changes the preview too. Previewing a map leaves the rotation unchanged.

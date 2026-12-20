@@ -512,6 +512,8 @@ func snapshot(data: Array):
 		s.machines.reset(s)
 		s.scenery.reset(s)
 		game.reset_view()
+	if game.mode == "ready" and state[3] == "play":
+		game.play("round")
 	game.mode = state[3]
 	game.paused = state[4]
 	s.round_no = state[6]

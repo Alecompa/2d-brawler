@@ -1,0 +1,254 @@
+'use strict'
+const $ = id => document.getElementById(id)
+const labels = {approved: 'Approved', pending: 'Pending', changes: 'Changes'}
+const drafts = new Map()
+let items, feedback, group, current, stopPlayer, busy = false, volume = .65
+let context
+function element(tag, text, cls) {
+  const el = document.createElement(tag)
+  el.textContent = text
+  if (cls) el.className = cls
+  return el
+}
+async function request(path, payload) {
+  const res = await fetch('/api/' + path, payload === undefined ? {} : {
+    method:'POST', headers:{'Content-Type':'application/json','X-Review':'phase4'},
+    body:JSON.stringify(payload)
+  })
+  const json = await res.json()
+  if (!res.ok) throw new Error(json.error)
+  return json
+}
+function decision(item) {
+  return feedback[item.id]?.[item.revision] || {state:'pending', note:''}
+}
+function rows() {
+  const filter = $('filter').value
+  return items.filter(x => x.group === group && (!filter || decision(x).state === filter))
+}
+function refresh() {
+  const done = items.filter(x => decision(x).state !== 'pending').length
+  $('count').textContent = done + ' / ' + items.length + ' reviewed'
+  $('progress').max = items.length
+  $('progress').value = done
+  $('tabs').replaceChildren()
+  for (const name of new Set(items.map(x => x.group))) {
+    const b = element('button', name)
+    b.append(element('small', items.filter(x=>x.group===name).length))
+    b.setAttribute('aria-pressed', group === name)
+    b.onclick = () => {
+      if (busy) return
+      group = name
+      $('filter').value = ''
+      const options = rows()
+      select(options.find(x=>decision(x).state==='pending') || options[0])
+    }
+    $('tabs').append(b)
+  }
+  $('queue').replaceChildren()
+  const list = rows()
+  for (const item of list) {
+    const row = element('button','','row')
+    const state = decision(item).state
+    row.setAttribute('aria-current', item === current)
+    const thumb = element('span', item.group === 'Music' ? '♫' : '▥','thumb')
+    if (item.group === 'Motion') {
+      const img = new Image()
+      img.onload = () => {
+        const c = element('canvas','','thumb')
+        c.width=112
+        c.height=72
+        const ctx = c.getContext('2d')
+        ctx.imageSmoothingEnabled=false
+        ctx.drawImage(img, 0, 0, 112, 72)
+        thumb.replaceWith(c)
+      }
+      img.src=item.url
+    }
+    const name=element('span',item.title,'name')
+    name.append(element('small',item.sub))
+    row.append(thumb,name,element('span',labels[state],'state '+state))
+    row.onclick=()=>select(item,true)
+    $('queue').append(row)
+  }
+  if (!list.length) $('queue').append(element('p','No matching reviews.','state'))
+  $('next').disabled = $('prev').disabled = list.length < 2 && list.includes(current) || !list.length
+  const record=decision(current)
+  $('status').className=record.state
+  $('status').textContent=labels[record.state]
+  $('reset').hidden=record.state==='pending'
+}
+function select(item, scroll=false) {
+  if(busy) return
+  stopPlayer?.()
+  current=item
+  $('title').textContent=item.title
+  $('category').textContent=item.sub
+  $('desc').textContent=item.note
+  $('notes').value=drafts.get(item.id) ?? decision(item).note
+  $('message').textContent=drafts.has(item.id)?'Unsaved note':''
+  const old=Object.entries(feedback[item.id]||{}).filter(([v])=>v!==item.revision)
+  $('history').hidden=!old.length
+  $('history').lastElementChild.replaceChildren(...old.map(([,rec])=>element('p',rec.updated.slice(0,10)+' · '+labels[rec.state]+' — '+rec.note)))
+  refresh()
+  const stage=$('preview')
+  stage.replaceChildren()
+  if(item.group==='Motion') {
+    const img=new Image()
+    img.alt=item.title+' animation'
+    img.src=item.url
+    const replay=element('button','↻ Replay','freeze')
+    replay.onclick=()=>{img.src=item.url+'&replay='+Date.now()}
+    stage.append(img,replay)
+  } else audioPlayer(item,stage)
+  if(scroll && innerWidth<=760) $('tabs').scrollIntoView({block:'start'})
+}
+function step(n) {
+  const subset=rows()
+  if(!subset.length) return
+  const i=subset.indexOf(current)
+  select(subset[i<0?0:(i+n+subset.length)%subset.length])
+}
+async function save(state) {
+  if(busy) return
+  const note=$('notes').value
+  if(state==='changes' && !note.trim()) {
+    $('message').textContent='Add a revision note first.'
+    $('notes').focus()
+    return
+  }
+  busy=true
+  $('message').textContent='Saving…'
+  $('notes').readOnly=true
+  try {
+    const entry=await request('review',{id:current.id,revision:current.revision,state,note,updated:decision(current).updated})
+    feedback[current.id]??={}
+    feedback[current.id][current.revision]=entry
+    drafts.delete(current.id)
+    $('message').textContent='Saved locally ✓'
+    refresh()
+  } catch(e) { $('message').textContent=e.message }
+  finally {busy=false;$('notes').readOnly=false}
+}
+function audioPlayer(item,stage) {
+  let audio, gain, source, started, offset=0, frame, closed=false
+  const panel=element('div','','audio')
+  const info=element('div','','audioinfo')
+  const time=element('span','Loading…')
+  info.append(element('span',item.group==='Music'?'FULL TRACK':'ONE SHOT'),time)
+  const wave=element('canvas')
+  wave.width=960
+  wave.height=248
+  wave.tabIndex=0
+  wave.setAttribute('role','slider')
+  wave.setAttribute('aria-label','Playback position')
+  wave.setAttribute('aria-valuemin',0)
+  wave.setAttribute('aria-valuemax',100)
+  const play=element('button','▶ Play')
+  play.disabled=true
+  const level=element('input')
+  level.type='range'
+  level.value=volume*100
+  level.oninput=()=>{volume=+level.value/100;if(gain)gain.gain.value=volume}
+  const label=element('label','Volume')
+  label.append(level)
+  const transport=element('div','','transport')
+  transport.append(play,label)
+  panel.append(info,wave,transport)
+  stage.append(panel)
+  const ctx=wave.getContext('2d')
+  const peaks=[]
+  const format=t=>audio.duration<2?Math.round(t*1000)+' ms':Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+  const position=()=>source ? Math.min(audio.duration,context.currentTime-started):offset
+  function draw() {
+    const pos=position()
+    const progress=pos/audio.duration
+    time.textContent=format(pos)+' / '+format(audio.duration)
+    wave.setAttribute('aria-valuenow',Math.round(progress*100))
+    ctx.clearRect(0,0,wave.width,wave.height)
+    peaks.forEach((v,i)=>{
+      ctx.fillStyle=i/peaks.length<progress?'#6bf6cd':'#9d90df'
+      ctx.fillRect(i*10,Math.round(124-v),6,Math.round(v*2))
+    })
+    if(source) frame=requestAnimationFrame(draw)
+  }
+  function stop() {
+    cancelAnimationFrame(frame)
+    if(source){source.onended=null;source.stop();source.disconnect();source=null}
+    play.textContent='▶ Play'
+  }
+  function start() {
+    context.resume()
+    source=context.createBufferSource()
+    source.buffer=audio
+    source.connect(gain)
+    started=context.currentTime-offset
+    source.onended=()=>{stop();offset=0;draw()}
+    source.start(0,offset)
+    play.textContent='Ⅱ Pause'
+    draw()
+  }
+  function seek(t) {
+    if(!audio)return
+    const resume=!!source
+    stop()
+    offset=Math.max(0,Math.min(t,audio.duration-.001))
+    if(resume)start()
+    else draw()
+  }
+  play.onclick=()=>{if(source){offset=position();stop();draw()}else start()}
+  wave.onclick=e=>{if(audio)seek(audio.duration*e.offsetX/wave.clientWidth)}
+  wave.onkeydown=e=>{
+    if(audio && ['ArrowLeft','ArrowRight'].includes(e.key)) {
+      e.preventDefault()
+      seek(position()+(e.key==='ArrowRight'?1:-1)*audio.duration*.05)
+    }
+  }
+  stopPlayer=()=>{closed=true;stop();gain?.disconnect()}
+  context??=new AudioContext()
+  fetch(item.url).then(r=>r.arrayBuffer()).then(b=>context.decodeAudioData(b)).then(buffer=>{
+    if(closed)return
+    audio=buffer
+    gain=context.createGain()
+    gain.gain.value=volume
+    gain.connect(context.destination)
+    const pcm=audio.getChannelData(0)
+    for(let i=0;i<96;i++){
+      let peak=0
+      for(let j=Math.floor(i*pcm.length/96);j<(i+1)*pcm.length/96;j++) peak=Math.max(peak,Math.abs(pcm[j]))
+      peaks.push(Math.max(2,Math.sqrt(peak)*110))
+    }
+    draw()
+    play.disabled=false
+  }).catch(()=>{time.textContent='Could not load preview'})
+}
+$('notes').oninput=()=>{
+  drafts.set(current.id,$('notes').value)
+  $('message').textContent='Unsaved note'
+}
+window.addEventListener('beforeunload',event=>{
+  if(drafts.size||busy){event.preventDefault();event.returnValue=true}
+})
+$('approve').onclick=()=>save('approved')
+$('change').onclick=()=>save('changes')
+$('reset').onclick=()=>save('pending')
+$('save').onclick=()=>save(decision(current).state)
+$('next').onclick=()=>step(1)
+$('prev').onclick=()=>step(-1)
+$('filter').onchange=()=>{
+  if(rows().length) select(rows()[0])
+  else refresh()
+}
+$('playtest').onclick=()=>{$('launch').hidden=!$('launch').hidden}
+$('start').onclick=async()=>{
+  try{$('launchStatus').textContent=(await request('play',{})).message}
+  catch(e){$('launchStatus').textContent=e.message}
+}
+request('review').then(data=>{
+  items=data.items
+  feedback=data.feedback
+  const first=items.find(i=>decision(i).state==='pending')||items[0]
+  group=first.group
+  document.querySelector('main').hidden=false
+  select(first)
+}).catch(e=>{$('error').textContent='Cannot load review. '+e.message})

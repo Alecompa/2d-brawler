@@ -1,4 +1,5 @@
 extends "res://code/rendering/art.gd"
+const Contacts = preload("res://code/rendering/contacts.gd")
 const Mixer = preload("res://code/audio/mixer.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Skyline = preload("res://code/rendering/skyline.gd")
@@ -277,6 +278,7 @@ func reset_view():
 	sparks.clear()
 	lifts.clear()
 	rings.clear()
+	world.poses.seats.clear()
 
 
 func open_lab(index):
@@ -508,7 +510,7 @@ func step_game(dt):
 		timer -= dt
 		if timer <= 0:
 			mode = "play"
-			play("grab")
+			play("round")
 	elif mode == "play":
 		sim.tick(bits, dt)
 		for event in sim.events:
@@ -620,7 +622,9 @@ func effect(e):
 			if sparks.size() > 320:
 				sparks = sparks.slice(-320)
 		return
-	if kind == "meow":
+	if kind == "fire" and e.size() > 3:
+		play("fire" + str(e[3]))
+	elif kind == "meow":
 		play("meow" + str(sim.party.skins[e[2]]))
 	elif kind != "shell":
 		play(kind)
@@ -635,6 +639,9 @@ func effect(e):
 				particle.v += delta.normalized() * 420
 	if not sim.combat.enabled("Sparks"):
 		return
+	if kind in ["catch", "bonk", "bank"] and sim.combat.values["Sparks %"] > 0:
+		var outgoing = e[3] if kind == "bank" and e.size() > 3 else Vector2.UP
+		rings.append({kind = kind, p = e[1], life = Contacts.LIFE, outgoing = outgoing})
 	if kind == "shell":
 		sparks.append(
 			{kind = kind, p = e[1], v = Vector2(-e[3] * 150, -240), life = 0.82, c = GOLD}

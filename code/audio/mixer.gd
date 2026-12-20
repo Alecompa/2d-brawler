@@ -3,7 +3,10 @@ extends Node
 const Synth = preload("res://code/audio/synth.gd")
 const TRACKS = {
 	"Voltage Alley": "res://assets/audio/music/voltage_alley.mp3",
-	"Midnight Express": "res://assets/audio/music/midnight_express.mp3"
+	"Midnight Express": "res://assets/audio/music/midnight_express.mp3",
+	"Lantern Run": "res://assets/audio/music/lantern_run.mp3",
+	"Slag Hammer": "res://assets/audio/music/slag_hammer.mp3",
+	"Satellite Fever": "res://assets/audio/music/satellite_fever.mp3"
 }
 const DEFAULTS = {"Master": 85, "Music": 42, "Effects": 85}
 var levels = DEFAULTS.duplicate()
@@ -12,6 +15,7 @@ var autoplay = AudioServer.get_driver_name() != "Dummy"
 var music = AudioStreamPlayer.new()
 var sounds = {}
 var tracks = {}
+var remaining = []
 var title = ""
 var muted = false:
 	set(value):
@@ -57,12 +61,22 @@ func _ready():
 
 
 func next_song():
-	var pool = tracks.keys()
-	if pool.is_empty():
+	if tracks.is_empty():
 		return
+	if remaining.is_empty():
+		remaining = tracks.keys()
+	# Don't repeat the final song when a new shuffle begins.
+	var pool = remaining.duplicate()
 	if pool.size() > 1:
 		pool.erase(title)
-	title = pool[rng.randi_range(0, pool.size() - 1)]
+	play_song(pool[rng.randi_range(0, pool.size() - 1)])
+
+
+func play_song(song):
+	if not tracks.has(song):
+		return
+	remaining.erase(song)
+	title = song
 	music.stream = tracks[title]
 	music.play()
 	apply_mix()
