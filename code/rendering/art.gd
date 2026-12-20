@@ -103,7 +103,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 	var pal = palette(c)
 	var state = poses.update(p, clock_time, danger, celebrate)
 	var nap = state.pose == Poses.IDLE and state.age >= Poses.NAP_AFTER
-	var acting = state.pose in [Poses.PANIC, Poses.FALL, Poses.WIN] or nap
+	var acting = state.pose not in [Poses.NORMAL, Poses.IDLE] or nap
 	if celebrate:
 		pos.y -= Poses.celebration_height(state.age)
 	var run = abs(p.v.x) > 45 and not celebrate
@@ -119,6 +119,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		bob = 1 if fmod(state.age, 0.25) < 0.08 else 0
 	elif celebrate:
 		bob = 1 if 0.2 < state.age and state.age < 0.3 else 0
+	bob = Poses.offset(state, bob)
 	var d = p.face
 	draw_set_transform(pos, 0, Vector2(d, 1))
 	if p.slide > 0 and not celebrate:
@@ -209,6 +210,12 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		weapon(hand + aim * 11, p.attack, aim)
 	elif p.gun >= 0:
 		weapon(hand + p.aim * (7 - round(p.kick * 18)), p.gun, p.aim)
+		if state.pose == Poses.HEFT:
+			# One paw re-grips the barrel while the other supports the stock.
+			var grip = 8 if fmod(state.age, 1.6) < 0.25 else 10
+			for x in [2, grip]:
+				var paw = hand + Vector2(x * d, 1 + maxi(0, bob))
+				stamp([".##.", "#ww#", "#cc#", ".##."], paw.x - 2, paw.y - 1, pal)
 		if p.kick > 0.045 and p.gun in [0, 3, 4, 5]:
 			var flash = hand + p.aim * 14
 			stamp(

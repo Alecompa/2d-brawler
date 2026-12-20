@@ -1,12 +1,14 @@
-# Phase 4 · First review
+# Phase 4 · Asset review
 
 [Roadmap](roadmap.md) · [Idea notebook](ideas.md) · [Game controls](../../README.md#default-controls)
 
-## Review the 26 candidates
+## Batch 2 · 14 new candidates
+
+The first review recorded 26 approvals and no revision notes. Use the batch selector to revisit them. Batch 2 opens separately with three reactions, two tracks, three ambient loops and six short cues. The meter counts decisions in the selected batch.
 
 Open [the local review queue](http://127.0.0.1:8744/). If the server has stopped, run [Review Phase 4.command](../../Review%20Phase%204.command) and leave its terminal open. Only this computer can access it. Stop it with Ctrl+C.
 
-Use the three tabs, arrows or queue to move between items. Play the whole track or click its waveform to seek. Volume on the page is independent of the game. Compare similar effects in pairs, especially Scatter versus Double and Ricochet versus its bounce.
+Use the category tabs, arrows or queue to move between items. Play the whole track or click its waveform to seek. Volume on the page is independent of the game. Compare similar effects in pairs, especially Scatter versus Double and Ricochet versus its bounce.
 
 - **Save note** keeps the current decision. A note you have only typed is a draft in that tab.
 - **Approve** records acceptance of this version. **Request changes** requires a description. Include a time in the song or name the part of the motion that looks wrong.
@@ -15,13 +17,23 @@ Use the three tabs, arrows or queue to move between items. Play the whole track 
 
 ## Play the mix
 
-Choose **Playtest → Launch in Godot**, or run [Play Phase 4.command](../../Play%20Phase%204.command). Press **Space**, **2** or **A** at the title for WASD, arrows or a gamepad. That seat faces one Chill, one Normal and one Fierce bot. The launcher uses separate input and audio preferences. Six rounds cycle through Petal Pass, Cinder Pit and Orbit Nine twice. A tied score goes to overtime. Press **F4** for levels and track skip. **Esc** pauses. The usual game launcher still starts with an empty lobby and a shuffled soundtrack.
+Choose **Playtest → Launch in Godot**, or run [Play Phase 4.command](../../Play%20Phase%204.command). Press **Space**, **2** or **A** at the title for WASD, arrows or a gamepad. That seat faces one Chill, one Normal and one Fierce bot. The launcher uses separate input and audio preferences. Five rounds follow the order below. A tied score goes to overtime. Press **F4** for levels and track skip. **Esc** pauses. The usual game launcher still starts with an empty lobby and a shuffled soundtrack.
 
 | Map | Track | Listen for |
 | --- | --- | --- |
-| Petal Pass | Lantern Run · 136 BPM | Plucked strings, flute, the bow release and steel after the katana cut |
-| Cinder Pit | Slag Hammer · 148 BPM | Bass gating, metallic hits, two different bomb throws and explosion tails |
-| Orbit Nine | Satellite Fever · 120 BPM | Octave bass and bell answers, launch versus reflected shot, cable ratchet |
+| Sky Market | Mango Static · 116 BPM | Chopped keys and a chime break at 0:33 above crowd noise and wind bells |
+| Switchyard | Signal Rush · 144 BPM | The signal call at 0:13 against a passing motor, distant horn and receding rails |
+| Orbit Nine | Satellite Fever · 120 BPM | Bell answers over turbine noise, a vent release and echoed telemetry |
+| Cinder Pit | Slag Hammer · 148 BPM | The faster urgent ticks as the shortest fuse runs down under the industrial beat |
+| Petal Pass | Lantern Run · 136 BPM | Plucked strings, flute, bow releases and steel after the katana cut |
+
+**Ambience** loops every 16 seconds. Tick the song checkbox to add the matching score at the default music-to-ambience ratio. Toggle it mid-play to check masking. In the game, compare the seven F4 sliders for master, music, weapons, effects, voices, ambience and menus. Check mute and pause, then return to the lobby and listen for the environment to fade away.
+
+**Motion in Batch 2** shows the ear flinch as a shot passes, the paws and mouth during a meow, and the regrip while standing still with the Double. Look for an accurate muzzle position even when the cat strains.
+
+**Sound FX in Batch 2** includes the near-miss whistle, two fuse ticks and three menu cues. On either tick select **Full countdown + explosion** to hear the 1.05-second default fuse through detonation. Try a four-player volley to check whether the flyby stays distinct from a hit. Try Move, Confirm and Back while navigating Settings.
+
+## Batch 1 · Approved previews
 
 **Motion** includes four staged close-ups using the game’s cat renderer. Check alarm near a bomb, the high-speed fall, a nap after four idle unarmed seconds and the winner’s startled pause and hops. The other three GIFs are half-speed crops of simulated contacts. Follow the reflected shot, the bat return and the collapsing catch diamond. Toggle **Sparks** in combat tuning for a comparison.
 
@@ -29,12 +41,12 @@ Choose **Playtest → Launch in Godot**, or run [Play Phase 4.command](../../Pla
 
 ## Rebuild and verify
 
-- Run `./Review\ Phase\ 4.command --rebuild` with the server stopped to generate the WAVs and GIFs from current game code. The launcher builds missing files automatically. Rebuilding needs Python 3 with Pillow, Godot 4.7.2 and a display. The source MP3s are in `assets/audio/music/`. Recompose with `python3 -B tools/render_phase4.py` using NumPy, SciPy and FFmpeg.
+- Run `./Review\ Phase\ 4.command --rebuild` with the server stopped to generate the WAVs and GIFs from current game code. The launcher builds missing files automatically. Rebuilding needs Python 3 with Pillow, Godot 4.7.2 and a display. The source MP3s are in `assets/audio/music/`. Recompose Batch 1 with `python3 -B tools/render_phase4.py` and Batch 2 with `python3 -B tools/render_districts.py` using NumPy, SciPy and FFmpeg. Regenerate the ambience WAVs with `python3 -B tools/render_ambience.py` using NumPy.
 - The portable launch commands are `godot --path . --script tools/phase4_match.gd` and `python3 -B tools/review/server.py` after generating media. Set `GODOT` to a custom executable if needed. The dashboard serves only listed previews, its own files and local review data on loopback.
-- Run `python3 -B tools/review/test_review.py` with generated media. It exercises each preview, approvals, change requests, stale edits and invalid origins using temporary storage. Run `./tests/run.sh all` for the game tests. The launcher test steps the six rounds and checks the music, seats and effect toggles. Headless audio checks inspect samples and playback state. Physical listening, pad feel and separate-machine play remain hands-on checks.
+- Run `python3 -B tools/review/test_review.py` with generated media. It exercises each preview, approvals, change requests, stale edits and invalid origins using temporary storage. Run `./tests/run.sh all` for the game tests. The launcher test steps the five rounds and checks the music, seats and effect toggles. Headless audio checks inspect samples and playback state. Physical listening, pad feel and separate-machine play remain hands-on checks.
 
 ## Scope of this pass
 
-The three songs join the two existing tracks in a no-repeat shuffle. Map pairing is specific to the review match. Effects are synthesised once on startup. A firing event remembers the weapon even after the last round. Bank events carry the outgoing direction. The extra event fields are cosmetic and the round-start cue follows the existing match state. Pose timers and flashes are local. Collision, damage and input rules are unchanged.
+The five review songs join the two existing tracks in a no-repeat shuffle. Map pairing is specific to the review match. Effects are synthesised once on startup. A firing event remembers the weapon even after the last round. Bank events carry the outgoing direction. The extra event fields are cosmetic and the round-start cue follows the existing match state. Pose timers and flashes are local. Collision, damage and input rules are unchanged.
 
-Awaiting review before more work on ambience, voices, separate mix channels, hit stop, rumble, replay direction and new movement tricks. No asset is pre-approved.
+Each viewport derives near misses and fuse timing from visible shots. Multiple pellets share a reaction, and only the shortest fuse ticks. The remaining candidates include more voices, hit stop, rumble and replay direction.

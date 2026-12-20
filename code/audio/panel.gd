@@ -1,12 +1,14 @@
 extends RefCounted
 
-const WINDOW = Rect2(67, 31, 186, 118)
-const ADAPT = Rect2(83, 5, 94, 12)
-const MUTE = Rect2(8, 86, 50, 14)
-const NEXT = Rect2(62, 86, 58, 14)
-const CLOSE = Rect2(124, 86, 54, 14)
-const TRACK_X = 54
-const WIDTH = 95
+const WINDOW = Rect2(53, 8, 214, 164)
+const ADAPT = Rect2(109, 6, 96, 12)
+const MUTE = Rect2(9, 130, 55, 14)
+const NEXT = Rect2(70, 130, 74, 14)
+const CLOSE = Rect2(150, 130, 55, 14)
+const TRACK_X = 58
+const WIDTH = 116
+const TOP = 34
+const STEP = 13
 var opened = false
 var drag = -1
 var selected = 1
@@ -25,6 +27,7 @@ func handle(game, e):
 	var names = mixer.levels.keys()
 	match key:
 		KEY_ESCAPE:
+			mixer.play_effect("ui_back")
 			opened = false
 			drag = -1
 		KEY_Y:
@@ -37,10 +40,13 @@ func handle(game, e):
 			if not e.echo:
 				mixer.next_song()
 		KEY_UP, KEY_DOWN:
+			mixer.play_effect("ui_move")
 			selected = posmod(selected + (1 if key == KEY_DOWN else -1), names.size())
 		KEY_LEFT, KEY_RIGHT:
 			var name = names[selected]
 			mixer.change(name, mixer.levels[name] + (5 if key == KEY_RIGHT else -5))
+			if name == "Menus":
+				mixer.play_effect("ui_move")
 	if not e is InputEventMouse:
 		return true
 	var point = game.source_point(e.position) - WINDOW.position
@@ -57,8 +63,8 @@ func handle(game, e):
 				mixer.toggle_mute()
 			elif NEXT.has_point(point):
 				mixer.next_song()
-		if e.pressed and Rect2(6, 32, 174, 48).has_point(point):
-			selected = int((point.y - 32) / 16)
+		if e.pressed and Rect2(6, TOP, 202, STEP * names.size()).has_point(point):
+			selected = int((point.y - TOP) / STEP)
 			var name = names[selected]
 			if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 				mixer.change(
@@ -76,26 +82,28 @@ func draw(game):
 	var m = game.mixer
 	var mouse = game.source_point(game.get_local_mouse_position()) - WINDOW.position
 	game.draw_set_transform(WINDOW.position)
-	game.plate(0, 0, 186, 118, game.MINT, game.INK)
+	game.plate(0, 0, WINDOW.size.x, WINDOW.size.y, game.MINT, game.INK)
 	game.label("AUDIO", 9, 7, game.MINT, 2)
-	game.box(83, 5, 94, 12, game.VIOLET)
+	game.box(ADAPT.position.x, ADAPT.position.y, ADAPT.size.x, ADAPT.size.y, game.VIOLET)
 	game.label(
-		"Y   ADAPTIVE  " + ("ON" if game.bindings.adaptive else "OFF"), 130, 8, game.MILK, 1, true
+		"Y   ADAPTIVE  " + ("ON" if game.bindings.adaptive else "OFF"), 157, 9, game.MILK, 1, true
 	)
-	game.box(8, 21, 170, 9, game.NAVY)
+	game.box(8, 21, 198, 10, game.NAVY)
 	game.label("NOW PLAYING", 12, 23, game.DIM)
 	game.label(m.title, 64, 23, game.GOLD)
 	for i in m.levels.size():
 		var name = m.levels.keys()[i]
 		var v = m.levels[name]
-		var y = 37 + i * 16
+		var y = TOP + 4 + i * STEP
 		var color = game.GOLD if selected == i else game.DIM
+		if i == selected:
+			game.box(7, y - 3, 200, 11, game.NAVY)
 		game.label(("> " if selected == i else "  ") + name, 8, y, color)
 		var filled = roundi(WIDTH * v / 100.0)
 		game.box(TRACK_X, y, WIDTH, 5, game.NAVY)
 		game.box(TRACK_X, y, filled, 5, color)
 		game.box(TRACK_X + filled - 1, y - 2, 3, 9, game.GOLD if drag == i else game.MILK)
-		game.label(str(v) + "%", 157, y, game.DIM if m.muted else game.MILK)
+		game.label(str(v) + "%", 184, y, game.DIM if m.muted else game.MILK)
 	for button in [MUTE, NEXT, CLOSE]:
 		var hover = button.has_point(mouse)
 		var text = "CLOSE"
@@ -119,7 +127,7 @@ func draw(game):
 			true
 		)
 	if game.ui.pad_active(game):
-		game.prompts([["A", "SKIP"], ["X", "MUTE"], ["Y", "ADAPT"], ["B", "BACK"]], 104, 93)
+		game.prompts([["A", "SKIP"], ["X", "MUTE"], ["Y", "ADAPT"], ["B", "BACK"]], 149, 107)
 	else:
-		game.prompts([["ENTER", "SKIP"], ["M", "MUTE"], ["ESC", "BACK"]], 104, 93)
+		game.prompts([["ENTER", "SKIP"], ["M", "MUTE"], ["ESC", "BACK"]], 149, 107)
 	game.draw_set_transform(Vector2.ZERO)

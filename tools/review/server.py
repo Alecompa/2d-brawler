@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from catalog import DIST, ITEMS, ROOT
+from catalog import BATCH_TWO, DIST, ITEMS, PAIRINGS, ROOT
 
 HERE = Path(__file__).resolve().parent
 PORT = 8744
@@ -23,7 +23,8 @@ def catalog():
     rows = []
     for key, (path, group, title, sub, note) in ITEMS.items():
         revision = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-        rows.append(dict(id=key, group=group, title=title, sub=sub, note=note,
+        rows.append(dict(id=key, batch=2 if key in BATCH_TWO else 1, song=PAIRINGS.get(key),
+                         group=group, title=title, sub=sub, note=note,
                          revision=revision, url=f"/media/{key}?v={revision}"))
     return rows
 

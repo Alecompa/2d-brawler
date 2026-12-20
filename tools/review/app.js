@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id)
 const labels = {approved: 'Approved', pending: 'Pending', changes: 'Changes'}
 const drafts = new Map()
-let items, feedback, group, current, stopPlayer, busy = false, volume = .65
+let allItems, items, feedback, group, current, stopPlayer, busy = false, volume = .65
 let context
 function element(tag, text, cls) {
   const el = document.createElement(tag)
@@ -118,6 +118,7 @@ async function save(state) {
     return
   }
   busy=true
+  $('batch').disabled=true
   $('message').textContent='Saving…'
   $('notes').readOnly=true
   try {
@@ -128,14 +129,29 @@ async function save(state) {
     $('message').textContent='Saved locally ✓'
     refresh()
   } catch(e) { $('message').textContent=e.message }
-  finally {busy=false;$('notes').readOnly=false}
+  finally {busy=false;$('batch').disabled=false;$('notes').readOnly=false}
+}
+// Match the default 1.05 s fuse in alerts.gd, checked in alerts_tests.gd.
+async function countdown(decode){
+  const [tick,urgent,boom]=await Promise.all(['fuse','urgent','boom'].map(id=>decode(allItems.find(i=>i.id===id))))
+  const rate=context.sampleRate
+  const buffer=context.createBuffer(1,Math.round(1.05*rate)+boom.length,rate)
+  const pcm=buffer.getChannelData(0)
+  for(const ms of [100,350,600,700,800,900,1000,1050]){
+    const cue=ms===1050?boom:ms>=600?urgent:tick
+    pcm.set(cue.getChannelData(0),Math.round(ms*rate/1000))
+  }
+  return buffer
 }
 function audioPlayer(item,stage) {
   let audio, gain, source, started, offset=0, frame, closed=false
+  const fuse=['fuse','urgent'].includes(item.id)
+  const song=allItems.find(x=>x.id===item.song)
+  let backing, backingGain, songBuffer
   const panel=element('div','','audio')
   const info=element('div','','audioinfo')
   const time=element('span','Loading…')
-  info.append(element('span',item.group==='Music'?'FULL TRACK':'ONE SHOT'),time)
+  info.append(element('span',song?'AMBIENT LOOP':item.group==='Music'?'FULL TRACK':'ONE SHOT'),time)
   const wave=element('canvas')
   wave.width=960
   wave.height=248
@@ -155,11 +171,26 @@ function audioPlayer(item,stage) {
   const transport=element('div','','transport')
   transport.append(play,label)
   panel.append(info,wave,transport)
+  const mix=element('input')
+  if(song || fuse) {
+    mix.type='checkbox'
+    mix.disabled=true
+    const option=element('label',fuse?'Full countdown + explosion':'With '+song.title,'mix')
+    option.prepend(mix)
+    panel.append(option)
+    mix.onchange=()=>{
+      if(backingGain)backingGain.gain.setTargetAtTime(mix.checked?42/48:0,context.currentTime,.015)
+    }
+  }
   stage.append(panel)
   const ctx=wave.getContext('2d')
   const peaks=[]
   const format=t=>audio.duration<2?Math.round(t*1000)+' ms':Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
-  const position=()=>source ? Math.min(audio.duration,context.currentTime-started):offset
+  function position(){
+    if(!source)return offset
+    const elapsed=context.currentTime-started
+    return song ? elapsed%audio.duration : Math.min(audio.duration,elapsed)
+  }
   function draw() {
     const pos=position()
     const progress=pos/audio.duration
@@ -175,13 +206,24 @@ function audioPlayer(item,stage) {
   function stop() {
     cancelAnimationFrame(frame)
     if(source){source.onended=null;source.stop();source.disconnect();source=null}
+    if(backing){backing.stop();backing.disconnect();backingGain.disconnect();backing=null;backingGain=null}
     play.textContent='▶ Play'
   }
   function start() {
     context.resume()
     source=context.createBufferSource()
     source.buffer=audio
+    source.loop=!!song
     source.connect(gain)
+    if(songBuffer) {
+      backing=context.createBufferSource()
+      backing.buffer=songBuffer
+      backing.loop=true
+      backingGain=context.createGain()
+      backingGain.gain.value=mix.checked?42/48:0
+      backing.connect(backingGain).connect(gain)
+      backing.start(0,offset)
+    }
     started=context.currentTime-offset
     source.onended=()=>{stop();offset=0;draw()}
     source.start(0,offset)
@@ -206,12 +248,12 @@ function audioPlayer(item,stage) {
   }
   stopPlayer=()=>{closed=true;stop();gain?.disconnect()}
   context??=new AudioContext()
-  fetch(item.url).then(r=>r.arrayBuffer()).then(b=>context.decodeAudioData(b)).then(buffer=>{
-    if(closed)return
+  const decode=async asset=>context.decodeAudioData(await (await fetch(asset.url)).arrayBuffer())
+  function setClip(buffer){
+    stop()
+    offset=0
     audio=buffer
-    gain=context.createGain()
-    gain.gain.value=volume
-    gain.connect(context.destination)
+    peaks.length=0
     const pcm=audio.getChannelData(0)
     for(let i=0;i<96;i++){
       let peak=0
@@ -219,6 +261,19 @@ function audioPlayer(item,stage) {
       peaks.push(Math.max(2,Math.sqrt(peak)*110))
     }
     draw()
+  }
+  Promise.all([decode(item),song && decode(song),fuse && countdown(decode)]).then(([buffer,music,sequence])=>{
+    if(closed)return
+    songBuffer=music
+    mix.disabled=false
+    if(fuse)mix.onchange=()=>{
+      info.firstChild.textContent=mix.checked?'COUNTDOWN':'ONE SHOT'
+      setClip(mix.checked?sequence:buffer)
+    }
+    gain=context.createGain()
+    gain.gain.value=volume
+    gain.connect(context.destination)
+    setClip(buffer)
     play.disabled=false
   }).catch(()=>{time.textContent='Could not load preview'})
 }
@@ -244,11 +299,19 @@ $('start').onclick=async()=>{
   try{$('launchStatus').textContent=(await request('play',{})).message}
   catch(e){$('launchStatus').textContent=e.message}
 }
-request('review').then(data=>{
-  items=data.items
-  feedback=data.feedback
+function loadBatch(){
+  const batch=$('batch').value
+  items=allItems.filter(item=>!batch || item.batch===Number(batch))
+  $('filter').value=''
   const first=items.find(i=>decision(i).state==='pending')||items[0]
   group=first.group
   document.querySelector('main').hidden=false
   select(first)
+}
+request('review').then(data=>{
+  allItems=data.items
+  feedback=data.feedback
+  $('batch').disabled=false
+  $('batch').onchange=loadBatch
+  loadBatch()
 }).catch(e=>{$('error').textContent='Cannot load review. '+e.message})

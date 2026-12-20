@@ -7,8 +7,11 @@
 [Review guide](design/phase4-review.md) · [Local dashboard](http://127.0.0.1:8744/)
 
 - [x] Prepare four cat reactions and three contact flashes with individual GIFs.
-- [x] Add three original tracks, a five-song shuffle and 16 distinct sound cues.
-- [x] Provide a six-round local match and a versioned per-asset feedback queue.
+- [x] Add three original tracks, an initial five-song shuffle and 16 distinct sound cues.
+- [x] Record 26 first-batch approvals with versioned feedback.
+- [x] Add three more reactions, flybys, ticking fuses, menu cues and a seven-channel mixer.
+- [x] Add Mango Static and Signal Rush to the shuffle, three ambient loops and a five-round review match.
+- [x] Offer paired music and ambience playback and a full fuse countdown on the dashboard.
 - [ ] Review the assets with players, iterate on notes and check the mix on real speakers.
 
 ## On main

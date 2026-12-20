@@ -28,11 +28,33 @@ func run():
 	await process_frame
 	check(game.devices == [-2, -3, -3, -3], "Input plus three opponents")
 	check(game.sim.party.bot_levels == [-1, 0, 1, 2], "Mixed levels")
-	check(game.sim.party.fixed_rounds and game.sim.tune.Wins == 6, "Six rounds")
-	for i in 6:
-		check(game.sim.map == ARENAS[i % 3], "Playtest rotation")
-		check(game.mixer.title == SONGS[i % 3], "Music follows arena")
+	check(
+		game.sim.party.fixed_rounds and game.sim.tune.Wins == ARENAS.size(), "One round per track"
+	)
+	for i in ARENAS.size():
+		check(game.sim.map == ARENAS[i], "Playtest rotation")
+		check(game.mixer.title == SONGS[i], "Music follows arena")
+		game._process(0.25)
+		check(game.mixer.district == (ARENAS[i] if i < 3 else -1), "Ambience follows the map")
+		check(game.world.poses.startled.is_empty(), "Clear reactions between rounds")
 		game.step_game(2)
+		if i == 0:
+			var sim = game.sim
+			var target = sim.players[0]
+			var shot = sim.combat.projectile(sim, sim.players[1], Vector2.RIGHT * 900, 2)
+			shot.gun = 0
+			shot.last_pos = target.pos + Vector2(-4, -52)
+			shot.pos = target.pos + Vector2(4, -52)
+			game.paused = true
+			game._process(0.01)
+			check(game.world.poses.startled.is_empty(), "No flyby while paused")
+			game.paused = false
+			game._process(0.01)
+			check(
+				game.world.poses.startled.has(target.id) and game.mixer.sounds.flyby.playing,
+				"Flyby starts sound and flinch"
+			)
+			sim.shots.erase(shot)
 		for j in 35:
 			game.step_game(1.0 / 120)
 		game.mode = "result"

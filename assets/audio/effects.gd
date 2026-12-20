@@ -168,4 +168,46 @@ const CUES = {
 		["sine", 1, 90, 850, 611, 0.134],
 		["triangle", 2, 151, 210, 74, 0.138],
 	],
+	# Flyby. A thin whistle crosses the head before its wider wake arrives.
+	"flyby":
+	[
+		["noise", 0, 98, 16700, 3800, 0.125, 22],
+		["sine", 3, 92, 2500, 580, 0.102, 14],
+		["triangle", 15, 99, 1210, 208, 0.064, 9],
+		["noise", 23, 100, 4400, 1270, 0.088, 12],
+	],
+	# Fuse ticks. Both use the same snap. The final warning jumps an octave.
+	"fuse":
+	[
+		["noise", 0, 30, 18700, 3700, 0.137],
+		["triangle", 1, 58, 822, 757, 0.142],
+		["sine", 1, 36, 1591, 1520, 0.055],
+	],
+	"urgent":
+	[
+		["noise", 0, 24, 18700, 3700, 0.137],
+		["triangle", 1, 48, 1644, 1514, 0.158],
+		["pulse", 2, 39, 822, 757, 0.089],
+	],
+	# Menu controls. The cursor is short enough for fast scrolling.
+	"ui_move":
+	[
+		["triangle", 0, 39, 590, 790, 0.144],
+		["sine", 0, 23, 1180, 1579, 0.041],
+		["noise", 0, 14, 12200, 4600, 0.065],
+	],
+	"ui_pick":
+	[
+		["triangle", 0, 74, 784, 784, 0.154],
+		["sine", 0, 62, 392, 392, 0.094],
+		["triangle", 49, 108, 1047, 1047, 0.156],
+		["pulse", 49, 87, 523, 523, 0.07],
+	],
+	"ui_back":
+	[
+		["triangle", 0, 65, 659, 659, 0.147],
+		["sine", 0, 53, 330, 330, 0.096],
+		["triangle", 46, 99, 392, 345, 0.153],
+		["pulse", 46, 67, 196, 173, 0.064],
+	],
 }

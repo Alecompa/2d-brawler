@@ -26,7 +26,13 @@ def check():
                 assert exc.code == expected, exc
 
         items = request()["items"]
-        assert len(items) == 26 and len(set(i["id"] for i in items)) == 26
+        by_id = {i["id"]: i for i in items}
+        assert len(items) == len(by_id) == 40
+        assert sum(i["batch"] == 2 for i in items) == 14
+        assert sum(i["batch"] == 1 for i in items) == 26
+        for item in items:
+            if item["group"] == "Ambience":
+                assert by_id[item["song"]]["group"] == "Music"
         for item in items:
             with urlopen(host + item["url"]) as response:
                 assert len(response.read()) > 1000

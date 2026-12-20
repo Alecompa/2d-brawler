@@ -2,8 +2,8 @@ extends SceneTree
 
 # Launch the regular arena with isolated preferences. Use the first input
 # from the title screen, then hand control back to the normal lobby on exit.
-const ARENAS = [7, 8, 9]
-const SONGS = ["Lantern Run", "Slag Hammer", "Satellite Fever"]
+const ARENAS = [5, 3, 9, 8, 7]
+const SONGS = ["Mango Static", "Signal Rush", "Satellite Fever", "Slag Hammer", "Lantern Run"]
 var game
 var waiting = true
 var last_map = -1
@@ -26,7 +26,7 @@ func _process(_delta):
 		for level in 3:
 			game.bots(1, level)
 		game.sim.party.fixed_rounds = true
-		game.sim.tune.Wins = 6
+		game.sim.tune.Wins = ARENAS.size()
 		game.launch()
 	if not waiting and game.mode == "ready" and last_map != game.sim.map:
 		last_map = game.sim.map

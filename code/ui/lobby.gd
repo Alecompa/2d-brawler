@@ -65,7 +65,7 @@ func start_input(g, e):
 			title = false
 			g.toggle_device(-1)
 	if not title:
-		g.play("grab")
+		g.play("ui_pick")
 
 
 func can_explore(g):
@@ -92,6 +92,10 @@ func actions(g):
 
 func activate(g, row, d):
 	focus = false
+	if row in ["Rules", "Arena", "Exit"]:
+		g.play("ui_pick")
+	elif row == "Back":
+		g.play("ui_back")
 	if row == "Back":
 		if g.net.role == "local":
 			return_to_title(g)
@@ -204,6 +208,7 @@ func handle(g, e, n, key):
 		if focus and driver != id:
 			return true
 		driver = id
+		g.play("ui_move")
 		var tabs = actions(g).size() - 2
 		var step = 1 if n == JOY_BUTTON_RIGHT_SHOULDER else -1
 		action = posmod(
@@ -233,6 +238,8 @@ func handle(g, e, n, key):
 		and n in [m.OKAY, m.CANCEL, m.LEFT, m.RIGHT, m.UP, m.DOWN]
 	):
 		var rows = actions(g)
+		if n != m.OKAY:
+			g.play("ui_back" if n == m.CANCEL else "ui_move")
 		action = posmod(action, rows.size())
 		if n == m.CANCEL:
 			focus = false
@@ -248,6 +255,7 @@ func handle(g, e, n, key):
 			activate(g, rows[action], 1)
 		return true
 	if n == m.OKAY:
+		g.play("ui_pick")
 		driver = id
 		focus = true
 		action = 0

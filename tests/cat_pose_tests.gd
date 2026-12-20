@@ -30,5 +30,23 @@ func _initialize():
 	cat.clinging = true
 	check(poses.update(cat, 5, false, false).pose == Poses.NORMAL, "Cling has priority")
 	check(poses.update(cat, 5, true, true).pose == Poses.WIN, "Round won")
+	cat.clinging = false
+	cat.ground = true
+	cat.v = Vector2.ZERO
+	poses.startle(0, 6)
+	poses.startle(0, 6.1)
+	check(
+		poses.update(cat.duplicate(true), 6.15, false, false).pose == Poses.FLINCH,
+		"Flinch survives snapshots"
+	)
+	check(poses.update(cat, 6.15, true, false).pose == Poses.PANIC, "Bomb takes priority")
+	check(poses.update(cat, 6.33, false, false).pose == Poses.IDLE, "Volley cannot extend flinch")
+	cat.gun = Match.Combat.DOUBLE
+	check(poses.update(cat, 7, false, false).pose == Poses.HEFT, "Brace for heavy gun")
+	cat.v.x = 200
+	check(poses.update(cat, 7, false, false).pose == Poses.NORMAL, "Running releases brace")
+	cat.voice = 0.4
+	check(poses.update(cat, 7.1, false, false).pose == Poses.MEOW, "Animate existing voice timer")
+	check(is_equal_approx(poses.seats[0].age, 0.2), "Voice timing stays aligned")
 	print("Cat reactions: ", failures, " failures")
 	quit(failures)

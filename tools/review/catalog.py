@@ -45,3 +45,37 @@ for key, name, sub, note in TRACKS:
     ITEMS[key] = (MUSIC / (key + ".mp3"), "Music", name, sub, note)
 for i, (key, name, note) in enumerate(CUES):
     ITEMS[key] = (MEDIA / (key + ".wav"), "Sound FX", name, "Weapon" if i < 10 else "Match cue", note)
+
+AMBIENCE = ROOT / "assets/audio/ambience"
+BATCH_TWO = {
+    "cat-flinch": (MEDIA / "cat-flinch.gif", "Motion", "Close shave", "Cat animation",
+                   "A bullet just misses. Can you spot the ears flatten and spring back without losing sight of the shot?"),
+    "cat-meow": (MEDIA / "cat-meow.gif", "Motion", "Speak up", "Cat animation",
+                 "Watch the paws lift and mouth open with the meow. Try the same pose in the match with voice volume up."),
+    "cat-heft": (MEDIA / "cat-heft.gif", "Motion", "Heavy lifting", "Cat animation",
+                 "Standing still with the Double, the cat slips, readjusts its grip and breaks a sweat. Check the muzzle stays readable."),
+    "mango_static": (MUSIC / "mango_static.mp3", "Music", "Mango Static", "Sky Market · 116 BPM",
+                     "Offbeat keys weave through the melody. Skip to 0:33 for the chime break and compare it with the market wind bells."),
+    "signal_rush": (MUSIC / "signal_rush.mp3", "Music", "Signal Rush", "Switchyard · 144 BPM",
+                    "Listen for the paired wheel clacks and the signal call answering the square lead at 0:13."),
+    "sky_market": (AMBIENCE / "sky_market.wav", "Ambience", "Wind bells", "Sky Market",
+                   "Glass chimes swing above the crowd at 0:01 and 0:10. Check whether they compete with the track."),
+    "switchyard": (AMBIENCE / "switchyard.wav", "Ambience", "Last train", "Switchyard",
+                   "A distant horn at 0:03, a passing motor and a receding rail squeal. Does the train stay in the background?"),
+    "orbit_nine": (AMBIENCE / "orbit_nine.wav", "Ambience", "Airlock", "Orbit Nine",
+                   "A turbine circles beneath the telemetry. Listen for the vent at 0:06 and the seam as the loop repeats."),
+    "flyby": (MEDIA / "flyby.wav", "Sound FX", "Near miss", "Weapon warning",
+              "A short whistle accompanies the flinch. A passing volley triggers one cue."),
+    "fuse": (MEDIA / "fuse.wav", "Sound FX", "Fuse tick", "Weapon warning",
+             "The shortest live fuse ticks four times per second. Compare this single tick with the urgent version."),
+    "urgent": (MEDIA / "urgent.wav", "Sound FX", "Final ticks", "Weapon warning",
+               "One octave higher for the last 0.45 seconds. In the match this repeats ten times per second."),
+    "ui_move": (MEDIA / "ui_move.wav", "Sound FX", "Move", "Menu",
+                "A tiny click follows the cursor. Try moving quickly through the lobby to check for fatigue."),
+    "ui_pick": (MEDIA / "ui_pick.wav", "Sound FX", "Confirm", "Menu",
+                "Listen for a clear confirmation when you select an option."),
+    "ui_back": (MEDIA / "ui_back.wav", "Sound FX", "Back", "Menu",
+                "Compare this exit sound with Confirm. Can you tell them apart with your eyes closed?"),
+}
+PAIRINGS = {"sky_market": "mango_static", "switchyard": "signal_rush", "orbit_nine": "satellite_fever"}
+ITEMS = {**BATCH_TWO, **ITEMS}

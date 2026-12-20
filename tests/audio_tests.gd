@@ -41,7 +41,7 @@ func run():
 	game.toggle_device(-2)
 	game.toggle_device(-1)
 	game.crt.visible = false
-	check(m.tracks.size() == 5 and m.music.playing, "Startup playlist")
+	check(m.tracks.size() == 7 and m.music.playing, "Startup playlist")
 	var initial = m.title
 	for song in m.tracks.values():
 		check(song.get_length() > 50 and not song.loop, "Tracks should play through once")
@@ -69,12 +69,35 @@ func run():
 		root.get_texture().get_image().save_png("user://audio-preview.png")
 	key(KEY_RIGHT)
 	check(m.levels.Music == 47, "Keyboard level")
-	click(121, 68)
+	var panel = game.audio_panel
+	var left = panel.WINDOW.position.x + panel.TRACK_X
+	var y = panel.WINDOW.position.y + panel.TOP + 6
+	click(left, y)
 	check(m.levels.Master == 0 and m.music.stream_paused, "Zero master")
-	click(216, 68)
-	click(140, 100)
+	click(left + panel.WIDTH, y)
+	click(left + roundi(panel.WIDTH * 0.2), y + 2 * panel.STEP)
 	check(is_equal_approx(db_to_linear(m.music.volume_db), 0.47), "Music gain")
-	check(is_equal_approx(db_to_linear(m.sounds.fire.volume_db), 0.2), "Effects gain")
+	check(is_equal_approx(db_to_linear(m.sounds.fire.volume_db), 0.2), "Weapons gain")
+	check(is_equal_approx(db_to_linear(m.sounds.jump.volume_db), 0.85), "Other effects keep gain")
+	click(left, y + 4 * panel.STEP)
+	check(m.sounds.meow0.volume_db <= -90 and m.sounds.ui_move.volume_db > -90, "Voice isolation")
+	click(left, y + 6 * panel.STEP)
+	check(m.sounds.ui_pick.volume_db <= -90, "Menu volume")
+	check(m.beds.size() == 3, "All ambience loops loaded")
+	for id in m.beds:
+		var bed = m.beds[id]
+		check(bed.loop_mode == AudioStreamWAV.LOOP_FORWARD and bed.loop_end > 0, "Loop region")
+		m.update_ambience(id, false, 1)
+		m.update_ambience(id, false, 1)
+		check(m.ambience.playing and m.ambience.stream == bed, "Arena ambience")
+		m.update_ambience(id, true, 0.1)
+		check(m.ambience.stream_paused, "Paused ambience")
+		m.update_ambience(id, false, 0.1)
+		check(not m.ambience.stream_paused, "Resume ambience")
+	click(left, y + 5 * panel.STEP)
+	check(m.ambience.stream_paused and not m.music.stream_paused, "Ambience isolation")
+	m.update_ambience(-1, false, 1)
+	check(not m.ambience.playing, "Return to quiet lobby")
 	key(KEY_M)
 	var before_skip = m.title
 	key(KEY_ENTER)

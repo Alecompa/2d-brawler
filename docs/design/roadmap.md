@@ -23,9 +23,11 @@ Phases 1–3 delivered movement and practice tools, weapons and effects, party r
 
 ## Phase 4 review cycle
 
-The [first review](phase4-review.md) is playable on `codex/phase-4-studio`. Seven animations, three songs and sixteen sound cues are ready for individual decisions.
+The [Phase 4 review](phase4-review.md) is playable on `codex/phase-4-studio`. Players approved all seven animations, three songs and sixteen sound cues in the first review. No revision notes were recorded.
+
+**Second pass ready for review.** Batch 2 adds three cat reactions, two scores, three ambient loops, a flyby, two fuse warnings and three menu cues. The isolated five-round match pairs each map with its score. Use seven mixer sliders to test a busy fight. Review the 14 new items and compare the layered mix on speakers and headphones.
 
 1. **First playable pass.** Expand the shuffle with original chiptunes, give weapons distinct voices, animate cat reactions and make contact easier to read. Produce GIFs from the actual renderer, full songs and isolated effect samples. Supply a quick local match for context.
 2. **Player review.** Start each asset pending. Record approvals and specific revisions separately. Listen at normal mix levels during a busy fight. Check tiny silhouettes both close up and across the arena. Re-review changed versions.
-3. **Next passes.** Build out the remaining music and ambience, mix controls, near misses, reactions, animation transitions and final knockout replay. Evaluate hit stop and rumble in controlled drills. Prototype the three universal tricks separately so presentation feedback stays interpretable.
+3. **Next passes.** Build out the remaining music, ambience, voice reactions, animation transitions and final knockout replay. Evaluate hit stop and rumble in controlled drills. Prototype the three universal tricks separately so presentation feedback stays interpretable.
 4. **Before merging.** Resolve review notes, repeat gameplay, graphics and LAN checks and compare physical controllers and speakers. Approval of an asset records a preference, it does not merge a branch.

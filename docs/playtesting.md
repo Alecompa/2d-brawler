@@ -1,6 +1,6 @@
 # Playtesting Fuse Cats
 
-For the current iteration see [Phase 4 audio and animation review](design/phase4-review.md).
+For the [Phase 4 review](design/phase4-review.md), play the five-round match against three bots. In Sky Market, Switchyard and Orbit Nine, compare music and ambience independently with **F4**. In Cinder Pit, check that only the shortest fuse ticks and accelerates before detonation. Verify that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
 
 ## Arena picker
 

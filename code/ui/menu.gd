@@ -311,6 +311,7 @@ func flag(v):
 
 
 func back(g):
+	g.play("ui_back")
 	if page == "":
 		if g.paused and not g.missing():
 			g.paused = false
@@ -352,6 +353,8 @@ func back(g):
 
 
 func act(g, row, d, device):
+	if row != "Back":
+		g.play("ui_pick")
 	var cfg = g.bindings
 	var s = g.sim
 	var party = s.party
@@ -623,6 +626,7 @@ func handle(g, e):
 		# Another player's dash or fire must not change the live editor tab.
 		return true
 	if tab_input(g, e, n, key):
+		g.play("ui_move")
 		return true
 	if g.debug:
 		if g.movement_panel.opened:
@@ -698,6 +702,7 @@ func handle(g, e):
 		next_bot = posmod(next_bot + (1 if n == RIGHT else -1), 3)
 	elif n in [UP, DOWN]:
 		index = posmod(index + (1 if n == DOWN else -1), rows.size())
+		g.play("ui_move")
 		message = ""
 	elif n == CANCEL:
 		back(g)

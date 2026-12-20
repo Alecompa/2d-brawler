@@ -69,6 +69,7 @@ var lifts = []
 var rings = []
 
 var mixer = Mixer.new()
+var alerts = preload("res://code/audio/alerts.gd").new()
 var audio_panel = preload("res://code/audio/panel.gd").new()
 var muted: bool:
 	get:
@@ -278,7 +279,8 @@ func reset_view():
 	sparks.clear()
 	lifts.clear()
 	rings.clear()
-	world.poses.seats.clear()
+	world.poses = Poses.new()
+	alerts = preload("res://code/audio/alerts.gd").new()
 
 
 func open_lab(index):
@@ -331,7 +333,7 @@ func launch():
 	mode = "ready"
 	timer = 1.15
 	paused = false
-	play("grab")
+	play("ui_pick")
 
 
 func missing():
@@ -537,6 +539,9 @@ func step_game(dt):
 
 
 func _process(dt):
+	mixer.update_ambience(sim.map if mode in ["ready", "play", "result"] else -1, paused, dt)
+	if mode == "play" and not paused:
+		alerts.update(self)
 	ui.picker.update(self, ui)
 	highlights.sample(self, dt)
 	if ui.page == "Replay":

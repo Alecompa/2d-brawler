@@ -2,10 +2,19 @@ extends RefCounted
 
 # Cosmetic state belongs to the viewport. Network snapshots replace player
 # dictionaries, so use the seat and the renderer's pausable clock instead.
-enum { NORMAL, IDLE, PANIC, FALL, WIN }
+enum { NORMAL, IDLE, PANIC, FALL, WIN, FLINCH, MEOW, HEFT }
+const Combat = preload("res://code/gameplay/combat.gd")
+const FLINCH_TIME = 0.32
 const NAP_AFTER = 4.0
 const FALL_SPEED = 620.0
 var seats = {}
+var startled = {}
+
+
+func startle(seat, now):
+	# A shotgun volley gets a single flinch, even if several pellets graze.
+	if seat >= 0 and seat < 4 and now - startled.get(seat, -INF) >= FLINCH_TIME:
+		startled[seat] = now
 
 
 func update(p, now, danger, celebrate):
@@ -15,8 +24,20 @@ func update(p, now, danger, celebrate):
 	elif p.slide <= 0 and p.dash <= 0 and not p.clinging:
 		if danger:
 			pose = PANIC
+		elif now - startled.get(p.id, -INF) < FLINCH_TIME:
+			pose = FLINCH
 		elif not p.ground and p.v.y > FALL_SPEED and p.hook <= 0:
 			pose = FALL
+		elif p.voice > 0 and p.guard <= 0 and p.swing <= 0:
+			pose = MEOW
+		elif (
+			p.ground
+			and p.gun == Combat.DOUBLE
+			and p.aim.y == 0
+			and p.kick <= 0
+			and absf(p.v.x) < 45
+		):
+			pose = HEFT
 		elif (
 			p.ground
 			and absf(p.v.x) < 1
@@ -43,6 +64,10 @@ func update(p, now, danger, celebrate):
 		seats[p.id] = state
 	state.last = now
 	state.age = now - state.start
+	if pose == FLINCH:
+		state.age = maxf(0, now - startled[p.id])
+	elif pose == MEOW:
+		state.age = clampf(0.6 - p.voice, 0.0, 0.6)
 	return state
 
 
@@ -58,9 +83,46 @@ static func celebration_height(t):
 	return roundi(3 * sin(PI * (beat - 0.5) / 0.45))
 
 
+# Only the helmet and body compress. Hand anchors and firing lines stay fixed.
+static func offset(state, base):
+	var t = state.age
+	match state.pose:
+		FLINCH:
+			return 2 if t < 0.12 else 1 if t < 0.18 else -1 if t < 0.26 else 0
+		MEOW:
+			return -1 if t < 0.15 or (t > 0.22 and t < 0.42) else 0
+		HEFT:
+			var beat = fmod(t, 1.6)
+			return 1 if beat < 0.25 or beat > 1.25 else -1 if beat < 0.45 else 0
+	return base
+
+
 static func head(rows, state):
 	var t = state.age
 	match state.pose:
+		FLINCH:
+			if t < 0.18:
+				rows[0] = "............."
+				rows[1] = "............."
+				rows[2] = "#############"
+				rows[5] = "#Sc#w######w#"
+				rows[6] = "#Sc##w####w##"
+				rows[7] = "#Sc#w######w#"
+			else:
+				rows[5] = "#Sc#www##www#"
+				rows[6] = "#Sc#w#w##w#w#"
+				rows[7] = "#Sc#www##www#"
+		MEOW:
+			rows[5] = "#Sc##w####w##"
+			rows[6] = "#Sc#w#w##w#w#"
+			rows[7] = rows[8]
+		HEFT:
+			if fmod(t, 1.6) < 0.25:
+				rows[6] = "#Sc#w######w#"
+				rows[7] = "#Sc##ww##ww##"
+			else:
+				rows[6] = "#Sc##w####w##"
+				rows[7] = "#Sc##ww###ww#"
 		PANIC, FALL:
 			rows[0] = "#..........#."
 			rows[1] = "#w#.......#w#"
@@ -95,6 +157,18 @@ static func head(rows, state):
 static func tail(g, state, c):
 	var t = state.age
 	match state.pose:
+		FLINCH:
+			var rise = 1 if t < 0.15 else 3 if t < 0.25 else 2
+			g.box(-11, -4, 8, 3, g.INK)
+			g.box(-10, -3, 7, 1, c)
+			g.box(-12, -5 - rise, 3, rise + 3, g.INK)
+			g.box(-11, -4 - rise, 1, rise + 2, c)
+		MEOW, HEFT:
+			var lift = 8 if state.pose == MEOW else 5
+			for i in lift:
+				var x = -6 - roundi(4 * sin(i * 0.35)) + roundi(sin(10 * t - i * 0.3))
+				g.box(x - 1, -5 - i, 3, 3, g.INK)
+				g.box(x, -4 - i, 1, 2, c if i < lift - 2 else g.MILK)
 		PANIC:
 			var flick = roundi(1.3 * sin(t * TAU * 4))
 			g.stamp(
@@ -133,6 +207,31 @@ static func tail(g, state, c):
 static func gesture(g, state, c, armed):
 	var t = state.age
 	match state.pose:
+		FLINCH:
+			if t < 0.18:
+				for side in [-1, 1]:
+					g.stamp(["####", "#cw#", ".##."], side * 7 - 2, -13, g.palette(c))
+			if t < 0.12:
+				var flick = roundi(30 * t)
+				g.box(-11 - flick, -14, 2, 1, g.GOLD)
+				g.box(-10 - flick, -17, 1, 2, g.MILK)
+		MEOW:
+			var y = offset(state, 0)
+			g.box(0, -9 + y, 4, 3, g.INK)
+			g.box(1, -8 + y, 2, 1 - y, g.PINK)
+			if not armed:
+				g.stamp([".##.", "#ww#", "#cc#", ".##."], -8, -8 + y, g.palette(c))
+				g.stamp([".##.", "#ww#", "#cc#", ".##."], 5, -8 + y, g.palette(c))
+			if t < 0.48:
+				var x = 9 + roundi(fmod(t, 0.24) * 20)
+				g.box(x, -9, 3, 1, g.GOLD)
+				g.box(x - 1, -12, 2, 1, g.GOLD)
+				g.box(x - 1, -6, 2, 1, g.GOLD)
+		HEFT:
+			var beat = fmod(t, 1.6)
+			if beat > 0.65 and beat < 1.35:
+				var y = -14 + roundi(pow(beat - 0.65, 2) * 15)
+				g.stamp([".w.", "wm.", "mm."], -9, y, {"w": g.MILK, "m": g.MINT})
 		PANIC:
 			var sweat = fmod(t, 0.55) / 0.55
 			var x = -8 - roundi(sweat * 6)

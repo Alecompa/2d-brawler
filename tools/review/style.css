@@ -87,3 +87,13 @@ article{padding:14px 18px}.controls{margin-bottom:10px}
 #desc{margin:10px 0 12px}
 #preview img{max-height:35vh;object-fit:contain}
 }
+#batch{color:var(--mint);margin-top:7px;font-weight:600;padding:4px 8px}
+.mix{cursor:pointer;display:flex;align-items:center;gap:7px;font-size:13px;margin-top:12px}
+.mix input{accent-color:var(--mint);margin:0;width:16px;height:16px}
+nav button{white-space:nowrap}
+@media(max-width:440px),(min-width:761px) and (max-width:980px){
+nav button{font-size:12px;padding:4px 2px}
+nav small{display:none}
+.transport{gap:6px;flex-wrap:wrap}
+.transport input{width:72px}
+}

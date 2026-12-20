@@ -10,6 +10,8 @@ if [[ "${1:-}" == "--rebuild" ]] || ! python3 -B -c 'import sys; sys.path.insert
     "$GODOT" --headless --path . --script tools/export_foley.gd
     "$GODOT" --path . --audio-driver Dummy --script tools/capture_cats.gd
     "$GODOT" --path . --audio-driver Dummy --script tools/capture_contacts.gd
+    "$GODOT" --path . --audio-driver Dummy --script tools/capture_reactions.gd
+    python3 tools/build_reactions.py
     python3 tools/build_cat_gifs.py
     python3 tools/build_contact_gifs.py
 fi
