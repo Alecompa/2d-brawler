@@ -102,8 +102,8 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 	if celebrate:
 		pos.y -= roundi(abs(sin(clock_time * 9)) * 4)
 	var run = abs(p.v.x) > 45 and not celebrate
-	var step = int(p.stride) % 6
-	var bob = ([0, 1, 0, 0, 1, 0][step] if run else 0) if p.ground else -1
+	var step = int(p.stride * 2) % 12
+	var bob = ([0, 0, 1, 1, 0, 0][step % 6] if run else 0) if p.ground else -1
 	if p.land > 0.18 - m.values["Squash ms"] * 0.001 and p.ground and m.enabled("Squash"):
 		bob = 2
 	if p.dash > 0:
@@ -133,13 +133,13 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			box(-12, -8 + bob + wave, 7, 2, c)
 			box(-10, -6 + bob + wave, 3, 1, pal.s)
 		for side in [-1, 1]:
-			var reach = [4, 2, 1, 4, 2, 1][step] if run else 3
+			var reach = [4, 3, 2, 1, 2, 3][step % 6] if run else 3
 			var lift = 0
 			if not p.ground:
 				lift = 2 if side == -1 else 1
 				reach = 4
-			elif run and side * (step - 2.5) > 0:
-				lift = 1
+			elif run and side * (step - 5.5) > 0:
+				lift = [0, 1, 1, 2, 1, 1][step % 6]
 			box(side * reach - 2, -3 - lift, 4, 3, INK)
 			box(side * reach - 1, -2 - lift, 2, 1, c)
 		box(-4, -8 + bob, 8, 6, INK)
@@ -182,7 +182,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			box(2, -7 + paw, 2, 1, MILK)
 	draw_set_transform(Vector2.ZERO)
 	if celebrate:
-		return
+		return pos
 	var hand = pos + Vector2(0, -2 if p.slide > 0 else -5)
 	if p.hook > 0:
 		var end = (p.anchor * 0.25).round()
@@ -209,6 +209,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 	if debug_boxes:
 		var height = 5 if p.slide > 0 else 11
 		draw_rect(Rect2(pos - Vector2(4, height), Vector2(9, height)), Color.RED, false, -1)
+	return pos + Vector2(-3 * d if p.clinging else 0, bob)
 
 
 func ledge(x, y, w, accent, base = false):

@@ -17,6 +17,10 @@ Double-click [Play Map Lab.command](Play%20Map%20Lab.command) on macOS and press
 
 Use **Esc / Start** to choose a map, reset, change weapons or switch between full-map and follow cameras. **F6 / F7** cycle maps, **F8** resets and **F9** changes weapon. See [the solo playtest guide and arena gallery](docs/arena-remasters.md).
 
+## Bot difficulty
+
+Choose **Bot level** in **Rules** or **Settings**. The host sets one saved level for every bot and can change it during a match. **Chill** fires less often, waits longer before attacking and skips steals. **Normal** is the default. **Fierce** keeps the original aggressive firing pace. All three share the same movement, jumps and weapons.
+
 ## Match rules
 
 Open **Rules** in the lobby with a click or use **A / Enter** and the directional controls. Left and right change a value. The host sets the rules and guests can inspect them.
@@ -137,6 +141,8 @@ The game generates its art and sound effects at runtime and plays pre-rendered M
 [The main scene](scenes/arena.tscn) loads [arena.gd](code/arena.gd). The host or local game passes one ten-bit input mask per fighter to the simulation at 120 Hz. [The world renderer](code/rendering/world.gd) draws the result at native art resolution. Each computer controls its own camera.
 
 ## Tests
+
+[Contributor guide](AGENTS.md) covers module ownership, coordinate systems, networking and extension points. Run `./tests/run.sh` for headless tests or `./tests/run.sh all` to include graphics and multiplayer.
 
 Run these commands from the project root. Substitute the path to your Godot executable for `godot` if needed.
 

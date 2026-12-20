@@ -18,7 +18,16 @@ func _initialize():
 
 func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://bots-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
+	check(a.bindings.bot_level == 1, "Normal by default")
+	a.ui.open("Rules")
+	a.ui.act(a, "Bot level", -1, -2)
+	var saved = preload("res://code/ui/bindings.gd").new()
+	saved.path = a.bindings.path
+	saved.setup(a.KEYS)
+	check(saved.bot_level == 0, "Saved Chill")
+	a.ui.open("")
 	a.roster.title = false
 	a.toggle_device(-2)
 	a.muted = true
@@ -38,8 +47,32 @@ func run():
 	for i in 200:
 		a._physics_process(DT)
 	check(a.sim.players[2].gun >= 0, "bot input in game")
+	check(a.brains[2].level == 0, "Live difficulty")
+	a.ui.act(a, "Bot level", -1, -2)
+	a.step_game(DT)
+	check(a.brains[2].level == 2, "Wrap to Fierce")
 	a.queue_free()
 	var sim = Sim.new()
+	sim.start(2, 22, 0)
+	var shooter = sim.players[0]
+	shooter.gun = 0
+	var attacks = []
+	for level in 3:
+		var b = Brain.new(42)
+		b.level = level
+		var shots = 0
+		var prev = 0
+		for i in 1200:
+			var mask = b.controls(sim, shooter, DT)
+			if mask & Sim.FIRE and not prev & Sim.FIRE:
+				shots += 1
+			prev = mask
+		attacks.append(shots)
+	print("Blaster attack presses in 10s: ", attacks)
+	check(
+		attacks[0] > 0 and attacks[0] < attacks[1] and attacks[1] < attacks[2],
+		"Distinct bot pressure"
+	)
 	for map in Sim.MAPS.size():
 		var counts = {"jump": 0, "grab": 0, "fire": 0, "ko": 0}
 		var finished = 0

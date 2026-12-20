@@ -84,7 +84,9 @@ func choices(g, screen):
 			return (
 				["Mode", "Victory", "Target", "Starting kit"]
 				+ g.sim.party.rules.keys()
-				+ ["Glitch pool", "Back"]
+				+ ["Glitch pool"]
+				+ ([] if guest else ["Bot level"])
+				+ ["Back"]
 			)
 		"Lab arena":
 			return g.sim.NAMES.slice(0, g.sim.TRAINING)
@@ -114,7 +116,7 @@ func choices(g, screen):
 			var items = ["Audio", "Display", "Button mapping", "Controller guide"]
 			if not guest:
 				items += ["Party", "Tuning"]
-			items += ["Camera", "Back"]
+			items += ["Camera"] + ([] if guest else ["Bot level"]) + ["Back"]
 			return items
 		"Display":
 			return ["CRT", "Fullscreen", "Dynamic camera", "Back"]
@@ -143,6 +145,8 @@ func value(g, row):
 	var s = g.sim
 	var party = s.party
 	match row:
+		"Bot level":
+			return "< " + g.Brain.LEVELS[g.bindings.bot_level] + " >"
 		"Lab weapon":
 			return "< " + s.GUNS[s.lab_weapon] + " >"
 		"Lab camera":
@@ -227,6 +231,10 @@ func act(g, row, d, device):
 	):
 		return
 	match row:
+		"Bot level":
+			if g.net.role != "client":
+				cfg.bot_level = posmod(cfg.bot_level + d, g.Brain.LEVELS.size())
+				cfg.save()
 		"Lab arena":
 			open(row)
 			index = s.map
@@ -475,6 +483,7 @@ func handle(g, e):
 									"Bots",
 									"Layout",
 									"Lab weapon",
+									"Bot level",
 									"Mode",
 									"Victory",
 									"Target",
@@ -695,7 +704,10 @@ func draw(g):
 		else 11 if screen in ["First arena", "Lab arena"] else 13 if awards else 15
 	)
 	var width = 202
-	var top = 145 if guide else 101 if awards else 28 if mapping else 91 - rows.size() * height / 2
+	var center_y = 87 if screen == "Rules" else 91
+	var top = center_y - rows.size() * height / 2
+	if guide or awards or mapping:
+		top = 145 if guide else 101 if awards else 28
 	g.box(0, 0, 320, 180, Color(g.INK, 0.78))
 	g.plate(29, 6, 262, 168, g.MINT, g.INK)
 	g.label(screen, 160, 12, g.MINT, 2, true)
@@ -794,6 +806,7 @@ func draw(g):
 				if party.variant == party.Variant.ARMS_RACE
 				else "EQUIP EVERY CAT AT SPAWN"
 			),
+			"Bot level": "CHANGES ATTACK FREQUENCY FOR ALL BOTS",
 			"Back": "CHANGES APPLY TO THE NEXT MATCH",
 			"Overcharge": "TRICKS CHARGE A THREE SECOND BOOST",
 			"Arena toys": "SPRING  /  PORTALS  /  VENDING MACHINE",

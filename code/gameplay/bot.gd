@@ -2,6 +2,12 @@ extends RefCounted
 const Sim = preload("res://code/gameplay/match.gd")
 
 # Decisions are spaced apart. Between them the bot holds ordinary player controls.
+const LEVELS = ["Chill", "Normal", "Fierce"]
+# Keep traversal responsive even on Chill. Gate only offensive decisions.
+const OPENING = [1.65, 0.96, 0.46]
+const RECOVERY = [3.4, 1.85, 1.0]
+const COMMIT = [0.26, 0.53, 1.0]
+var level = 2
 var delay = 0.0
 var held = 0
 var rng = RandomNumberGenerator.new()
@@ -101,34 +107,39 @@ func decide(sim, p):
 				nearest = abs(delta)
 				dir = signf(delta)
 
-	if p.gun >= 0 and cooldown <= 0 and age > 0.46:
+	if (
+		p.gun >= 0
+		and cooldown <= 0
+		and age > OPENING[level]
+		and (level == 2 or rng.randf() < COMMIT[level])
+	):
 		var distance = abs(dx)
 		var offset = dy
 		if p.gun == 1:
 			offset -= 275.0 * pow(distance / (sim.tune["Shot speed"] * 0.84), 2)
-		var level = abs(offset) < (52 if p.gun == 3 else 24)
+		var horizontal = abs(offset) < (52 if p.gun == 3 else 24)
 		var diagonal = dy < -40 and abs(distance + dy) < 38
 		var vertical = dy < -48 and distance < 23
 		if p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE]:
-			level = distance < 100 and abs(dy) < 58
+			horizontal = distance < 100 and abs(dy) < 58
 			diagonal = false
 			vertical = false
 		if p.gun == Sim.Combat.HOOK:
 			if dy >= -70 and distance < 320:
 				keys |= Sim.THROW
-			level = false
+			horizontal = false
 			diagonal = dy < -70
 			vertical = diagonal and distance < 80
 		if p.gun in [2, Sim.Combat.STICKY]:
-			level = distance < 680 and dy > -110
+			horizontal = distance < 680 and dy > -110
 			diagonal = false
 			vertical = false
-		if level or diagonal or vertical:
+		if horizontal or diagonal or vertical:
 			dir = 0.0 if vertical else signf(dx)
 			if diagonal or vertical:
 				keys |= Sim.UP
 			keys |= Sim.FIRE
-			cooldown = rng.randf_range(0.25, 0.48)
+			cooldown = rng.randf_range(0.25, 0.48) * RECOVERY[level]
 			if p.ground and edge < sim.bounds.y:
 				jump = false
 	# Cross long gaps at the apex and dive onto lower targets.
@@ -160,7 +171,13 @@ func decide(sim, p):
 	if p.hook > 0:
 		keys |= Sim.FIRE
 	if not held & Sim.GRAB:
-		if p.gun < 0 and enemy.gun >= 0 and enemy.pos.distance_to(p.pos) < 50:
+		if (
+			level > 0
+			and age > OPENING[level]
+			and p.gun < 0
+			and enemy.gun >= 0
+			and enemy.pos.distance_to(p.pos) < 50
+		):
 			keys |= Sim.GRAB
 		for shot in sim.shots:
 			if (

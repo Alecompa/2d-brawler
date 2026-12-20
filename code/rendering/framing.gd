@@ -23,7 +23,7 @@ var fresh = true
 var offset = Vector2.ZERO
 
 
-func update(sim, dt, scale_factor, lobby):
+func update(sim, dt, scale_factor, lobby, alpha = 1.0):
 	var size = sim.bounds * 0.25
 	var fit = 320.0 / size.x
 	if lobby or not dynamic:
@@ -32,7 +32,7 @@ func update(sim, dt, scale_factor, lobby):
 		goal = fit
 		fresh = true
 	else:
-		follow(sim, size, fit, dt, scale_factor)
+		follow(sim, size, fit, dt, scale_factor, alpha)
 	# Rounding a moving origin independently of the zoom causes the image
 	# to seesaw around the focus point. Snap only at settled integral scales.
 	offset = MID - center * zoom
@@ -43,7 +43,7 @@ func update(sim, dt, scale_factor, lobby):
 		offset = (offset * scale_factor).round() / scale_factor
 
 
-func follow(sim, size, fit, dt, scale_factor):
+func follow(sim, size, fit, dt, scale_factor, alpha):
 	var lo = Vector2.INF
 	var hi = -Vector2.INF
 	var rising = 0.0
@@ -51,7 +51,7 @@ func follow(sim, size, fit, dt, scale_factor):
 	for p in sim.players:
 		if not p.alive:
 			continue
-		var feet = p.pos * 0.25
+		var feet = p.last_pos.lerp(p.pos, alpha) * 0.25
 		# Falling below the last ledge should never drag the camera into the void.
 		feet.y = minf(feet.y, size.y * 0.87)
 		lo = lo.min(feet - Vector2(9, 18))

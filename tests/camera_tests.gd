@@ -55,6 +55,17 @@ func run():
 		)
 		cam.dynamic = true
 
+	# On a high-refresh display the camera and cat use the same sub-tick sample.
+	sim.start(1, 21, Sim.LARGE)
+	var cat = sim.players[0]
+	cat.pos = Vector2(1300, 720)
+	cat.last_pos = cat.pos - Vector2(12, 0)
+	for alpha in [0.0, 0.25, 0.5, 0.75, 1.0]:
+		cam.fresh = true
+		cam.update(sim, 1.0 / 144, 4, false, alpha)
+		check(
+			is_equal_approx(cam.center.x, 322.0 + 3 * alpha), "Camera follows interpolated fighter"
+		)
 	# Oscillate around the 125% switching point without forcing a zoom-out.
 	sim.start(2, 42)
 	sim.next(0)

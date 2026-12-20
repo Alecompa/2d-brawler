@@ -146,7 +146,7 @@ func update_display():
 func update_view(dt):
 	update_display()
 	var scale_factor = maxf(1, get_window().get_final_transform().get_scale().x)
-	camera.update(sim, dt, scale_factor, mode == "lobby")
+	camera.update(sim, dt, scale_factor, mode == "lobby", render_fraction())
 	picture.visible = mode != "lobby"
 	# WHEN_VISIBLE discovers a newly shown texture one frame too late.
 	surface.render_target_update_mode = (
@@ -470,6 +470,7 @@ func _physics_process(dt):
 func step_game(dt):
 	for i in devices.size():
 		if devices[i] == BOT:
+			brains[i].level = bindings.bot_level
 			bits[i] = (
 				brains[i].controls(sim, sim.players[i], dt) if mode == "play" and not paused else 0
 			)
@@ -1022,11 +1023,12 @@ func hud():
 
 
 # Interpolate simulation samples before rounding once to the virtual display.
+func render_fraction():
+	return Engine.get_physics_interpolation_fraction() if mode == "play" and not paused else 1.0
+
+
 func screen_pos(body):
-	var alpha = (
-		Engine.get_physics_interpolation_fraction() if mode == "play" and not paused else 1.0
-	)
-	return (body.last_pos.lerp(body.pos, alpha) * 0.25).round()
+	return (body.last_pos.lerp(body.pos, render_fraction()) * 0.25).round()
 
 
 func _draw():

@@ -120,16 +120,16 @@ func _draw():
 				if bomb.gun in [2, 8] and not bomb.thrown and bomb.pos.distance_to(p.pos) < 150:
 					danger = true
 					break
-			fighter(
+			var face = fighter(
 				p,
-				game.screen_pos(p),
+				head,
 				hitboxes,
 				sim.movement,
 				danger,
 				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
 			)
 			if p.slide <= 0 and game.mode == "play":
-				accessory(head + Vector2(0, -10 if p.ground else -11), sim.party.skins[p.id], c)
+				accessory(face + Vector2(0, -10), sim.party.skins[p.id], c)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)
 		if s.thrown:

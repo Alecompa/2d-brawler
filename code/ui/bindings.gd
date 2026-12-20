@@ -49,6 +49,7 @@ const RESERVED = [
 var path = "user://preferences.cfg"
 var maps = []
 var defaults = []
+var bot_level = 1
 var adaptive = true
 var fullscreen = false
 var crt = false
@@ -66,6 +67,9 @@ func setup(keys):
 		var flag = cfg.get_value("options", prop, get(prop))
 		if typeof(flag) == TYPE_BOOL:
 			set(prop, flag)
+	var difficulty = cfg.get_value("options", "bot_level", 1)
+	if typeof(difficulty) == TYPE_INT and difficulty in [0, 1, 2]:
+		bot_level = difficulty
 	var saved = cfg.get_value("options", "maps", [])
 	if not saved is Array or saved.size() != 3:
 		return
@@ -88,7 +92,7 @@ func setup(keys):
 
 func save():
 	var cfg = ConfigFile.new()
-	for prop in ["adaptive", "crt", "fullscreen", "dynamic", "maps", "rt"]:
+	for prop in ["adaptive", "crt", "fullscreen", "dynamic", "maps", "rt", "bot_level"]:
 		cfg.set_value("options", prop, get(prop))
 	if cfg.save(path) != OK:
 		push_warning("Unable to save controls")

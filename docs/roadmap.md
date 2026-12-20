@@ -135,3 +135,8 @@ See the [combat drills](playtesting.md#combat) for controls and examples.
 - [x] Show the host's selections to guests and carry them into gameplay, results and rematches.
 - [x] Add Back to title and confirmed Exit actions with keyboard, controller and pointer navigation.
 - [x] Verify scoring, local bots, training, network play, display and navigation.
+
+### Remaster follow-up
+
+- [x] Main release includes the first remaster, three saved host bot levels, a twelve-pose run cycle, synchronized camera sampling, [contributor notes](../AGENTS.md) and a single test runner.
+- [ ] Experimental branch. Add rideable structures, destructible sections and distinct gameplay on each match arena, including solo drills and network verification.
