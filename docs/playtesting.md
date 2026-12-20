@@ -6,6 +6,15 @@ Launch [Review Phase 4.command](../Review%20Phase%204.command) on macOS and open
 
 With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- --one-round`. Replace `--one-round` with `--lobby` or omit both trailing arguments for the tour. Use `godot --path .` for standard preferences.
 
+## Phase 6 wardrobe drills
+
+Planned for the [wardrobe build](design/phase6-plan.md). Use isolated saves. These controls and rewards are still proposals.
+
+1. **Track a friend.** Give four seats the same cat and outfit with different colours. Cross at centre, slide, reverse and fire near a crown pickup. At maximum zoom out, identify each seat before and after the crossing. Repeat with follow camera and CRT. Flag the first frame where a player, weapon or warning becomes unclear.
+2. **Try before earning.** Join two local profiles and a temporary Guest. Preview a locked set, back out, then equip a starter. Check keyboard, pointer and controller. Remove the middle seat and confirm the remaining players keep their looks. Restart and check saved choices.
+3. **Count matches.** Finish a multi-round match against bots while losing. Check that Byte’s set appears once at the podium. Replay the finish and reopen results. The count stays at one. Finish a rematch for Nori’s set. Abort the next game and run a lab drill. Neither advances the counter. Verify Guest leaves no save.
+4. **Compare machines.** With three loopback guests, equip mixed sets, contend for one colour and start a match. Compare host and guest looks during play, highlights and podium under simulated loss. Disconnect one guest before completion. Only connected saved profiles receive credit, once each. Rejoin and check for stale gear. Repeat on separate computers when available.
+
 ## Phase 5 weapon tests
 
 On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.command) and open [the weapon dashboard](http://127.0.0.1:8745/). The first run needs Godot 4 and Python 3 with Pillow to make the GIFs. Use `./"Review Phase 5.command" --rebuild` after art or sound changes. The server stores decisions by revision in `dist/phase5/feedback.json`, separately from Phase 4.

@@ -33,6 +33,14 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Prepare two sparring drills, six GIFs and four weapon cues for Batch 2.
 - [ ] Review Batch 2 before starting Stolen gear.
 
+## Phase 6 · Wardrobe planned
+
+The [implementation plan](design/phase6-plan.md) proposes two starter outfits and six earned sets, with one collection review. [Playtest drills](playtesting.md#phase-6-wardrobe-drills) cover visibility, saving and LAN.
+
+- [ ] Fit Pip’s bomber and Miso’s scarf to the existing poses, then complete six more looks.
+- [ ] Add local profiles, try-on, unlocks, voice and podium choices.
+- [ ] Verify replay and LAN consistency and prepare one review page.
+
 ## Playable features
 
 | Area | Playable features |
