@@ -2,7 +2,9 @@
 
 ![Fuse Cats — two rival cats face off above the neon skyline](docs/previews/cover.png)
 
-**One life. Four cats. Ten arenas.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
+**One life. Four cats. Twelve arenas.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
+
+**Phase 7 · Review 1 is ready.** [Play Phase 7.command](Play%20Phase%207.command) starts a two-round tour of Midnight Express and Neon Concert with three bots. Join with **Space** or **A**. For clips, solo drills and one feedback form, run [Review Phase 7.command](Review%20Phase%207.command) and visit the [local dashboard](http://127.0.0.1:8747/). See the [world expansion plan](docs/design/phase7-plan.md).
 
 **Phase 5 · Batch 3 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [weapon dashboard](http://127.0.0.1:8745/) to try the Magnet Gun, Gravity Cannon and charged Teleport Ball. Select an earlier batch to revisit its drills and approvals. [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
 
@@ -70,7 +72,7 @@ The podium shows each cat's round points, match award, match wins and total poin
 ## Guides
 
 - [Phase 4 tour](docs/design/phase4-review.md) lists the five arena and music pairings, review clips and local dashboard controls.
-- [Playtesting](docs/playtesting.md) covers Map Lab, all ten routes, Claw Lab, weapons, diagnostics and tuning.
+- [Playtesting](docs/playtesting.md) covers Map Lab, all twelve routes, Claw Lab, weapons, diagnostics and tuning.
 - [Play with friends](docs/network.md) covers LAN, private networks, hosting and connection checks.
 - [Features and ideas](docs/roadmap.md) lists what's playable and what to try next.
 - [Contributor guide](AGENTS.md) maps the code and explains the simulation, graphics and network tests.

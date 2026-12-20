@@ -6,7 +6,7 @@ Aim for a first round someone can understand in ten seconds, a movement system w
 
 ## Starting point
 
-Phases 1–4 delivered movement and practice tools, weapons and effects, party rules, controller settings, music, character reactions and match replays. The current game adds ten remastered arenas, bots, an ordered rotation, LAN play, rematches and a podium. Keep the [feature inventory](../roadmap.md) as the record of what is playable. The ranges below are design targets.
+Phases 1–4 delivered movement and practice tools, weapons and effects, party rules, controller settings, music, character reactions and match replays. The current game adds ten remastered arenas and two Phase 7 previews, bots, an ordered rotation, LAN play, rematches and a podium. Keep the [feature inventory](../roadmap.md) as the record of what is playable. The ranges below are design targets.
 
 ## Milestones
 
@@ -15,7 +15,7 @@ Phases 1–4 delivered movement and practice tools, weapons and effects, party r
 | 4 · Feel and sound · Complete | Know what happened with a glance or a sound | Seven songs, a victory theme, eight cat voices, reactive animation, controller feedback, a live button guide and skippable replays. All 64 review items approved. |
 | [5 · Weapon playground](phase5-plan.md) · Batch 3 in review | Improvise a ridiculous escape or reversal | Prototype 8–10 new weapons in small batches. Try playing dead, perfect catches, stomps and environmental kills after the presentation pass. Every prototype should have a counter and a bot drill. |
 | 6 · Wardrobe | Recognise a friend instantly | Layer fur, outfits, faces, tails, voices and celebrations. Save local profiles and unlock cosmetics. Verify four similar cats remain distinct at maximum zoom out. |
-| [7 · World expansion](phase7-plan.md) · Proposed | Read a new arena through one landmark and one rule | Add 6–8 locations first, then variants toward 20–24 locations. Check every spawn, traversal with disabled assists, preview and host snapshot. |
+| [7 · World expansion](phase7-plan.md) · Review 1 | Read a new arena through one landmark and one rule | Add 6–8 locations first, then variants toward 20–24 locations. Check every spawn, traversal with disabled assists, preview and host snapshot. |
 | 8 · Party | Build a memorable evening from a short ruleset | New modes, modifier cards, teams, saved presets, favourite rotations and weapon pools. Check ties, team scoring and host control. |
 | 9 · Solo challenges | Retry a skill room instantly and see improvement | Author a small reusable room format, medals, time trials, ghosts, survival and daily seeds. Prove a short course before producing 50–100 rooms. |
 | 10 · Arcade | Finish a 20–30 minute run with a story to tell | Rival encounters, mini-bosses, a rooftop finale and optional co-op. Verify every encounter with the starter kit. |

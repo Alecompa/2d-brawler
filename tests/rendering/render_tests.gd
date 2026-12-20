@@ -15,6 +15,7 @@ func _initialize():
 
 func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://render_tests-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
@@ -210,6 +211,20 @@ func run():
 	var click = InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
+	check(a.ui.pointer[0].size == Vector2.ZERO, "Hidden rows cannot intercept clicks")
+	click.position = a.ui.pointer.back().get_center()
+	a._input(click)
+	check(a.roster.rotation.has(a.sim.Arenas.CONCERT), "Last visible row selects Concert")
+	click.position = a.ui.picker.PREV.get_center()
+	a._input(click)
+	check(a.ui.picker.first == a.sim.TRAINING - a.ui.picker.VISIBLE, "Scroll arrow")
+	click.button_index = MOUSE_BUTTON_WHEEL_UP
+	for step in a.sim.TRAINING:
+		a._input(click)
+	a._process(0.0)
+	await RenderingServer.frame_post_draw
+	check(a.ui.picker.first == 0, "Wheel returns to shuffle")
+	click.button_index = MOUSE_BUTTON_LEFT
 	for row in [0, 8, 2, 8]:
 		click.position = a.ui.pointer[row].get_center()
 		a._input(click)

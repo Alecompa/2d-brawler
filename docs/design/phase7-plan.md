@@ -1,8 +1,14 @@
 # Phase 7 · World expansion
 
-**Proposed on `codex/phase-7-world-expansion`.** [Roadmap](roadmap.md) · [Location ideas](ideas.md#7--places-with-a-single-rule) · [Map Lab](../playtesting.md#map-lab) · [Network guide](../network.md)
+**Review 1 ready on `codex/phase-7-world-expansion`.** [Roadmap](roadmap.md) · [Location ideas](ideas.md#7--places-with-a-single-rule) · [Map Lab](../playtesting.md#map-lab) · [Network guide](../network.md)
 
 Six new locations take the rotation from ten to **sixteen distinct arenas**. Four remixes then bring the picker to **twenty playable layouts**. Keep Claw Lab separate. Every layout is available immediately. Each teaches one rule through a landmark visible in the 160 × 90 preview and a warning that works with sound off.
+
+[Open Review 1](http://127.0.0.1:8747/) · [Launch instructions and drills](../playtesting.md#phase-7-review)
+
+The first pair is playable in the twelve-map rotation. The train sign clears a sliding cat by ten simulation units. The speakers exchange heights on the fourth half-second pulse. Both rules use the host simulation clock. The two-round tour uses a fixed camera and the normal overtime rule. Review 2 remains planned.
+
+**Review 1 checks.** Godot 4.7.2 passed the headless, graphics and loopback suites. The two arena tests cover all four starts with toys on and off, both sign directions, every tick of a descending speaker and a mid-travel restore. Three guests saw both arenas. Physical pads and separate computers remain for hands-on testing.
 
 ## Two reviews for the whole phase
 
@@ -17,9 +23,9 @@ Prepare one local review page with a single feedback box per review, isolated pr
 
 ### 1 · Make room in the picker
 
-- [ ] Keep original competitive IDs 0–9. Insert new entries before Claw Lab, derive `TRAINING` from the last entry and audit literal limits, theme lookups, lab cycling, gallery captures and tests. Allocate IDs in the order below. Keep all indexed tables aligned. Register entries only when playable.
-- [ ] In `code/ui/arena_picker.gd` and `menu.gd`, replace the fixed list with a scrolling window, visible range, wheel and clickable arrows. Keep **All arenas** accessible in match selection and **Done** clear of the list. Map visible hit targets to absolute rows. Keep focus visible on keyboard and pad after wrapping. Fit long names and two-digit pick numbers at 320 × 180.
-- [ ] Exercise a twenty-entry fixture before producing art. Select last → first → middle, remove first, verify renumbering, guest view, ordered repeat and shuffle. Switch the lab map without editing the rotation. Check preview and caption with toys on and off.
+- [x] Keep original competitive IDs 0–9. Insert new entries before Claw Lab, derive `TRAINING` from the last entry and audit literal limits, theme lookups, lab cycling, gallery captures and tests. Allocate IDs in the order below. Keep all indexed tables aligned. Register entries only when playable.
+- [x] In `code/ui/arena_picker.gd` and `menu.gd`, replace the fixed list with a scrolling window, visible range, wheel and clickable arrows. Keep **All arenas** accessible in match selection and **Done** clear of the list. Map visible hit targets to absolute rows. Keep focus visible on keyboard and pad after wrapping. Fit long names and two-digit pick numbers at 320 × 180.
+- [ ] A twenty-entry fixture covers focus and wrapping. Finish the full twenty-map interaction check when all variants are playable. Select last → first → middle, remove first, verify renumbering, guest view, ordered repeat and shuffle. Switch the lab map without editing the rotation. Check preview and caption with toys on and off.
 - [ ] Begin with standard 1280 × 720 simulation bounds and mixed base weapons. Work from Phase 5 Batch 3. Keep later weapons and wardrobe saves independent. Reconcile shared files and protocol versions with both branches before integration.
 
 ### 2 · Prove two contrasting rules, then review once

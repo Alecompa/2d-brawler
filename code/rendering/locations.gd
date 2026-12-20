@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Train = preload("res://code/rendering/train.gd")
+const Concert = preload("res://code/rendering/concert.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 
 
@@ -7,6 +9,10 @@ const Maps = preload("res://assets/maps/arenas.gd")
 # Each map owns its palette. No draw call consumes simulation randomness.
 func paint(g, id, rng):
 	match id:
+		Maps.TRAIN:
+			Train.backdrop(g)
+		Maps.CONCERT:
+			Concert.backdrop(g)
 		Maps.SHRINE:
 			shrine(g, rng)
 		Maps.CALDERA:
@@ -270,6 +276,12 @@ func platform(g, id, x, y, w):
 
 
 func stage(g, s):
+	if s.map == Maps.TRAIN:
+		Train.stage(g, s)
+		return
+	if s.map == Maps.CONCERT:
+		Concert.stage(g, s)
+		return
 	var t = g.clock_time
 	if s.map == Maps.SHRINE:
 		torii(g, s, t)

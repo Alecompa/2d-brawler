@@ -713,6 +713,9 @@ func handle(g, e):
 	if rows.is_empty():
 		return false
 	index = posmod(index, rows.size())
+	if screen in ["Arena", "Lab arena"] and e is InputEventMouseButton and e.pressed:
+		if picker.scroll(e, g.source_point(e.position), self, rows.size()):
+			return true
 	if e is InputEventMouseMotion and layout_page == screen:
 		for i in mini(pointer.size(), rows.size()):
 			if pointer[i].has_point(g.source_point(e.position)):

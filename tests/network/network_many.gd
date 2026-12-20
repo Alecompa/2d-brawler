@@ -14,6 +14,8 @@ var saw_return = false
 var saw_field = false
 var saw_ball = false
 var saw_rocket = false
+var saw_train = false
+var saw_concert = false
 var saw_gap = false
 var saw_podium = false
 
@@ -24,6 +26,7 @@ func _initialize():
 
 func run():
 	a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://network_many-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.roster.title = false
 	a.toggle_device(-2)
@@ -38,7 +41,7 @@ func run():
 		a.sim.party.fixed_rounds = true
 		a.sim.tune.Wins = 7
 		a.sim.party.pool = [1]
-		a.roster.rotation = [a.sim.LARGE, 3]
+		a.roster.rotation = [a.sim.LARGE, 3, a.sim.Arenas.TRAIN, a.sim.Arenas.CONCERT]
 	else:
 		a.roster.rotation = [7, 0]
 	n.open_session(server)
@@ -94,13 +97,21 @@ func _process(dt):
 			a.sim.combat.projectile(a.sim, thrower, Vector2.RIGHT * 940, 1.65)
 		if tested and a.sim.map == 3 and t - ready_at > 2400 and not a.sim.machines.missing(7):
 			a.sim.scenery.blast(a.sim, Vector2(44, 190), 0)
-		if tested and t - ready_at > 3200 and a.mode != "over":
+		if tested and t - ready_at > 3200 and a.sim.map == 3:
+			a.sim.next()
+			a.reset_view()
+			a.sim.machines.time = 3.2
+		if tested and t - ready_at > 3900 and a.sim.map == a.sim.Arenas.TRAIN:
+			a.sim.next()
+			a.reset_view()
+			a.sim.machines.time = 1.4
+		if tested and t - ready_at > 4700 and a.mode != "over":
 			a.sim.practice = false
 			a.sim.scores = [1, 2, 4, 0]
 			a.series.record([0, 2, 5, 0], 2)
 			a.series.record(a.sim.scores, 2)
 			a.mode = "over"
-		if tested and t - ready_at > 3900:
+		if tested and t - ready_at > 5400:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
 			var ok = n.links.size() == 3 and n.peak > 0 and n.peak <= 1320
 			n.leave()
@@ -115,7 +126,7 @@ func _process(dt):
 			a.sim.party.variant == a.sim.party.Variant.CHAOS
 			and a.sim.party.fixed_rounds
 			and a.sim.tune.Wins == 7
-			and a.roster.rotation == [a.sim.LARGE, 3]
+			and a.roster.rotation == [a.sim.LARGE, 3, a.sim.Arenas.TRAIN, a.sim.Arenas.CONCERT]
 			and a.sim.party.pool == [1]
 			and a.sim.combat.preview
 		)
@@ -123,6 +134,12 @@ func _process(dt):
 	elif n.own > 0 and a.mode == "play":
 		if a.sim.map == a.sim.LARGE and not a.sim.scenery.intact(0):
 			saw_break = true
+		if a.sim.map == a.sim.Arenas.TRAIN and a.sim.machines.time > 3.3:
+			saw_train = true
+		if a.sim.map == a.sim.Arenas.CONCERT:
+			var y = a.sim.floors[7][1]
+			if y > 260 and y < 480 and absf(y + a.sim.floors[8][1] - 740) < 0.01:
+				saw_concert = true
 		if a.sim.map == 3:
 			if a.sim.players[0].gun == a.sim.Combat.GRAVITY and a.sim.players[0].wind > 0.1:
 				saw_field = true
@@ -183,6 +200,8 @@ func _process(dt):
 			saw_rocket and saw_ball,
 			" return ",
 			saw_return,
+			" arenas ",
+			saw_train and saw_concert,
 			" gap ",
 			saw_gap,
 			" ",
@@ -197,6 +216,7 @@ func _process(dt):
 					and saw_motion
 					and saw_gap
 					and saw_podium
+					and saw_train and saw_concert
 					and saw_return
 					and saw_field
 					and saw_rocket

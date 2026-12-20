@@ -27,6 +27,8 @@ func layer_offset(depth):
 
 
 func draw_traffic():
+	if index in [Maps.TRAIN, Maps.CONCERT]:
+		return
 	var clock_time = get_parent().clock_time
 	if Maps.POOLS.has(index):
 		locations.motion(self, index, clock_time)
@@ -65,7 +67,7 @@ func stripe(x, y, w, h, c):
 func _draw():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 582 + index
-	if Maps.POOLS.has(index):
+	if Maps.POOLS.has(index) or index in [Maps.TRAIN, Maps.CONCERT]:
 		locations.paint(self, index, rng)
 		return
 	var theme = 7 if index == Maps.TRAINING else index

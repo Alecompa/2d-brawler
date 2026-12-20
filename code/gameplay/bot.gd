@@ -1,4 +1,5 @@
 extends RefCounted
+const Train = preload("res://code/gameplay/train.gd")
 const Navigation = preload("res://code/gameplay/bot_navigation.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 
@@ -47,6 +48,8 @@ func controls(sim, p, dt):
 	if delay <= 0:
 		delay = rng.randf_range(0.065, 0.115)
 		held = decide(sim, p)
+	if sim.map == Sim.Arenas.TRAIN and level > 0 and Train.evade(sim, p):
+		return Sim.DOWN | Sim.JUMP
 	return held
 
 

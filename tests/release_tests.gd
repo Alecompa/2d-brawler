@@ -55,6 +55,10 @@ func run():
 	)
 	pad(rb)
 	check(m.page == "Arena", "Shoulder to arenas")
+	check(s.TRAINING == s.NAMES.size() - 1 and s.NAMES.back() == "Claw Lab", "Lab stays last")
+	for row in [20, 0, 10, 19, 3]:
+		m.picker.reveal(row, 21)
+		check(row >= m.picker.first and row < m.picker.first + m.picker.VISIBLE, "20-map focus")
 	for stage in s.TRAINING:
 		m.index = stage + 1
 		pad(m.OKAY)
@@ -64,10 +68,13 @@ func run():
 	m.index = 4
 	pad(m.OKAY)
 	pad(m.OKAY)
-	check(g.roster.rotation == [0, 1, 2, 4, 5, 6, 7, 8, 9, 3], "Remove and append to reorder")
+	var reordered = range(s.TRAINING)
+	reordered.erase(3)
+	reordered.append(3)
+	check(g.roster.rotation == reordered, "Remove and append to reorder")
 	m.index = 0
 	pad(m.CANCEL)
-	check(g.roster.rotation.size() == 10, "Browsing does not change order")
+	check(g.roster.rotation.size() == s.TRAINING, "Browsing does not change order")
 	g.roster.activate(g, "Arena", 1)
 	check(m.index == 1, "Restore first selection")
 	pad(m.UP)

@@ -141,6 +141,15 @@ const SOCKETS = [
 		[6, 144, DRONE],
 		[7, 84, CRATE],
 		[8, 236, CRATE]
+	],
+	# Keep the middle of the train roof and both speaker shafts clear.
+	[
+		[0, 14, CRATE], [1, 306, CRATE], [2, 64, LANTERN], [3, 256, LANTERN],
+		[5, 28, CELL], [5, 160, CRATE], [5, 292, CELL]
+	],
+	[
+		[0, 24, CELL], [1, 296, CELL], [2, 68, DRONE], [3, 252, DRONE],
+		[5, 12, LANTERN], [6, 308, LANTERN], [9, 160, CRATE]
 	]
 ]
 var props = []

@@ -34,6 +34,7 @@ func key(code, unicode = 0):
 
 func start():
 	a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://network_tests-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.roster.title = false
 	a.toggle_device(-2)

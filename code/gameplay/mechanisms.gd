@@ -1,4 +1,6 @@
 extends RefCounted
+const Concert = preload("res://code/gameplay/concert.gd")
+const Train = preload("res://code/gameplay/train.gd")
 const Spec = preload("res://assets/maps/mechanisms.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 var time = 0.0
@@ -32,6 +34,8 @@ func reset(s):
 			movers.append(Spec.TRAVEL[s.map][0])
 		elif s.map == Maps.LARGE:
 			movers = [11, 12]
+		elif s.map == Maps.CONCERT:
+			movers = Maps.Concert.MOVERS.duplicate()
 	rebuild(s)
 
 
@@ -102,6 +106,8 @@ func place(s, i):
 		f[1] = Vector2(0, lift_y(lifts[i - base.size()])).y
 	elif s.map == Maps.LARGE:
 		f[1] = Vector2(0, base[i][1] + balance * (1 if i == 11 else -1)).y
+	elif s.map == Maps.CONCERT:
+		f[1] = Concert.height(i, time)
 	else:
 		var trip = Spec.TRAVEL[s.map]
 		var dx = trip[1] * sin(time * TAU / trip[2])
@@ -289,7 +295,11 @@ func fan_jump(s, p):
 func interact(s, p, predict):
 	if not enabled or p.warp > 0:
 		return
-	if s.map == 4 and p.ground and abs(p.v.x) > 40:
+	if s.map == Maps.CONCERT and p.drop > 0:
+		Concert.release(s, p)
+	elif s.map == Maps.TRAIN:
+		Train.interact(s, p, predict)
+	elif s.map == 4 and p.ground and abs(p.v.x) > 40:
 		for i in s.scenery.props.size():
 			var prop = s.scenery.props[i]
 			if (

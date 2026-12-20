@@ -80,6 +80,7 @@ func run():
 		for i in 1200:
 			sim.tick([randi() % 256, randi() % 256, randi() % 256, randi() % 256], DT)
 	var scene = load("res://scenes/arena.tscn").instantiate()
+	scene.bindings.path = "user://gameplay_tests-%d.cfg" % OS.get_process_id()
 	root.add_child(scene)
 	scene.roster.title = false
 	scene.toggle_device(-2)

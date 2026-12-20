@@ -9,6 +9,7 @@ func _initialize():
 
 func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://zoom-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.roster.title = false
 	a.toggle_device(-2)

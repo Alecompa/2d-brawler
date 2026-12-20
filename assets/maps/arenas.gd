@@ -1,6 +1,8 @@
 extends RefCounted
 
 # City stages use the first seven skyline themes. Claw Lab stays last.
+const Train = preload("res://assets/maps/train.gd")
+const Concert = preload("res://assets/maps/concert.gd")
 const NAMES = [
 	"Sunset Relay",
 	"Split Summit",
@@ -12,6 +14,8 @@ const NAMES = [
 	"Petal Pass",
 	"Cinder Pit",
 	"Orbit Nine",
+	"Midnight Express",
+	"Neon Concert",
 	"Claw Lab"
 ]
 const MEDIUM = 5
@@ -19,7 +23,9 @@ const LARGE = 6
 const SHRINE = 7
 const CALDERA = 8
 const ORBIT = 9
-const TRAINING = 10
+const TRAIN = 10
+const CONCERT = 11
+const TRAINING = CONCERT + 1
 # Fixed dispensers only. Carried gear and glitch kits have their own rules.
 const POOLS = {SHRINE: [1, 6], CALDERA: [2, 8], ORBIT: [5, 9]}
 const THEMES = {SHRINE: "BOW / KATANA", CALDERA: "BOMB / STICKY", ORBIT: "RICOCHET / GRAPPLE"}
@@ -32,6 +38,8 @@ const SIZES = [
 	Vector2(1280, 720),
 	Vector2(1920, 1080),
 	Vector2(2560, 1440),
+	Vector2(1280, 720),
+	Vector2(1280, 720),
 	Vector2(1280, 720),
 	Vector2(1280, 720),
 	Vector2(1280, 720),
@@ -174,6 +182,8 @@ const MAPS = [
 		[288, 620, 560],
 		[720, 620, 992]
 	],
+	Train.MAP,
+	Concert.MAP,
 	# Claw Lab: a sprint lane, a central dash gap and staggered wall exits.
 	[
 		[40, 492, 300],
@@ -189,7 +199,7 @@ const MAPS = [
 
 # Four spawn weapons plus the following extra ledges per arena.
 # The first extra ledge is the gold station. Preserve the full Claw Lab rack.
-const EXTRA = [[5], [6], [6], [6, 7, 8], [6], [8, 9, 10], [13, 11, 12, 24], [4, 7], [6], [6]]
-const PRIZES = [[4, 6], [5, 4], [8, 5], [4, 8], [6, 3], [3, 4], [9, 5], [6], [8], [5]]
+const EXTRA = [[5], [6], [6], [6, 7, 8], [6], [8, 9, 10], [13, 11, 12, 24], [4, 7], [6], [6], Train.EXTRA, Concert.EXTRA]
+const PRIZES = [[4, 6], [5, 4], [8, 5], [4, 8], [6, 3], [3, 4], [9, 5], [6], [8], [5], Train.PRIZES, Concert.PRIZES]
 const REFILL = 8.0
 const GOLD_REFILL = 12.0
