@@ -1,6 +1,6 @@
 # Phase 6 · Wardrobe and unlocks
 
-**All eight outfit designs approved on `codex/phase-6-wardrobe`.** [Design notebook](ideas.md#6--wardrobe-and-identity) · [Roadmap](roadmap.md) · [Acceptance drills](../playtesting.md#phase-6-wardrobe-drills)
+**Complete. All eight outfits and the independent lobby cards are approved.** [Design notebook](ideas.md#6--wardrobe-and-identity) · [Roadmap](roadmap.md) · [Acceptance drills](../playtesting.md#phase-6-wardrobe-drills)
 
 Can you follow your cat through a four-way scramble, then recognise it on the podium? The hardest test puts four players in the same costume on the same cat at maximum zoom out. Keep player colour, seat marker, eyes, paws and weapon readable through every pose.
 
@@ -17,14 +17,6 @@ Every human seat has an independent draft in its 72 × 93 card. The regular game
 ## Achievement audio
 
 A fresh unlock emits `outfit_unlocked(profile_index, outfit_id)` locally. At the crown lift, 400 ms into the podium, play the 802 ms `ui_unlock` chime once for all new rewards. It follows the Menus volume and mute settings. Save loading, browsing and repeat results stay silent. A future Steam integration can listen for this signal after deciding which local profile represents the signed-in account. No platform calls are made.
-
-## One review for the whole phase
-
-Build and test the complete collection before asking for feedback. The first pair is an internal art test. No sign-off between pairs, on individual items or on this plan.
-
-1. Open a single local review page with an eight-look sheet at game size and enlarged, plus one looping clip of four matching cats crossing, sliding and firing. Include the originals for comparison.
-2. Offer one optional short match with three bots, a profile one match away from a reward, and quick access to every outfit in preview. Show the unlock, equip it and play again. Use a disposable save.
-3. **Approve all or flag exceptions** by look or timestamp in one response. Record notes against the build in ignored `dist/phase6/`. Fix flagged items and rerun checks internally. Only reopen a decision if the fix changes the agreed scope or art direction.
 
 ## Collection
 
@@ -56,30 +48,20 @@ Save additional fur, face props, knockout effects, trophies, personal bests, mas
 - Track completions per saved profile. Count one finished standard match, win or lose, with human or bot opponents, including direct rematches and LAN. Skip bots, temporary profiles, abandoned games, labs, drills and replay playback. A round or repeated results screen earns nothing extra. Review matches credit only the disposable save.
 - Store versioned local data under `user://` separately from controls. Save on Equip and completion. Write the count and last credited match token together via a temporary file with backup recovery. Derive ownership from thresholds. Validate each ID independently, preserve valid fields, and keep unreadable or newer saves intact.
 
-## Implementation order
+## Integration notes
 
-| Step | Work and ownership | Internal exit check |
-| --- | --- | --- |
-| 1 · Catalogue and first pair | Add stable item IDs, slot definitions, colour masks and presets in `code/ui/collection.gd` with art in `assets/art/wardrobe/`. Use the compositor in `code/rendering/art.gd` using `cat_poses.gd` anchors. Prove Pip’s sleeves and Miso’s scarf first. | Compare original and dressed frames in both directions. Check the slide path where `world.gd` currently skips accessories. No clipping into the firing hand or eyes. |
-| 2 · Remaining art | Once the anchors work, split art if useful. One agent owns Byte, Ghost and Tank files. Another owns Nori, Vex and Pixel files. Keep catalogue registration, shared drawing and integration with one owner. | Render every preset on every cat and colour. Check mixed layers, compressed poses, ghost state, lobby, HUD, podium and replay. Capture stills and moving sequences. |
-| 3 · Profiles and editor | Implement storage and reward rules in a local profile module. Add `code/ui/wardrobe.gd` via `lobby.gd`. Wire seat lifecycle in `arena.gd`, voice lookup in the audio path and victory options in `podium.gd`. | Fresh profile → try locked set → cancel → finish → unlock → equip → restart. Verify two simultaneous local profiles and Guest. |
-| 4 · Results and LAN | Freeze the seat looks and local profile bindings on Play. At host match completion beside `series.record()`, send the unique match token generated on Play with participating seats. Deliver reliable results to connected owners and deduplicate locally. | Repeated results, replay skips, dropped effects and disconnects cannot duplicate credit. A rematch gets a new token. An early disconnect earns nothing. |
-| 5 · Integration and review | Reconcile the current Phase 5 branch before finalising shared rendering, audio and protocol edits. Extend the existing review tooling with a separate Phase 6 output directory, isolated launch and one collection decision. Update controls, network notes and playtests. | Run the checks below on the integrated build. Deliver one review page and a short list of any outstanding hardware checks. |
+The [collection](../../code/ui/collection.gd) owns stable part IDs, unlock rules and `user://wardrobe.cfg`. Append new entries to preserve saved and networked IDs. The [card editor](../../code/ui/wardrobe.gd) keeps unfinished choices local. Each equipped look contains Fur, Head, Face, Body, Tail, Voice and Victory in that order. The base cat still comes from `party.skins`.
 
-### Integration boundaries
+The [network snapshot](../network.md) carries four equipped looks in field 34. Keep profile IDs, progress and ownership local. When combining branches, use a distinct protocol version for the combined packet and run the three-guest test. Preserve the host’s match token and reliable results so each saved player earns credit once.
 
-Keep `party.skins` as the eight base cat indices. Pass a separate per-seat cosmetic selection to presentation. Draw the tail behind the body, fur and clothes under the paws, then face and head details at the animated head anchor. Reuse the same pose and camera sample. Capture the selected look with each highlight so later edits cannot restyle an old replay.
+Highlights capture the equipped looks alongside the poses. Keep cosmetics out of the ten input bits, 120 Hz simulation, bot decisions and collision geometry. The seeded comparison checks player state, scores and RNG state with and without outfits.
 
-Guests submit only their own equipped IDs. The host checks sender, slot, range and compatibility, resolves colours and distributes accepted looks in every full snapshot after a reliable equip request, with original parts for unknown IDs. Clear stale selections on disconnect. Keep profile IDs, progress and ownership local. Update both codecs, protocol version from the integrated branch, cleanup, loopback tests and [network guide](../network.md) together.
-
-Keep the ten input bits and 120 Hz simulation unchanged. Compare identical seeds and inputs with original and dressed cats for the same positions, hits, scores and RNG state. No wardrobe work in bot decisions or collision geometry.
-
-## Review build
+## Verification
 
 Launch [Review Phase 6.command](../../Review%20Phase%206.command) and open the [wardrobe page](http://127.0.0.1:8746/). The 80 frames come from the game renderer with scripted poses. The regular launcher keeps real goals and local saves. All review modes run with disposable profiles.
 
 - [x] Check time and feat boundaries, save round trips, newer save protection, duplicate results, seat changes, replay look retention and same-map seeded simulation parity.
 - [x] Capture static and animated renders, including slides, wall cling, dash, both directions, CRT, camera changes and winner poses.
 - [x] Exercise keyboard, pointer, simulated pad and three loopback guests. Check the unlock launcher with a loss and equip the reward.
-- [x] Review all eight outfit designs together.
+- [x] Approve the eight designs and the final in-card editor. Full outfits and individual pieces use the same controls.
 - [ ] Try simultaneous editing on physical pads. Separate machines and longer-term progression pacing remain hands-on checks.

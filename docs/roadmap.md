@@ -36,9 +36,9 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Prepare two new drills, a charged throw test, seven GIFs and four sound effects for Batch 3.
 - [ ] Review Stolen gear and the Teleport Ball revision before starting Arena hazards.
 
-## Phase 6 · Outfit art approved
+## Phase 6 · Complete
 
-The [implementation plan](design/phase6-plan.md) covers two starter outfits and six earned sets, with one collection review. [Playtest drills](playtesting.md#phase-6-wardrobe-drills) cover visibility, saving and LAN.
+All eight outfits and the independent lobby cards are approved. Big Break and Night Market are available immediately. Each of the six [earned sets](design/phase6-plan.md#collection) requires both active match time and a gameplay goal. The [playtest notes](playtesting.md#phase-6-wardrobe-drills) include a two-player setup and remaining hardware checks.
 
 - [x] Fit Pip’s bomber and Miso’s scarf to the existing poses, then complete six more looks.
 - [x] Add local profiles, try-on, unlocks, voice and podium choices.
@@ -52,6 +52,7 @@ The [implementation plan](design/phase6-plan.md) covers two starter outfits and 
 | --- | --- |
 | Multiplayer | Two to four seats, shared keyboard, gamepads, mixed local and LAN players, up to three bots with independent attack rates. Host authority, local prediction and reconnect-to-lobby flow. |
 | Lobby | Join by input, eight cats with equal hitboxes, eight colours, individual player cursors, controller tabs, remapping, a live controller diagram and saved preferences. |
+| Wardrobe | Five interchangeable visual layers, four extra voices and four winner poses. Four saved profiles and a temporary Guest. Equipped looks persist through LAN play, highlights and the podium. |
 | Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, skippable final knockout, manual highlight replay, running match wins, point totals and streaks until lobby return. |
 | Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. |
 | Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Sparse dispensers, longer refills and crowned power pickups. |
