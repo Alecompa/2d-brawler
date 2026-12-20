@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 7
+const VERSION = 8
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -447,7 +447,8 @@ func publish():
 		s.party.toy_ready,
 		s.party.stats if game.mode == "over" else [],
 		s.party.colors,
-		[s.party.variant, s.party.fixed_rounds, s.starter, game.roster.stage, s.party.pool]
+		[s.party.variant, s.party.fixed_rounds, s.starter, game.roster.stage, s.party.pool],
+		s.scenery.broken
 	]
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
@@ -466,7 +467,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 28 or state[0] != VERSION:
+	if not state is Array or state.size() != 29 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -495,6 +496,7 @@ func snapshot(data: Array):
 		outbox.clear()
 		s.map = state[5]
 		s.floors = s.MAPS[s.map]
+		s.scenery.reset(s)
 		game.reset_view()
 	game.mode = state[3]
 	game.paused = state[4]
@@ -516,6 +518,7 @@ func snapshot(data: Array):
 	s.starter = state[27][2]
 	game.roster.stage = state[27][3]
 	s.party.pool = state[27][4]
+	s.scenery.broken = state[28]
 	game.sync_colors()
 	for i in state[22].size():
 		s.party.rules[s.party.rules.keys()[i]] = state[22][i]

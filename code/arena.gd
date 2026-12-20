@@ -9,6 +9,7 @@ var bindings = preload("res://code/ui/bindings.gd").new()
 var highlights = preload("res://code/ui/highlights.gd").new()
 var brains = []
 var crt = ColorRect.new()
+var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
 var roster = preload("res://code/ui/lobby.gd").new()
 const KEYS = [
 	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X, KEY_Z],
@@ -230,6 +231,9 @@ func connection(id, connected):
 
 
 func lobby():
+	if sim.lab:
+		sim.lab = false
+		camera.dynamic = bindings.dynamic
 	if net.role != "client":
 		for i in range(devices.size() - 1, -1, -1):
 			if devices[i] >= 0 and devices[i] not in pads:
@@ -259,6 +263,32 @@ func reset_view():
 	sparks.clear()
 	lifts.clear()
 	rings.clear()
+
+
+func open_lab(index):
+	if net.role != "local" or devices.size() != 1 or devices[0] == BOT or missing():
+		return
+	if not sim.lab:
+		camera.dynamic = false
+		sim.lab_weapon = 0
+	sim.lab = true
+	sim.practice = true
+	quick_lab = false
+	sim.start(1, 12345, posmod(index, Sim.TRAINING))
+	reset_view()
+	mode = "play"
+	paused = false
+
+
+func lab_equip(d):
+	var player = sim.players[0]
+	sim.lab_weapon = posmod(sim.lab_weapon + d, Sim.GUNS.size())
+	while not sim.combat.available(sim.lab_weapon):
+		sim.lab_weapon = posmod(sim.lab_weapon + d, Sim.GUNS.size())
+	sim.combat.clear_action(player)
+	player.gun = sim.lab_weapon
+	player.ammo = Sim.LOAD[player.gun]
+	player.cd = 0
 
 
 func train():
@@ -324,6 +354,10 @@ func source_point(point):
 func _input(e):
 	if roster.title and ui.page == "":
 		roster.start_input(self, e)
+		if quick_lab and not roster.title:
+			quick_lab = false
+			if not devices.is_empty():
+				open_lab(0)
 		return
 	if ui.handle(self, e):
 		return
@@ -371,6 +405,16 @@ func _input(e):
 		return
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
 	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
+	if sim.lab and not debug and not paused:
+		# Keep any existing custom keyboard binding ahead of lab shortcuts.
+		if devices[0] < 0 and key in bindings.maps[devices[0] + 2]:
+			return
+		if key in [KEY_F6, KEY_F7, KEY_F8]:
+			open_lab(sim.map + {KEY_F6: -1, KEY_F7: 1, KEY_F8: 0}[key])
+			return
+		if key == KEY_F9:
+			lab_equip(-1 if e.shift_pressed else 1)
+			return
 	if key in [KEY_F1, KEY_TAB] or btn == JOY_BUTTON_BACK:
 		set_debug(not debug)
 	if key == KEY_C:
@@ -526,6 +570,26 @@ func _process(dt):
 
 func effect(e):
 	var kind = e[0]
+	if kind == "break":
+		var material = e[3]
+		play(sim.scenery.SOUNDS[material])
+		if sim.combat.enabled("Sparks"):
+			for i in roundi(16 * sim.combat.values["Sparks %"] * 0.01):
+				var v = Vector2(randf_range(-310, 310), randf_range(-470, -80))
+				var c = MILK if i % 4 == 0 else sim.scenery.COLORS[material]
+				sparks.append(
+					{
+						p = e[1],
+						v = v,
+						c = c,
+						life = randf_range(0.35, 0.82),
+						kind = "debris",
+						material = material
+					}
+				)
+			if sparks.size() > 320:
+				sparks = sparks.slice(-320)
+		return
 	if kind == "meow":
 		play("meow" + str(sim.party.skins[e[2]]))
 	elif kind != "shell":
@@ -590,6 +654,9 @@ func set_debug(state):
 
 
 func restart_round(index):
+	if sim.lab:
+		open_lab(index)
+		return
 	if index == Sim.TRAINING:
 		train()
 		return
@@ -729,6 +796,9 @@ func menu_input(e):
 
 
 func cycle_kit():
+	if sim.lab:
+		lab_equip(1)
+		return
 	sim.cycle_starter(1)
 	if sim.map == Sim.TRAINING:
 		sim.round_no -= 1
@@ -741,8 +811,8 @@ func cycle_kit():
 func hidden_button(i):
 	return (
 		(i in [1, 2] and mode == "lobby")
-		or (i == 6 and sim.map == Sim.TRAINING)
-		or (i == 8 and devices.size() < 2)
+		or (i == 6 and (sim.map == Sim.TRAINING or sim.lab))
+		or (i == 8 and not sim.lab and devices.size() < 2)
 	)
 
 
@@ -773,7 +843,8 @@ func menu():
 		if not camera_page and i == 1 and paused:
 			title = "RUN"
 		if i == 9:
-			title = "KIT " + ("EMPTY" if sim.starter < 0 else Sim.GUNS[sim.starter])
+			var kit = sim.lab_weapon if sim.lab else sim.starter
+			title = "KIT " + ("EMPTY" if kit < 0 else Sim.GUNS[kit])
 		var hot = (
 			Rect2(b[0], b[1], b[2], 10).has_point(mouse)
 			or ui.debug_index == settings.size() + ui.debug_rows(self).find(i)
@@ -822,6 +893,23 @@ func menu():
 
 func seats():
 	box(0, 0, 320, 17, INK)
+	if sim.lab:
+		var props = sim.scenery
+		var count = 0
+		for i in props.props.size():
+			count += int(not props.intact(i))
+		label("MAP LAB  /  %02d" % (sim.map + 1), 90, 6, MINT)
+		label(
+			(
+				"BREAK %d/%d" % [count, props.props.size()]
+				if sim.party.rules["Arena toys"]
+				else "TOYS OFF"
+			),
+			180,
+			6,
+			GOLD
+		)
+		label("FREE AMMO", 272, 6, DIM)
 	for i in 4:
 		var x = i * 80
 		if i >= devices.size():
@@ -846,7 +934,10 @@ func seats():
 				"DASH" if sim.movement.enabled("Dash") else "LAB", x + 34, 5, DIM if p.spent else c
 			)
 		else:
-			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
+			if sim.lab:
+				label("LAB", x + 34, 5, c)
+			else:
+				label("%02d" % sim.scores[i], x + 34, 3, c, 2)
 		if not p.alive:
 			label("OUT", x + 56, 5, PINK)
 		elif p.gun >= 0:
@@ -866,6 +957,13 @@ func banner(title, subtitle, c):
 func hud():
 	box(0, 164, 320, 16, INK)
 	box(0, 164, 320, 1, VIOLET)
+	if sim.lab:
+		label(Sim.NAMES[sim.map], 5, 170, MILK)
+		var lab_hint = (
+			"START  LAB MENU" if devices[0] >= 0 else "F6/7 MAP   F8 RESET   F9 KIT   ESC MENU"
+		)
+		label(lab_hint, 315 - lab_hint.length() * 4, 170, MINT)
+		return
 	if sim.map != Sim.TRAINING:
 		label("R%02d" % sim.round_no, 5, 170, MINT)
 	label(Sim.NAMES[sim.map], 5 if sim.map == Sim.TRAINING else 24, 170)

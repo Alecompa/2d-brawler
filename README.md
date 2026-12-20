@@ -11,6 +11,12 @@ A 2–4 player pixel-art arena brawler built with **Godot 4.7.2**. Each cat gets
 
 On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) launches the game if Godot is installed at `/Applications/Godot.app`. From a terminal with Godot on your PATH, run `godot --path .` in the folder containing `project.godot`.
 
+## Explore the remasters solo
+
+Double-click [Play Map Lab.command](Play%20Map%20Lab.command) on macOS and press **Space** or **A / Start** at the title. From a terminal use `godot --path . -- --map-lab`. In the regular game, join alone, choose **Arena** and press **Space / Start** for Map Lab. Leave bots out for this mode.
+
+Use **Esc / Start** to choose a map, reset, change weapons or switch between full-map and follow cameras. **F6 / F7** cycle maps, **F8** resets and **F9** changes weapon. See [the solo playtest guide and arena gallery](docs/arena-remasters.md).
+
 ## Match rules
 
 Open **Rules** in the lobby with a click or use **A / Enter** and the directional controls. Left and right change a value. The host sets the rules and guests can inspect them.
@@ -145,11 +151,13 @@ godot --headless --script tests/combat_tests.gd
 godot --headless --script tests/party_tests.gd
 godot --headless --script tests/bot_tests.gd
 godot --headless --script tests/camera_tests.gd
+godot --headless --script tests/scenery_tests.gd
 
 # Requires a graphical display
 godot --script tests/rendering/render_tests.gd
 godot --script tests/rendering/crt_tests.gd
 godot --script tests/rendering/zoom_tests.gd
+godot --script tests/rendering/remaster_tests.gd
 
 # macOS or Linux, with the game host stopped
 ./tests/network/test_network.sh

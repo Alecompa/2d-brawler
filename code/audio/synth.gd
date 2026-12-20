@@ -19,7 +19,7 @@ static func build(parent: Node) -> Dictionary:
 			var wave = sign(sin(phase)) * 0.5
 			if spec[0].begins_with("meow"):
 				wave = (sin(phase) + 0.4 * sin(phase * 2)) * sin(PI * t) * 0.65
-			if spec[0] in ["fire", "boom", "ko"]:
+			if spec[0] in ["fire", "boom", "ko", "shatter", "crack"]:
 				wave += randf_range(-0.65, 0.65)
 			bytes.encode_s16(i * 2, int(wave * 6200 * (1 - t)))
 		stream.data = bytes

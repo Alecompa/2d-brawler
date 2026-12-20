@@ -60,6 +60,7 @@ func sync(g):
 			page
 			in [
 				"First arena",
+				"Lab arena",
 				"Replay",
 				"Network",
 				"Party",
@@ -85,9 +86,22 @@ func choices(g, screen):
 				+ g.sim.party.rules.keys()
 				+ ["Glitch pool", "Back"]
 			)
+		"Lab arena":
+			return g.sim.NAMES.slice(0, g.sim.TRAINING)
 		"First arena":
 			return ["Shuffle"] + g.sim.NAMES.slice(0, g.sim.TRAINING)
 		"Pause":
+			if g.sim.lab:
+				return [
+					"Resume",
+					"Lab arena",
+					"Reset map",
+					"Lab weapon",
+					"Lab camera",
+					"Settings",
+					"Tuning",
+					"Lobby"
+				]
 			return ["Resume", "Settings", "Tuning", "Lobby"]
 		"Awards":
 			var items = [] if guest else ["Rematch"]
@@ -129,6 +143,12 @@ func value(g, row):
 	var s = g.sim
 	var party = s.party
 	match row:
+		"Lab weapon":
+			return "< " + s.GUNS[s.lab_weapon] + " >"
+		"Lab camera":
+			return "Follow" if g.camera.dynamic else "Full map"
+		"Lab arena":
+			return s.NAMES[s.map]
 		"Mode":
 			return party.VARIANTS[party.variant]
 		"Victory":
@@ -146,7 +166,7 @@ func value(g, row):
 		"Glitch pool":
 			return "%d / 6" % party.pool.size()
 
-	if page == "First arena":
+	if page in ["First arena", "Lab arena"]:
 		var id = g.sim.NAMES.find(row)
 		return g.sim.Arenas.THEMES.get(id, "ALL WEAPONS" if id >= 0 else "RANDOM ORDER")
 	match row:
@@ -207,6 +227,16 @@ func act(g, row, d, device):
 	):
 		return
 	match row:
+		"Lab arena":
+			open(row)
+			index = s.map
+		"Reset map":
+			g.open_lab(s.map)
+		"Lab weapon":
+			g.lab_equip(d)
+		"Lab camera":
+			g.camera.dynamic = not g.camera.dynamic
+			g.camera.fresh = true
 		"Cancel":
 			open("")
 		"Return to title":
@@ -300,6 +330,9 @@ func act(g, row, d, device):
 					if profile == 2
 					else "PRESS A KEY  /  ESC CANCEL"
 				)
+			elif page == "Lab arena":
+				open("")
+				g.open_lab(s.NAMES.find(row))
 			elif page == "First arena":
 				g.roster.stage = g.sim.NAMES.find(row)
 				open("")
@@ -441,6 +474,7 @@ func handle(g, e):
 								in [
 									"Bots",
 									"Layout",
+									"Lab weapon",
 									"Mode",
 									"Victory",
 									"Target",
@@ -463,7 +497,7 @@ func handle(g, e):
 		n == OKAY
 		or (
 			n in [LEFT, RIGHT]
-			and screen != "First arena"
+			and screen not in ["First arena", "Lab arena"]
 			and not value(g, rows[index]).is_empty()
 			and not rows[index] in g.bindings.ACTIONS
 		)
@@ -658,7 +692,7 @@ func draw(g):
 	var height = (
 		10
 		if mapping or screen == "Rules"
-		else 11 if screen == "First arena" else 13 if awards else 15
+		else 11 if screen in ["First arena", "Lab arena"] else 13 if awards else 15
 	)
 	var width = 202
 	var top = 145 if guide else 101 if awards else 28 if mapping else 91 - rows.size() * height / 2

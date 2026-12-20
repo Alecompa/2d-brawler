@@ -16,7 +16,7 @@ Each device controls its own card. Left/right changes cat, up/down changes colou
 
 ![Controller, keyboard and bot in Cat Select](previews/lobby.png)
 
-Press **A / Enter** for the menu strip. Move with the D-pad, left stick or arrows and confirm with **A / Enter**. **B / Esc** returns to the cards. **RB / LB** or **B / minus** adds or removes a bot. **Start / Space** launches with two or more fighters. **X / T** opens training even when playing alone.
+Press **A / Enter** for the menu strip. Move with the D-pad, left stick or arrows and confirm with **A / Enter**. **B / Esc** returns to the cards. **RB / LB** or **B / minus** adds or removes a bot. **Start / Space** launches with two or more fighters. With one local fighter **Start / Space** opens [Map Lab](arena-remasters.md) on the selected arena. **X / T** opens training even when playing alone.
 
 ## First arena
 
@@ -28,7 +28,7 @@ All three new stages use a 320 × 180 art grid. The themed weapons apply to floo
 
 ### Petal Pass
 
-A broad lower lane lets archers line up shots. Two staircases give katana players a way to approach above them. Drifting petals pass in front of the torii and behind the fighters.
+A broad lower lane lets archers line up shots. Jump onto the torii crossbeam and then its upper lintel to approach from above. Drifting petals pass in front of the torii and behind the fighters.
 
 ![Petal Pass](previews/petal-pass.png)
 
@@ -46,6 +46,6 @@ Separated docking pads reward grappling across the central gap. Angled shots can
 
 ## Verification
 
-Godot 4.7.2 passed lobby input and pool tests, gameplay, movement, combat, party menus, audio, camera, rendering, CRT and zoom. Bots completed all 132 seeded rounds including 36 on the new stages. The network tests checked guest cat and colour changes with 50 ms outgoing delay and 10% loss per endpoint and a separate host with three guests. The [match rules update](../README.md#match-rules) uses protocol 7. Controllers were simulated, and networking was tested on loopback. Physical controllers and separate computers still need a hands-on pass.
+Godot 4.7.2 passed lobby input and pool tests, gameplay, movement, combat, party menus, audio, camera, rendering, CRT and zoom. Bots completed all 132 seeded rounds including 36 on the new stages. The network tests checked guest cat and colour changes with 50 ms outgoing delay and 10% loss per endpoint and a separate host with three guests. The [arena remaster](arena-remasters.md) uses protocol 8. Controllers were simulated, and networking was tested on loopback. Physical controllers and separate computers still need a hands-on pass.
 
 See the [polish checklist](polish.md) and [multiplayer setup](network.md).

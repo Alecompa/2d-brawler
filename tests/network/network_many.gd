@@ -8,6 +8,7 @@ var tested = false
 var ready_at = 0
 var expected = 0
 var saw_rules = false
+var saw_break = false
 
 
 func _initialize():
@@ -43,7 +44,12 @@ func _process(dt):
 		quit(1)
 		return false
 	if server:
-		if not tested and n.links.size() == 3 and n.received > 60:
+		# A join resets all links. Wait for every guest to receive the new lobby.
+		if (
+			not tested
+			and n.links.size() == 3
+			and n.links.values().all(func(link): return link.latest >= 12)
+		):
 			tested = true
 			a.sim.practice = true
 			a.sim.starter = 3
@@ -52,6 +58,8 @@ func _process(dt):
 			a.reset_view()
 			a.camera.dynamic = false
 			ready_at = t
+		if tested and t - ready_at > 500 and a.sim.scenery.intact(0):
+			a.sim.scenery.smash(a.sim, 0, 0)
 		if tested and t - ready_at > 3600:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
 			var ok = n.links.size() == 3 and n.peak > 0 and n.peak <= 1320
@@ -70,6 +78,8 @@ func _process(dt):
 		)
 		a.ui.open("")
 	elif n.own > 0 and a.mode == "play":
+		if a.sim.map == a.sim.LARGE and not a.sim.scenery.intact(0):
+			saw_break = true
 		if not tested:
 			var e = InputEventKey.new()
 			e.physical_keycode = KEY_F
@@ -89,17 +99,30 @@ func _process(dt):
 		):
 			ready_at = 1
 	elif n.role == "local":
-		print("CLIENT ", expected, " synchronized ", ready_at, " ", n.notice)
+		print(
+			"CLIENT ",
+			expected,
+			" synchronized ",
+			ready_at,
+			" rules ",
+			saw_rules,
+			" break ",
+			saw_break,
+			" ",
+			n.notice
+		)
 		quit(
 			(
 				0
 				if (
 					ready_at
+					and saw_break
 					and a.devices == [-2]
 					and a.sim.tune.Wins == 5
 					and not a.sim.party.fixed_rounds
 					and a.roster.stage == -1
 					and a.sim.starter == -1
+					and a.sim.scenery.broken == 0
 				)
 				else 1
 			)

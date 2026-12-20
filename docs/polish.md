@@ -30,6 +30,9 @@ Checked items are in the game. Open boxes are ideas for future passes, grouped b
 
 ### Scenery
 
+- [x] [Arena remasters](arena-remasters.md) with playable motel floors and torii, cable cars, moving trains, cat commuters, market stalls, fans, spillways, vents and orbital panels.
+- [x] Glass shards, wood splinters, noodle fragments, sparks and broken remnants. Power cells can shut down scenery on their side of the arena.
+
 - [x] Layered city skylines with neon signs and distant traffic, animated portals and spring markings.
 - [x] Petal Pass has wind-blown petals, stepped roof tiles, glowing lanterns and blossom clusters.
 - [x] Cinder Pit has rising embers, hanging chains, a lava lake and basalt platforms.
@@ -49,7 +52,7 @@ Checked items are in the game. Open boxes are ideas for future passes, grouped b
 
 - [ ] Tail lean on acceleration and glances toward nearby opponents.
 - [ ] Miso scarf movement during play, Pip's oversized jacket, Ghost's translucent tail and Tank's armour.
-- [ ] Falling magazines, floating skulls, material-specific landing dust, drifting splinters and glass shards.
+- [ ] Falling magazines, floating skulls and material-specific landing dust.
 - [ ] Let blasts scatter petals, kick up cinders and disturb orbital dust. Keep scenery cosmetic and independent of simulation randomness.
 - [ ] Add a miniature pixel preview for each arena in the picker.
 

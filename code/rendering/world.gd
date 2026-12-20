@@ -1,6 +1,8 @@
 extends "res://code/rendering/art.gd"
 
 var game
+var districts = preload("res://code/rendering/districts.gd").new()
+var props = preload("res://code/rendering/props.gd").new()
 
 
 func _draw():
@@ -18,24 +20,16 @@ func _draw():
 			box(x, 168, 1, 3 if x % 32 else 5, MINT)
 		for x in [126, 182]:
 			stamp(["c..c..", "cc.cc.", ".cc.cc", "cc.cc.", "c..c.."], x, 90, {"c": MINT})
-	for f in sim.floors:
-		var x = roundi(f[0] * 0.25)
-		if sim.Arenas.POOLS.has(sim.map):
-			game.sky.locations.platform(
-				self, sim.map, x, roundi(f[1] * 0.25), roundi(f[2] * 0.25) - x
+		for f in sim.floors:
+			var x = roundi(f[0] * 0.25)
+			ledge(
+				x, roundi(f[1] * 0.25), roundi(f[2] * 0.25) - x, MINT, f[1] >= sim.bounds.y * 0.85
 			)
-			continue
-		ledge(
-			x,
-			roundi(f[1] * 0.25),
-			roundi(f[2] * 0.25) - x,
-			(
-				MINT
-				if sim.map == sim.TRAINING
-				else [MINT, PINK, GOLD, MINT, PALETTE[1], GOLD, MINT][sim.map]
-			),
-			f[1] >= sim.bounds.y * 0.85
-		)
+	elif sim.map >= sim.Arenas.SHRINE:
+		game.sky.locations.stage(self, sim)
+	else:
+		districts.paint(self, sim)
+	props.paint(self, sim, hitboxes)
 	for spot in sim.party.toys(sim):
 		var x = roundi(spot.x * 0.25)
 		var y = roundi(spot.y * 0.25)
@@ -158,7 +152,9 @@ func _draw():
 		draw_circle((s.p * 0.25).round(), round(radius * (1 - s.life * 3)), MILK, false, 2)
 	for s in game.sparks:
 		var pt = (s.p * 0.25).round()
-		if s.kind == "heart":
+		if s.kind == "debris":
+			props.fragment(self, pt, s)
+		elif s.kind == "heart":
 			stamp(["c.c", "ccc", ".c."], pt.x - 1, pt.y - 2, {"c": PINK})
 		elif s.kind == "ghost" and s.life > 0.59:
 			stamp(

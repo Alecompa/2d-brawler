@@ -12,7 +12,7 @@ The lobby Network menu also supports controller hosting and joining. On the IP k
 
 ## Training together
 
-Use the same lobby build on every computer. It uses protocol 7 with ten input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and the round-ending slow motion. Guests receive the same switches, values and movement state. Their local settings return after disconnecting. Camera and audio remain local.
+Use the same lobby build on every computer. It uses protocol 8 with ten input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and the round-ending slow motion. Guests receive the same switches, values and movement state. Every snapshot includes the host’s broken scenery for this round. If a packet is lost, the next snapshot restores the correct prop state. Sounds and fragment bursts are transient. Solo Map Lab is available after leaving the network session. Their local settings return after disconnecting. Camera and audio remain local.
 
 ## Playing from different homes
 

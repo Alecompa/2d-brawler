@@ -240,7 +240,7 @@ func fire(sim, p, predict = false):
 	sim.movement.recoil(p, g)
 	if not predict:
 		sim.party.stats[p.id][0] += 1
-	if sim.party.glitch != 2:
+	if sim.party.glitch != 2 and not sim.lab:
 		p.ammo -= 1
 	p.cd = DELAY[g]
 	p.kick = 0.09
@@ -415,11 +415,14 @@ func advance_shot(sim, s, dt):
 		if s.life <= 0:
 			sim.party.stats[s.owner][6] += 1
 			sim.emit("boom", dest)
+			sim.scenery.blast(sim, dest, s.owner)
 			for q in sim.players:
 				if (q.pos - Vector2(0, 22)).distance_to(dest) <= sim.tune["Blast radius"]:
 					sim.kill(q, s.owner)
 			return true
 	else:
+		if sim.scenery.strike(sim, s, dest):
+			return true
 		if not thrown and sim.party.cabinet(sim, dest, s.owner):
 			return true
 		if s.gun == RICO and not thrown and (wall or floor_y < 10000 or dest.y < 82):

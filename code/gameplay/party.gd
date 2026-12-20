@@ -42,7 +42,7 @@ func next_round(sim):
 	toy_ready = true
 	refill = 0
 	glitch = 0
-	if variant == Variant.ARMS_RACE:
+	if sim.lab or variant == Variant.ARMS_RACE:
 		return
 	var interval = 1 if variant == Variant.CHAOS else rules.Glitches
 	if interval > 0 and sim.map != sim.TRAINING and sim.round_no % interval == 0:
@@ -54,6 +54,8 @@ func next_round(sim):
 
 
 func kit(sim, seat):
+	if sim.lab:
+		return sim.combat.cycle(sim.lab_weapon)
 	if variant == Variant.ARMS_RACE and sim.map != sim.TRAINING:
 		var ladder = range(sim.GUNS.size()).filter(func(gun): return sim.combat.available(gun))
 		return ladder[sim.scores[seat] % ladder.size()]

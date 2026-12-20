@@ -78,7 +78,8 @@ See the [implementation notes and in-game previews](lobby-and-arenas.md) and [po
 - [ ] Skyline Express flying cars, destructible Reactor Core and Data Centre teleporters
 - [ ] Rooftop Ramen with explosive stoves and slippery noodles, Gravity Lab zones and Waste Processing conveyors and crushers
 - [ ] Nightclub beat platforms, Neon Pinball bumpers and Satellite Station low gravity and thrusters
-- [ ] Shattering glass, breakable wood, explosive barrels, falling neon signs and additional vending machine locations. Keep structural platforms intact.
+- [x] [Map Lab and the first arena remaster pass](arena-remasters.md) across all ten arenas. Shattering glass, breakable supply crates, power cells, crystals, drones, lanterns and noodle bowls.
+- [ ] Explosive barrels, falling neon signs and additional vending machine locations. Keep structural platforms intact.
 
 ### System Glitch pool
 

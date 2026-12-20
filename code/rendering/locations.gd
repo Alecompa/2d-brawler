@@ -68,30 +68,7 @@ func shrine(g, rng):
 	ridge(g, 105, 9, Color("532657"))
 	g.draw_set_transform(g.layer_offset(0.19))
 	ridge(g, 122, 10, Color("361943"))
-	# The torii's eaves curve upward in stepped tile courses.
-	var timber = Color("7a204a")
 	var shadow = Color("2a163a")
-	for x in [98, 222]:
-		g.box(x - 5, 56, 11, 101, shadow)
-		g.box(x - 4, 56, 7, 93, timber)
-		g.box(x + 2, 57, 1, 87, Color("ce4664"))
-		g.box(x - 7, 134, 15, 28, shadow)
-		g.box(x - 7, 56, 15, 5, shadow)
-	g.box(78, 69, 164, 5, shadow)
-	g.box(78, 69, 164, 2, timber)
-	for x in range(-91, 92):
-		var y = 51 - roundi(8 * pow(abs(x) / 91.0, 4))
-		g.box(160 + x, y, 1, 7, shadow)
-		g.box(160 + x, y, 1, 1, Color("eb6680"))
-		g.box(160 + x, y + 6, 1, 4, timber)
-	g.plate(153, 54, 15, 17, shadow, timber)
-	g.stamp(["c.c.c", "ccccc", "..c..", "ccccc", "c.c.c", "ccccc"], 158, 60, {"c": Color("ffc26d")})
-	for x in range(103, 218):
-		var sag = roundi(12 * sin((x - 103) * PI / 114))
-		g.box(x, 75 + sag, 1, 1, shadow)
-		if x % 19 == 8:
-			g.box(x, 76 + sag, 2, 5, Color("dc909e"))
-			g.box(x - 2, 80 + sag, 3, 3, Color("dc909e"))
 	# Branches and blossom clusters frame both sides.
 	for side in 2:
 		var dir = 1 - 2 * side
@@ -290,3 +267,156 @@ func platform(g, id, x, y, w):
 				g.box(k, y + 8, 8, 3, g.INK)
 				g.box(k + 1, y + 10, 6, 1, color)
 				g.box(k + 2, y + 11, 4, 2 + roundi(sin(g.clock_time * 15)), Color(color, 0.5))
+
+
+func stage(g, s):
+	var t = g.clock_time
+	if s.map == Maps.SHRINE:
+		torii(g, s, t)
+	elif s.map == Maps.CALDERA:
+		furnace(g, s, t)
+	else:
+		station(g, s, t)
+	for i in s.floors.size():
+		var f = s.floors[i]
+		var x = roundi(f[0] * 0.25)
+		var y = roundi(f[1] * 0.25)
+		var w = roundi(f[2] * 0.25) - x
+		if s.map == Maps.SHRINE and i in [2, 3, 4, 7]:
+			if i == 4:
+				g.box(x, y, w, 7, g.INK)
+				g.box(x, y, w, 1, g.MILK)
+				g.box(x, y + 1, w, 1, Color("ff9086"))
+				g.box(x + 4, y + 7, w - 8, 3, Color("cf2d45"))
+				for k in range(x + 3, x + w - 2, 5):
+					g.box(k, y + 3, 4, 2, Color("583858"))
+					g.box(k, y + 3, 1, 1, Color("dc7b80"))
+				for edge in [x, x + w - 5]:
+					g.box(edge, y + 2, 5, 5, g.GOLD)
+				# Sweep up the tips beyond the ends of the flat running surface.
+				for side in [-1, 1]:
+					var end_x = x - 1 if side < 0 else x + w
+					for j in 10:
+						var rise = int(j * j / 14)
+						var px = end_x + j * side
+						g.box(px, y - rise, 1, 7 - j / 3, g.INK)
+						g.box(px, y + 1 - rise, 1, 1, Color("ff7965"))
+						g.box(px, y + 5 - rise - j / 3, 1, 1, g.GOLD)
+					var tip = end_x + side * 9
+					g.box(tip - 1, y - 8, 3, 5, g.GOLD)
+					g.box(tip, y - 9, 1, 3, g.MILK)
+			else:
+				g.box(x, y, w, 7, g.INK)
+				g.box(x, y, w, 1, g.MILK)
+				g.box(x, y + 1, w, 4, Color("c32b40"))
+				g.box(x, y + 1, w, 1, Color("ff7956"))
+		else:
+			platform(g, s.map, x, y, w)
+
+
+func torii(g, s, t):
+	# Footings, decorative joints and ropes track the walkable lintel.
+	var roof = s.floors[4]
+	var top = roundi(roof[1] * 0.25)
+	var foot = roundi(s.floors[6][1] * 0.25)
+	var tie = roundi(s.floors[7][1] * 0.25)
+	var left = roundi(roof[0] * 0.25) + 25
+	var right = roundi(roof[2] * 0.25) - 25
+	for x in [left, right]:
+		g.box(x - 6, top, 13, foot - top, g.INK)
+		g.box(x - 5, top, 10, foot - top, Color("8c1f3a"))
+		g.box(x - 1, top, 5, foot - top, Color("cc334c"))
+		g.box(x + 3, top, 1, foot - top, Color("ff715b"))
+		for y in [top + 9, tie - 3, tie + 6, foot - 18]:
+			g.box(x - 8, y, 17, 4, g.INK)
+			g.box(x - 6, y + 1, 13, 1, Color("f49b4d"))
+		g.box(x - 8, foot - 14, 17, 14, g.INK)
+		for k in 3:
+			g.box(x - 6, foot - 13 + k * 4, 13, 3, Color("513252"))
+	g.plate(152, top + 9, 17, tie - top - 10, g.INK, Color("a42545"))
+	g.stamp(["c.c.c", "ccccc", "..c..", "ccccc", "c.c.c", "ccccc"], 156, top + 13, {"c": g.GOLD}, 2)
+	for x in range(left + 6, right - 5):
+		var y = tie + 8 + roundi(12 * sin((x - left - 6) * PI / (right - left - 12)))
+		g.box(x, y, 1, 2, Color("4a2133"))
+		g.box(x, y, 1, 1, Color("df875e"))
+		if x % 16 == 0:
+			var swing = roundi(sin(t * 2 + x * 0.03) * 2)
+			g.box(x, y + 1, 2, 4, Color("ffdfaa"))
+			g.box(x + swing, y + 4, 3, 3, Color("ffb698"))
+	for i in range(0, 320, 8):
+		var y = foot - 2 - posmod(i * 3, 9)
+		g.box(i, y, 6, 1, Color("f3869455"))
+	for i in 3:
+		var x = posmod(roundi(t * (12 + 4 * i) + i * 132), 350) - 15
+		var y = foot - 4 - i * 5 + roundi(sin(x * 0.07) * 2)
+		g.stamp(
+			["..r...wwr..", ".rrr.wwrrr.", "..rrrrrwrrr", ".rrr.wrrr..", "..r...r...."],
+			x,
+			y,
+			{"r": Color("dc4955"), "w": Color("ffe5b6")}
+		)
+
+
+func furnace(g, s, t):
+	for x in [45, 275]:
+		g.box(x - 8, 110, 16, 43, g.INK)
+		for y in range(115, 146, 5):
+			g.box(x - 6, y, 12, 3, Color("983132"))
+			g.box(x - 3, y, 6, 3, Color("ff882d") if (y + int(t * 11)) % 7 < 3 else Color("be4426"))
+	for x in [86, 234]:
+		var powered = s.scenery.powered(s, 2 if x == 86 else 3)
+		var h = roundi(3 + pow(maxf(0, sin(t * 2.4 + x)), 4) * 25)
+		if not powered:
+			h = 0
+			for i in 4:
+				var smoke = posmod(i * 5 + int(t * 13), 20)
+				g.box(
+					x + sin(i + smoke * 0.3) * 2,
+					145 - smoke,
+					3,
+					3,
+					Color(g.DIM, 0.5 - smoke * 0.02)
+				)
+		for k in 7:
+			var height = roundi(h * (1 - abs(k - 3) * 0.16))
+			g.box(x + k - 3, 148 - height, 1, height, Color("ff6632") if abs(k - 3) > 1 else g.GOLD)
+		g.box(x - 5, 147, 11, 4, g.INK)
+		g.box(x - 4, 147, 9, 1, Color("ffad3d"))
+	for x in [105, 215]:
+		g.box(x - 4, 135, 9, 33, g.INK)
+		g.box(x - 1, 135, 3, 33, Color("693035"))
+
+
+func station(g, s, t):
+	for side in 2:
+		var powered = s.scenery.powered(s, 2 + side)
+		var x = 23 if side == 0 else 283
+		g.box(x + 4, 65, 6, 66, g.INK)
+		g.box(x + 6, 65, 1, 66, Color("6b8eb4"))
+		g.box(x - 9, 94, 32, 3, g.INK)
+		for k in [-8, 11]:
+			g.box(x + k, 74, 12, 44, g.INK)
+			for y in range(76, 116, 5):
+				for dx in [1, 6]:
+					g.box(x + k + dx, y, 4, 4, Color("3a5499") if powered else g.NAVY)
+					g.box(
+						x + k + dx,
+						y,
+						4,
+						1,
+						(
+							(Color("a4ddff") if (int(t * 20) + y) % 40 < 4 else Color("6485c9"))
+							if powered
+							else Color("353250")
+						)
+					)
+	var x = posmod(roundi(t * 15), 400) - 40
+	var y = 39 + roundi(5 * sin(t * 0.9))
+	g.box(x - 13, y - 1, 27, 2, g.DIM)
+	for dx in [-13, 5]:
+		g.box(x + dx, y - 3, 9, 7, g.INK)
+		for k in 3:
+			g.box(x + dx + 3 * k, y - 2, 2, 5, Color("6d86e7"))
+	g.plate(x - 4, y - 4, 9, 10, g.INK, g.DIM)
+	g.box(x, y - 8, 1, 5, g.MILK)
+	g.box(x - 1, y - 9, 3, 2, g.PINK if int(t * 3) % 2 else g.GOLD)

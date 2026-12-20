@@ -57,6 +57,10 @@ func start_input(g, e):
 		g.play("grab")
 
 
+func can_explore(g):
+	return g.net.role == "local" and g.devices.size() == 1 and g.devices[0] != g.BOT
+
+
 func actions(g):
 	return (
 		["Rules", "Settings", "Network", "Back", "Exit"]
@@ -76,6 +80,8 @@ func activate(g, row, d):
 		g.ui.open("Exit game?")
 	elif row == "Rules":
 		g.ui.open("Rules")
+	elif row == "Play" and can_explore(g):
+		g.open_lab(maxi(0, stage))
 	elif row == "Play" and g.devices.size() < 2:
 		g.net.say("JOIN OR ADD A BOT FIRST")
 	elif row == "Train":
@@ -260,6 +266,8 @@ func title_art(g):
 		g.box(154 + i * 5, 86, 3, 3, g.MILK if int(g.clock_time * 5) % 3 == i else g.VIOLET)
 	g.plate(66, 136, 188, 33, g.MINT, g.INK)
 	var caption = "PRESS A / START" if g.has_pad() else "PRESS SPACE"
+	if g.quick_lab:
+		caption = "MAP LAB / " + ("A" if g.has_pad() else "SPACE")
 	g.label(caption, 160, 142, g.MILK, 2, true)
 	g.label("1  WASD    2  ARROWS    CLICK  LOBBY", 160, 158, g.MINT, 1, true)
 
@@ -371,11 +379,11 @@ func draw(g):
 		var color = g.GOLD if hot else g.MINT if row == "Play" else g.VIOLET
 		if row == "Exit" and not hot:
 			color = g.PINK
-		var lit = hot or (row == "Play" and g.devices.size() >= 2)
+		var lit = hot or (row == "Play" and (g.devices.size() >= 2 or can_explore(g)))
 		g.plate(r.position.x, r.position.y, r.size.x, r.size.y, color, color if lit else g.NAVY)
 		var caption = "-BOT %d+" % g.devices.count(g.BOT) if row == "Bots" else row
 		if row == "Play" and g.devices.size() < 2:
-			caption = "NEED 2"
+			caption = "MAP LAB" if can_explore(g) else "NEED 2"
 		g.label(
 			caption,
 			r.get_center().x,
@@ -389,6 +397,12 @@ func draw(g):
 		if g.devices.any(func(d): return d >= 0)
 		else "ENTER MENU    B / - BOTS    SPACE PLAY"
 	)
+	if can_explore(g):
+		hint = (
+			"START MAP LAB   RB ADD BOT   A MENU"
+			if g.devices[0] >= 0
+			else "SPACE MAP LAB   B ADD BOT   ENTER MENU"
+		)
 	if guest:
 		hint = "1 / 2 INPUT    ENTER MENU" + ("    A PAD / MENU" if g.has_pad() else "")
 	if focus:

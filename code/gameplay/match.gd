@@ -59,6 +59,9 @@ var elapsed = 0.0
 var starter = -1
 var bag = []
 var practice = false
+var lab = false
+var lab_weapon = 0
+var scenery = preload("res://code/gameplay/scenery.gd").new()
 
 
 func start(count, seed_value, first = -1):
@@ -107,6 +110,7 @@ func next(chosen = -1):
 	if not combat.available(starter):
 		starter = -1
 	floors = MAPS[map]
+	scenery.reset(self)
 	round_no += 1
 	party.next_round(self)
 	winner = -1
@@ -174,6 +178,11 @@ func next(chosen = -1):
 		var x = (f[0] + f[2]) * 0.5
 		if i < 4:
 			x += 60 if x < bounds.x * 0.5 else -60
+		# Keep the spring, vending machine and shrine plaque clear.
+		elif (map == 0 and i == 6) or (map == 2 and i == 7):
+			x -= 92
+		elif map == Arenas.SHRINE and i == 7:
+			x += 112
 		var g = dispenser(round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12])
 		loot.append(
 			{pos = Vector2(x, f[1] - 16), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
@@ -246,7 +255,7 @@ func kill(p, source = -1, kind = ""):
 	p.alive = false
 	p.boost = 0.0
 	p.charge = 0
-	p.respawn = 0.0 if map == TRAINING else 0.75
+	p.respawn = 0.0 if map == TRAINING else 0.35 if lab else 0.75
 	emit("ko", p.pos - Vector2(0, 22), p.id)
 
 
@@ -384,6 +393,8 @@ func tick(inputs, dt):
 		move_player(p, inputs[p.id], dt)
 	for p in players:
 		combat.melee(self, p)
+		if p.dash > 0 or p.swing > 0:
+			scenery.sweep(self, p)
 	for i in range(shots.size() - 1, -1, -1):
 		if projectile(shots[i], dt):
 			shots.remove_at(i)

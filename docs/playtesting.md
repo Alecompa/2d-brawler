@@ -1,5 +1,9 @@
 # Playtesting Fuse Cats
 
+## Map Lab
+
+For the ten match arenas, follow the [single-player route and destruction drills](arena-remasters.md).
+
 ## Claw Lab
 
 Start with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. For solo practice press **T** or controller **X** immediately. For more fighters, join additional inputs, add bots or invite guests. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Press **Esc → L** or **Start → B** to leave.
