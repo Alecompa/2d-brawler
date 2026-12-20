@@ -278,6 +278,8 @@ func stage(g, s):
 	else:
 		station(g, s, t)
 	for i in s.floors.size():
+		if s.machines.missing(i):
+			continue
 		var f = s.floors[i]
 		var x = roundi(f[0] * 0.25)
 		var y = roundi(f[1] * 0.25)
@@ -333,8 +335,11 @@ func torii(g, s, t):
 		g.box(x - 8, foot - 14, 17, 14, g.INK)
 		for k in 3:
 			g.box(x - 6, foot - 13 + k * 4, 13, 3, Color("513252"))
-	g.plate(152, top + 9, 17, tie - top - 10, g.INK, Color("a42545"))
-	g.stamp(["c.c.c", "ccccc", "..c..", "ccccc", "c.c.c", "ccccc"], 156, top + 13, {"c": g.GOLD}, 2)
+	if not s.machines.enabled:
+		g.plate(152, top + 9, 17, tie - top - 10, g.INK, Color("a42545"))
+		g.stamp(
+			["c.c.c", "ccccc", "..c..", "ccccc", "c.c.c", "ccccc"], 156, top + 13, {"c": g.GOLD}, 2
+		)
 	for x in range(left + 6, right - 5):
 		var y = tie + 8 + roundi(12 * sin((x - left - 6) * PI / (right - left - 12)))
 		g.box(x, y, 1, 2, Color("4a2133"))
@@ -363,9 +368,16 @@ func furnace(g, s, t):
 		for y in range(115, 146, 5):
 			g.box(x - 6, y, 12, 3, Color("983132"))
 			g.box(x - 3, y, 6, 3, Color("ff882d") if (y + int(t * 11)) % 7 < 3 else Color("be4426"))
-	for x in [86, 234]:
-		var powered = s.scenery.powered(s, 2 if x == 86 else 3)
+	for side in 2:
+		var x = s.machines.Spec.VENTS[side] / 4
+		var powered = s.scenery.powered(s, 2 + side)
 		var h = roundi(3 + pow(maxf(0, sin(t * 2.4 + x)), 4) * 25)
+		if powered and s.machines.enabled:
+			var phase = s.machines.vent_phase(side)
+			h = 30 + roundi(sin(phase * 28) * 3) if phase >= 2.55 else 2
+			if phase >= 2.0 and phase < 2.55:
+				g.label("!", x, 131, g.GOLD if int(phase * 12) % 2 else g.MILK, 2, true)
+			g.box(x - 11, 151, 23, 1, Color("ff9144"))
 		if not powered:
 			h = 0
 			for i in 4:

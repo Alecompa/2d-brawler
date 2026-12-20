@@ -21,11 +21,11 @@ In the regular lobby, join with one local input and leave bots out. Choose **Are
 | Show hitboxes | Tab → Hitboxes | Back → Hitboxes |
 | Return to Cat Select | Esc → Lobby | Start → Lobby |
 
-The lab starts with a blaster and unlimited firing ammo. Throwing a weapon still releases it. Resetting restores your selected kit and clears debris. Knockouts return you home after 0.35 seconds. The counter tracks broken props until reset. Match scoring and round modifiers are suspended. Leave **Arena toys** on to see the props. **Combat → Sparks** controls fragments.
+The lab starts with a blaster and unlimited firing ammo. Throwing a weapon still releases it. Resetting restores your selected kit and clears debris. Knockouts return you home after 0.35 seconds. The counter tracks currently broken props. Repaired bolts become available again. Match scoring and round modifiers are suspended. Leave **Arena toys** on to see the props. **Combat → Sparks** controls fragments.
 
 ## Routes and interactions
 
-The bright tops of platforms indicate one-way floors. Drop through with down and jump. Doors, signs, transport in the distance, jets and animated machinery are visual details. Breaking cover leaves the routes open.
+The bright tops of platforms indicate one-way floors. Drop through with down and jump. See [the interactive arena guide](live-arenas.md) for moving floors, powered hazards, collapses and recovery routes.
 
 | Arena | Try this |
 | --- | --- |
@@ -46,8 +46,8 @@ The bright tops of platforms indicate one-way floors. Drop through with down and
 
 ## Destruction and verification
 
-Glass absorbs the first ordinary shot. Thrown weapons continue through, and dashes, bat or katana swings and explosions can clear props. A crate ejects gear from the map's weapon pool unless One Shot is active. Cells, drones and crystals grant 35 charge when Overcharge is enabled and the attacker is alive and unboosted. Lanterns and bowls are cosmetic targets.
+Glass absorbs the first ordinary shot. Thrown weapons continue through, and dashes, bat or katana swings and explosions can clear props. A crate ejects gear from the map's weapon pool unless One Shot is active. Cells, drones and crystals grant 35 charge when Overcharge is enabled and the attacker is alive and unboosted. Lanterns are cosmetic targets. In Twin Peaks, breaking a bowl leaves a slippery patch.
 
-[Scenery data and collision](../code/gameplay/scenery.gd) place each prop by floor index and horizontal art pixel. [Districts](../code/rendering/districts.gd) and [locations](../code/rendering/locations.gd) use the same floor edges as the simulation. The server sends a broken-prop mask every snapshot in [protocol 8](network.md). The order of sockets must match across peers.
+[Scenery data and collision](../code/gameplay/scenery.gd) place each prop by floor index and horizontal art pixel. [Districts](../code/rendering/districts.gd) and [locations](../code/rendering/locations.gd) use the same floor edges as the simulation. The server sends a broken-prop mask every snapshot in [protocol 9](network.md). The order of sockets must match across peers.
 
 Run the [test commands](../README.md#tests) with Godot 4.7.2. The solo tests exercise both jumps at the motel, the walkable gate, attacks, respawn, resets and simulated pad navigation. The graphical tests capture animation, break effects and cleanup in all ten arenas. The three-guest test checks that each guest sees a host-side break and that returning to local play clears it. All 132 seeded bot rounds passed. Three consecutive loopback runs passed with a delayed, lossy mixed-seat session and a separate host with three guests. Physical controllers and separate computers still need a hands-on pass.

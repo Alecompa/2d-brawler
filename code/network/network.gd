@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 8
+const VERSION = 9
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -322,7 +322,9 @@ func predict(keys):
 	var s = game.sim
 	var p = s.players[own]
 	if p.alive:
-		s.move_player(p, keys, STEP * 1.3 if s.party.glitch == 5 else STEP, true)
+		var dt = STEP * 1.3 if s.party.glitch == 5 else STEP
+		s.machines.advance(s, dt, true)
+		s.move_player(p, keys, dt, true)
 		s.events.clear()
 
 
@@ -448,7 +450,8 @@ func publish():
 		s.party.stats if game.mode == "over" else [],
 		s.party.colors,
 		[s.party.variant, s.party.fixed_rounds, s.starter, game.roster.stage, s.party.pool],
-		s.scenery.broken
+		s.scenery.broken,
+		s.machines.snapshot()
 	]
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
@@ -467,7 +470,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 29 or state[0] != VERSION:
+	if not state is Array or state.size() != 30 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -495,7 +498,7 @@ func snapshot(data: Array):
 		serial = 0
 		outbox.clear()
 		s.map = state[5]
-		s.floors = s.MAPS[s.map]
+		s.machines.reset(s)
 		s.scenery.reset(s)
 		game.reset_view()
 	game.mode = state[3]
@@ -522,6 +525,7 @@ func snapshot(data: Array):
 	game.sync_colors()
 	for i in state[22].size():
 		s.party.rules[s.party.rules.keys()[i]] = state[22][i]
+	s.machines.restore(s, state[29])
 	s.party.glitch = state[23]
 	s.party.toy_ready = state[24]
 	if not state[25].is_empty():
@@ -543,6 +547,7 @@ func snapshot(data: Array):
 			interpolate(p, old_players[p.id], gap)
 	for row in state[13]:
 		s.loot.append({pos = row[0], gun = row[1], wait = 1 if row[2] else 0})
+	s.fixed_count = 0 if s.party.glitch == 4 else mini(s.MAPS[s.map].size(), s.loot.size())
 	var previous = {}
 	for shot in old_shots:
 		previous[shot.uid] = shot

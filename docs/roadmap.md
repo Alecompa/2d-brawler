@@ -76,7 +76,7 @@ See the [implementation notes and in-game previews](lobby-and-arenas.md) and [po
 
 - [ ] Bullet Train with low signs, Neon Laundromat launchers and Voltage District warning cables
 - [ ] Skyline Express flying cars, destructible Reactor Core and Data Centre teleporters
-- [ ] Rooftop Ramen with explosive stoves and slippery noodles, Gravity Lab zones and Waste Processing conveyors and crushers
+- [ ] Rooftop Ramen with explosive stoves, Gravity Lab zones outside Orbit Nine and Waste Processing conveyors and crushers
 - [ ] Nightclub beat platforms, Neon Pinball bumpers and Satellite Station low gravity and thrusters
 - [x] [Map Lab and the first arena remaster pass](arena-remasters.md) across all ten arenas. Shattering glass, breakable supply crates, power cells, crystals, drones, lanterns and noodle bowls.
 - [ ] Explosive barrels, falling neon signs and additional vending machine locations. Keep structural platforms intact.
@@ -139,4 +139,4 @@ See the [combat drills](playtesting.md#combat) for controls and examples.
 ### Remaster follow-up
 
 - [x] Main release includes the first remaster, three saved host bot levels, a twelve-pose run cycle, synchronized camera sampling, [contributor notes](../AGENTS.md) and a single test runner.
-- [ ] Experimental branch. Add rideable structures, destructible sections and distinct gameplay on each match arena, including solo drills and network verification.
+- [x] [Experimental branch](live-arenas.md) includes rideable structures, destructible sections and distinct gameplay on each match arena, including solo drills and network verification.

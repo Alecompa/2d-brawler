@@ -11,6 +11,10 @@ A 2–4 player pixel-art arena brawler built with **Godot 4.7.2**. Each cat gets
 
 On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) launches the game if Godot is installed at `/Applications/Godot.app`. From a terminal with Godot on your PATH, run `godot --path .` in the folder containing `project.godot`.
 
+## Interactive arena branch
+
+[Gameplay and solo drills for all ten maps](docs/live-arenas.md) cover lifts, moving cover, collapsing routes, spills, powered jumps and altered gravity. Leave **Arena toys** on to try them. Multiplayer needs the same build on all computers. This branch uses protocol 9 and the first remaster on main uses protocol 8.
+
 ## Explore the remasters solo
 
 Double-click [Play Map Lab.command](Play%20Map%20Lab.command) on macOS and press **Space** or **A / Start** at the title. From a terminal use `godot --path . -- --map-lab`. In the regular game, join alone, choose **Arena** and press **Space / Start** for Map Lab. Leave bots out for this mode.
@@ -158,6 +162,7 @@ godot --headless --script tests/party_tests.gd
 godot --headless --script tests/bot_tests.gd
 godot --headless --script tests/camera_tests.gd
 godot --headless --script tests/scenery_tests.gd
+godot --headless --script tests/mechanisms_tests.gd
 
 # Requires a graphical display
 godot --script tests/rendering/render_tests.gd

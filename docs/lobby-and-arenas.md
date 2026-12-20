@@ -40,12 +40,12 @@ The lower bowl catches bombs. Climb the outer ledges to lob explosives or place 
 
 ### Orbit Nine
 
-Separated docking pads reward grappling across the central gap. Angled shots can bank off walls. Animated jets, a ringed planet and passing meteors are cosmetic. Gravity follows the usual match rules.
+Separated docking pads reward grappling across the central gap. Angled shots can bank off walls. Animated jets, a ringed planet and passing meteors are cosmetic. The blue beacons mark the low-gravity zone when Arena toys is enabled.
 
 ![Orbit Nine](previews/orbit-nine.png)
 
 ## Verification
 
-Godot 4.7.2 passed lobby input and pool tests, gameplay, movement, combat, party menus, audio, camera, rendering, CRT and zoom. Bots completed all 132 seeded rounds including 36 on the new stages. The network tests checked guest cat and colour changes with 50 ms outgoing delay and 10% loss per endpoint and a separate host with three guests. The [arena remaster](arena-remasters.md) uses protocol 8. Controllers were simulated, and networking was tested on loopback. Physical controllers and separate computers still need a hands-on pass.
+Godot 4.7.2 passed lobby input and pool tests, gameplay, movement, combat, party menus, audio, camera, rendering, CRT and zoom. Bots completed all 132 seeded rounds including 36 on the new stages. The network tests checked guest cat and colour changes with 50 ms outgoing delay and 10% loss per endpoint and a separate host with three guests. The [interactive arenas](live-arenas.md) use protocol 9. Controllers were simulated, and networking was tested on loopback. Physical controllers and separate computers still need a hands-on pass.
 
 See the [polish checklist](polish.md) and [multiplayer setup](network.md).

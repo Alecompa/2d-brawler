@@ -571,16 +571,19 @@ func _process(dt):
 
 func effect(e):
 	var kind = e[0]
-	if kind == "break":
-		var material = e[3]
+	if kind in ["break", "collapse"]:
+		var collapse = kind == "collapse"
+		var material = sim.scenery.CRATE if collapse else e[3]
 		play(sim.scenery.SOUNDS[material])
 		if sim.combat.enabled("Sparks"):
-			for i in roundi(16 * sim.combat.values["Sparks %"] * 0.01):
+			var count = 36 if collapse else 16
+			for i in roundi(count * sim.combat.values["Sparks %"] * 0.01):
+				var offset = randf_range(-0.5, 0.5) * e[3] if collapse else 0.0
 				var v = Vector2(randf_range(-310, 310), randf_range(-470, -80))
 				var c = MILK if i % 4 == 0 else sim.scenery.COLORS[material]
 				sparks.append(
 					{
-						p = e[1],
+						p = e[1] + Vector2(offset, 0),
 						v = v,
 						c = c,
 						life = randf_range(0.35, 0.82),
@@ -959,11 +962,13 @@ func hud():
 	box(0, 164, 320, 16, INK)
 	box(0, 164, 320, 1, VIOLET)
 	if sim.lab:
-		label(Sim.NAMES[sim.map], 5, 170, MILK)
+		label(Sim.NAMES[sim.map], 5, 166, MILK)
+		var hint = sim.machines.Spec.HINTS[sim.map] if sim.machines.enabled else "ARENA TOYS OFF"
+		label(hint, 5, 174, GOLD)
 		var lab_hint = (
 			"START  LAB MENU" if devices[0] >= 0 else "F6/7 MAP   F8 RESET   F9 KIT   ESC MENU"
 		)
-		label(lab_hint, 315 - lab_hint.length() * 4, 170, MINT)
+		label(lab_hint, 315 - lab_hint.length() * 4, 166, MINT)
 		return
 	if sim.map != Sim.TRAINING:
 		label("R%02d" % sim.round_no, 5, 170, MINT)

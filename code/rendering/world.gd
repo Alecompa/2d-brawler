@@ -1,6 +1,7 @@
 extends "res://code/rendering/art.gd"
 
 var game
+var machines = preload("res://code/rendering/mechanisms.gd").new()
 var districts = preload("res://code/rendering/districts.gd").new()
 var props = preload("res://code/rendering/props.gd").new()
 
@@ -29,6 +30,7 @@ func _draw():
 		game.sky.locations.stage(self, sim)
 	else:
 		districts.paint(self, sim)
+	machines.paint(self, sim)
 	props.paint(self, sim, hitboxes)
 	for spot in sim.party.toys(sim):
 		var x = roundi(spot.x * 0.25)
@@ -62,9 +64,12 @@ func _draw():
 		var item = sim.loot[i]
 		if item.wait > 0:
 			continue
-		var pos = (item.pos * 0.25).round()
+		var correction = Vector2.ZERO
+		if i < sim.fixed_count and i in sim.machines.movers:
+			correction = sim.machines.displacement(sim, i) * (1.0 - game.render_fraction())
+		var pos = ((item.pos - correction) * 0.25).round()
 		var lift = round(lifts[i]) if i < lifts.size() else 3
-		var center = pos + Vector2(0, -lift + round(sin(clock_time * 4 + item.pos.x)))
+		var center = pos + Vector2(0, -lift + round(sin(clock_time * 4 + i * 1.7)))
 		box(pos.x - 5, pos.y + 3, 11, 1, GOLD)
 		box(pos.x - 3, pos.y + 2, 7, 1, Color(GOLD, 0.5))
 		if lift > 3:

@@ -272,7 +272,7 @@ func grapple(sim, p, origin, predict):
 			reach = d
 			item = pick
 			anchor = pick.pos
-	for f in sim.floors:
+	for f in sim.machines.surfaces:
 		if p.aim.y >= 0:
 			break
 		var d = (f[1] - origin.y) / p.aim.y
@@ -365,14 +365,15 @@ func melee(sim, p):
 func advance_shot(sim, s, dt):
 	s.last_pos = s.pos
 	s.life -= dt
+	var gravity = sim.machines.gravity(sim, s.pos.x)
 	var thrown = s.get("thrown", false)
 	var bomb = not thrown and s.gun in [2, STICKY]
 	if thrown:
-		s.v.y += 930 * dt
+		s.v.y += 930 * dt * gravity
 	elif s.gun == 1:
-		s.v.y += 550 * dt
+		s.v.y += 550 * dt * gravity
 	elif bomb and s.stuck < 0:
-		s.v.y += 1550 * dt
+		s.v.y += 1550 * dt * gravity
 	var dest = s.pos + s.v * dt
 	var wall = dest.x < 0 or dest.x > sim.bounds.x
 	var floor_y = sim.land_y(s.pos, dest) if thrown or bomb or s.gun == RICO else 10000.0

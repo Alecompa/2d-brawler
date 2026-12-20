@@ -8,7 +8,10 @@ func paint(g, s, hitboxes):
 		return
 	for i in s.scenery.props.size():
 		var prop = s.scenery.props[i]
-		var x = roundi(prop.foot.x * 0.25)
+		if s.machines.missing(prop.ledge):
+			continue
+		var shift = s.machines.displacement(s, prop.ledge) * (1.0 - g.game.render_fraction())
+		var x = roundi((prop.foot.x - shift.x) * 0.25)
 		var y = roundi(prop.foot.y * 0.25)
 		var c = Props.COLORS[prop.kind]
 		var t = g.clock_time
@@ -16,13 +19,46 @@ func paint(g, s, hitboxes):
 			g.box(x - 5, y - 2, 10, 2, g.INK)
 			g.box(x - 4, y - 2, 3, 1, c.darkened(0.35))
 			g.box(x + 3, y - 3, 1, 2, c)
+			if prop.kind == Props.NOODLES and s.map == 4:
+				g.box(x - 13, y - 1, 27, 2, Color("dd652f"))
+				for k in range(-12, 13, 4):
+					g.box(x + k, y - 1, 3, 1, g.GOLD)
+					g.box(x + k + 1, y + 1, 1, 1 + posmod(k, 3), Color("ff922e"))
 			if prop.kind == Props.GLASS:
 				g.box(x - 3, y - 5, 1, 3, c)
 				g.box(x - 2, y - 4, 1, 2, g.MILK)
 			continue
-		var glint = posmod(int(t * 10) + x, 28)
+		var glint = posmod(int(t * 10) + int(prop.home.x / 4), 28)
 		g.box(x - 6, y - 2, 12, 2, Color(g.INK, 0.7))
 		match prop.kind:
+			Props.BOLT:
+				if s.map == s.Arenas.SHRINE:
+					for side in [-3, 3]:
+						g.box(x + side, y - 20, 1, 7, g.GOLD)
+					g.plate(x - 6, y - 16, 13, 16, g.GOLD if glint < 8 else c, Color("9e2136"))
+					g.stamp(
+						["c.c.c", "ccccc", "..c..", "ccccc", "c.c.c", "ccccc"],
+						x - 5,
+						y - 14,
+						{"c": g.GOLD},
+						2
+					)
+					if hitboxes:
+						g.draw_rect(
+							Rect2(prop.rect.position * 0.25, prop.rect.size * 0.25),
+							g.GOLD,
+							false,
+							1
+						)
+					continue
+				g.plate(x - 5, y - 14, 11, 14, g.GOLD if glint < 8 else c, g.INK)
+				g.stamp(
+					["..rrr..", ".rwwwr.", "rwrrrwr", "rwrwrwr", "rwrrrwr", ".rwwwr.", "..rrr.."],
+					x - 3,
+					y - 11,
+					{"r": c, "w": g.MILK}
+				)
+				g.box(x - 2, y - 2, 5, 1, c)
 			Props.GLASS:
 				g.box(x - 3, y - 22, 7, 22, Color("3ad8ff6e"))
 				g.box(x - 3, y - 22, 1, 22, c)

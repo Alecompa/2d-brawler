@@ -30,6 +30,8 @@ Checked items are in the game. Open boxes are ideas for future passes, grouped b
 
 ### Scenery
 
+- [x] [Interactive arenas](live-arenas.md) with synchronized movers, stoppable fans and jets, warning bars, falling debris, recovery lights and Map Lab tips.
+
 - [x] [Arena remasters](arena-remasters.md) with playable motel floors and torii, cable cars, moving trains, cat commuters, market stalls, fans, spillways, vents and orbital panels.
 - [x] Glass shards, wood splinters, noodle fragments, sparks and broken remnants. Power cells can shut down scenery on their side of the arena.
 

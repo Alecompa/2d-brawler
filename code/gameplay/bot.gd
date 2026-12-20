@@ -39,7 +39,7 @@ func controls(sim, p, dt):
 
 func platform_below(sim, x, y):
 	var floor_y = 9999
-	for f in sim.floors:
+	for f in sim.machines.surfaces:
 		if x >= f[0] + 4 and x <= f[2] - 4 and f[1] >= y:
 			floor_y = min(f[1], floor_y)
 	return floor_y
@@ -81,7 +81,7 @@ func decide(sim, p):
 	# Move toward a reachable intermediate ledge for targets above jump height.
 	if p.ground and -dy > sim.tune.Jump * sim.tune.Jump / (2.0 * sim.tune.Gravity):
 		var cost = INF
-		for f in sim.floors:
+		for f in sim.machines.surfaces:
 			var rise = p.pos.y - f[1]
 			if rise < 10 or rise > sim.tune.Jump * sim.tune.Jump / (2.0 * sim.tune.Gravity):
 				continue
@@ -99,7 +99,7 @@ func decide(sim, p):
 		jump = true
 	elif p.pos.y > sim.bounds.y * 0.6 and platform_below(sim, p.pos.x, p.pos.y) > sim.bounds.y:
 		var nearest = INF
-		for f in sim.floors:
+		for f in sim.machines.surfaces:
 			if f[1] < p.pos.y:
 				continue
 			var delta = clampf(p.pos.x, f[0] + 20, f[2] - 20) - p.pos.x

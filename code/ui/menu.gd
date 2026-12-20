@@ -809,7 +809,7 @@ func draw(g):
 			"Bot level": "CHANGES ATTACK FREQUENCY FOR ALL BOTS",
 			"Back": "CHANGES APPLY TO THE NEXT MATCH",
 			"Overcharge": "TRICKS CHARGE A THREE SECOND BOOST",
-			"Arena toys": "SPRING  /  PORTALS  /  VENDING MACHINE",
+			"Arena toys": "MOVING FLOORS  /  PROPS  /  HAZARDS",
 			"Ghost cats": "FLY AFTER A KO   GRAB TO FOLLOW",
 			"Ghost nudges": "GHOST EMOTES CAN BUMP DROPPED GEAR",
 			"Glitches": "OFF OR EVERY FOUR OR FIVE ROUNDS",

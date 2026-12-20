@@ -9,6 +9,8 @@ var ready_at = 0
 var expected = 0
 var saw_rules = false
 var saw_break = false
+var saw_motion = false
+var saw_gap = false
 
 
 func _initialize():
@@ -58,9 +60,14 @@ func _process(dt):
 			a.reset_view()
 			a.camera.dynamic = false
 			ready_at = t
-		if tested and t - ready_at > 500 and a.sim.scenery.intact(0):
+		if tested and a.sim.map == a.sim.LARGE and t - ready_at > 500 and a.sim.scenery.intact(0):
 			a.sim.scenery.smash(a.sim, 0, 0)
-		if tested and t - ready_at > 3600:
+		if tested and t - ready_at > 1950 and a.sim.map == a.sim.LARGE:
+			a.sim.next(3)
+			a.reset_view()
+		if tested and a.sim.map == 3 and t - ready_at > 2400 and not a.sim.machines.missing(7):
+			a.sim.scenery.blast(a.sim, Vector2(44, 190), 0)
+		if tested and t - ready_at > 3900:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
 			var ok = n.links.size() == 3 and n.peak > 0 and n.peak <= 1320
 			n.leave()
@@ -80,6 +87,15 @@ func _process(dt):
 	elif n.own > 0 and a.mode == "play":
 		if a.sim.map == a.sim.LARGE and not a.sim.scenery.intact(0):
 			saw_break = true
+		if a.sim.map == 3:
+			var deck = a.sim.floors[6]
+			if deck[0] > 600 and abs(a.sim.loot[6].pos.x - deck[0] - 120) < 1:
+				saw_motion = true
+			if (
+				a.sim.machines.missing(7)
+				and a.sim.land_y(Vector2(100, 200), Vector2(100, 230)) > 210
+			):
+				saw_gap = true
 		if not tested:
 			var e = InputEventKey.new()
 			e.physical_keycode = KEY_F
@@ -108,6 +124,10 @@ func _process(dt):
 			saw_rules,
 			" break ",
 			saw_break,
+			" motion ",
+			saw_motion,
+			" gap ",
+			saw_gap,
 			" ",
 			n.notice
 		)
@@ -117,6 +137,9 @@ func _process(dt):
 				if (
 					ready_at
 					and saw_break
+					and saw_motion
+					and saw_gap
+					and a.sim.machines.timers.is_empty()
 					and a.devices == [-2]
 					and a.sim.tune.Wins == 5
 					and not a.sim.party.fixed_rounds

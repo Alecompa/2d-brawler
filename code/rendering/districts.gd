@@ -28,8 +28,10 @@ func paint(g, s):
 			var x = posmod(i * 47 - y / 4, 320)
 			g.box(x, y, 1, 3, Color("98c3ff40"))
 	# Build the facades before laying the floor caps.
-	for i in s.floors.size():
-		var f = s.floors[i]
+	for i in s.machines.base.size():
+		if s.machines.missing(i):
+			continue
+		var f = s.machines.drawn_floor(s, i, g.game.render_fraction())
 		var x = roundi(f[0] * 0.25)
 		var y = roundi(f[1] * 0.25)
 		var w = roundi(f[2] * 0.25) - x
@@ -39,7 +41,11 @@ func paint(g, s):
 				if i in [7, 8, 2, 3, 0, 1]:
 					var left = 15 if mid < 160 else 240
 					var lamp = CYAN if left == 15 else PINK
-					hallway(g, left, y, 65, 29 if i < 2 else 35, lamp, t)
+					var car_y = -100
+					if s.machines.enabled:
+						var car = s.machines.movers[0 if left == 15 else 1]
+						car_y = s.machines.drawn_floor(s, car, g.game.render_fraction())[1] * 0.25
+					hallway(g, left, y, 65, 29 if i < 2 else 35, lamp, t, car_y)
 					if i >= 7:
 						var ax = left + 8 if left == 15 else left + 56
 						g.box(ax, y - 23, 1, 23, INK)
@@ -141,8 +147,10 @@ func paint(g, s):
 						g.box(
 							px + 1, y + 16, 2, roundi(5 + 3 * sin(t * 16 + px)), Color("70e8ff80")
 						)
-	for i in s.floors.size():
-		var f = s.floors[i]
+	for i in s.machines.base.size():
+		if s.machines.missing(i):
+			continue
+		var f = s.machines.drawn_floor(s, i, g.game.render_fraction())
 		var x = roundi(f[0] * 0.25)
 		var y = roundi(f[1] * 0.25)
 		var w = roundi(f[2] * 0.25) - x
@@ -224,7 +232,7 @@ func grate(g, x, y, w, c, t):
 	g.box(x + 1 + int(t * 22) % (w - 9), y + 6, 7, 1, c)
 
 
-func hallway(g, x, y, w, h, c, t):
+func hallway(g, x, y, w, h, c, t, car_y):
 	g.box(x, y, w, h + 1, INK)
 	g.box(x + 2, y + 6, w - 4, h - 6, DEEP)
 	g.box(x + 3, y + 8, w - 6, h - 11, Color("26244a"))
@@ -240,7 +248,7 @@ func hallway(g, x, y, w, h, c, t):
 	var lift = x + 7 if x < 160 else x + w - 24
 	g.box(lift, y + h - 22, 17, 22, INK)
 	g.box(lift + 2, y + h - 18, 13, 17, Color("141632"))
-	var door = clampi(roundi(4 + 5 * sin(t * 1.8 + y)), 1, 6)
+	var door = clampi(roundi(abs(car_y - y - h) * 0.45), 1, 6)
 	for panel in [lift + 2, lift + 15 - door]:
 		g.box(panel, y + h - 18, door, 17, Color("48527b"))
 		g.box(panel, y + h - 17, 1, 15, Color(c, 0.35))

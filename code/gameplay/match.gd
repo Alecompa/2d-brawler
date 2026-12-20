@@ -61,6 +61,7 @@ var bag = []
 var practice = false
 var lab = false
 var lab_weapon = 0
+var machines = preload("res://code/gameplay/mechanisms.gd").new()
 var scenery = preload("res://code/gameplay/scenery.gd").new()
 
 
@@ -109,7 +110,7 @@ func next(chosen = -1):
 	slow = 0.0
 	if not combat.available(starter):
 		starter = -1
-	floors = MAPS[map]
+	machines.reset(self)
 	scenery.reset(self)
 	round_no += 1
 	party.next_round(self)
@@ -173,7 +174,7 @@ func next(chosen = -1):
 		}
 		p.aim.x = p.face
 		players.append(p)
-	for i in floors.size():
+	for i in MAPS[map].size():
 		var f = floors[i]
 		var x = (f[0] + f[2]) * 0.5
 		if i < 4:
@@ -262,7 +263,7 @@ func kill(p, source = -1, kind = ""):
 func land_y(a, b):
 	var y = 10000.0
 	if b.y >= a.y:
-		for f in floors:
+		for f in machines.surfaces:
 			if a.y <= f[1] and b.y >= f[1] and b.x >= f[0] - 6 and b.x <= f[2] + 6:
 				y = min(y, f[1])
 	return y
@@ -299,6 +300,7 @@ func move_player(p, keys, dt, prediction = false):
 			p.gun = party.kit(self, p.id)
 			p.ammo = 1 if party.glitch == 4 else LOAD[p.gun] if p.gun >= 0 else 0
 		return
+	machines.carry(self, p)
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))
 	if dx:
 		p.face = dx
@@ -310,6 +312,7 @@ func move_player(p, keys, dt, prediction = false):
 	var dash_ready = not p.spent
 	movement.advance(self, p, keys, press, dx, dt)
 	party.interact(self, p, prediction)
+	machines.interact(self, p, prediction)
 	if not prediction:
 		if dash_ready and p.spent:
 			party.reward(self, p, 12)
@@ -368,6 +371,7 @@ func tick(inputs, dt):
 	if party.glitch == 5:
 		dt *= 1.3
 	elapsed += dt
+	machines.advance(self, dt)
 	party.refill -= dt
 	if party.refill <= 0:
 		party.toy_ready = true

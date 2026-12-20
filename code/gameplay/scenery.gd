@@ -2,7 +2,7 @@ extends RefCounted
 
 # Prop sockets are [ledge index, x in native art pixels, material].
 # Bodies stay passable. Only panes absorb a shot. The server owns the mask.
-enum Kind { GLASS, CRATE, CELL, LANTERN, NOODLES, GEODE, DRONE }
+enum Kind { GLASS, CRATE, CELL, LANTERN, NOODLES, GEODE, DRONE, BOLT }
 const GLASS = Kind.GLASS
 const CRATE = Kind.CRATE
 const CELL = Kind.CELL
@@ -10,6 +10,7 @@ const LANTERN = Kind.LANTERN
 const NOODLES = Kind.NOODLES
 const GEODE = Kind.GEODE
 const DRONE = Kind.DRONE
+const BOLT = Kind.BOLT
 const COLORS = [
 	Color("68eaff"),
 	Color("ffac56"),
@@ -17,9 +18,10 @@ const COLORS = [
 	Color("ff4764"),
 	Color("fff096"),
 	Color("fe80db"),
-	Color("95abff")
+	Color("95abff"),
+	Color("ff5245")
 ]
-const SOUNDS = ["shatter", "crack", "zap", "ding", "pop", "shatter", "zap"]
+const SOUNDS = ["shatter", "crack", "zap", "ding", "pop", "shatter", "zap", "crack"]
 const SIZES = [
 	Vector2(7, 22),
 	Vector2(14, 13),
@@ -27,7 +29,8 @@ const SIZES = [
 	Vector2(10, 15),
 	Vector2(14, 10),
 	Vector2(12, 16),
-	Vector2(16, 14)
+	Vector2(16, 14),
+	Vector2(11, 14)
 ]
 const SOCKETS = [
 	[
@@ -69,7 +72,9 @@ const SOCKETS = [
 		[5, 238, CRATE],
 		[6, 180, CELL],
 		[9, 9, CRATE],
-		[10, 311, CRATE]
+		[10, 311, CRATE],
+		[7, 11, BOLT],
+		[8, 309, BOLT]
 	],
 	[
 		[0, 16, NOODLES],
@@ -113,7 +118,8 @@ const SOCKETS = [
 		[4, 229, LANTERN],
 		[5, 126, NOODLES],
 		[6, 85, CRATE],
-		[6, 235, CRATE]
+		[6, 235, CRATE],
+		[7, 160, BOLT]
 	],
 	[
 		[0, 34, GEODE],
@@ -154,7 +160,7 @@ func reset(sim):
 		var rect = Rect2(foot - Vector2(size.x / 2, size.y), size)
 		if slot[2] == CELL:
 			power_cells[slot[0]] = props.size()
-		props.append({kind = slot[2], rect = rect, foot = foot})
+		props.append({kind = slot[2], rect = rect, foot = foot, home = foot, ledge = slot[0]})
 
 
 func powered(sim, ledge):
@@ -176,7 +182,9 @@ func smash(sim, i, owner):
 	broken |= 1 << i
 	var point = prop.rect.get_center()
 	sim.events.append(["break", point, owner, prop.kind])
-	if prop.kind == CRATE and sim.party.glitch != 4:
+	if prop.kind == BOLT:
+		sim.machines.collapse(sim, prop.ledge)
+	elif prop.kind == CRATE and sim.party.glitch != 4:
 		var gun = sim.dispenser(i + sim.round_no)
 		sim.combat.loose(sim, point, gun, sim.LOAD[gun])
 		sim.loot.back().vy = -480
