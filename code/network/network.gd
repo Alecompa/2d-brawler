@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 3
+const VERSION = 4
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -32,7 +32,16 @@ const PLAYER_FIELDS = [
 	"lock",
 	"cling",
 	"clinging",
-	"diving"
+	"diving",
+	"guard",
+	"catch_time",
+	"slam",
+	"swing",
+	"swing_dir",
+	"attack",
+	"hook",
+	"anchor",
+	"pulling"
 ]
 var game
 var role = "local"
@@ -44,6 +53,7 @@ var expires = 0
 var addresses = []
 var saved = []
 var saved_tune = {}
+var saved_combat
 var saved_movement
 var links = {}
 var generation = 0
@@ -101,7 +111,9 @@ func open_session(server):
 	saved = game.devices.duplicate()
 	saved_tune = game.sim.tune.duplicate()
 	saved_movement = game.sim.movement
+	saved_combat = game.sim.combat
 	if not server:
+		game.sim.combat = preload("res://code/gameplay/combat.gd").new()
 		game.sim.movement = preload("res://code/gameplay/movement.gd").new()
 	role = "host" if server else "client"
 	editing = false
@@ -157,6 +169,7 @@ func leave(reason = "DISCONNECTED"):
 	game.devices = saved.duplicate()
 	game.sim.tune = saved_tune
 	game.sim.movement = saved_movement
+	game.sim.combat = saved_combat
 	game.lobby()
 	say(reason)
 
@@ -270,7 +283,7 @@ func client_tick():
 	pending[serial] = keys
 	pending.erase(serial - 241)
 	if clock % 2 == 0:
-		var masks = PackedByteArray()
+		var masks = PackedInt32Array()
 		for i in range(maxi(1, serial - 11), serial + 1):
 			masks.append(pending.get(i, 0))
 		send_packet(1, [generation, serial, now(), masks, rtt])
@@ -295,7 +308,7 @@ func command(data: Array):
 		data[0] != generation
 		or typeof(data[1]) != TYPE_INT
 		or typeof(data[2]) != TYPE_INT
-		or typeof(data[3]) != TYPE_PACKED_BYTE_ARRAY
+		or typeof(data[3]) != TYPE_PACKED_INT32_ARRAY
 		or typeof(data[4]) != TYPE_INT
 	):
 		return
@@ -309,7 +322,7 @@ func command(data: Array):
 	for i in masks.size():
 		var n = seq - masks.size() + 1 + i
 		if n > link.latest:
-			link.queue[n] = masks[i]
+			link.queue[n] = masks[i] & 511
 	link.latest = seq
 	link.seen = now()
 	link.stamp = data[2]
@@ -319,7 +332,7 @@ func command(data: Array):
 			if n < seq - 5:
 				link.queue.erase(n)
 	received += 1
-	bytes += masks.size() + 32
+	bytes += masks.size() * 4 + 32
 
 
 func remote_keys(device):
@@ -346,7 +359,17 @@ func publish():
 		items.append([item.pos, item.gun, item.wait > 0])
 	var shots = []
 	for shot in s.shots:
-		shots.append([shot.uid, shot.pos, shot.v, shot.gun, shot.owner])
+		shots.append(
+			[
+				shot.uid,
+				shot.pos,
+				shot.v,
+				shot.gun,
+				shot.owner,
+				shot.thrown,
+				roundi(shot.life * 100) if shot.gun in [2, 8] else 0
+			]
+		)
 	var state = [
 		VERSION,
 		generation,
@@ -365,7 +388,10 @@ func publish():
 		shots,
 		events,
 		s.movement.values.values(),
-		s.movement.disabled
+		s.movement.disabled,
+		s.combat.values.values(),
+		s.combat.disabled,
+		s.slow
 	]
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
@@ -384,7 +410,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 18 or state[0] != VERSION:
+	if not state is Array or state.size() != 21 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -423,6 +449,10 @@ func snapshot(data: Array):
 	for i in state[16].size():
 		s.movement.values[s.movement.values.keys()[i]] = state[16][i]
 	s.movement.disabled = state[17]
+	for i in state[18].size():
+		s.combat.values[s.combat.values.keys()[i]] = state[18][i]
+	s.combat.disabled = state[19]
+	s.slow = state[20]
 	for i in state[10].size():
 		s.tune[s.tune.keys()[i]] = state[10][i]
 	s.players = []
@@ -445,7 +475,14 @@ func snapshot(data: Array):
 		previous[shot.uid] = shot
 	for row in state[14]:
 		var shot = {
-			uid = row[0], pos = row[1], last_pos = row[1], v = row[2], gun = row[3], owner = row[4]
+			uid = row[0],
+			pos = row[1],
+			last_pos = row[1],
+			v = row[2],
+			gun = row[3],
+			owner = row[4],
+			thrown = row[5],
+			life = row[6] * 0.01
 		}
 		s.shots.append(shot)
 		if smooth and previous.has(shot.uid):

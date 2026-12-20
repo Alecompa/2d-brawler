@@ -109,7 +109,17 @@ func decide(sim, p):
 		var level = abs(offset) < (52 if p.gun == 3 else 24)
 		var diagonal = dy < -40 and abs(distance + dy) < 38
 		var vertical = dy < -48 and distance < 23
-		if p.gun == 2:
+		if p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE]:
+			level = distance < 100 and abs(dy) < 58
+			diagonal = false
+			vertical = false
+		if p.gun == Sim.Combat.HOOK:
+			if dy >= -70 and distance < 320:
+				keys |= Sim.THROW
+			level = false
+			diagonal = dy < -70
+			vertical = diagonal and distance < 80
+		if p.gun in [2, Sim.Combat.STICKY]:
 			level = distance < 680 and dy > -110
 			diagonal = false
 			vertical = false
@@ -147,6 +157,18 @@ func decide(sim, p):
 			):
 				keys |= Sim.DOWN
 				break
+	if p.hook > 0:
+		keys |= Sim.FIRE
+	if not held & Sim.GRAB:
+		if p.gun < 0 and enemy.gun >= 0 and enemy.pos.distance_to(p.pos) < 50:
+			keys |= Sim.GRAB
+		for shot in sim.shots:
+			if (
+				shot.get("thrown", false)
+				and shot.owner != p.id
+				and shot.pos.distance_to(p.pos) < 100
+			):
+				keys |= Sim.GRAB
 	if dir < 0:
 		keys |= Sim.LEFT
 	if dir > 0:

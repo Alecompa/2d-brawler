@@ -44,14 +44,14 @@ func toggle(feature):
 func recoil(p, gun):
 	if not enabled("Recoil"):
 		return
-	var force = [95, 55, 0, 560][gun] * values["Recoil %"] * 0.01
+	var force = preload("res://code/gameplay/combat.gd").KICK[gun] * values["Recoil %"] * 0.01
 	if force <= 0:
 		return
 	p.dash = 0.0
 	p.slide = 0.0
 	p.v -= p.aim * force
 	p.v.x = clampf(p.v.x, -2400, 2400)
-	p.lock = 0.085 if gun == 3 else 0.025
+	p.lock = 0.085 if gun in [3, 4] else 0.025
 
 
 func wall_side(p, width):
@@ -120,7 +120,7 @@ func advance(sim, p, keys, press, dx, dt):
 	p.clinging = false
 	p.diving = false
 	if p.dash <= 0:
-		if not keys & sim.JUMP and p.v.y < -340:
+		if not keys & sim.JUMP and p.v.y < -340 and p.hook <= 0 and p.swing <= 0 and p.slam <= 0:
 			p.v.y = -340
 		if p.slide <= 0 and p.lock <= 0:
 			var accel = 8200 if p.ground else t["Air accel"]

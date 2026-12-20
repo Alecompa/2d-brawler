@@ -18,7 +18,7 @@ func run():
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
-	for i in 14:
+	for i in 16:
 		if i == 1:
 			a.devices = [-2, -1, 2, 3]
 			a.sim.start(4, 22)
@@ -54,6 +54,26 @@ func run():
 			a.lobby()
 			a.connection(9, true)
 			check(a.has_pad(), "Controller connected")
+		if i == 14:
+			a.train()
+			for j in 4:
+				var p = a.sim.players[j]
+				p.gun = [6, 7, 8, 9][j]
+				p.ammo = 3
+				p.aim = Vector2(p.face, 0)
+				a.sim.combat.fire(a.sim, p)
+			a.sim.players[0].swing = 0.07
+			a.sim.players[1].swing = 0.11
+			a.sim.players[2].guard = 0.21
+			a.sim.players[3].hook = 0.2
+			a.sim.players[3].anchor = Vector2(640, 216)
+			a.effect(["bonk", Vector2(900, 480), 1])
+			a.effect(["ko", Vector2(630, 374), 0])
+			a._process(0.035)
+		if i == 15:
+			a.set_debug(true)
+			a.movement_panel.opened = true
+			a.movement_panel.combat = true
 		if i == 12:
 			a.set_debug(false)
 			a.paused = true
@@ -70,6 +90,7 @@ func run():
 		frame.resize(1280, 720, Image.INTERPOLATE_NEAREST)
 		check(frame.save_png("user://preview-%d.png" % i) == OK, "save preview")
 		await process_frame
+	a.set_debug(false)
 	a.connection(9, false)
 	check(not a.pads.has(9), "Controller removed")
 	for size in [Vector2i(1280, 720), Vector2i(1024, 630), Vector2i(720, 450), Vector2i(640, 360)]:

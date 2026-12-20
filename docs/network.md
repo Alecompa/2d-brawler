@@ -10,7 +10,7 @@ Use the same project version on all computers. Unzip it, import `project.godot` 
 
 ## Training together
 
-Use the Phase 1 build on every computer. It uses protocol 3 with eight input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** to change movement mid-session. Guests receive the same switches, values and movement state. Their local settings return after disconnecting. Camera and audio remain local.
+Use the Phase 2 build on every computer. It uses protocol 4 with nine input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and the round-ending slow motion. Guests receive the same switches, values and movement state. Their local settings return after disconnecting. Camera and audio remain local.
 
 ## Playing from different homes
 

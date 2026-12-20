@@ -1,0 +1,443 @@
+extends RefCounted
+
+const SURFACE = 4  # Fighter indices 0 to 3 identify attached grenades.
+const DOUBLE = 4
+const RICO = 5
+const BLADE = 6
+const BAT = 7
+const STICKY = 8
+const HOOK = 9
+const NAMES = [
+	"Blaster", "Bow", "Bomb", "Scatter", "Double", "Ricochet", "Katana", "Bat", "Sticky", "Grapple"
+]
+const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5]
+const DELAY = [0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5]
+const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0]
+const ROWS = {
+	"Throw speed": [1200, 600, 2000, 50, "Throw"],
+	"Steal reach": [55, 20, 90, 5, "Steal"],
+	"Catch ms": [125, 40, 300, 5, "Catch"],
+	"Double %": [100, 50, 180, 5, "Double"],
+	"Banks": [3, 1, 6, 1, "Ricochet"],
+	"Katana dash": [920, 400, 1600, 20, "Katana"],
+	"Bat launch": [1550, 700, 2200, 50, "Bat"],
+	"Sticky ms": [1350, 400, 3000, 50, "Sticky"],
+	"Hook reach": [540, 200, 900, 20, "Grapple"],
+	"Reel speed": [1250, 600, 2000, 50, "Grapple"],
+	"Sparks %": [100, 20, 180, 10, "Sparks"],
+	"Slow ms": [450, 100, 750, 50, "Slow"],
+	"Time %": [25, 10, 80, 5, "Slow"]
+}
+
+var values = {}
+var disabled = []
+
+
+func _init():
+	reset()
+
+
+func reset():
+	disabled.clear()
+	for name in ROWS:
+		values[name] = ROWS[name][0]
+
+
+func enabled(feature):
+	return not disabled.has(feature)
+
+
+func toggle(feature):
+	if enabled(feature):
+		disabled.append(feature)
+	else:
+		disabled.erase(feature)
+
+
+func available(g):
+	return g < DOUBLE or enabled(NAMES[g])
+
+
+func cycle(index):
+	var g = posmod(index, NAMES.size())
+	while not available(g):
+		g = (g + 1) % NAMES.size()
+	return g
+
+
+func clear_action(p):
+	p.swing = 0.0
+	p.hook = 0.0
+	p.catch_time = 0.0
+
+
+func loose(sim, pos, gun, ammo):
+	if gun < 0 or ammo <= 0:
+		return
+	sim.loot.append({pos = pos, gun = gun, ammo = ammo, wait = 0.0, fixed = false, vy = 0.0})
+	# Bound unattended drops during long training sessions.
+	if sim.loot.size() > sim.fixed_count + 20:
+		sim.loot.remove_at(sim.fixed_count)
+
+
+func transfer_sticky(sim, item, p):
+	for shot in sim.shots:
+		if shot.has("pickup") and is_same(shot.pickup, item):
+			shot.erase("pickup")
+			shot.stuck = p.id
+			sim.emit("stick", p.pos, p.id)
+
+
+func take(sim, p, item):
+	transfer_sticky(sim, item, p)
+	loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)
+	clear_action(p)
+	p.gun = item.gun
+	p.ammo = item.ammo
+	if item.fixed:
+		item.wait = 4.0
+	else:
+		sim.loot.erase(item)
+	sim.emit("grab", p.pos, p.id)
+
+
+func grab(sim, p):
+	var center = p.pos - Vector2(0, 18)
+	# Catch takes precedence over a pickup under the player's feet.
+	if enabled("Catch"):
+		for shot in sim.shots:
+			if not shot.thrown or shot.owner == p.id:
+				continue
+			var window = values["Catch ms"] * 0.001
+			var closest = Geometry2D.get_closest_point_to_segment(
+				center, shot.pos, shot.pos + shot.v * window
+			)
+			if shot.pos.distance_to(center) < 65:
+				catch_weapon(sim, p, shot)
+				sim.shots.erase(shot)
+				return
+			if closest.distance_to(center) < 48:
+				p.catch_time = window
+				return
+	if enabled("Steal") and p.guard <= 0:
+		for target in sim.players:
+			if target == p or not target.alive or target.gun < 0 or target.guard > 0:
+				continue
+			if p.pos.distance_to(target.pos) > values["Steal reach"]:
+				continue
+			loose(sim, center, p.gun, p.ammo)
+			clear_action(p)
+			clear_action(target)
+			p.gun = target.gun
+			p.ammo = target.ammo
+			target.gun = -1
+			target.ammo = 0
+			target.guard = 0.42
+			p.guard = 0.42
+			sim.emit("steal", center, p.id)
+			return
+	var nearest = null
+	var dist = 79.0
+	for item in sim.loot:
+		if item.wait > 0:
+			continue
+		var d = item.pos.distance_to(center)
+		if d < dist:
+			nearest = item
+			dist = d
+	if nearest:
+		take(sim, p, nearest)
+	else:
+		loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)
+		clear_action(p)
+		p.gun = -1
+		p.ammo = 0
+		if enabled("Catch"):
+			p.catch_time = values["Catch ms"] * 0.001
+		sim.emit("grab", p.pos, p.id)
+
+
+func catch_weapon(sim, p, shot):
+	loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)
+	clear_action(p)
+	p.gun = shot.gun
+	p.ammo = shot.ammo
+	p.guard = 0.3
+	sim.emit("catch", shot.pos, p.id)
+
+
+func projectile(sim, p, velocity, life):
+	sim.shot_serial += 1
+	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+	var shot = {
+		uid = sim.shot_serial,
+		pos = origin,
+		last_pos = origin,
+		v = velocity,
+		gun = p.gun,
+		owner = p.id,
+		life = life,
+		thrown = false,
+		banks = 0,
+		stuck = -1
+	}
+	sim.shots.append(shot)
+	return shot
+
+
+func toss(sim, p):
+	if p.gun < 0 or not enabled("Throw"):
+		return
+	var shot = projectile(sim, p, p.aim * values["Throw speed"] + Vector2(0, -95), 1.25)
+	shot.thrown = true
+	shot.ammo = p.ammo
+	clear_action(p)
+	p.gun = -1
+	p.ammo = 0
+	sim.emit("toss", shot.pos, p.id)
+
+
+func fire(sim, p, predict = false):
+	var g = p.gun
+	if g < 0 or p.cd > 0 or not available(g):
+		return
+	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+	if g == HOOK:
+		if not grapple(sim, p, origin, predict):
+			p.cd = 0.14
+			return
+	elif g in [BLADE, BAT]:
+		p.attack = g
+		p.swing = 0.14
+		p.swing_dir = p.aim
+		p.struck = 0
+		if g == BLADE:
+			launch(p, p.aim * values["Katana dash"], 0.105)
+		if not predict:
+			sim.emit("slash" if g == BLADE else "swing", origin + p.aim * 36, p.id)
+	elif not predict:
+		var speed = sim.tune["Shot speed"] * [1.0, 0.84, 0.62, 0.92, 1.1, 1.12, 0, 0, 0.65][g]
+		var count = 7 if g == DOUBLE else 5 if g == 3 else 1
+		var arc = 0.095 * values["Double %"] * 0.01 if g == DOUBLE else 0.115
+		for i in count:
+			var vel = p.aim.rotated((i - (count - 1) * 0.5) * arc) * speed
+			var life = 0.28 if count > 1 else 4.5 if g == RICO else 2.0
+			if g in [2, STICKY]:
+				vel.y -= 345
+				life = (values["Sticky ms"] if g == STICKY else sim.tune["Fuse ms"]) * 0.001
+			projectile(sim, p, vel, life)
+		sim.emit("fire", origin + p.aim * 34, p.id)
+		if g in [3, DOUBLE]:
+			sim.events.append(["shell", origin, p.id, p.face])
+	sim.movement.recoil(p, g)
+	p.ammo -= 1
+	p.cd = DELAY[g]
+	p.kick = 0.09
+	if p.ammo == 0:
+		p.gun = -1
+
+
+func launch(p, v, seconds):
+	p.dash = 0.0
+	p.slide = 0.0
+	p.v = v
+	p.lock = seconds
+	if v.y < 0:
+		p.ground = false
+		p.coyote = -1
+
+
+func grapple(sim, p, origin, predict):
+	var reach = values["Hook reach"]
+	var anchor = null
+	var item = null
+	# Cast against a pickup or the top of a ledge, whichever comes first.
+	for pick in sim.loot:
+		if pick.wait > 0:
+			continue
+		var delta = pick.pos - origin
+		var d = delta.dot(p.aim)
+		if d > 76 and d < reach and abs(delta.cross(p.aim)) < 32:
+			reach = d
+			item = pick
+			anchor = pick.pos
+	for f in sim.floors:
+		if p.aim.y >= 0:
+			break
+		var d = (f[1] - origin.y) / p.aim.y
+		var x = origin.x + d * p.aim.x
+		if d > 24 and d < reach and x >= f[0] - 12 and x <= f[2] + 12:
+			reach = d
+			anchor = Vector2(x, f[1])
+			item = null
+	if p.aim.x != 0:
+		var d = ((16 if p.aim.x < 0 else sim.bounds.x - 16) - origin.x) / p.aim.x
+		if d > 16 and d < reach:
+			anchor = origin + p.aim * d
+			item = null
+	if anchor == null:
+		return false
+	p.anchor = anchor
+	if not predict:
+		sim.emit("hook", anchor, p.id)
+	if item:
+		if not predict:
+			# Pull the pickup to the cat, preserving the hook for the next shot.
+			if item.fixed:
+				transfer_sticky(sim, item, p)
+				item.wait = 4.0
+				loose(sim, p.pos - Vector2(0, 16), item.gun, item.ammo)
+			else:
+				item.pos = p.pos - Vector2(0, 16)
+				item.vy = 0
+		p.hook = 0.12
+		p.pulling = false
+	else:
+		p.hook = 0.65
+		p.pulling = true
+	return true
+
+
+func reel(p, keys, sim, dt):
+	if p.hook <= 0:
+		return
+	p.hook = maxf(0, p.hook - dt)
+	if not p.pulling:
+		return
+	var delta = p.anchor - p.pos
+	if not keys & sim.FIRE or keys & sim.DASH or delta.length() < 22 or not enabled("Grapple"):
+		p.hook = 0.0
+		return
+	launch(p, delta.normalized() * values["Reel speed"], 0.035)
+
+
+func in_arc(p, point, reach):
+	var delta = point - (p.pos - Vector2(0, 22))
+	return delta.length() <= reach and delta.dot(p.swing_dir) >= -8
+
+
+func melee(sim, p):
+	if p.swing <= 0 or not p.alive:
+		return
+	var blade = p.attack == BLADE
+	for q in sim.players:
+		if q == p or not q.alive or p.struck & (1 << q.id):
+			continue
+		if not in_arc(p, q.pos - Vector2(0, 22), 92 if blade else 82):
+			continue
+		p.struck |= 1 << q.id
+		if blade:
+			sim.kill(q)
+		else:
+			launch(q, Vector2(p.face, -0.26) * values["Bat launch"], 0.24)
+			q.slam = 0.45
+			q.hook = 0
+			sim.emit("bonk", q.pos, p.id)
+	for shot in sim.shots.duplicate():
+		if (shot.owner == p.id and shot.get("banks", 0) == 0) or not in_arc(p, shot.pos, 94):
+			continue
+		if blade:
+			if shot.gun in [2, STICKY] or shot.get("thrown", false):
+				continue
+			sim.shots.erase(shot)
+		else:
+			shot.owner = p.id
+			shot.v = p.swing_dir * maxf(shot.v.length(), 1100)
+			shot.stuck = -1
+			shot.erase("pickup")
+			shot.banks = 0
+		sim.emit("bonk", shot.pos, p.id)
+
+
+func advance_shot(sim, s, dt):
+	s.last_pos = s.pos
+	s.life -= dt
+	var thrown = s.get("thrown", false)
+	var bomb = not thrown and s.gun in [2, STICKY]
+	if thrown:
+		s.v.y += 930 * dt
+	elif s.gun == 1:
+		s.v.y += 550 * dt
+	elif bomb and s.stuck < 0:
+		s.v.y += 1550 * dt
+	var dest = s.pos + s.v * dt
+	var wall = dest.x < 0 or dest.x > sim.bounds.x
+	var floor_y = sim.land_y(s.pos, dest) if thrown or bomb or s.gun == RICO else 10000.0
+	if bomb:
+		if s.stuck >= 0:
+			if s.has("pickup"):
+				dest = s.pickup.pos
+			elif s.stuck < sim.players.size():
+				var target = sim.players[s.stuck]
+				if target.alive:
+					dest = target.pos - Vector2(0, 30)
+				else:
+					s.stuck = SURFACE
+		elif s.gun == STICKY:
+			for q in sim.players:
+				if q.alive and q.id != s.owner and sim.hurtbox(q).grow(6).has_point(dest):
+					s.stuck = q.id
+					break
+			if s.stuck < 0:
+				for item in sim.loot:
+					if item.wait <= 0 and dest.distance_to(item.pos) < 20:
+						s.stuck = SURFACE
+						s.pickup = item
+						break
+			if s.stuck < 0 and (floor_y < 10000 or wall):
+				s.stuck = SURFACE
+				dest.x = clampf(dest.x, 0, sim.bounds.x)
+				dest.y = minf(dest.y, floor_y)
+			if s.stuck >= 0:
+				s.v = Vector2.ZERO
+				sim.emit("stick", dest, s.owner)
+		else:
+			if floor_y < 10000:
+				dest.y = floor_y
+				s.v.y *= -0.46
+				s.v.x *= 0.72
+			if wall:
+				s.v.x *= -1
+				dest.x = clampf(dest.x, 0, sim.bounds.x)
+		if s.life <= 0:
+			sim.emit("boom", dest)
+			for q in sim.players:
+				if (q.pos - Vector2(0, 22)).distance_to(dest) <= sim.tune["Blast radius"]:
+					sim.kill(q)
+			return true
+	else:
+		if s.gun == RICO and not thrown and (wall or floor_y < 10000 or dest.y < 82):
+			if s.banks >= values.Banks:
+				return true
+			s.banks += 1
+			if wall:
+				s.v.x *= -1
+				dest.x = clampf(dest.x, 0, sim.bounds.x)
+			if floor_y < 10000 or dest.y < 82:
+				s.v.y *= -1
+				dest.y = clampf(dest.y, 82, floor_y)
+			sim.emit("bank", dest, s.owner)
+		for q in sim.players:
+			if not q.alive or (q.id == s.owner and s.get("banks", 0) == 0):
+				continue
+			if (
+				thrown
+				and enabled("Catch")
+				and q.catch_time > 0
+				and sim.hurtbox(q).grow(24).has_point(dest)
+			):
+				catch_weapon(sim, q, s)
+				return true
+			if sim.hurtbox(q).grow(5 if thrown else 0).has_point(dest):
+				sim.kill(q)
+				if thrown:
+					loose(sim, dest, s.gun, s.ammo)
+				return true
+		if thrown and (floor_y < 10000 or wall or s.life <= 0):
+			dest.x = clampf(dest.x, 12, sim.bounds.x - 12)
+			dest.y = minf(dest.y, floor_y - 16)
+			loose(sim, dest, s.gun, s.ammo)
+			sim.emit("bank", dest, s.owner)
+			return true
+	s.pos = dest
+	return s.life <= 0 or dest.y > sim.bounds.y + 80 or dest.x < 0 or dest.x > sim.bounds.x

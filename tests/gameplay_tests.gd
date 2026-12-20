@@ -79,7 +79,7 @@ func run():
 	scene.muted = true
 	scene.set_debug(true)
 	for id in [-2, -1]:
-		for index in 8:
+		for index in 9:
 			var key = InputEventKey.new()
 			key.physical_keycode = scene.KEYS[id + 2][index]
 			key.pressed = true
@@ -90,7 +90,7 @@ func run():
 			key.pressed = false
 			Input.parse_input_event(key)
 			Input.flush_buffered_events()
-	for index in 8:
+	for index in 9:
 		var btn = InputEventJoypadButton.new()
 		btn.device = 10
 		btn.button_index = [
@@ -101,7 +101,8 @@ func run():
 			JOY_BUTTON_A,
 			JOY_BUTTON_X,
 			JOY_BUTTON_RIGHT_SHOULDER,
-			JOY_BUTTON_LEFT_SHOULDER
+			JOY_BUTTON_LEFT_SHOULDER,
+			JOY_BUTTON_B
 		][index]
 		btn.pressed = true
 		Input.parse_input_event(btn)

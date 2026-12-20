@@ -8,6 +8,10 @@ const JUMP = 16
 const GRAB = 32
 const FIRE = 64
 const DASH = 128
+const THROW = 256
+const Combat = preload("res://code/gameplay/combat.gd")
+var combat = Combat.new()
+var slow = 0.0
 var movement = preload("res://code/gameplay/movement.gd").new()
 
 const Arenas = preload("res://assets/maps/arenas.gd")
@@ -21,9 +25,9 @@ var bounds: Vector2:
 	get:
 		return Arenas.SIZES[map]
 
-const GUNS = ["Blaster", "Bow", "Bomb", "Scatter"]
-const LOAD = [9, 6, 3, 4]
-const DELAY = [0.16, 0.29, 0.52, 0.48]
+const GUNS = Combat.NAMES
+const LOAD = Combat.AMMO
+const DELAY = Combat.DELAY
 var tune = {
 	"Speed": 470,
 	"Jump": 940,
@@ -39,6 +43,7 @@ var tune = {
 var rng = RandomNumberGenerator.new()
 var players = []
 var loot = []
+var fixed_count = 0
 var shots = []
 var shot_serial = 0
 var events = []
@@ -76,6 +81,9 @@ func next(chosen = -1):
 	else:
 		bag.clear()
 	map = chosen
+	slow = 0.0
+	if not combat.available(starter):
+		starter = -1
 	floors = MAPS[map]
 	round_no += 1
 	winner = -1
@@ -117,7 +125,17 @@ func next(chosen = -1):
 			lock = 0.0,
 			cling = 0.0,
 			clinging = false,
-			diving = false
+			diving = false,
+			guard = 0.0,
+			catch_time = 0.0,
+			slam = 0.0,
+			swing = 0.0,
+			attack = -1,
+			swing_dir = Vector2.RIGHT,
+			struck = 0,
+			hook = 0.0,
+			pulling = false,
+			anchor = pos
 		}
 		p.aim.x = p.face
 		players.append(p)
@@ -126,10 +144,35 @@ func next(chosen = -1):
 		var x = (f[0] + f[2]) * 0.5
 		if i < 4:
 			x += 60 if x < bounds.x * 0.5 else -60
-		var g = (round_no - 1 + [0, 0, 1, 1, 2, 3, 1, 2, 3, 0, 0][i % 11]) % 4
+		var g = combat.cycle(round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12])
 		loot.append(
 			{pos = Vector2(x, f[1] - 16), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
 		)
+
+	if map == TRAINING:
+		for pair in [[120, 2], [320, 8], [900, 9], [1160, 3]]:
+			var g = combat.cycle(pair[1])
+			loot.append(
+				{pos = Vector2(pair[0], 616), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
+			)
+	fixed_count = loot.size()
+
+
+func toggle_combat(feature):
+	combat.toggle(feature)
+	if combat.enabled(feature):
+		return
+	if not combat.available(starter):
+		starter = -1
+	for item in loot:
+		if not combat.available(item.gun):
+			item.gun = combat.cycle(item.gun + 1)
+			item.ammo = LOAD[item.gun]
+	for p in players:
+		if not combat.available(p.gun):
+			combat.clear_action(p)
+			p.gun = -1
+			p.ammo = 0
 
 
 func emit(kind, pos, id = -1):
@@ -153,75 +196,10 @@ func land_y(a, b):
 	return y
 
 
-func grab(p):
-	var nearest = null
-	var dist = 79.0
-	for item in loot:
-		if item.wait > 0:
-			continue
-		var d = item.pos.distance_to(p.pos - Vector2(0, 18))
-		if d < dist:
-			nearest = item
-			dist = d
-	if p.gun >= 0 and p.ammo > 0:
-		loot.append(
-			{
-				pos = p.pos - Vector2(0, 16),
-				gun = p.gun,
-				ammo = p.ammo,
-				wait = 0.0,
-				fixed = false,
-				vy = 0.0
-			}
-		)
-	p.gun = -1
-	p.ammo = 0
-	if nearest:
-		p.gun = nearest.gun
-		p.ammo = nearest.ammo
-		if nearest.fixed:
-			nearest.wait = 4.0
-		else:
-			loot.erase(nearest)
-	emit("grab", p.pos, p.id)
-
-
-func fire(p):
-	var g = p.gun
-	var start_pos = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
-	var speed = tune["Shot speed"] * [1.0, 0.84, 0.62, 0.92][g]
-	for i in 5 if g == 3 else 1:
-		var vel = p.aim.rotated((i - 2) * 0.115 if g == 3 else 0.0) * speed
-		if g == 2:
-			vel.y -= 345
-		shot_serial += 1
-		shots.append(
-			{
-				uid = shot_serial,
-				pos = start_pos,
-				last_pos = start_pos,
-				v = vel,
-				gun = g,
-				owner = p.id,
-				life = tune["Fuse ms"] * 0.001 if g == 2 else (0.32 if g == 3 else 2.0)
-			}
-		)
-	emit("fire", start_pos + p.aim * 34, p.id)
-	finish_shot(p)
-
-
-func finish_shot(p):
-	var g = p.gun
-	movement.recoil(p, g)
-	p.ammo -= 1
-	p.cd = DELAY[g]
-	p.kick = 0.09
-	if p.ammo == 0:
-		p.gun = -1
-
-
 func move_player(p, keys, dt, prediction = false):
 	p.last_pos = p.pos
+	for field in ["guard", "catch_time", "slam", "swing"]:
+		p[field] = maxf(0, p[field] - dt)
 	p.land = maxf(0, p.land - dt)
 	var press = keys & ~p.prev
 	p.prev = keys
@@ -229,6 +207,9 @@ func move_player(p, keys, dt, prediction = false):
 		p.respawn -= dt
 		if practice and p.respawn <= 0:
 			p.alive = true
+			combat.clear_action(p)
+			p.guard = 0.0
+			p.slam = 0.0
 			p.ground = true
 			p.spent = false
 			p.clinging = false
@@ -250,18 +231,22 @@ func move_player(p, keys, dt, prediction = false):
 	p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
 	p.cd -= dt
 	p.kick = max(0, p.kick - dt)
+	combat.reel(p, keys, self, dt)
 	movement.advance(self, p, keys, press, dx, dt)
-	if prediction:
-		if keys & FIRE and p.gun >= 0 and p.cd <= 0 and not press & GRAB:
-			finish_shot(p)
-		return
-	if p.pos.y > bounds.y + 35:
+	if (
+		not prediction
+		and (p.pos.y > bounds.y + 35 or (p.slam > 0 and movement.wall_side(p, bounds.x) != 0))
+	):
 		kill(p)
 		return
-	if press & GRAB:
-		grab(p)
-	if keys & FIRE and p.gun >= 0 and p.cd <= 0:
-		fire(p)
+	if press & THROW:
+		if not prediction:
+			combat.toss(self, p)
+	elif press & GRAB:
+		if not prediction:
+			combat.grab(self, p)
+	elif keys & FIRE and p.hook <= 0:
+		combat.fire(self, p, prediction)
 
 
 func hurtbox(p):
@@ -270,33 +255,22 @@ func hurtbox(p):
 
 
 func projectile(s, dt):
-	s.last_pos = s.pos
-	s.life -= dt
-	if s.gun == 2 or s.gun == 1:
-		s.v.y += (1550 if s.gun == 2 else 550) * dt
-	var dest = s.pos + s.v * dt
-	if s.gun == 2:
-		var y = land_y(s.pos, dest)
-		if y < 10000:
-			dest.y = y
-			s.v.y *= -0.46
-			s.v.x *= 0.72
-		if dest.x < 0 or dest.x > bounds.x:
-			s.v.x *= -1
-			dest.x = clampf(dest.x, 0, bounds.x)
-		if s.life <= 0:
-			emit("boom", dest)
-			for p in players:
-				if (p.pos - Vector2(0, 22)).distance_to(dest) <= tune["Blast radius"]:
-					kill(p)
-			return true
-	else:
-		for p in players:
-			if p.alive and p.id != s.owner and hurtbox(p).has_point(dest):
-				kill(p)
-				return true
-	s.pos = dest
-	return s.life <= 0 or dest.y > bounds.y + 80 or dest.x < 0 or dest.x > bounds.x
+	return combat.advance_shot(self, s, dt)
+
+
+# Keep the verdict fixed while the host advances the last few frames.
+func finish_frame(dt):
+	if slow <= 0:
+		return
+	slow = maxf(0, slow - dt)
+	var step = dt * combat.values["Time %"] * 0.01
+	for p in players:
+		if p.alive:
+			move_player(p, 0, step, true)
+	for shot in shots:
+		shot.last_pos = shot.pos
+		shot.pos += shot.v * step
+	events.clear()
 
 
 func tick(inputs, dt):
@@ -320,16 +294,20 @@ func tick(inputs, dt):
 		if item.wait > 0:
 			item.wait -= dt
 			if item.wait <= 0:
-				item.gun = (item.gun + 1) % 4
+				item.gun = combat.cycle(item.gun + 1)
 				item.ammo = LOAD[item.gun]
 	for p in players:
 		move_player(p, inputs[p.id], dt)
+	for p in players:
+		combat.melee(self, p)
 	for i in range(shots.size() - 1, -1, -1):
 		if projectile(shots[i], dt):
 			shots.remove_at(i)
 	var alive = players.filter(func(p): return p.alive)
 	if alive.size() <= 1 and not practice:
 		done = true
+		if combat.enabled("Slow"):
+			slow = combat.values["Slow ms"] * 0.001
 		if alive.size() == 1:
 			winner = alive[0].id
 			scores[winner] += 1

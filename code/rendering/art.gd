@@ -50,7 +50,20 @@ func weapon(pos, g, aim = Vector2.RIGHT):
 		rows,
 		-floor(rows[0].length() * 0.5),
 		-floor(rows.size() * 0.5),
-		palette([MINT, GOLD, PINK, Color("ff8640")][g])
+		palette(
+			[
+				MINT,
+				GOLD,
+				PINK,
+				Color("ff8640"),
+				Color("ff514d"),
+				Color("a584ff"),
+				MINT,
+				GOLD,
+				PINK,
+				Color("6dff80")
+			][g]
+		)
 	)
 	draw_set_transform(Vector2.ZERO)
 
@@ -82,11 +95,13 @@ func movement_fx(p, pos, m):
 			box(pos.x + i, pos.y - 21 - abs(i), 1, 7, Color(c, 0.8))
 
 
-func fighter(p, pos, debug_boxes, m):
+func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 	movement_fx(p, pos, m)
 	var c = COLORS[p.id]
 	var pal = palette(c)
-	var run = abs(p.v.x) > 45
+	if celebrate:
+		pos.y -= roundi(abs(sin(clock_time * 9)) * 4)
+	var run = abs(p.v.x) > 45 and not celebrate
 	var step = int(p.stride) % 6
 	var bob = ([0, 1, 0, 0, 1, 0][step] if run else 0) if p.ground else -1
 	if p.land > 0.18 - m.values["Squash ms"] * 0.001 and p.ground and m.enabled("Squash"):
@@ -95,7 +110,7 @@ func fighter(p, pos, debug_boxes, m):
 		bob = 2
 	var d = p.face
 	draw_set_transform(pos, 0, Vector2(d, 1))
-	if p.slide > 0:
+	if p.slide > 0 and not celebrate:
 		box(-15, -3, 14, 2, c)
 		box(-10, -5, 18, 5, INK)
 		box(-9, -4, 16, 2, c)
@@ -109,7 +124,7 @@ func fighter(p, pos, debug_boxes, m):
 		if p.dash > 0:
 			box(-18, -6, 16, 2, c)
 			box(-13, -3, 10, 1, MILK)
-		var wave = round(sin(clock_time * 9 + p.id))
+		var wave = round(sin(clock_time * 9 + p.id)) + clampi(roundi(p.v.y / 500), -2, 2)
 		box(-9, -5, 6, 2, INK)
 		box(-10, -8 + wave, 2, 5 - wave, INK)
 		box(-9, -7 + wave, 1, 4 - wave, c)
@@ -131,20 +146,60 @@ func fighter(p, pos, debug_boxes, m):
 		box(-2, -5 + bob, 5, 2, pal.S)
 		box(0, -5 + bob, 2, 2, MILK)
 		box(-5, -7 + bob, 10, 2, c)
-		var rows = Sprites.HEAD
-		if fmod(clock_time + p.id, 3.8) < 0.09:
-			rows = Sprites.HEAD.duplicate()
+		var rows = Sprites.HEAD.duplicate()
+		if abs(p.v.x) > 410:
+			rows[0] = "............."
+			rows[1] = "###......###."
+		if celebrate:
+			rows[6] = "#Sc##w###w###"
+			rows[7] = "#Sc#w#w#w#w##"
+		elif danger or p.slam > 0 or p.v.y > 1050:
+			rows[5] = "#Sc#www##www#"
+			rows[6] = "#Sc#w#w##w#w#"
+			rows[7] = "#Sc#www##www#"
+			box(-8, -11, 2, 1, c)
+			box(-9, -9, 3, 1, c)
+			box(-7, -16 + wave, 1, 2, MINT)
+		elif p.guard > 0 or p.catch_time > 0:
+			rows[6] = "#Sc##w###w###"
+			rows[7] = "#Sc#w#w#w#w##"
+		elif fmod(clock_time + p.id, 3.8) < 0.09:
 			rows[6] = rows[8]
+			rows[7] = rows[8]
 		stamp(rows, -6, -16 + bob, pal)
+		if celebrate:
+			for side in [-1, 1]:
+				var paw = -8 + side * roundi(sin(clock_time * 12) * 3)
+				box(side * 7 - 1, paw, 4, 4, INK)
+				box(side * 7, paw + 1, 2, 2, c)
+				stamp(["c.c", "ccc", ".c."], side * 10, -18 + side * wave, {"c": PINK})
+		elif p.guard > 0:
+			stamp(["c.c", "ccc", ".c."], -2, -21 + wave, {"c": PINK})
+		elif not run and p.ground and p.gun < 0 and fmod(clock_time + p.id, 4.0) > 3.15:
+			var paw = round(sin(clock_time * 19))
+			box(1, -8, 2, 2, PINK)
+			box(1, -7 + paw, 4, 3, c)
+			box(2, -7 + paw, 2, 1, MILK)
 	draw_set_transform(Vector2.ZERO)
-	if p.gun >= 0:
-		weapon(
-			pos + Vector2(0, -2 if p.slide > 0 else -5) + p.aim * (7 - round(p.kick * 18)),
-			p.gun,
-			p.aim
-		)
-		if p.kick > 0.045:
-			var flash = pos + Vector2(0, -5) + p.aim * 14
+	if celebrate:
+		return
+	var hand = pos + Vector2(0, -2 if p.slide > 0 else -5)
+	if p.hook > 0:
+		var end = (p.anchor * 0.25).round()
+		draw_line(hand, end, INK, 3)
+		draw_line(hand, end, MINT, 1)
+		box(end.x - 2, end.y - 2, 4, 4, GOLD)
+	if p.swing > 0:
+		var angle = (1.0 - p.swing / 0.14) * 2.8 - 1.4
+		var aim = p.swing_dir.rotated(angle * d)
+		for j in 7:
+			var tip = hand + p.swing_dir.rotated((angle - 0.15 * j) * d) * 20
+			box(tip.x, tip.y, 2, 2, Color(MINT if p.attack == 6 else GOLD, 1 - j / 8.0))
+		weapon(hand + aim * 11, p.attack, aim)
+	elif p.gun >= 0:
+		weapon(hand + p.aim * (7 - round(p.kick * 18)), p.gun, p.aim)
+		if p.kick > 0.045 and p.gun in [0, 3, 4, 5]:
+			var flash = hand + p.aim * 14
 			stamp(
 				["..c..", ".cwc.", "cwwwc", ".cwc.", "..c.."],
 				flash.x - 2,

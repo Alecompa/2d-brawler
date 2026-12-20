@@ -44,11 +44,28 @@ func _draw():
 			draw_circle(pos, 20, MINT, false, -1)
 	for p in sim.players:
 		if p.alive:
-			fighter(p, game.screen_pos(p), hitboxes, sim.movement)
+			var danger = false
+			for bomb in sim.shots:
+				if bomb.gun in [2, 8] and not bomb.thrown and bomb.pos.distance_to(p.pos) < 150:
+					danger = true
+					break
+			fighter(
+				p,
+				game.screen_pos(p),
+				hitboxes,
+				sim.movement,
+				danger,
+				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
+			)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)
-		if s.gun == 2:
-			weapon(pos - Vector2(0, 4), 2)
+		if s.thrown:
+			weapon(pos, s.gun, Vector2.RIGHT.rotated(round(clock_time * 22) * PI / 4))
+		elif s.gun in [2, 8]:
+			weapon(pos - Vector2(0, 4), s.gun)
+			if fmod(s.life, 0.10 if s.life < 0.45 else 0.25) < 0.06:
+				box(pos.x - 1, pos.y - 10, 3, 3, MILK)
+				box(pos.x - 2, pos.y - 9, 5, 1, GOLD)
 			if hitboxes:
 				draw_circle(pos, round(sim.tune["Blast radius"] * 0.25), GOLD, false, -1)
 		else:
@@ -61,4 +78,25 @@ func _draw():
 		draw_circle((s.p * 0.25).round(), radius, Color(1, 0.35, 0.16, s.life * 2))
 		draw_circle((s.p * 0.25).round(), round(radius * (1 - s.life * 3)), MILK, false, 2)
 	for s in game.sparks:
-		box(s.p.x * 0.25, s.p.y * 0.25, 2, 2, s.c)
+		var pt = (s.p * 0.25).round()
+		if s.kind == "ghost" and s.life > 0.59:
+			stamp(
+				["c.....c", "ccccccc", "cwcccwc", "ccwwwcc", "ccccccc"],
+				pt.x - 3,
+				pt.y - 5,
+				{"c": s.c, "w": MILK}
+			)
+		elif s.kind == "ghost":
+			stamp(
+				["#.....#", "#######", "#w###w#", "#######", "##.#.##"],
+				pt.x - 3,
+				pt.y - 5,
+				{"#": Color(s.c, clampf(s.life * 2, 0, 1)), "w": INK}
+			)
+		elif s.kind == "shell":
+			box(pt.x, pt.y, 2, 1, GOLD)
+		else:
+			var length = clampi(roundi(s.life * 8), 1, 3)
+			var tail = pt - (s.v.normalized() * length).round()
+			draw_line(tail, pt, s.c, 1)
+			box(pt.x, pt.y, 1, 1, s.c)

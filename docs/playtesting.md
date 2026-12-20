@@ -20,6 +20,25 @@ On a controller, press **Back → Y**, select rows with up/down, adjust with lef
 
 Speeds use simulation units per second and durations use milliseconds. **Carry** reduces air braking above run speed while steering forward. **Recoil** scales gun kick. **Echoes**, **Dust** and **Squash** control dash silhouettes, landing particles and the landing pose. Use the main tuning page for run speed, jump, gravity, air acceleration, coyote time and input buffering. Changes last for the session.
 
+## Combat
+
+Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or **LB** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **G** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
+
+| Weapon | Try this |
+| --- | --- |
+| Double | Fire twice in quick succession. Jump and aim backwards to cross the central gap. Double % changes spread. |
+| Ricochet | Shoot at a side wall, then slide to dodge the return. After its first bounce a round can hit its shooter. The default limit is three bounces. |
+| Katana | Face the shooter and slash just before a bullet reaches you. The forward arc slices bullets and arrows. Aim up for a rising lunge. |
+| Bat | Swing into an incoming shot, thrown weapon or grenade to return it. Knock a rival into the side wall within 450 ms for an elimination. |
+| Sticky | Fire at a cat, wall, platform or pickup. A trapped pickup transfers the grenade to the cat grabbing it. Watch the flash speed up as the fuse runs down. |
+| Grapple | Hold fire toward a wall or aim up at a ledge to reel in. Release to detach. Aim at a distant pickup to bring it to your feet, then grab it. The hook uses the weapon slot. |
+
+**Throw** with X, apostrophe or controller B to send your loaded weapon spinning. A direct hit knocks out a cat. Retrieve it with its remaining ammo. Fire with a bomb to light its fuse. Throwing the weapon passes the unlit pickup instead.
+
+**Grab** with E, comma or controller X just before a thrown weapon arrives. The default catch window is 125 ms. Grab beside an armed rival to steal their weapon. A 420 ms cooldown prevents an immediate steal back. Catching has priority over nearby loot.
+
+**Feedback** includes coloured sparks on contact, bouncing shell casings, sparks pushed by blasts, blinking fuses and floating knockout ghosts. Sparks % adjusts the burst count. In competitive rounds the final elimination locks the score and the host advances the scene at 25% speed for 450 ms by default. Slow ms adjusts the duration and Time % the speed. Training skips the finish.
+
 ## Match controls
 
 - **F1**, **Tab** or controller Back opens the tuning menu. Play continues while it is open. Use the mouse to adjust sliders and the ↔ button to move the panel. Settings last for the session.

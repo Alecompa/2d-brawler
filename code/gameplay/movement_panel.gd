@@ -1,6 +1,7 @@
 extends RefCounted
 
 var opened = false
+var combat = false
 var controller = -1
 var selected = 0
 var drag = -1
@@ -13,8 +14,16 @@ func adjust(m, i, direction):
 	m.values[key] = clampi(m.values[key] + direction * r[3], r[1], r[2])
 
 
+func toggle_row(game, m):
+	var feature = m.ROWS.values()[selected][4]
+	if combat:
+		game.sim.toggle_combat(feature)
+	else:
+		m.toggle(feature)
+
+
 func handle(game, e):
-	var m = game.sim.movement
+	var m = game.sim.combat if combat else game.sim.movement
 	var key = e.keycode if e is InputEventKey and e.pressed else 0
 	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
 	if e is InputEventJoypadButton and e.device != controller:
@@ -23,7 +32,13 @@ func handle(game, e):
 		elif btn == JOY_BUTTON_BACK:
 			game.set_debug(false)
 		return true
-	if key in [KEY_ESCAPE, KEY_TAB, KEY_F1, KEY_G] or btn in [JOY_BUTTON_BACK, JOY_BUTTON_B]:
+	if key in [KEY_G, KEY_V] and e.echo:
+		return true
+	if key in [KEY_G, KEY_V] and combat != (key == KEY_V):
+		combat = not combat
+		drag = -1
+		return true
+	if key in [KEY_ESCAPE, KEY_TAB, KEY_F1, KEY_G, KEY_V] or btn in [JOY_BUTTON_BACK, JOY_BUTTON_B]:
 		game.set_debug(false)
 		return true
 	if btn in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
@@ -31,7 +46,10 @@ func handle(game, e):
 	if btn in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
 		adjust(m, selected, 1 if btn == JOY_BUTTON_DPAD_RIGHT else -1)
 	if btn == JOY_BUTTON_A:
-		m.toggle(m.ROWS.values()[selected][4])
+		toggle_row(game, m)
+	if combat and (btn == JOY_BUTTON_LEFT_SHOULDER or (key == KEY_K and not e.echo)):
+		game.cycle_kit()
+		return true
 	if btn == JOY_BUTTON_X:
 		game.train()
 	if not e is InputEventMouse:
@@ -43,6 +61,9 @@ func handle(game, e):
 		if not e.pressed:
 			return true
 		if e.button_index == MOUSE_BUTTON_LEFT:
+			if combat and Rect2(4, 15, 92, 10).has_point(pt):
+				game.cycle_kit()
+				return true
 			for i in BUTTONS.size():
 				var b = BUTTONS[i]
 				if Rect2(b[0], 4, b[1], 10).has_point(pt):
@@ -62,7 +83,7 @@ func handle(game, e):
 				adjust(m, selected, 1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 			elif e.button_index == MOUSE_BUTTON_LEFT:
 				if pt.x < 75:
-					m.toggle(m.ROWS.values()[selected][4])
+					toggle_row(game, m)
 				else:
 					drag = selected
 	if drag >= 0:
@@ -74,14 +95,22 @@ func handle(game, e):
 
 
 func draw(game):
-	var m = game.sim.movement
+	var m = game.sim.combat if combat else game.sim.movement
 	game.draw_set_transform(Vector2(game.menu_x, 3))
 	game.plate(0, 0, 132, 174, game.MINT, game.INK)
 	for b in BUTTONS:
 		game.box(b[0], 4, b[1], 10, game.VIOLET)
 		game.label(b[2], b[0] + b[1] * 0.5, 6, game.MILK, 1, true)
-	game.label("MOVEMENT", 6, 18, game.MINT)
-	game.label("B CLOSE" if controller >= 0 else "G CLOSE", 99, 18, game.DIM)
+	if combat:
+		var kit = "EMPTY" if game.sim.starter < 0 else game.sim.GUNS[game.sim.starter]
+		game.label("COMBAT", 6, 18, game.MINT)
+		game.box(34, 16, 61, 9, game.VIOLET)
+		game.label(("LB" if controller >= 0 else "K") + " KIT " + kit, 36, 18, game.GOLD)
+	else:
+		game.label("MOVEMENT", 6, 18, game.MINT)
+	game.label(
+		"B CLOSE" if controller >= 0 else "V CLOSE" if combat else "G CLOSE", 99, 18, game.DIM
+	)
 	for i in m.ROWS.size():
 		var name = m.ROWS.keys()[i]
 		var r = m.ROWS[name]

@@ -8,8 +8,18 @@ var brains = []
 var crt = ColorRect.new()
 var swapped_keyboard = false
 const KEYS = [
-	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R],
-	[KEY_LEFT, KEY_RIGHT, KEY_SLASH, KEY_DOWN, KEY_UP, KEY_COMMA, KEY_PERIOD, KEY_SEMICOLON]
+	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X],
+	[
+		KEY_LEFT,
+		KEY_RIGHT,
+		KEY_SLASH,
+		KEY_DOWN,
+		KEY_UP,
+		KEY_COMMA,
+		KEY_PERIOD,
+		KEY_SEMICOLON,
+		KEY_APOSTROPHE
+	]
 ]
 const LIMITS = [
 	[200, 820, 10],
@@ -274,18 +284,21 @@ func _input(e):
 			if movement_panel.opened and movement_panel.handle(self, e):
 				return
 			if (
-				(e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G)
+				(e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_G, KEY_V])
 				or (
 					debug
 					and e is InputEventJoypadButton
 					and e.pressed
-					and e.button_index == JOY_BUTTON_Y
+					and e.button_index in [JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER]
 				)
 			):
 				set_debug(true)
 				movement_panel.opened = true
 				if e is InputEventJoypadButton:
 					movement_panel.controller = e.device
+					movement_panel.combat = e.button_index == JOY_BUTTON_RIGHT_SHOULDER
+				else:
+					movement_panel.combat = e.keycode == KEY_V
 				return
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3:
 			if debug and camera_page:
@@ -385,13 +398,13 @@ func controls(id):
 		return 0
 	var mask = 0
 	if id < 0:
-		for i in 8:
+		for i in 9:
 			if Input.is_physical_key_pressed(KEYS[id + 2][i]):
 				mask |= 1 << i
 	else:
 		var x = Input.get_joy_axis(id, JOY_AXIS_LEFT_X)
 		var y = Input.get_joy_axis(id, JOY_AXIS_LEFT_Y)
-		for i in 8:
+		for i in 9:
 			if Input.is_joy_button_pressed(
 				id,
 				[
@@ -402,7 +415,8 @@ func controls(id):
 					JOY_BUTTON_A,
 					JOY_BUTTON_X,
 					JOY_BUTTON_RIGHT_SHOULDER,
-					JOY_BUTTON_LEFT_SHOULDER
+					JOY_BUTTON_LEFT_SHOULDER,
+					JOY_BUTTON_B
 				][i]
 			):
 				mask |= 1 << i
@@ -454,6 +468,7 @@ func step_game(dt):
 			mode = "result"
 			timer = 1.45
 	elif mode == "result":
+		sim.finish_frame(dt)
 		timer -= dt
 		if timer <= 0:
 			if sim.scores.max() >= sim.tune.Wins:
@@ -468,6 +483,8 @@ func step_game(dt):
 func _process(dt):
 	update_view(dt)
 	if not paused:
+		if sim.slow > 0:
+			dt *= sim.combat.values["Time %"] * 0.01
 		clock_time += dt
 		# Ease crowded pickups apart without moving the grab radius.
 		lifts.resize(sim.loot.size())
@@ -484,8 +501,14 @@ func _process(dt):
 					target = 11.0
 			lifts[i] = move_toward(lifts[i], target, dt * 80) if lifts[i] != null else target
 		for s in sparks:
-			s.p += s.v * dt
-			s.v.y += 1050 * dt
+			var dest = s.p + s.v * dt
+			if s.kind != "ghost":
+				var y = sim.land_y(s.p, dest)
+				if y < 10000 and s.v.y > 0:
+					dest.y = y - 1
+					s.v *= Vector2(0.65, -0.45)
+				s.v.y += 1050 * dt
+			s.p = dest
 			s.life -= dt
 		sparks = sparks.filter(func(s): return s.life > 0)
 		for s in rings:
@@ -495,19 +518,48 @@ func _process(dt):
 
 
 func effect(e):
-	play(e[0])
-	if e[0] == "boom":
+	var kind = e[0]
+	if kind != "shell":
+		play(kind)
+	if kind == "boom":
 		rings.append({p = e[1], life = 0.24})
-	for i in 26 if e[0] in ["ko", "boom"] else 6:
-		var scale_v = 430 if e[0] in ["ko", "boom"] else 150
+		for particle in sparks:
+			var delta = particle.p - e[1]
+			if delta.length() < sim.tune["Blast radius"] and particle.kind != "ghost":
+				particle.v += delta.normalized() * 420
+	if not sim.combat.enabled("Sparks"):
+		return
+	if kind == "shell":
+		sparks.append(
+			{kind = kind, p = e[1], v = Vector2(-e[3] * 150, -240), life = 0.82, c = GOLD}
+		)
+		return
+	var tint = GOLD if e[2] < 0 else COLORS[e[2]]
+	if kind == "ko":
+		sparks.append({p = e[1], v = Vector2(0, -95), kind = "ghost", life = 0.68, c = tint})
+	var big = kind in ["ko", "boom", "bonk"]
+	var count = roundi((24 if big else 6) * sim.combat.values["Sparks %"] * 0.01)
+	for i in count:
+		var v = Vector2.RIGHT.rotated(randf() * TAU) * randf_range(70, 420 if big else 160)
+		if kind == "boom":
+			v *= 1.5
+		elif kind in ["catch", "steal", "hook"]:
+			v.y = -abs(v.y) - 90
+		elif kind == "bank":
+			v.y = -abs(v.y) * 1.5
+		elif kind == "fire":
+			v += sim.players[e[2]].aim * 260
 		sparks.append(
 			{
+				kind = kind,
 				p = e[1],
-				v = Vector2(randf_range(-scale_v, scale_v), randf_range(-scale_v, 20)),
+				v = v,
 				life = randf_range(0.1, 0.44),
-				c = MILK if i % 2 else (GOLD if e[2] < 0 else COLORS[e[2]])
+				c = MILK if i % 3 == 0 else tint
 			}
 		)
+	if sparks.size() > 320:
+		sparks = sparks.slice(-320)
 
 
 func play(sound):
@@ -517,6 +569,7 @@ func play(sound):
 func set_debug(state):
 	debug = state
 	movement_panel.opened = false
+	movement_panel.combat = false
 	movement_panel.controller = -1
 	movement_panel.drag = -1
 	camera_page = false
@@ -553,8 +606,9 @@ const MENU_BUTTONS = [
 	[4, 119, 35, "RESTART"],
 	[41, 119, 32, "NEXT"],
 	[75, 119, 53, "KIT"],
-	[76, 131, 52, "F3 CAMERA"],
-	[4, 131, 70, "G MOVEMENT"]
+	[89, 131, 39, "F3 CAMERA"],
+	[4, 131, 40, "G MOVE"],
+	[46, 131, 41, "V COMBAT"]
 ]
 
 const CAMERA_BUTTONS = [
@@ -644,13 +698,13 @@ func menu_input(e):
 						restart_round(sim.map)
 					8:
 						restart_round((sim.map + 1) % Sim.TRAINING)
-					11:
+					11, 12:
 						movement_panel.opened = true
+						movement_panel.combat = i == 12
 					10:
 						camera_page = true
 					9:
-						sim.starter = (sim.starter + 2) % 5 - 1
-						restart_round(sim.map)
+						cycle_kit()
 				return
 		if Rect2(70, 16, 60, settings.size() * 9).has_point(pt):
 			drag = int((pt.y - 16) / 9)
@@ -660,6 +714,18 @@ func menu_input(e):
 		settings[settings.keys()[drag]] = clampi(
 			roundi(v / limit[2]) * limit[2], limit[0], limit[1]
 		)
+
+
+func cycle_kit():
+	sim.starter = (sim.starter + 2) % (Sim.GUNS.size() + 1) - 1
+	while not sim.combat.available(sim.starter):
+		sim.starter = (sim.starter + 2) % (Sim.GUNS.size() + 1) - 1
+	if sim.map == Sim.TRAINING:
+		sim.round_no -= 1
+		sim.next(sim.map)
+		reset_view()
+	elif mode != "lobby":
+		restart_round(sim.map)
 
 
 func hidden_button(i):
@@ -686,7 +752,9 @@ func menu():
 			continue
 		var title = b[3]
 		if i == 11 and has_pad():
-			title = "Y MOVEMENT"
+			title = "Y MOVE"
+		if i == 12 and has_pad():
+			title = "RB COMBAT"
 		if camera_page and net.role == "client":
 			if i == 1:
 				title = "BACK"
@@ -725,9 +793,9 @@ func menu():
 		label("X TRAIN" if has_pad() else "T TRAIN", 44, 6, GOLD)
 	for i in devices.size():
 		var line = ("B%d " if devices[i] == BOT else "P%d ") % (i + 1)
-		for k in 8:
+		for k in 9:
 			if bits[i] & (1 << k):
-				line += ["L ", "R ", "UP ", "DN ", "JUMP ", "PICK ", "FIRE ", "DASH"][k]
+				line += ["L ", "R ", "UP ", "DN ", "JUMP ", "PICK ", "FIRE ", "DASH ", "TOSS"][k]
 		label(line, 5, 141 + i * 8, COLORS[i])
 	draw_set_transform(Vector2.ZERO)
 
@@ -835,18 +903,18 @@ func lobby_art():
 	var layouts = [net.pad] if guest else devices
 	var guides = []
 	if -2 in layouts:
-		guides.append(["WASD", "W JUMP   R DASH   E GRAB   F FIRE"])
+		guides.append(["WASD", "W JUMP  R DASH  E GRAB  F FIRE  X THROW"])
 	if -1 in layouts:
-		guides.append(["ARROWS", "UP JUMP  ; DASH   , GRAB   . FIRE"])
+		guides.append(["ARROWS", "UP JUMP ; DASH  , GRAB  . FIRE  ' THROW"])
 	if pad:
-		guides.append(["PAD", "A JUMP   LB DASH  X GRAB  RT FIRE"])
+		guides.append(["PAD", "A JUMP LB DASH  X GRAB RT FIRE  B THROW"])
 	for i in guides.size():
 		var y = 141 + (3 - guides.size()) * 4 + i * 9
-		label(guides[i][0], 73, y, [MINT, GOLD, PINK][i])
-		label(guides[i][1], 111, y, MILK)
+		label(guides[i][0], 54, y, [MINT, GOLD, PINK][i])
+		label(guides[i][1], 93, y, MILK)
 	box(0, 170, 320, 10, NAVY)
 	if not guest:
-		label("BACK TUNE" if pad else "TAB TUNE   G MOVEMENT", 6, 173, DIM)
+		label("BACK TUNE" if pad else "TAB TUNE   G MOVE   V COMBAT", 6, 173, DIM)
 	label("F4 AUDIO" if not muted else "F4 MUTED", 206, 173, GOLD if muted else MINT)
 	label("C CRT " + ("ON" if crt.visible else "OFF"), 261, 173, MINT)
 
@@ -868,7 +936,7 @@ func hud():
 		var hint = (
 			"INSTANT RESPAWN"
 			if net.role == "client"
-			else ("BACK / Y  MOVEMENT" if has_pad() else "G  MOVEMENT")
+			else ("BACK  Y MOVE / RB COMBAT" if has_pad() else "G MOVE    V COMBAT")
 		)
 		label(hint, 160, 170, GOLD, 1, true)
 	else:
@@ -890,7 +958,7 @@ func hud():
 	if mode == "ready":
 		plate(114, 22, 92, 18, INK, GOLD)
 		label("GET READY", 160, 26, INK, 2, true)
-	if mode in ["result", "over"]:
+	if mode in ["result", "over"] and sim.slow <= 0:
 		var w = sim.winner
 		var caption = (
 			"DRAW" if w < 0 else ("BOT %d WINS" if devices[w] == BOT else "P%d WINS") % (w + 1)

@@ -10,11 +10,13 @@ A 2–4 player pixel-art arena brawler built with **Godot 4.7.2**. Each cat gets
 
 On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) launches the game if Godot is installed at `/Applications/Godot.app`. From a terminal with Godot on your PATH, run `godot --path .` in the folder containing `project.godot`.
 
-## Try the movement course
+## Try the training arena
 
 Press **T** or **X on a controller** in the lobby to enter Claw Lab with the current roster. For solo play, press **2** first to remove the second keyboard seat. For training against bots, press **B** up to three times before entering. Everyone respawns on the next physics tick. Claw Lab stays out of normal matches.
 
 Press **G** or controller **Back → Y** to tune movement. See the [movement drills and settings](docs/playtesting.md#claw-lab) and [Phase 1 development record](docs/phase-1.md).
+
+Press **V** or **Back → RB** to tune combat. In that panel, **K** or **LB** cycles the starting weapon for everyone. Claw Lab opens with all ten weapons on the map by default. See the [combat drills](docs/playtesting.md#combat) and [development roadmap](docs/roadmap.md) for implemented features and future ideas.
 
 ## Players and controls
 
@@ -30,11 +32,12 @@ Press **1** or **2** to toggle a keyboard layout. On a controller, **A** joins, 
 | Wall cling | Hold toward wall | Hold toward wall | Hold toward wall |
 | Wall jump | W at wall | ↑ at wall | A at wall |
 | Drop through a ledge | S + W | ↓ + ↑ | Down + A |
-| Grab, swap or drop | E | Comma | X |
-| Shoot or throw | F | Period | RT or RB |
+| Grab, swap, drop, steal or catch | E | Comma | X |
+| Fire, swing or grapple | F | Period | RT or RB |
+| Throw held weapon | X | Apostrophe | B |
 | Aim up | Q | Slash | Stick or D-pad up |
 
-Hold jump for height. Combine up aim with movement to shoot diagonally. Shots pass through platforms. Bombs bounce and can take out their owner. Ammo appears beside the weapon in the top bar. Pickups replenish after four seconds. A simultaneous elimination awards no points.
+Hold jump for height. Combine up aim with movement to shoot diagonally. Ordinary bullets pass through platforms. Ricochets bounce off the tops of ledges and can come back at you. Bombs bounce and can take out their owner. Ammo appears beside the weapon in the top bar. Pickups replenish after four seconds. A simultaneous elimination awards no points.
 
 - **Bots** — Press **B** or **RB** to add up to three bots. Press **-** or **LB** to remove one. To watch a bot match, add three bots and toggle off keyboard 1.
 - **Network play** — Press **H** to host or **J** to join by IPv4 address. Use the same build on all computers and a trusted network. See the [LAN and Tailscale guide](docs/network.md) for setup, troubleshooting and diagnostics.
@@ -86,11 +89,12 @@ The game generates its art and sound effects at runtime and plays pre-rendered M
 | Music | [Score and renderer](tools/render_music.py) and [playlist](code/audio/mixer.gd). To rebuild both MP3s, run `python tools/render_music.py` with NumPy, SciPy and FFmpeg installed. |
 | Sound effects | [Presets](assets/audio/effects.gd) and [synthesizer](code/audio/synth.gd) |
 | Movement and tuning | [Movement simulation](code/gameplay/movement.gd) and [live controls](code/gameplay/movement_panel.gd) |
-| Weapons or scoring | [Match simulation](code/gameplay/match.gd) and [bot decisions](code/gameplay/bot.gd) |
+| Weapons | [Combat rules and tuning ranges](code/gameplay/combat.gd) |
+| Scoring and bots | [Match simulation](code/gameplay/match.gd) and [bot decisions](code/gameplay/bot.gd) |
 | Camera and filters | [Framing](code/rendering/framing.gd), [pixel zoom](assets/shaders/pixel_zoom.gdshader) and [CRT](assets/shaders/crt.gdshader) |
 | Multiplayer | [Network session](code/network/network.gd) |
 
-[The main scene](scenes/arena.tscn) loads [arena.gd](code/arena.gd). The host or local game passes one eight-bit input mask per fighter to the simulation at 120 Hz. [The world renderer](code/rendering/world.gd) draws the result at native art resolution. Each computer controls its own camera.
+[The main scene](scenes/arena.tscn) loads [arena.gd](code/arena.gd). The host or local game passes one nine-bit input mask per fighter to the simulation at 120 Hz. [The world renderer](code/rendering/world.gd) draws the result at native art resolution. Each computer controls its own camera.
 
 ## Tests
 
@@ -101,6 +105,7 @@ Run these commands from the project root. Substitute the path to your Godot exec
 godot --headless --script tests/audio_tests.gd
 godot --headless --script tests/gameplay_tests.gd
 godot --headless --script tests/movement_tests.gd
+godot --headless --script tests/combat_tests.gd
 godot --headless --script tests/bot_tests.gd
 godot --headless --script tests/camera_tests.gd
 
