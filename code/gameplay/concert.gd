@@ -26,3 +26,32 @@ static func release(s, p):
 		var f = s.floors[i]
 		if p.pos.x >= f[0] - 6 and p.pos.x <= f[2] + 6 and p.pos.y <= f[1]:
 			p.drop = maxf(p.drop, 0.03)
+
+
+static func phase(time):
+	return tick(time) % CYCLE
+
+
+static func interact(s, p, predict):
+	if p.drop > 0:
+		release(s, p)
+	var now = phase(s.machines.time)
+	if predict or now < FIRE or now >= END:
+		return
+	for jet in JETS:
+		if jet.intersects(s.hurtbox(p)):
+			s.kill(p)
+			return
+
+
+# Choose the closest exit on the continuous dance floor. Keep the bot
+# steering through the warning, including its braking distance.
+static func evade(s, p):
+	var now = phase(s.machines.time)
+	if not s.machines.enabled or now < CUE or now >= END or p.pos.y < JETS[0].position.y:
+		return 0
+	for jet in JETS:
+		var dx = p.pos.x - jet.get_center().x
+		if abs(dx) <= jet.size.x * 0.5 + 65:
+			return s.LEFT if dx < 0 else s.RIGHT
+	return 0

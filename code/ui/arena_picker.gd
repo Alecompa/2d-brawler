@@ -18,7 +18,15 @@ const FEATURES = [
 	"Lava jets",
 	"Low gravity",
 	"Slide under signs",
-	"Beat lifts"
+	"DJ flame jets",
+	"Crane girder",
+	"Cracking ice",
+	"Live metal",
+	"Rising tide",
+	"Drain surge",
+	"Snow bridge",
+	"Lava raft",
+	"Power cuts"
 ]
 
 
@@ -57,6 +65,8 @@ class Diorama:
 			city.paint(self, sample)
 		machines.paint(self, sample)
 		props.paint(self, sample, false)
+		if sample.map == Maps.CONCERT:
+			sky.locations.Concert.foreground(self, sample)
 
 
 var view
@@ -149,7 +159,8 @@ func draw(g, ui, rows):
 		else:
 			g.box(31, y + 2, 6, 6, g.INK if focus else g.DIM)
 			g.box(32, y + 3, 4, 4, selected if focus else g.NAVY)
-		g.label(rows[i], 45, y + 2, ink)
+		var name = "Skyhook" if stage == Maps.SKYHOOK else rows[i]
+		g.label(name, 45, y + 2, ink)
 		if (lab and g.sim.map == stage) or (stage < 0 and rotation.is_empty()):
 			g.stamp(
 				["....x", "...x.", "x.x..", ".x..."], 108, y + 3, {"x": g.INK if focus else g.MINT}

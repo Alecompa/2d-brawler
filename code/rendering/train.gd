@@ -11,8 +11,8 @@ const LIGHT = Color("ffbf64")
 
 static func backdrop(g):
 	# A cold river crossing behind the warm light of the sleeper cars.
-	for y in range(0, 112, 2):
-		g.box(0, y, 320, 2, Color("101334").lerp(Color("8561af"), y / 112.0))
+	for y in range(0, 180, 2):
+		g.box(0, y, 320, 2, Color("101334").lerp(Color("8561af"), minf(1, y / 112.0)))
 	for i in 49:
 		g.box(i * 83 % 320, i * i * 7 % 61 + 8, 1, 1, Color("99aed9"))
 	for r in [26, 22, 17]:
@@ -26,17 +26,17 @@ static func backdrop(g):
 		g.box(x + 3, y - 4, 6, 5, Color("363465"))
 		for j in 4:
 			g.box(x + (j % 2) * 4 + 2, y + 3 + j * 4, 2, 2, Color("8876a4"))
-	g.box(0, 101, 320, 11, Color("504584"))
+	g.box(0, 101, 320, 79, Color("504584"))
 
 
 static func motion(g, t):
-	for i in 14:
-		var x = posmod(i * 137 - int(t * 9), 390) - 70
-		var y = 31 + (i * 13) % 46
+	for i in 22:
+		var x = posmod(i * 137 - int(t * 9), 550) - 70
+		var y = 45 + (i * 13) % 63
 		g.box(x, y, 48, 1, Color("7f8bd072"))
 		g.box(x + 24, y - 2, 34, 2, Color("7f8bd072"))
-	for i in 19:
-		g.box(posmod(i * 37 - int(t * 33), 352) - 26, 102 + i % 9, 20, 1, Color("8178ad"))
+	for i in 45:
+		g.box(posmod(i * 37 - int(t * 33), 512) - 26, 156 + i * 7 % 80, 20, 1, Color("8178ad"))
 
 
 static func carriage(g, x, w, num):
@@ -73,22 +73,58 @@ static func carriage(g, x, w, num):
 			g.box(x + dx + offset + 3, 159, 3, 2, RAIL)
 
 
+static func engine(g):
+	# A sloped cab, cyan windshield, vents and a low headlight beam.
+	g.box(347, 116, 69, 33, BLUE)
+	for i in 3:
+		g.plate(350 + i * 11, 120, 10, 17, g.INK, STEEL)
+		for y in range(123, 136, 3):
+			g.box(352 + i * 11, y, 6, 1, BLUE)
+	g.box(347, 140, 70, 5, RED)
+	g.box(347, 140, 70, 1, LIGHT)
+	for j in 17:
+		g.box(384 + j, 118 + j, 32 - j, 1, Color("76e6f4") if j < 3 else Color("36739a"))
+		g.box(390 + j, 118 + j, 3, 1, Color("76e6f4"))
+		g.box(405 + j, 118 + j, 3, 1, Color("76e6f4"))
+	g.box(398, 131, 18, 4, g.INK)
+	g.box(416, 115, 2, 36, g.INK)
+	for j in 10:
+		g.box(418 + j * 6, 137 - j, 6, 6 + 2 * j, Color(LIGHT, 0.26 - j * 0.025))
+	g.box(413, 137, 5, 6, LIGHT)
+	g.box(415, 138, 3, 4, g.MILK)
+	g.box(415, 152, 8, 3, STEEL)
+	# Tail lamps and a buffer on the very last coach.
+	g.box(57, 152, 8, 3, STEEL)
+	for y in [122, 137]:
+		g.box(60, y - 2, 6, 8, g.INK)
+		g.box(61, y, 4, 4, RED)
+		g.box(62, y + 1, 2, 2, LIGHT)
+
+
 static func stage(g, s):
 	var t = g.clock_time
 	motion(g, t)
-	g.box(0, 112, 320, 68, g.INK)
-	for i in 18:
-		g.box(posmod(i * 19 - int(t * 185), 342) - 12, 166, 9, 9, BLUE)
-	g.box(0, 165, 320, 1, RAIL)
-	g.box(0, 166, 320, 2, STEEL)
-	g.box(0, 173, 320, 1, STEEL)
+	g.draw_set_transform(Vector2(0, 72))
+	g.box(0, 165, 480, 33, g.INK)
+	for i in 27:
+		g.box(posmod(i * 19 - int(t * 185), 513) - 12, 166, 9, 9, BLUE)
+	g.box(0, 165, 480, 1, RAIL)
+	g.box(0, 166, 480, 2, STEEL)
+	g.box(0, 173, 480, 1, STEEL)
+	for x in [9, 28, 47, 427, 446, 465]:
+		for j in 4:
+			g.box(x + j, 158 + j, 2, 1, RED)
+			g.box(x + 7 - j, 158 + j, 2, 1, RED)
 	for i in [0, 4, 1]:
 		var f = s.floors[i]
 		carriage(g, f[0] / 4, (f[2] - f[0]) / 4, [1, 3, 0, 0, 2][i])
+	engine(g)
 	for y in [112, 149]:
-		g.box(0, y, 320, 2, g.INK)
-		g.box(0, y, 320, 1, g.MILK)
-		g.box(0, y + 1, 320, 1, RAIL)
+		g.box(62, y, 356, 2, g.INK)
+		g.box(62, y, 356, 1, g.MILK)
+		g.box(62, y + 1, 356, 1, RAIL)
+		for x in [62, 407]:
+			g.box(x, y + 1, 11, 2, RED)
 	for i in [2, 3]:
 		var x = s.floors[i][0] / 4
 		for pole in [x + 5, x + 51]:
@@ -104,13 +140,14 @@ static func stage(g, s):
 		for dx in [0, 55]:
 			g.box(x + dx, 76, 5, 4, LIGHT)
 	if s.machines.enabled:
-		for x in [0, 311]:
+		for x in [54, 417]:
 			g.box(x, 42, 9, 70, g.INK)
 			for j in 8:
 				for k in 6:
 					g.box(x + 1, 49 + j * 8 + k, 7, 1, LIGHT if (j * 8 + k) % 12 < 6 else STEEL)
 			g.box(x, 41, 9, 6, g.INK)
 			g.box(x + 2, 42, 5, 3, RED)
+	g.draw_set_transform(Vector2.ZERO)
 
 
 static func paint(g, s):
@@ -118,14 +155,18 @@ static func paint(g, s):
 	var t = maxf(0, s.machines.time - (1.0 - g.game.render_fraction()) * dt)
 	var phase = Train.phase(t)
 	var d = Train.direction(t)
+	g.draw_set_transform(Vector2(0, 72))
 	if phase >= Spec.WARNING and phase < Spec.START:
 		var steps = 1 + floori((phase - Spec.WARNING) * 3 / (Spec.START - Spec.WARNING))
-		var x = 4 if d > 0 else 315
+		var x = 58 if d > 0 else 421
 		g.box(x - 3, 42, 7, 4, g.GOLD)
-		g.plate(0 if d > 0 else 290, 92, 30, 12, g.INK, BLUE)
-		for i in 3:
-			for k in 4:
-				g.box(x + d * (i * 8 + k), 94 + k, 2, 7 - 2 * k, g.GOLD if i < steps else RAIL)
+		# Repeat on the catwalk fascias so a following camera still sees the warning.
+		for point in [Vector2i(x, 94), Vector2i(166 - d * 10, 78), Vector2i(314 - d * 10, 78)]:
+			g.plate(point.x + d * 10 - 14, point.y - 2, 30, 12, g.INK, BLUE)
+			for i in 3:
+				for k in 4:
+					g.box(point.x + d * (i * 8 + k), point.y + k, 2, 7 - 2 * k,
+						g.GOLD if i < steps else RAIL)
 	elif phase >= Spec.START and phase < Spec.END:
 		var x = roundi(Train.center(t) / 4.0)
 		for dx in [-7, 6]:
@@ -137,3 +178,4 @@ static func paint(g, s):
 				g.box(x + i + k, 94 - k, 2, 1, g.GOLD)
 				g.box(x + i + k, 103 - k, 2, 1, g.GOLD)
 		g.label("LOW", x, 96, g.MILK, 1, true)
+	g.draw_set_transform(Vector2.ZERO)

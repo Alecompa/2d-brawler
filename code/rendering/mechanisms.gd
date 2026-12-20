@@ -24,6 +24,8 @@ func paint(g, s):
 	if s.map == Maps.CONCERT:
 		Concert.paint(g, s)
 		return
+	if s.map >= Maps.SKYHOOK:
+		return
 	var t = m.time
 	match s.map:
 		0:

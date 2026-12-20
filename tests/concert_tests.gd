@@ -2,6 +2,8 @@ extends SceneTree
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Score = preload("res://assets/maps/concert.gd")
+const Concert = preload("res://code/gameplay/concert.gd")
+const Clip = preload("res://tools/concert_clip.gd")
 const DT = 1.0 / 120
 var s = Sim.new()
 var failures = 0
@@ -68,5 +70,46 @@ func _initialize():
 			step(32, keys)
 			step(85, keys | Sim.JUMP)
 			check(p.ground and p.pos.y == 348, "Crown from seat %d, toys %s, at %s" % [seat, toys, p.pos])
+	check_pyro()
 	print("Neon Concert: ", failures, " failures")
 	quit(failures)
+
+
+func check_pyro():
+	var m = s.machines
+	for jet in Score.JETS:
+		var x = jet.get_center().x
+		var p = start(true, x, jet.end.y)
+		step(Score.FIRE - 1)
+		check(p.alive, "DJ cue is harmless")
+		var warning = m.snapshot()
+		step(1)
+		check(not p.alive, "Jet fires on the first tick of the burst")
+		p = start(true, x, jet.end.y)
+		m.restore(s, warning)
+		m.advance(s, DT, true)
+		Concert.interact(s, p, true)
+		check(p.alive, "Client never predicts an elimination")
+		Concert.interact(s, p, false)
+		check(not p.alive, "Restored warning remains lethal on host")
+		p = start(true, x, jet.end.y)
+		m.time = Score.CUE * DT
+		for i in range(Score.CUE, Score.END):
+			step(1, Concert.evade(s, p))
+		check(p.alive and abs(p.pos.x - x) > 60, "Bot exits the marked zone")
+		p = start(true, x, jet.end.y)
+		m.time = Score.END * DT
+		Concert.interact(s, p, false)
+		check(p.alive, "Clear immediately after the final flame tick")
+		p = start(false, x, jet.end.y)
+		step(Score.END)
+		check(p.alive, "No pyrotechnics with toys disabled")
+
+	s.party.rules["Arena toys"] = true
+	s.start(2, 707, Sim.Arenas.CONCERT)
+	Clip.setup(s)
+	for i in 720:
+		s.tick(Clip.controls(s, i), DT)
+		if i == Score.FIRE:
+			check(not s.players[0].alive and s.players[1].alive, "Only the grounded cat burns")
+	check(Clip.passed(s), "Review clip shows the safe jump")

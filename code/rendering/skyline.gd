@@ -27,7 +27,7 @@ func layer_offset(depth):
 
 
 func draw_traffic():
-	if index in [Maps.TRAIN, Maps.CONCERT]:
+	if index >= Maps.TRAIN and index < Maps.TRAINING:
 		return
 	var clock_time = get_parent().clock_time
 	if Maps.POOLS.has(index):
@@ -66,11 +66,12 @@ func stripe(x, y, w, h, c):
 
 func _draw():
 	var rng = RandomNumberGenerator.new()
-	rng.seed = 582 + index
-	if Maps.POOLS.has(index) or index in [Maps.TRAIN, Maps.CONCERT]:
-		locations.paint(self, index, rng)
+	var original = Maps.ORIGINAL.get(index, index)
+	rng.seed = 582 + original
+	if original >= Maps.SHRINE and original < Maps.TRAINING:
+		locations.paint(self, original, rng)
 		return
-	var theme = 7 if index == Maps.TRAINING else index
+	var theme = 7 if index == Maps.TRAINING else original
 	var t = Skies.THEMES[theme].map(func(s): return Color(s))
 	var sun = Skies.SUN_X[theme]
 	for y in range(0, 180, 2):
@@ -146,7 +147,7 @@ func _draw():
 				box(x + w - 4, y + 2, 2, 19, Color(neon, 0.32))
 				box(x + w - 3, y + 2, 1, 14, Color(neon, 0.66))
 			x += w - 1
-	if index not in [0, Maps.TRAINING]:
+	if original not in [0, Maps.TRAINING]:
 		draw_set_transform(Vector2.ZERO)
 		return
 	for side in 2:

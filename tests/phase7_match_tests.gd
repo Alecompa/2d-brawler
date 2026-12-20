@@ -25,19 +25,21 @@ func run():
 	await process_frame
 	var s = game.sim
 	check(game.devices == [-2, -3, -3, -3], "Tour has one human and three bots")
-	check(s.party.fixed_rounds and s.tune.Wins == 2, "Two scheduled rounds")
+	check(s.party.fixed_rounds and s.tune.Wins == 10, "Ten scheduled rounds")
 	check(s.map == Maps.TRAIN and not game.camera.dynamic, "Start with full train")
-	s.next()
-	check(s.map == Maps.CONCERT, "Concert follows train")
+	for stage in range(Maps.TRAIN, Maps.TRAINING):
+		check(s.map == stage, "Tour visits layout %d" % stage)
+		s.next()
 	game.lobby()
 	while game.devices.size() > 1:
 		game.bots(-1)
-	for flag in ["--train", "--concert"]:
+	for arena in ARENAS:
+		var flag = "--" + arena
 		options = [flag]
 		waiting = true
 		await process_frame
 		await process_frame
-		var stage = Maps.TRAIN if flag == "--train" else Maps.CONCERT
+		var stage = ARENAS[arena]
 		check(s.map == stage and s.lab and s.machines.enabled, "Solo shortcut " + flag)
 		var home = s.players[0].pos
 		s.tick([s.RIGHT], 1.0 / 120)

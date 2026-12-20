@@ -12,8 +12,8 @@ static func phase(t):
 
 
 static func center(t):
-	var distance = (phase(t) - Spec.START) * Spec.SPEED - 80
-	return distance if direction(t) == 1 else 1280 - distance
+	var distance = (phase(t) - Spec.START) * Spec.SPEED + 160
+	return distance if direction(t) == 1 else Spec.SIZE.x - distance
 
 
 # Moving bots drop through the train roof in advance of the leading edge.

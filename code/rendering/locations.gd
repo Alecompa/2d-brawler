@@ -1,5 +1,8 @@
 extends RefCounted
 
+const NewDistricts = preload("res://code/rendering/new_districts.gd")
+const Variants = preload("res://code/rendering/variants.gd")
+var city = preload("res://code/rendering/districts.gd").new()
 const Train = preload("res://code/rendering/train.gd")
 const Concert = preload("res://code/rendering/concert.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
@@ -9,6 +12,8 @@ const Maps = preload("res://assets/maps/arenas.gd")
 # Each map owns its palette. No draw call consumes simulation randomness.
 func paint(g, id, rng):
 	match id:
+		Maps.SKYHOOK, Maps.HARBOUR, Maps.STORM, Maps.FLOOD:
+			NewDistricts.backdrop(g, id)
 		Maps.TRAIN:
 			Train.backdrop(g)
 		Maps.CONCERT:
@@ -282,21 +287,31 @@ func stage(g, s):
 	if s.map == Maps.CONCERT:
 		Concert.stage(g, s)
 		return
+	if s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
+		NewDistricts.stage(g, s)
+		return
+	var original = Maps.ORIGINAL.get(s.map, s.map)
 	var t = g.clock_time
-	if s.map == Maps.SHRINE:
+	if Maps.ORIGINAL.has(s.map):
+		Variants.atmosphere(g, s)
+	if s.map == Maps.RAIN:
+		city.paint(g, s)
+		Variants.detail(g, s)
+		return
+	if original == Maps.SHRINE:
 		torii(g, s, t)
-	elif s.map == Maps.CALDERA:
+	elif original == Maps.CALDERA:
 		furnace(g, s, t)
 	else:
 		station(g, s, t)
 	for i in s.floors.size():
 		if s.machines.missing(i):
 			continue
-		var f = s.floors[i]
+		var f = s.machines.drawn_floor(s, i, g.game.render_fraction())
 		var x = roundi(f[0] * 0.25)
 		var y = roundi(f[1] * 0.25)
 		var w = roundi(f[2] * 0.25) - x
-		if s.map == Maps.SHRINE and i in [2, 3, 4, 7]:
+		if original == Maps.SHRINE and i in [2, 3, 4, 7]:
 			if i == 4:
 				g.box(x, y, w, 7, g.INK)
 				g.box(x, y, w, 1, g.MILK)
@@ -325,7 +340,9 @@ func stage(g, s):
 				g.box(x, y + 1, w, 4, Color("c32b40"))
 				g.box(x, y + 1, w, 1, Color("ff7956"))
 		else:
-			platform(g, s.map, x, y, w)
+			platform(g, original, x, y, w)
+	if Maps.ORIGINAL.has(s.map):
+		Variants.detail(g, s)
 
 
 func torii(g, s, t):
@@ -380,6 +397,8 @@ func furnace(g, s, t):
 		for y in range(115, 146, 5):
 			g.box(x - 6, y, 12, 3, Color("983132"))
 			g.box(x - 3, y, 6, 3, Color("ff882d") if (y + int(t * 11)) % 7 < 3 else Color("be4426"))
+	if s.map == Maps.ERUPTION:
+		return
 	for side in 2:
 		var x = s.machines.Spec.VENTS[side] / 4
 		var powered = s.scenery.powered(s, 2 + side)

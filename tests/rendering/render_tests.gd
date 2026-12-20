@@ -208,13 +208,22 @@ func run():
 		check(fingerprint not in thumbnails, "Different stages have distinct artwork")
 		thumbnails.append(fingerprint)
 		preview.save_png("user://mini-%d.png" % id)
+		if id >= a.sim.Arenas.TRAIN:
+			a.sim.party.rules["Arena toys"] = false
+			a._process(0.0)
+			await RenderingServer.frame_post_draw
+			check(not picker.scene.sample.machines.enabled, "Static preview " + str(id))
+			a.sim.party.rules["Arena toys"] = true
+			a._process(0.0)
+			await RenderingServer.frame_post_draw
+			check(picker.scene.sample.machines.enabled, "Active preview " + str(id))
 	var click = InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	check(a.ui.pointer[0].size == Vector2.ZERO, "Hidden rows cannot intercept clicks")
 	click.position = a.ui.pointer.back().get_center()
 	a._input(click)
-	check(a.roster.rotation.has(a.sim.Arenas.CONCERT), "Last visible row selects Concert")
+	check(a.roster.rotation.has(a.sim.Arenas.DARK), "Last visible row selects Dark Orbit")
 	click.position = a.ui.picker.PREV.get_center()
 	a._input(click)
 	check(a.ui.picker.first == a.sim.TRAINING - a.ui.picker.VISIBLE, "Scroll arrow")

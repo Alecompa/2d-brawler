@@ -14,3 +14,10 @@ const PRIZES = [3, 5]
 const MOVERS = [7, 8]
 const BEAT = 60
 const BAR = 4 * BEAT
+
+# Two lower-stage gas jets, measured in simulation units.
+const JETS = [Rect2(240, 516, 80, 104), Rect2(960, 516, 80, 104)]
+const CYCLE = 4 * BAR
+const CUE = 6 * BEAT
+const FIRE = CUE + BAR
+const END = FIRE + 36

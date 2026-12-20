@@ -32,6 +32,7 @@ const SIZES = [
 	Vector2(16, 14),
 	Vector2(11, 14)
 ]
+const Districts = preload("res://assets/maps/districts.gd")
 const SOCKETS = [
 	[
 		[0, 22, CRATE],
@@ -142,14 +143,27 @@ const SOCKETS = [
 		[7, 84, CRATE],
 		[8, 236, CRATE]
 	],
-	# Keep the middle of the train roof and both speaker shafts clear.
-	[
-		[0, 14, CRATE], [1, 306, CRATE], [2, 64, LANTERN], [3, 256, LANTERN],
-		[5, 28, CELL], [5, 160, CRATE], [5, 292, CELL]
-	],
+	preload("res://assets/maps/train.gd").SOCKETS,
 	[
 		[0, 24, CELL], [1, 296, CELL], [2, 68, DRONE], [3, 252, DRONE],
 		[5, 12, LANTERN], [6, 308, LANTERN], [9, 160, CRATE]
+	],
+	Districts.SOCKETS[0], Districts.SOCKETS[1], Districts.SOCKETS[2], Districts.SOCKETS[3],
+	[
+		[0, 22, CRATE], [1, 298, CRATE], [2, 99, GLASS], [3, 221, GLASS],
+		[6, 82, GLASS], [6, 238, GLASS], [7, 28, DRONE], [8, 292, DRONE]
+	],
+	[
+		[0, 16, LANTERN], [1, 304, LANTERN], [2, 66, LANTERN], [3, 254, LANTERN],
+		[4, 91, LANTERN], [4, 229, LANTERN], [6, 85, CRATE], [6, 235, CRATE]
+	],
+	[
+		[0, 34, GEODE], [1, 286, GEODE], [2, 95, CELL], [3, 225, CELL],
+		[4, 20, GEODE], [5, 300, GEODE], [7, 12, CRATE], [8, 308, CRATE]
+	],
+	[
+		[0, 18, DRONE], [1, 302, DRONE], [2, 96, CELL], [3, 224, CELL],
+		[4, 57, GLASS], [5, 263, GLASS], [7, 84, CRATE], [8, 236, CRATE]
 	]
 ]
 var props = []

@@ -3,6 +3,8 @@ extends RefCounted
 # City stages use the first seven skyline themes. Claw Lab stays last.
 const Train = preload("res://assets/maps/train.gd")
 const Concert = preload("res://assets/maps/concert.gd")
+const Districts = preload("res://assets/maps/districts.gd")
+const Variants = preload("res://assets/maps/variants.gd")
 const NAMES = [
 	"Sunset Relay",
 	"Split Summit",
@@ -16,6 +18,14 @@ const NAMES = [
 	"Orbit Nine",
 	"Midnight Express",
 	"Neon Concert",
+	"Skyhook Construction",
+	"Frozen Harbour",
+	"Storm Tower",
+	"Flood District",
+	"Rain Relay",
+	"Snow Pass",
+	"Eruption Pit",
+	"Dark Orbit",
 	"Claw Lab"
 ]
 const MEDIUM = 5
@@ -25,25 +35,28 @@ const CALDERA = 8
 const ORBIT = 9
 const TRAIN = 10
 const CONCERT = 11
-const TRAINING = CONCERT + 1
+const SKYHOOK = 12
+const HARBOUR = 13
+const STORM = 14
+const FLOOD = 15
+const RAIN = 16
+const SNOW = 17
+const ERUPTION = 18
+const DARK = 19
+const TRAINING = DARK + 1
+const ORIGINAL = {RAIN: 0, SNOW: SHRINE, ERUPTION: CALDERA, DARK: ORBIT}
 # Fixed dispensers only. Carried gear and glitch kits have their own rules.
 const POOLS = {SHRINE: [1, 6], CALDERA: [2, 8], ORBIT: [5, 9]}
 const THEMES = {SHRINE: "BOW / KATANA", CALDERA: "BOMB / STICKY", ORBIT: "RICOCHET / GRAPPLE"}
 # Simulation coordinates have four units per sprite pixel.
+const STANDARD = Vector2(1280, 720)
 const SIZES = [
-	Vector2(1280, 720),
-	Vector2(1280, 720),
-	Vector2(1280, 720),
-	Vector2(1280, 720),
-	Vector2(1280, 720),
-	Vector2(1920, 1080),
-	Vector2(2560, 1440),
-	Vector2(1280, 720),
-	Vector2(1280, 720),
-	Vector2(1280, 720),
-	Vector2(1280, 720),
-	Vector2(1280, 720),
-	Vector2(1280, 720)
+	STANDARD, STANDARD, STANDARD, STANDARD, STANDARD,
+	Vector2(1920, 1080), Vector2(2560, 1440),
+	STANDARD, STANDARD, STANDARD, Train.SIZE, STANDARD,
+	STANDARD, STANDARD, STANDARD, STANDARD,
+	STANDARD, STANDARD, STANDARD, STANDARD,
+	STANDARD # Claw Lab
 ]
 
 # One-way ledges [left, height, right]. The first four also host fighters.
@@ -184,6 +197,8 @@ const MAPS = [
 	],
 	Train.MAP,
 	Concert.MAP,
+	Districts.MAPS[0], Districts.MAPS[1], Districts.MAPS[2], Districts.MAPS[3],
+	Variants.RAIN, Variants.SNOW, Variants.ERUPTION, Variants.DARK,
 	# Claw Lab: a sprint lane, a central dash gap and staggered wall exits.
 	[
 		[40, 492, 300],
@@ -199,7 +214,13 @@ const MAPS = [
 
 # Four spawn weapons plus the following extra ledges per arena.
 # The first extra ledge is the gold station. Preserve the full Claw Lab rack.
-const EXTRA = [[5], [6], [6], [6, 7, 8], [6], [8, 9, 10], [13, 11, 12, 24], [4, 7], [6], [6], Train.EXTRA, Concert.EXTRA]
-const PRIZES = [[4, 6], [5, 4], [8, 5], [4, 8], [6, 3], [3, 4], [9, 5], [6], [8], [5], Train.PRIZES, Concert.PRIZES]
+const EXTRA = [[5], [6], [6], [6, 7, 8], [6], [8, 9, 10], [13, 11, 12, 24], [4, 7], [6], [6], Train.EXTRA, Concert.EXTRA,
+	Districts.EXTRA[0], Districts.EXTRA[1], Districts.EXTRA[2], Districts.EXTRA[3],
+	[5], [4], [6], [6]
+]
+const PRIZES = [[4, 6], [5, 4], [8, 5], [4, 8], [6, 3], [3, 4], [9, 5], [6], [8], [5], Train.PRIZES, Concert.PRIZES,
+	Districts.PRIZES[0], Districts.PRIZES[1], Districts.PRIZES[2], Districts.PRIZES[3],
+	[4, 6], [6], [8], [5]
+]
 const REFILL = 8.0
 const GOLD_REFILL = 12.0

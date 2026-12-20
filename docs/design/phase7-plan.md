@@ -1,21 +1,23 @@
 # Phase 7 · World expansion
 
-**Review 1 ready on `codex/phase-7-world-expansion`.** [Roadmap](roadmap.md) · [Location ideas](ideas.md#7--places-with-a-single-rule) · [Map Lab](../playtesting.md#map-lab) · [Network guide](../network.md)
+**Review 2 ready on `codex/phase-7-world-expansion`.** [Roadmap](roadmap.md) · [Location ideas](ideas.md#7--places-with-a-single-rule) · [Map Lab](../playtesting.md#map-lab) · [Network guide](../network.md)
 
 Six new locations take the rotation from ten to **sixteen distinct arenas**. Four remixes then bring the picker to **twenty playable layouts**. Keep Claw Lab separate. Every layout is available immediately. Each teaches one rule through a landmark visible in the 160 × 90 preview and a warning that works with sound off.
 
-[Open Review 1](http://127.0.0.1:8747/) · [Launch instructions and drills](../playtesting.md#phase-7-review)
+[Open Review 2](http://127.0.0.1:8747/) · [Launch instructions and drills](../playtesting.md#phase-7-review)
 
-The first pair is playable in the twelve-map rotation. The train sign clears a sliding cat by ten simulation units. The speakers exchange heights on the fourth half-second pulse. Both rules use the host simulation clock. The two-round tour uses a fixed camera and the normal overtime rule. Review 2 remains planned.
+**Review 1 feedback applied.** Midnight Express now spans 1920 × 1080 simulation units. At full width both ends of the train and both exposed rail sections are visible. Crossing the rail line eliminates a cat even with toys off. Neon Concert adds a dancing animal crowd, a DJ who raises both paws for two seconds and two lethal floor jets. The four-pulse speaker rhythm stays independent of the music.
 
-**Review 1 checks.** Godot 4.7.2 passed the headless, graphics and loopback suites. The two arena tests cover all four starts with toys on and off, both sign directions, every tick of a descending speaker and a mid-travel restore. Three guests saw both arenas. Physical pads and separate computers remain for hands-on testing.
+**Review 2 ready.** One ten-round tour visits IDs 10–19 with three bots and a fixed camera. Each layout has a practice shortcut. Four comparisons switch between an original still and a variant clip. One decision covers all ten. Approval is pending.
+
+**Checks.** Godot 4.7.2 passed the headless, graphics and loopback suites. The arena tests exercise four starting positions with toys on and off. Three guests restored all ten layouts, including a girder in transit, a sagging bridge and missing surfaces. The first review and its original clips remain in the local archive. Physical pads, separate computers and opening balance with human players remain for hands-on testing.
 
 ## Two reviews for the whole phase
 
 | When | What to play | One decision |
 | --- | --- | --- |
 | 1 · Direction after the first pair | Two short loops, then one round each on Midnight Express and Neon Concert with three bots. Each loop shows a miss and an escape. | Can you spot the danger and tell when to move at full width? Flag confusing cues or unfair hits together. |
-| 2 · Release after all ten layouts | One labelled gallery, four before/after pairs and a ten-round tour with three bots. Jump straight to any disputed moment in Map Lab. | Accept the set or name the layouts to revise or hold back. |
+| 2 · Release after all ten layouts | One labelled gallery, four before/after pairs and a ten-round tour with three bots. Open any layout in Map Lab. | Accept the set or name the layouts to revise or hold back. |
 
 Prepare one local review page with a single feedback box per review, isolated preferences, fixed seeds and shortcuts to the tour and individual drills. Show the build and retain earlier captures. Apply feedback and rerun checks internally. Send a short change summary with replacement clips for flagged layouts. No individual asset approvals or scheduled third round.
 
@@ -25,15 +27,15 @@ Prepare one local review page with a single feedback box per review, isolated pr
 
 - [x] Keep original competitive IDs 0–9. Insert new entries before Claw Lab, derive `TRAINING` from the last entry and audit literal limits, theme lookups, lab cycling, gallery captures and tests. Allocate IDs in the order below. Keep all indexed tables aligned. Register entries only when playable.
 - [x] In `code/ui/arena_picker.gd` and `menu.gd`, replace the fixed list with a scrolling window, visible range, wheel and clickable arrows. Keep **All arenas** accessible in match selection and **Done** clear of the list. Map visible hit targets to absolute rows. Keep focus visible on keyboard and pad after wrapping. Fit long names and two-digit pick numbers at 320 × 180.
-- [ ] A twenty-entry fixture covers focus and wrapping. Finish the full twenty-map interaction check when all variants are playable. Select last → first → middle, remove first, verify renumbering, guest view, ordered repeat and shuffle. Switch the lab map without editing the rotation. Check preview and caption with toys on and off.
+- [x] Exercise focus, wrapping, click targets and renumbering with twenty layouts. Check guest view, ordered repeat, shuffle, lab reset and previews with toys on and off.
 - [ ] Begin with standard 1280 × 720 simulation bounds and mixed base weapons. Work from Phase 5 Batch 3. Keep later weapons and wardrobe saves independent. Reconcile shared files and protocol versions with both branches before integration.
 
 ### 2 · Prove two contrasting rules, then review once
 
 | ID and landmark | Rule and counter | Repeatable solo check |
 | --- | --- | --- |
-| 10 · Midnight Express, striped signal gantry | Chevrons count down to a low sign sweeping the train roof. Standing contact knocks the cat back once. Slide under it or drop to the carriage walkway. | Compare standing, sliding and dropping on successive resets. Place clearance between the 18-unit slide and 44-unit standing heights. Check both sweep directions. |
-| 11 · Neon Concert, equaliser wall | Four bars fill in sequence. On the fourth pulse the lit speaker rises and its partner descends. Fixed side stairs bypass the pair. | Mute music, ride a full cycle, jump between speakers and drop through on descent. Change track mid-cycle. The fourth pulse must stay on the same simulation tick. |
+| 10 · Midnight Express, striped signal gantry | Chevrons count down to a low sign sweeping the train roof. Standing contact knocks the cat back once and can send it onto the rails. Slide under it or drop to the carriage walkway. | Compare standing, sliding and dropping on successive resets. Place clearance between the 18-unit slide and 44-unit standing heights. Check both sweep directions. |
+| 11 · Neon Concert, equaliser wall | Four bars fill in sequence. On the fourth pulse the lit speaker rises and its partner descends. Raised DJ paws warn of lethal jets on the bottom floor. | Mute music, ride a full cycle, jump between speakers and drop through on descent. Change track mid-cycle. The fourth pulse must stay on the same simulation tick. Test a jump over the jets. |
 
 Use the train to prove warning, contact and recovery. Use the concert to prove moving surfaces, passenger motion and silent timing. Capture both from the widest camera before Review 1.
 

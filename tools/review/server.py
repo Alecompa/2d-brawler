@@ -16,8 +16,12 @@ PHASE = 7 if "--phase7" in sys.argv else 5 if "--phase5" in sys.argv else 4
 if PHASE == 7:
     ROOT = Path(__file__).resolve().parents[2]
     DIST = ROOT / "dist/phase7"
-    MODES = {"train": ["--train"], "concert": ["--concert"], "tour": [], "lobby": ["--lobby"]}
-    SHEETS = {key: DIST / f"{key}.gif" for key in ("train", "concert")}
+    ARENAS = ("train", "concert", "skyhook", "harbour", "storm", "flood", "rain", "snow", "eruption", "dark")
+    MODES = {key: ["--" + key] for key in ARENAS}
+    MODES.update(tour=[], lobby=["--lobby"])
+    SHEETS = {key: DIST / f"{key}.gif" for key in ARENAS}
+    for key in ARENAS[-4:]:
+        SHEETS[key + "-original"] = DIST / f"{key}-original.png"
     ITEMS = {}
 elif PHASE == 5:
     from phase5_catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
@@ -38,15 +42,15 @@ if PHASE == 7:
 
 def catalog():
     if PHASE == 7:
-        # One decision covers both clips. Keep the reviewed pair with each revision.
+        # Archive the ten clips and four original views under one review revision.
         clips = {name: path.read_bytes() for name, path in SHEETS.items()}
         revision = hashlib.sha256(b"".join(clips.values())).hexdigest()[:16]
         archive = DIST / revision
         if not archive.exists():
             archive.mkdir()
             for name, content in clips.items():
-                (archive / f"{name}.gif").write_bytes(content)
-        return [dict(id="direction", revision=revision)]
+                (archive / SHEETS[name].name).write_bytes(content)
+        return [dict(id="release", revision=revision)]
     rows = []
     for key, (path, group, title, sub, note) in ITEMS.items():
         revision = hashlib.sha256(path.read_bytes()).hexdigest()[:16]

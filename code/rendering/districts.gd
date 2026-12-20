@@ -2,6 +2,7 @@ extends RefCounted
 
 # Architecture is anchored to the same rounded edges as the simulation.
 # Dark silhouettes and narrow bright caps distinguish the playable surfaces.
+const Maps = preload("res://assets/maps/arenas.gd")
 const INK = Color("09091e")
 const STEEL = Color("343357")
 const DEEP = Color("16142e")
@@ -13,6 +14,7 @@ const SNOW = Color("fff3dc")
 
 
 func paint(g, s):
+	var district = Maps.ORIGINAL.get(s.map, s.map)
 	var t = g.clock_time
 	var width = roundi(s.bounds.x / 4)
 	var height = roundi(s.bounds.y / 4)
@@ -36,13 +38,13 @@ func paint(g, s):
 		var y = roundi(f[1] * 0.25)
 		var w = roundi(f[2] * 0.25) - x
 		var mid = x + w / 2
-		match s.map:
+		match district:
 			0:
 				if i in [7, 8, 2, 3, 0, 1]:
 					var left = 15 if mid < 160 else 240
 					var lamp = CYAN if left == 15 else PINK
 					var car_y = -100
-					if s.machines.enabled:
+					if s.map == 0 and s.machines.enabled:
 						var car = s.machines.movers[0 if left == 15 else 1]
 						car_y = s.machines.drawn_floor(s, car, g.game.render_fraction())[1] * 0.25
 					hallway(g, left, y, 65, 29 if i < 2 else 35, lamp, t, car_y)
@@ -154,7 +156,7 @@ func paint(g, s):
 		var x = roundi(f[0] * 0.25)
 		var y = roundi(f[1] * 0.25)
 		var w = roundi(f[2] * 0.25) - x
-		match s.map:
+		match district:
 			0:
 				if i in [4, 5]:
 					truss(g, x, y, w, AMBER)

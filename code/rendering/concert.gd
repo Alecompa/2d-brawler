@@ -5,23 +5,123 @@ const HOT = Color("fb4da9")
 const ICE = Color("5ce8ff")
 const RIM = Color("534488")
 const PIT = Color("100c29")
-const LOGO = [
-	"....p...............c....",
-	"....ppp...........ccc....",
-	"....p..pppppppccccc.c....",
-	"....p...............c....",
-	"...p.................c...",
-	"...p.................c...",
-	".ppp..w...w...w...w..ccc.",
-	"pp.p...w.w.....w.w...c.cc",
-	"pp.p....w.......w....c.cc",
-	"pp.p...w.w.....w.w...c.cc",
-	"pp.p..w...w...w...w..c.cc",
-	".pp.p......www......c.cc.",
-	".....pp.....w.....cc.....",
-	".......pp.......cc.......",
-	".........ppppccc........."
+const DJ = [
+	"..pp...........cc..",
+	"..pfp.........cfc..",
+	"..pffpppppccccffc..",
+	"..pfffffffffffffc..",
+	".ppfffffffffffffcc.",
+	"pp.#############.cc",
+	"pp.#ppppp#ccccc#.cc",
+	"pp.#wpppp#wcccc#.cc",
+	"pp..#####f#####..cc",
+	".ppfffwff#ffwfffcc.",
+	"...pfffwwwwwfffc...",
+	"....ppfffffffcc....",
+	"......ppppccc......"
 ]
+const FIRE = Color("ff672a")
+const PAW = [".o.o.o.", "owowowo", "owoowwo", ".wwwww.", ".wwwww.", "..www.."]
+
+
+# The DJ raises both paws in four steps, then drops them onto the decks.
+static func dj(g, time):
+	var beat = Score.tick(time)
+	var now = Score.phase(time)
+	var warning = now >= Score.CUE and now < Score.FIRE
+	var firing = now >= Score.FIRE and now < Score.END
+	var step = (now - Score.CUE) / Score.BEAT if warning else 0
+	var bob = int(beat % Score.BEAT < 15)
+	var x = 141 + (1 if (beat / Score.BEAT) % 2 else -1)
+	if warning or firing:
+		g.plate(126, 16, 68, 43, FIRE, Color("461530"))
+	g.plate(140, 42, 40, 16, RIM, g.NAVY)
+	g.stamp(DJ, x, 20 + bob, {
+		"p": FIRE if warning else HOT, "c": g.GOLD if warning else ICE,
+		"#": g.INK, "w": g.MILK, "f": Color("9465bf")
+	}, 2)
+	g.box(128, 48, 64, 9, g.INK)
+	for side in 2:
+		var cx = 139 + side * 42
+		var tint = HOT if side == 0 else ICE
+		g.plate(cx - 10, 49, 21, 7, tint, RIM)
+		g.box(cx - 3, 51, 7, 2, g.MILK)
+		g.box(cx - 8 + (beat / 4) % 15, 54, 2, 1, g.INK)
+		var hx = cx - 3 + roundi(sin(time * 9 + side) * 4)
+		var hy = 46 + bob
+		if warning:
+			hx = 129 + side * 55
+			hy = 37 - step * 6
+		elif firing:
+			hy = 48
+		var length = maxi(4, 48 - hy)
+		for dy in length:
+			var px = lerpf(hx, cx - 3, float(dy) / length)
+			g.box(px, hy + dy, 7, 1, tint)
+			g.box(px + 1, hy + dy, 5, 1, g.NAVY)
+		g.stamp(PAW, hx, hy, {"o": tint, "w": g.GOLD if warning else g.MILK})
+	for i in 4:
+		g.box(153 + i * 4, 50, 2, 5, g.GOLD if warning and i <= step else RIM)
+
+
+# Rabbit, cat and bear silhouettes keep the dance floor and tags clear.
+static func foreground(g, s):
+	var beat = Score.tick(s.machines.time)
+	for i in 25:
+		var x = 13 * i - 2
+		var y = 167 + (i * 13) % 4 - 2 * int((beat + 7 * i) % Score.BEAT < 20)
+		var c = [HOT, ICE, g.GOLD, g.MINT][i % 4]
+		var shadow = g.INK if i % 2 else PIT
+		var sway = 1 if (beat / 30 + i) % 2 else -1
+		for j in 8:
+			g.box(x + 11 + sway * (j / 3), y + 3 - j, 2, 1, c if j > 1 else RIM)
+		for dx in [0, 7]:
+			match i % 3:
+				0:
+					g.box(x + dx, y - 5, 3, 7, RIM)
+					g.box(x + dx + 1, y - 4, 1, 5, c)
+				1:
+					g.box(x + dx, y - 2, 3, 5, RIM)
+					g.box(x + dx + int(dx == 0), y - 1, 2, 3, shadow)
+				2:
+					g.plate(x + dx - 1, y - 2, 5, 5, RIM, shadow)
+		g.plate(x - 1, y, 12, 9, RIM, shadow)
+		g.box(x, y + 6, 10, 9, shadow)
+		g.box(x, y + 7, 10, 1, Color(c, 0.6))
+		g.box(x + 2, y + 3, 2, 1, c)
+		g.box(x + 6, y + 3, 2, 1, c)
+
+
+static func pyro(g, time):
+	var now = Score.phase(time)
+	var warning = now >= Score.CUE and now < Score.FIRE
+	for jet in Score.JETS:
+		var x = int(jet.position.x / 4)
+		var y = int(jet.position.y / 4)
+		var w = int(jet.size.x / 4)
+		var h = int(jet.size.y / 4)
+		g.box(x, y + h, w, 5, g.INK)
+		for j in 4:
+			var lit = warning and now >= Score.CUE + j * Score.BEAT
+			g.box(x + j * 5, y + h, 4, 3, g.GOLD if lit else RIM)
+		if warning:
+			g.box(x, y, w, h, Color("ff6c222f"))
+			for dx in [0, w - 1]:
+				for k in range(0, h, 5):
+					g.box(x + dx, y + k, 1, 3, FIRE)
+			var py = y - 3 - int(now % Score.BEAT < 15)
+			g.plate(x + 5, py, 10, 12, FIRE, g.INK)
+			g.label("!", x + 10, py + 3, g.GOLD, 1, true)
+			for k in 3:
+				var sy = y + h - 1 - ((now / 3 + k * 5) % 14)
+				g.box(x + 4 + 5 * k, sy, 2, 2, g.GOLD)
+		elif now >= Score.FIRE and now < Score.END:
+			g.box(x, y, w, h, Color("ff4e244d"))
+			for k in 10:
+				var rise = h - ((now / 2 + 3 * k) % 7)
+				for layer in 3:
+					var height = rise - layer * 6
+					g.box(x + 2 * k, y + h - height, 2, height, [FIRE, g.GOLD, g.MILK][layer])
 
 
 static func backdrop(g):
@@ -57,22 +157,10 @@ static func backdrop(g):
 				g.plate(x + 1, 106 + j * 12, 16, 11, RIM, PIT)
 				g.box(x + 6, 109 + j * 12, 6, 5, RIM)
 	g.draw_set_transform(Vector2.ZERO)
-	# LED screen with a two-colour headphone logo.
+	# LED wall behind the DJ booth.
 	g.plate(126, 16, 68, 43, RIM, PIT)
 	for y in range(18, 58, 2):
 		g.box(128, y, 64, 1, Color("261740"))
-	g.stamp(LOGO, 135, 23, {"p": HOT, "c": ICE, "w": Color("c29bf5")}, 2)
-	# Front-row silhouettes and light sticks are confined below the stage.
-	for j in 38:
-		var x = j * 9 - 5
-		var y = 163 + (j * 17) % 7
-		g.box(x, y - 4, 1, 9, PIT)
-		g.box(x, y - 5, 2, 5, [ICE, HOT, g.GOLD][j % 3])
-		g.box(x, y + 3, 10, 18, PIT)
-		g.box(x + 1, y, 2, 4, PIT)
-		g.box(x + 7, y, 2, 4, PIT)
-		g.box(x + 3, y + 5, 1, 1, RIM)
-		g.box(x + 6, y + 5, 1, 1, RIM)
 
 
 static func deck(g, f, tint):
@@ -100,6 +188,7 @@ static func speaker(g, x, y, tint):
 
 static func stage(g, s):
 	var m = s.machines
+	dj(g, m.time)
 	# Small, dim spectral bars frame the four large countdown strips.
 	for j in 24:
 		var x = 64 + 8 * j
@@ -127,6 +216,7 @@ static func stage(g, s):
 
 static func paint(g, s):
 	var m = s.machines
+	pyro(g, m.time)
 	var pulse = (Score.tick(m.time) % Score.BAR) / Score.BEAT
 	var tint = HOT if Score.rising(7, m.time) else ICE
 	g.plate(135, 98, 50, 35, PIT, g.NAVY)

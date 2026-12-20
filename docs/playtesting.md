@@ -56,12 +56,12 @@ For the [Phase 4 review](design/phase4-review.md), play the five-round match aga
 
 ## Phase 7 review
 
-Run [Review Phase 7.command](../Review%20Phase%207.command) and open the [local dashboard](http://127.0.0.1:8747/). The first build uses Godot 4.7.2, Python 3 and FFmpeg. Pass `--rebuild` after art or timing changes. The two five-second clips share one decision. Feedback and previous clips stay under `dist/phase7/`.
+Run [Review Phase 7.command](../Review%20Phase%207.command) and open the [local dashboard](http://127.0.0.1:8747/). The first build uses Godot 4.7.2, Python 3 and FFmpeg. Pass `--rebuild` after art or timing changes. The ten six-second clips share one decision. On each variant, use **Show** to compare the original layout. Feedback and previous clips stay under `dist/phase7/`.
 
-**Play both rounds** starts the same match as [Play Phase 7.command](../Play%20Phase%207.command). Press Space or A to join three bots. Play Midnight Express followed by Neon Concert with a fixed camera. Ties continue into overtime. Close the game window before launching another drill.
+**Play the tour** starts the same match as [Play Phase 7.command](../Play%20Phase%207.command). Press Space or A to join three bots. Play ten rounds with a fixed camera, starting with the revised train and concert and ending with Dark Orbit. Ties continue into overtime. Close the game window before launching another drill.
 
-- **Practice on the train** starts on the left roof. Stand still for one pass, then reset with F8. Run towards the approaching sign and press Down just before it reaches you. Try Down + Jump from the roof and wait on the running board for the return pass.
-- **Practice on stage** starts beside the pink speaker. Walk right onto it, stop and watch the four bars. Ride up, then drop through on the descent. Mute Music with F4 and repeat. Switch to Dynamic in the pause menu and check the same cues.
+- **Practice** on Midnight Express starts on the left roof. Stand still for one pass, then reset with F8. Run towards the approaching sign and press Down just before it reaches you. Try Down + Jump from the roof and wait on the running board for the return pass. Run past either bumper to check the rail knockout with toys on and off.
+- **Practice** on Neon Concert starts beside the pink speaker. Walk right onto it, stop and watch the four bars. Ride up, then drop through on the descent. Mute Music with F4 and repeat. On the bottom floor watch for the DJ raising both paws. Leave the two vents before the burst. Switch to Dynamic in the pause menu and check the same cues.
 
 ## Arena picker
 
@@ -69,7 +69,7 @@ Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a cli
 
 1. Press **A / Enter** or click Petal Pass, Switchyard and Orbit Nine. The numbers show the play order. Remove Switchyard and add it again to move it to the end.
 2. Press **B / Esc** or click **Done**. Start a match and play four rounds. Expect Petal Pass, Orbit Nine, Switchyard, then Petal Pass again. Rematches restart the list at the first pick. Network guests can review the host’s list.
-3. Keep one map selected to repeat it. Choose **All arenas** or remove the last pick to shuffle all twelve maps without repeats until the bag is empty.
+3. Keep one map selected to repeat it. Choose **All arenas** or remove the last pick to shuffle all twenty maps without repeats until the bag is empty.
 
 Solo Map Lab opens on the first pick or a random map under **All arenas**. The pause menu changes the lab map directly and leaves the match rotation intact.
 
@@ -93,12 +93,20 @@ Turn **Rules → Arena toys** off to compare fixed routes without props, hazards
 | Petal Pass | Hit the red and gold seal to break the middle of the lower crossbeam. | The upper lintel and the two side approaches remain walkable. |
 | Cinder Pit | Watch for a flashing warning. Cross above a jet during its burst to launch upward. The sides alternate. | Break the upper cell on that side to leave a smoking vent. |
 | Orbit Nine | Jump through the beacons. Gravity in the blue zone falls to 43% for cats, arrows, explosives and thrown weapons. | Fast-fall to shorten the arc or aim from outside the zone. |
-| Midnight Express | Amber chevrons warn for 1.5 seconds before a low sign sweeps the roof. It returns from the other side six seconds later. | Slide, drop to the walkway or wait on a high catwalk. |
-| Neon Concert | Four bars count half-second pulses. The speaker with gold arrows rises on the fourth pulse as the other descends. | Board early, drop through during travel or climb the fixed side steps. |
+| Midnight Express | Chevrons warn for 1.5 seconds before a sign sweeps the roof. Both ends drop onto lethal rails even with toys off. | Slide, drop to the running board or wait on a high catwalk. |
+| Neon Concert | Speakers move on beat four. Raised DJ paws give two seconds of warning before both bottom vents ignite for 0.3 seconds. | Jump just before ignition, step off the stripes or ride a speaker. |
+| Skyhook Construction | Board the yellow girder at the left dock. Follow the dotted line as the crane travels. | Jump off mid-crossing or take the fixed steps. |
+| Frozen Harbour | Stand on the middle floe until it cracks and drops after 0.85 seconds. | Escape to the quay or climb from the shelf below. |
+| Storm Tower | The spark travels along the green strip before a shock at three seconds and every five seconds thereafter. | Jump or stand on a pink platform at discharge. |
+| Flood District | Grates sink at 2 and 2.8 seconds and return at 5.2 and 6 seconds. | Escape on the side steps. The bottom shelf remains solid. |
+| Rain Relay | The new lower crossing carries a wave from alternating drains. | Jump the crest or use the upper roofs. |
+| Snow Pass | A loaded bridge sags for 0.9 seconds before it sheds. | Jump to the steps or recover below. |
+| Eruption Pit | The central raft rises 210 units after the arrows appear. | Ride it to the crown or climb the rim. |
+| Dark Orbit | A flashing half-ring marks which walkway retracts next. | Move to a solid outer pad or jump to the opposite half. |
 
-Broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.
+Flood grates follow the tide. Other broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.
 
-[See all twelve arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
+[See all twenty arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
 
 ## Bot drills
 
@@ -180,10 +188,11 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 
 Press **F3** to open or close the camera panel. The host and local players can also select **Tab → Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
 
-**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. The ten standard arenas fill the screen at 100%. Sky Market and Neon Canyon fit at 67% and 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, enter Map Lab and use the pause menu to switch cameras.
+**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. Seventeen layouts fill the screen at 100%. Sky Market and Midnight Express fit at 67%, and Neon Canyon at 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, enter Map Lab and use the pause menu to switch cameras.
 
 | Arena | Size in art pixels | Layout |
 | --- | --- | --- |
+| Midnight Express | 480 × 270 | Full locomotive, tail and lethal rails at both ends |
 | Sky Market | 480 × 270 | Suspended stalls, central high route and continuous street |
 | Neon Canyon | 640 × 360 | Two towers, a suspended bridge and a gap in the lower floor |
 
