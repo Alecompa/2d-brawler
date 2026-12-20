@@ -10,6 +10,8 @@ Use the same project version on all computers. Unzip it, import `project.godot` 
 
 The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. In Diagnostics, LB/RB or up/down selects the control and left/right adjusts its value. B closes the panel. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
 
+Each human card shows the last cat or colour row that player changed. Protocol 11 carries the colour rows in an optional lobby field. Menu focus stays local. Players can skip the final replay independently. A host rematch ends any remaining playback for everyone.
+
 ## Training together
 
 Use the same build on all machines. This release uses **protocol 11**. After everyone joins, the host presses **T** or controller **X** for Claw Lab. Use **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and slow motion. Solo Map Lab is available after disconnecting.

@@ -52,7 +52,7 @@ function refresh() {
     const state = decision(item).state
     row.setAttribute('aria-current', item === current)
     const thumb = element('span', item.group === 'Music' ? '♫' : '▥','thumb')
-    if (item.group === 'Motion') {
+    if (item.group === 'Motion' || item.group === 'UI') {
       const img = new Image()
       img.onload = () => {
         const c = element('canvas','','thumb')
@@ -94,7 +94,21 @@ function select(item, scroll=false) {
   refresh()
   const stage=$('preview')
   stage.replaceChildren()
-  if(item.frames) motionPlayer(item,stage)
+  if(item.group==='UI'){
+    const img=new Image()
+    img.alt=item.title+' screenshot'
+    img.src=item.url
+    const enlarge=element('button','','enlarge')
+    enlarge.setAttribute('aria-label','Enlarge screenshot')
+    enlarge.append(img)
+    enlarge.onclick=()=>{
+      const full=$('zoom').querySelector('img')
+      full.src=img.src
+      full.alt=img.alt
+      $('zoom').showModal()
+    }
+    stage.append(enlarge)
+  } else if(item.frames) motionPlayer(item,stage)
   else if(item.group==='Motion') {
     const img=new Image()
     img.alt=item.title+' animation'
@@ -373,8 +387,10 @@ $('filter').onchange=()=>{
   else refresh()
 }
 $('playtest').onclick=()=>{$('launch').hidden=!$('launch').hidden}
-$('start').onclick=async()=>{
-  try{$('launchStatus').textContent=(await request('play',{})).message}
+$('closeZoom').onclick=()=>$('zoom').close()
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
+for(const launch of document.querySelectorAll('[data-mode]'))launch.onclick=async()=>{
+  try{$('launchStatus').textContent=(await request('play',{mode:launch.dataset.mode})).message}
   catch(e){$('launchStatus').textContent=e.message}
 }
 function loadBatch(){

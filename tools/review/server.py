@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from catalog import BATCH_THREE, BATCH_TWO, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
+from catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
 
 HERE = Path(__file__).resolve().parent
 PORT = 8744
@@ -23,7 +23,7 @@ def catalog():
     rows = []
     for key, (path, group, title, sub, note) in ITEMS.items():
         revision = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-        batches = [n for n, group_items in [(2, BATCH_TWO), (3, BATCH_THREE)] if key in group_items]
+        batches = [n for n, group_items in BATCHES.items() if key in group_items]
         rows.append(dict(id=key, batches=batches or [1], frames=FRAMES.get(key), song=PAIRINGS.get(key),
                          group=group, title=title, sub=sub, note=note,
                          revision=revision, url=f"/media/{key}?v={revision}"))
@@ -115,11 +115,15 @@ class Review(BaseHTTPRequestHandler):
             if self.path == "/api/review":
                 return self.send(save(data))
             if self.path == "/api/play":
+                modes = {"tour": [], "lobby": ["--lobby"], "quick": ["--one-round"]}
+                mode = data.get("mode", "tour")
+                if mode not in modes:
+                    raise ValueError("Unknown playtest")
                 child = self.server.match
                 if child and child.poll() is None:
                     return self.send({"message": "A playtest is already running."})
                 self.server.match = subprocess.Popen(
-                    [self.server.godot, "--path", str(ROOT), "--script", "tools/phase4_match.gd"],
+                    [self.server.godot, "--path", str(ROOT), "--script", "tools/phase4_match.gd", "--", *modes[mode]],
                     cwd=ROOT, start_new_session=True)
                 return self.send({"message": "Game launched. Press Space or A to join."})
             return self.send_error(404)

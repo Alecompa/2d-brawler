@@ -46,6 +46,11 @@ func _initialize():
 	for frame in 41:
 		var rows = preload("res://assets/art/sprites.gd").HEAD.duplicate()
 		Poses.head(rows, {pose = Poses.HEFT, age = frame / 25.0})
+		var left_eye = 5 if frame % 40 < 7 else 6
+		check(
+			rows[5].find("ww") == left_eye and rows[5].rfind("ww") == left_eye + 4,
+			"Both eyes shift one pixel after the regrip"
+		)
 		check(
 			rows[5] == rows[6] and rows[6].count("ww") == 2 and not "w" in rows[7],
 			"Both eye rows follow the lift"

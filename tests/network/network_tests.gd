@@ -51,6 +51,7 @@ func start():
 	if server:
 		a.toggle_device(-1)
 		a.bots(1, 0)
+		a.roster.selecting_color[-1] = true
 	key(KEY_N)
 	key(KEY_BRACKETRIGHT)
 	key(KEY_BRACKETRIGHT)
@@ -95,6 +96,7 @@ func _process(_dt):
 			and net.received > 5
 			and a.sim.party.skins[3] == 7
 			and a.sim.party.colors[3] == 4
+			and a.roster.cursor(a, 3) == "color"
 		):
 			phase = 1
 			a.sim.practice = true
@@ -142,6 +144,10 @@ func _process(_dt):
 			quit()
 	else:
 		if net.own == 3 and a.mode == "lobby" and not picked_cat:
+			if a.roster.cursor(a, 1) != "color" or a.roster.cursor(a, 2) != "":
+				push_error("Remote host cursor or bot marker")
+				quit(1)
+				return false
 			for j in 4:
 				key(KEY_D)
 			key(KEY_S)

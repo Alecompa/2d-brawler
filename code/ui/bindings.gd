@@ -55,6 +55,10 @@ var fullscreen = false
 var crt = false
 var dynamic = true
 var rt = true
+var auto_replay = true
+var impacts = true
+var rumble = false
+const FLAGS = ["adaptive", "crt", "fullscreen", "dynamic", "rt", "auto_replay", "impacts", "rumble"]
 
 
 func setup(keys):
@@ -63,7 +67,7 @@ func setup(keys):
 	var cfg = ConfigFile.new()
 	if cfg.load(path) != OK:
 		return
-	for prop in ["adaptive", "crt", "fullscreen", "dynamic", "rt"]:
+	for prop in FLAGS:
 		var flag = cfg.get_value("options", prop, get(prop))
 		if typeof(flag) == TYPE_BOOL:
 			set(prop, flag)
@@ -92,7 +96,7 @@ func setup(keys):
 
 func save():
 	var cfg = ConfigFile.new()
-	for prop in ["adaptive", "crt", "fullscreen", "dynamic", "maps", "rt", "bot_level"]:
+	for prop in FLAGS + ["maps", "bot_level"]:
 		cfg.set_value("options", prop, get(prop))
 	if cfg.save(path) != OK:
 		push_warning("Unable to save controls")

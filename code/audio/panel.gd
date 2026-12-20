@@ -51,6 +51,11 @@ func handle(game, e):
 		return true
 	var point = game.source_point(e.position) - WINDOW.position
 	if e is InputEventMouseButton:
+		if e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+			opened = false
+			drag = -1
+			mixer.play_effect("ui_back")
+			return true
 		if e.button_index == MOUSE_BUTTON_LEFT:
 			drag = -1
 			if not e.pressed:
@@ -81,6 +86,7 @@ func handle(game, e):
 func draw(game):
 	var m = game.mixer
 	var mouse = game.source_point(game.get_local_mouse_position()) - WINDOW.position
+	game.box(0, 0, 320, 180, Color(game.INK, 0.84))
 	game.draw_set_transform(WINDOW.position)
 	game.plate(0, 0, WINDOW.size.x, WINDOW.size.y, game.MINT, game.INK)
 	game.label("AUDIO", 9, 7, game.MINT, 2)
@@ -108,7 +114,7 @@ func draw(game):
 		var hover = button.has_point(mouse)
 		var text = "CLOSE"
 		if button == MUTE:
-			text = "M UNMUTE" if m.muted else "M MUTE"
+			text = "UNMUTE" if m.muted else "MUTE"
 		if button == NEXT:
 			text = "NEXT TRACK"
 		game.box(

@@ -2,9 +2,20 @@
 
 [Roadmap](roadmap.md) · [Idea notebook](ideas.md) · [Game controls](../../README.md#default-controls)
 
+## Batch 4 · Final review
+
+Batch 3 received ten approvals and one request to move Nori’s left eye. The dashboard carries forward 49 approvals and offers 15 items for review. **All assets** lists 64 distinct items. Heavy Lifting keeps one review history across Batches 2, 3 and 4.
+
+- **Motion** has three clips. Pause Heavy Lifting and step from frame 7 to 8. Both eyes should move one pixel together after the regrip. Check the knockout flash and the slow replay at normal speed. The shooter and the hit should stay in view.
+- **UI** has twelve screens captured in Godot. Click a screenshot to enlarge it. Compare the four local seats using two keyboard layouts and two simulated pads with the staged guest view. Look for each player’s marker on their cat, colour or the shared menu. Bots have no cursor.
+- **Playtest → Lobby** starts at the title for normal joining. **One round** puts you on Petal Pass against three bots. Start either with a keyboard or controller. The game uses separate review preferences.
+- **Settings → Display** has local switches for Final replay and Hit effects (both on) and Rumble (off). The brief hold and camera kick occur after the round is decided. Rumble targets the affected player’s pad on a knockout, bat hit or catch.
+
+The final replay runs before the podium. Skip with a click, Enter, Space, Esc or controller A, B or Start. The podium’s **Replay** can show a different highlight from the match. Turning off Final replay leaves that option available.
+
 ## Batch 3 · One revision and ten new previews
 
-The first two batches received 39 approvals and one change request. Heavy Lifting appears in both Batch 2 and Batch 3 with a single shared decision. The old note is under **Previous versions**. **All assets** lists 50 distinct items.
+The first two batches received 39 approvals and one change request. Earlier notes appear under **Previous versions**.
 
 - **Heavy Lifting** keeps both eye rows together and clear of the barrel. Pause the animation and focus its slider. Press End, then Right to compare frame 40 with frame 1. The GIF link opens the looping file.
 - **Curtain Call** shows the winner tossing the crown, second place clapping, third place wiping away tears and fourth place hiding behind its paws. Check the faces at the size you normally play.
@@ -24,7 +35,7 @@ Use the category tabs, arrows or queue to move between items. Play the whole tra
 
 ## Play the mix
 
-Choose **Playtest → Launch in Godot**, or run [Play Phase 4.command](../../Play%20Phase%204.command). Press **Space**, **2** or **A** at the title for WASD, arrows or a gamepad. That seat faces one Chill, one Normal and one Fierce bot. The launcher uses separate input and audio preferences. Five rounds follow the order below. A tied score goes to overtime. Press **F4** for levels and track skip. **Esc** pauses. The usual game launcher still starts with an empty lobby and a shuffled soundtrack.
+Choose **Playtest → Five rounds**, or run [Play Phase 4.command](../../Play%20Phase%204.command). Press **Space**, **2** or **A** at the title for WASD, arrows or a gamepad. That seat faces one Chill, one Normal and one Fierce bot. The launcher uses separate input and audio preferences. Five rounds follow the order below. A tied score goes to overtime. Press **F4** for levels and track skip. **Esc** pauses. The usual game launcher still starts with an empty lobby and a shuffled soundtrack.
 
 | Map | Track | Listen for |
 | --- | --- | --- |
@@ -58,4 +69,4 @@ Choose **Playtest → Launch in Godot**, or run [Play Phase 4.command](../../Pla
 
 The five review songs join the two existing tracks in a no-repeat shuffle. Map pairing is specific to the review match. Effects are synthesised once on startup. A firing event remembers the weapon even after the last round. Bank events carry the outgoing direction. The extra event fields are cosmetic and the round-start cue follows the existing match state. Pose timers and flashes are local. Collision, damage and input rules are unchanged.
 
-Each viewport derives near misses and fuse timing from visible shots. Multiple pellets share a reaction, and only the shortest fuse ticks. The remaining candidates include more voices, hit stop, rumble and replay direction.
+Each viewport derives near misses and fuse timing from visible shots. Multiple pellets share a reaction, and only the shortest fuse ticks. Each computer records its own replay at up to 30 frames per second. Skipping it leaves the score and simulation untouched.

@@ -27,11 +27,13 @@ def check():
 
         items = request()["items"]
         by_id = {i["id"]: i for i in items}
-        assert len(items) == len(by_id) == 50
+        assert len(items) == len(by_id) == 64
         assert sum(2 in i["batches"] for i in items) == 14
         assert sum(1 in i["batches"] for i in items) == 26
         assert sum(3 in i["batches"] for i in items) == 11
-        assert by_id["cat-heft"]["batches"] == [2, 3]
+        assert by_id["cat-heft"]["batches"] == [2, 3, 4]
+        assert sum(4 in i["batches"] for i in items) == 15
+        assert sum(i["group"] == "UI" for i in items) == 12
         for item in items:
             if item["frames"]:
                 with urlopen(host + "/frames/" + item["id"]) as response:

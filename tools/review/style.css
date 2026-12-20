@@ -107,3 +107,12 @@ nav small{display:none}
 .stills+.audio canvas{height:44px}
 nav:has(button:nth-child(5)){flex-wrap:wrap}
 nav:has(button:nth-child(5)) button{flex:1 1 32%}
+.launchers{display:flex;flex-wrap:wrap;gap:6px}
+.launchers button{font-size:13px}
+.launchers button:first-child{color:var(--ink);background:var(--mint)}
+.enlarge{display:block;width:100%;border:0;padding:0;cursor:zoom-in}
+.enlarge:hover{filter:none;outline:1px solid var(--mint);outline-offset:-1px}
+#zoom{width:min(96vw,1280px);max-width:96vw;color:var(--white);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+#zoom::backdrop{background:#05040de8}
+#zoom img{width:100%;max-height:80vh;object-fit:contain;display:block;image-rendering:pixelated}
+#closeZoom{display:block;margin:0 0 8px auto}

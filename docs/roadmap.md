@@ -14,8 +14,10 @@
 - [x] Offer paired music and ambience playback and a full fuse countdown on the dashboard.
 - [x] Apply the Batch 2 eye revision, check all rendered frames and add frame stepping.
 - [x] Give eight cats distinct voices, four podium places distinct reactions and the winner a short theme.
-- [ ] Review Batch 3 and check the mix on real speakers.
-- [ ] Test final knockout framing, a skippable replay and optional impact feedback.
+- [x] Record ten Batch 3 approvals and shift Nori’s left eye one pixel after the regrip.
+- [x] Frame the final knockout, support replay skip and offer local hit effects and opt-in rumble.
+- [x] Audit mouse, keyboard and pad navigation, show individual lobby cursors and capture twelve menu screens.
+- [ ] Review Batch 4 and check the mix, rumble and multiplayer flow on physical devices.
 
 ## On main
 

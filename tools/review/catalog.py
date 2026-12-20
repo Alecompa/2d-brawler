@@ -53,7 +53,7 @@ BATCH_TWO = {
     "cat-meow": (MEDIA / "cat-meow.gif", "Motion", "Speak up", "Cat animation",
                  "Watch the paws lift and mouth open with the meow. Try the same pose in the match with voice volume up."),
     "cat-heft": (MEDIA / "cat-heft.gif", "Motion", "Heavy lifting", "Revised · Nori",
-                 "Both rows of each eye move together, one pixel above the barrel. Compare frame 40 with frame 1 as Nori shifts grip."),
+                 "Both eyes now shift one pixel right after the regrip. Step between frames 7 and 8, then compare 40 with 1."),
     "mango_static": (MUSIC / "mango_static.mp3", "Music", "Mango Static", "Sky Market · 116 BPM",
                      "Offbeat keys weave through the melody. Skip to 0:33 for the chime break and compare it with the market wind bells."),
     "signal_rush": (MUSIC / "signal_rush.mp3", "Music", "Signal Rush", "Switchyard · 144 BPM",
@@ -78,7 +78,7 @@ BATCH_TWO = {
                 "Compare this exit sound with Confirm. Can you tell them apart with your eyes closed?"),
 }
 PAIRINGS = {"sky_market": "mango_static", "switchyard": "signal_rush", "orbit_nine": "satellite_fever"}
-FRAMES = {"cat-heft": 40, "podium": 80}
+FRAMES = {"cat-heft": 40, "podium": 80, "finish": 48, "replay": 48}
 SHEETS = {key: MEDIA / (key + "-frames.png") for key in FRAMES}
 BATCH_THREE = {
     # Carry the original key so the prior request stays attached to the revised asset.
@@ -102,4 +102,29 @@ for index, (name, note) in enumerate(CALLS):
     key = f"meow{index}"
     BATCH_THREE[key] = (MEDIA / (key + ".wav"), "Voices", name, "Meow", note)
 
-ITEMS = {**BATCH_THREE, **BATCH_TWO, **ITEMS}
+BATCH_FOUR = {
+    "cat-heft": BATCH_THREE["cat-heft"],
+    "finish": (MEDIA / "finish.gif", "Motion", "Knockout", "Petal Pass · Live",
+               "Watch the final shot land. The burst takes the victim’s colour. The short hold and two-pixel kick affect presentation only."),
+    "replay": (MEDIA / "replay.gif", "Motion", "Final replay", "Petal Pass · Playback",
+               "The same hit from the replay camera. Check that you can follow the shot and still see both cats as the camera moves in."),
+}
+SCREENS = [
+    ("lobby", "Four local players", "Lobby", "Two pads and two keyboards. P1 owns the menu, P2 and P3 are picking colours, and P4 is choosing a cat."),
+    ("guest", "Guest view", "Lobby", "Staged guest view from P3. Only your card has arrows. The other markers show which row each friend last edited."),
+    ("arena", "Arena rotation", "Lobby", "Numbered picks show play order. Gold marks the row you are browsing."),
+    ("rules", "Match rules", "Lobby", "Check the selected rule, its value and the tabs. Click the left or right arrow on a value to adjust it."),
+    ("bots", "Bot seats", "Lobby", "Choose a level before adding a bot. Each occupied bot seat has its own level and remove action."),
+    ("settings", "Settings", "Menu", "Audio and display come first. The shoulder hints change with the active input."),
+    ("display", "Finish options", "Settings", "Final replay and hit effects start on. Rumble starts off. Try each separately in a one-round match."),
+    ("controller-guide", "Controller guide", "Settings", "Check the button diagram and action list. Move left or right between the two actions below."),
+    ("button-mapping", "Remap controls", "Settings", "Choose the layout, then an action. A cancel button appears while waiting for input."),
+    ("mixer", "Audio mixer", "Settings", "The mixer keeps the lobby dimmed. Use the sliders, pad directions or arrow keys."),
+    ("join", "Join by address", "Network", "The keypad takes clicks, keyboard input and pad directions. The displayed address is an example."),
+    ("pause", "Pause", "Match", "Resume is the default. Settings and Tuning return to the paused match."),
+]
+for key, title, sub, note in SCREENS:
+    BATCH_FOUR["ui-" + key] = (DIST / "finale" / (key + ".png"), "UI", title, sub, note)
+
+BATCHES = {2: BATCH_TWO, 3: BATCH_THREE, 4: BATCH_FOUR}
+ITEMS = {**BATCH_FOUR, **BATCH_THREE, **BATCH_TWO, **ITEMS}

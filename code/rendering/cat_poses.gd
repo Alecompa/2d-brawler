@@ -117,9 +117,9 @@ static func head(rows, state):
 			rows[6] = "#Sc#w#w##w#w#"
 			rows[7] = rows[8]
 		HEFT:
-			# The eyes squeeze in on the lift. Both pixel rows travel together.
+			# Both eyes glance one pixel right as the grip settles.
 			var lifting = fmod(t, 1.6) < 0.25
-			var eyes = "#Sc##ww##ww##" if lifting else "#Sc##ww###ww#"
+			var eyes = "#Sc##ww##ww##" if lifting else "#Sc###ww##ww#"
 			# Leave the bottom visor row clear of the barrel on the lowest pose.
 			rows[5] = eyes
 			rows[6] = eyes

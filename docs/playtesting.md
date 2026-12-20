@@ -1,6 +1,12 @@
 # Playtesting Fuse Cats
 
-In [Batch 3](design/phase4-review.md), pause Heavy Lifting at frame 40 and step across the loop. Both eyes should remain two pixels tall. Try the eight cat calls and check the Voices slider. Finish a match with four players to see all podium places. Compare a muted finish, a full fanfare and a quick rematch. Check that the normal track returns each time.
+In [Batch 4](design/phase4-review.md), compare Heavy Lifting frames 7 and 8. Both eyes should move together and remain two pixels tall across the loop.
+
+1. Choose **Playtest → Lobby**. Join with two pads and keys **1** and **2**. Change each cat and colour independently. Open the menu on one pad while the other seats edit their cards. Remove a middle player and check that each marker follows its device.
+2. Try **LB/RB**, **[ / ]** and clicking the tab controls. Compare **B**, **Esc** and right click for back. Open the controller guide, cancel a remap and adjust a mixer slider. Compare the guest view with the host.
+3. Choose **Playtest → One round**. Watch the final hit on Petal Pass and skip the replay with Enter, a click or pad A. Check that the podium plays once, the scores stay fixed and **Replay** still works. Repeat with Final replay and Hit effects off in **Settings → Display**. Turn on Rumble with two pads and verify that only the affected seat vibrates.
+
+Try the eight cat calls and check the Voices slider. Finish a match with four players to see all podium places. Compare a muted finish, a full fanfare and a quick rematch. Check that the normal track returns each time.
 
 For the [Phase 4 review](design/phase4-review.md), play the five-round match against three bots. In Sky Market, Switchyard and Orbit Nine, compare music and ambience independently with **F4**. In Cinder Pit, check that only the shortest fuse ticks and accelerates before detonation. Verify that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
 

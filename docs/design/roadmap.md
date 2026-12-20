@@ -25,11 +25,13 @@ Phases 1–3 delivered movement and practice tools, weapons and effects, party r
 
 The [Phase 4 review](phase4-review.md) is playable on `codex/phase-4-studio`. Players approved all seven animations, three songs and sixteen sound cues in the first review. No revision notes were recorded.
 
-**Third pass ready for review.** Heavy Lifting keeps both eye rows above the gun. Inspect the 40 frames in the dashboard. Review four podium reactions, an eight-beat victory cue and eight individual cat voices. Listen to the ducking and music return after a real match.
+**Final pass ready for review.** Batch 4 shows Nori’s corrected regrip, the final impact and the skippable replay. The post-round hold, camera kick and opt-in rumble leave simulation timing unchanged. Twelve menu captures cover the shared lobby, guest view, match setup, settings, joining and pause. Each human seat now shows its selection.
+
+**Third pass reviewed.** Ten approvals cover four podium reactions in one clip, the victory cue and eight individual cat voices. The remaining request was to shift Nori’s left eye one pixel with the right eye after regripping.
 
 **Second pass reviewed.** Batch 2 adds three cat reactions, two scores, three ambient loops, a flyby, two fuse warnings and three menu cues. The isolated five-round match pairs each map with its score. Use seven mixer sliders to test a busy fight. Thirteen items were approved. The eye animation was the only revision request.
 
 1. **First playable pass.** Expand the shuffle with original chiptunes, give weapons distinct voices, animate cat reactions and make contact easier to read. Produce GIFs from the actual renderer, full songs and isolated effect samples. Supply a quick local match for context.
 2. **Player review.** Start each asset pending. Record approvals and specific revisions separately. Listen at normal mix levels during a busy fight. Check tiny silhouettes both close up and across the arena. Re-review changed versions.
-3. **Next passes.** Focus the next pass on the final knockout and a skippable replay. Keep the manual highlight available. Evaluate hit stop and rumble in controlled drills. Prototype the three universal tricks separately so presentation feedback stays interpretable.
+3. **Final checks.** Compare automatic and manual replays, try skipping to the podium and verify each lobby cursor across devices. Keep the three universal trick prototypes separate from the presentation review.
 4. **Before merging.** Resolve review notes, repeat gameplay, graphics and LAN checks and compare physical controllers and speakers. Approval of an asset records a preference, it does not merge a branch.

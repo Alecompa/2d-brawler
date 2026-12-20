@@ -5,7 +5,9 @@ extends SceneTree
 const ARENAS = [5, 3, 9, 8, 7]
 const SONGS = ["Mango Static", "Signal Rush", "Satellite Fever", "Slag Hammer", "Lantern Run"]
 var game
-var waiting = true
+var waiting = "--lobby" not in OS.get_cmdline_user_args()
+var quick = "--one-round" in OS.get_cmdline_user_args()
+var launched = false
 var last_map = -1
 
 
@@ -22,13 +24,16 @@ func _process(_delta):
 		return false
 	if waiting and not game.roster.title and not game.devices.is_empty():
 		waiting = false
-		game.roster.rotation = ARENAS.duplicate()
+		game.roster.rotation = [7] if quick else ARENAS.duplicate()
 		for level in 3:
 			game.bots(1, level)
 		game.sim.party.fixed_rounds = true
-		game.sim.tune.Wins = ARENAS.size()
+		game.sim.tune.Wins = 1 if quick else ARENAS.size()
 		game.launch()
-	if not waiting and game.mode == "ready" and last_map != game.sim.map:
+		launched = true
+	if launched and game.mode == "lobby":
+		launched = false
+	if launched and game.mode == "ready" and last_map != game.sim.map:
 		last_map = game.sim.map
 		var index = ARENAS.find(last_map)
 		if index >= 0 and SONGS[index] in game.mixer.tracks:

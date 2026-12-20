@@ -6,6 +6,9 @@ const LIFE = 0.18
 
 
 static func draw(g, ring):
+	if ring.kind == "knockout":
+		preload("res://code/rendering/impact.gd").draw(g, ring)
+		return
 	var p = (ring.p * 0.25).round()
 	var t = 1.0 - ring.life / LIFE
 	var reach = roundi(3 + 11 * (1 - pow(1 - t, 3)))
