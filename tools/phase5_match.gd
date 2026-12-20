@@ -13,6 +13,7 @@ const DRILLS = {
 }
 var game
 var options = OS.get_cmdline_user_args()
+var pairing = []
 var waiting = "--lobby" not in options
 
 
@@ -195,9 +196,51 @@ func drill(gun):
 	game.paused = false
 
 
+# A local review drill. A KO resets both inventories and all live
+# projectiles together. Neither the lobby nor normal rematches inherit it.
+func duel(left, right):
+	if not game.sim.combat.available(left) or not game.sim.combat.available(right):
+		return
+	pairing = [left, right]
+	game.bots(1, 1)
+	reset_duel()
+
+
+func reset_duel():
+	var s = game.sim
+	s.practice = true
+	s.start(2, 73, Sim.TRAINING)
+	for p in s.players:
+		p.gun = pairing[p.id]
+		p.ammo = Sim.LOAD[p.gun]
+		p.home = Vector2(470 + 340 * p.id, 632)
+		p.pos = p.home
+		p.last_pos = p.home
+	game.reset_view()
+	game.brains[1] = game.Brain.new(1075)
+	game.mode = "play"
+	game.paused = false
+
+
+func _physics_process(_dt):
+	if not pairing.is_empty():
+		if game.mode != "play" or not game.sim.practice or game.sim.map != Sim.TRAINING:
+			pairing.clear()
+		elif not game.paused and game.sim.players.any(func(p): return not p.alive):
+			reset_duel()
+	return false
+
+
 func _process(_delta):
 	if waiting and game.is_node_ready() and not game.roster.title and not game.devices.is_empty():
 		waiting = false
+		var idx = options.find("--duel")
+		if idx >= 0 and idx + 2 < options.size():
+			var a = options[idx + 1].to_int()
+			var b = options[idx + 2].to_int()
+			if a >= 0 and a < Sim.GUNS.size() and b >= 0 and b < Sim.GUNS.size():
+				duel(a, b)
+				return false
 		for flag in DRILLS:
 			if flag in options:
 				drill(DRILLS[flag])

@@ -14,6 +14,19 @@
 <section id="launch" hidden>
 <strong>Play in Godot</strong>
 <p>Join with Space or controller A. Try the finish against three bots, test the lobby with friends or play the five-map music tour.</p>
+<div id="duel" hidden>
+  <div class="duelsetup">
+    <label>You<select id="yourGun"></select></label>
+    <button id="flip" aria-label="Swap weapons">⇄</button>
+    <label>Bot<select id="theirGun"></select></label>
+    <button data-mode="duel">Play duel ↗</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+  <details><summary>Bot balance results</summary>
+    <p id="method"></p>
+    <table><thead><tr><th>Starting weapon</th><th>Before</th><th>Now</th></tr></thead><tbody id="balance"></tbody></table>
+  </details>
+</div>
 <div class="launchers"><button data-mode="quick">One round ↗</button><button data-mode="lobby">Lobby ↗</button><button data-mode="tour">Five rounds ↗</button></div><span id="launchStatus" role="status"></span>
 </section>
 <div class="intro"><div><h1>Asset review</h1>

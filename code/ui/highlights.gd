@@ -51,6 +51,7 @@ func record(g):
 		map = s.map,
 		clock = g.clock_time,
 		elapsed = s.elapsed,
+		combat_values = s.combat.values.duplicate(),
 		players = s.players.duplicate(true),
 		shots = s.shots.duplicate(true),
 		loot = s.loot.duplicate(true),

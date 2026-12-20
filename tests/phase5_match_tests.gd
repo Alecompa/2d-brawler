@@ -51,8 +51,13 @@ func run():
 					action = Sim.FIRE
 				if i == 255:
 					action = Sim.LEFT | Sim.FIRE
-			elif gun == Sim.Combat.MAGNET and i in [20, 100]:
-				action = Sim.FIRE
+			elif gun == Sim.Combat.MAGNET:
+				if i < 26:
+					action = Sim.RIGHT
+				elif i == 100:
+					action = Sim.FIRE
+				elif i >= 112 and i < 151:
+					action = Sim.LEFT
 			elif gun == Sim.Combat.GRAVITY and i >= 82 and i < 177:
 				action = Sim.FIRE
 			elif gun == Sim.Combat.TUNA:
@@ -71,7 +76,7 @@ func run():
 			Sim.Combat.BOOMERANG: "catch" in seen and seen.count("return") == 2,
 			Sim.Combat.LID: "block" in seen,
 			Sim.Combat.TUNA: "shock" in seen and "ko" in seen and a.alive,
-			Sim.Combat.BUBBLE: seen.count("trap") >= 2 and "plink" in seen,
+			Sim.Combat.BUBBLE: seen.count("trap") >= 2 and "blop" in seen,
 			Sim.Combat.ROCKET: "bonk" in seen and "detonate" in seen,
 			Sim.Combat.MAGNET: "snatch" in seen and "fire" in seen,
 			Sim.Combat.GRAVITY: "burst" in seen and "ko" in seen,
@@ -92,6 +97,17 @@ func run():
 		game.lobby()
 		game.bots(-1)
 		check(not s.practice and s.starter == -1, "Drill exits cleanly")
+	duel(Sim.Combat.MAGNET, Sim.Combat.GRAVITY)
+	check(s.players[1].gun == Sim.Combat.GRAVITY and game.devices.size() == 2, "Custom duel starts")
+	s.kill(s.players[0])
+	_physics_process(1.0 / 120)
+	check(
+		s.players[0].alive and s.players[0].gun == Sim.Combat.MAGNET and s.shots.is_empty(),
+		"KO restores selected pair"
+	)
+	game.lobby()
+	_physics_process(1.0 / 120)
+	check(pairing.is_empty() and not s.practice, "Duel cannot leak into lobby")
 	for sound in game.mixer.sounds.values():
 		sound.stop()
 	await create_timer(0.3).timeout

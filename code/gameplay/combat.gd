@@ -81,7 +81,7 @@ const ROWS = {
 	"Lid speed": [1200, 600, 2000, 50, "Lid"],
 	"Missile spd": [940, 480, 1500, 20, "Rocket"],
 	"Swap ms": [400, 180, 900, 20, "Ball"],
-	"Magnet dist": [200, 80, 320, 10, "Magnet"],
+	"Magnet dist": [112, 64, 224, 8, "Magnet"],
 	"Field dist": [420, 200, 620, 20, "Gravity"],
 	"Shock ms": [850, 400, 1600, 50, "Tuna"],
 	"Float ms": [1600, 750, 2500, 50, "Bubble"]
@@ -297,7 +297,9 @@ func fire(sim, p, predict = false):
 	if g < 0 or p.ammo <= 0 or p.cd > 0 or not available(g):
 		return
 	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
-	if g in [MAGNET, GRAVITY]:
+	if g == MAGNET:
+		return
+	if g == GRAVITY:
 		p.cd = DELAY[g]
 		p.kick = 0.09
 		if sim.party.glitch != 2 and not sim.lab:
@@ -306,10 +308,7 @@ func fire(sim, p, predict = false):
 			sim.party.stats[p.id][0] += 1
 			if p.ammo == 0:
 				sim.emit("empty", origin, p.id)
-			if g == MAGNET:
-				Gear.magnet(sim, p)
-			else:
-				Gear.release(sim, p)
+			Gear.release(sim, p)
 		p.wind = 0.0
 		return
 	if g in [ROCKET, BALL]:
@@ -329,7 +328,7 @@ func fire(sim, p, predict = false):
 			return
 	elif g in [BLADE, BAT]:
 		p.attack = g
-		p.swing = 0.14
+		p.swing = 0.115 if preview and g == BLADE else 0.14
 		p.swing_dir = p.aim
 		p.struck = 0
 		if g == BLADE:
@@ -340,13 +339,16 @@ func fire(sim, p, predict = false):
 		var speed = sim.tune["Shot speed"] * [1.0, 0.84, 0.62, 0.92, 1.1, 1.12, 0, 0, 0.65][g]
 		var count = 7 if g == DOUBLE else 5 if g == 3 else 1
 		var arc = 0.095 * values["Double %"] * 0.01 if g == DOUBLE else 0.115
+		var volley = sim.shot_serial + 1
 		for i in count:
 			var vel = p.aim.rotated((i - (count - 1) * 0.5) * arc) * speed
 			var life = 0.28 if count > 1 else 4.5 if g == RICO else 2.0
 			if g in [2, STICKY]:
 				vel.y -= 345
 				life = (values["Sticky ms"] if g == STICKY else sim.tune["Fuse ms"]) * 0.001
-			projectile(sim, p, vel, life)
+			var shot = projectile(sim, p, vel, life)
+			if count > 1:
+				shot.volley = volley
 		sim.events.append(["fire", origin + p.aim * 34, p.id, g])
 		if g in [3, DOUBLE]:
 			sim.events.append(["shell", origin, p.id, p.face])
@@ -447,7 +449,7 @@ func melee(sim, p):
 	for q in sim.players:
 		if q == p or not q.alive or p.struck & (1 << q.id):
 			continue
-		if not in_arc(p, q.pos - Vector2(0, 22), 92 if blade else 82):
+		if not in_arc(p, q.pos - Vector2(0, 22), (80 if preview else 92) if blade else 82):
 			continue
 		p.struck |= 1 << q.id
 		if q.bubble > 0:
@@ -462,6 +464,8 @@ func melee(sim, p):
 	for shot in sim.shots.duplicate():
 		if (shot.owner == p.id and shot.get("banks", 0) == 0) or not in_arc(p, shot.pos, 94):
 			continue
+		if blade and (shot.gun in [2, STICKY] or shot.get("thrown", false)):
+			continue
 		shot.erase("field")
 		shot.erase("reel")
 		if shot.gun == BALL and not blade:
@@ -471,8 +475,6 @@ func melee(sim, p):
 			shot.lock = 0.15
 			Escapes.aim_ball(sim, shot, p.swing_dir)
 		elif blade:
-			if shot.gun in [2, STICKY] or shot.get("thrown", false):
-				continue
 			sim.shots.erase(shot)
 		else:
 			shot.returned = true
@@ -481,6 +483,11 @@ func melee(sim, p):
 			shot.stuck = -1
 			shot.erase("pickup")
 			shot.banks = 0
+			if shot.gun == TUNA and not shot.thrown:
+				shot.erase("slapped")
+				shot.pos.y -= 8
+				shot.v.y -= 160
+				shot.life = 2.5
 			if shot.gun == BOOMERANG:
 				ReturnFire.cast(sim, shot)
 		sim.party.reward(sim, p, 30)
@@ -583,7 +590,7 @@ func advance_shot(sim, s, dt):
 			sim.events.append(["bank", dest, s.owner, s.v.normalized()])
 		var outbound = s.get("banks", 0) == 0 or (blade and s.v == Vector2.ZERO)
 		for q in sim.players:
-			if not q.alive or (q.id == s.owner and outbound):
+			if not q.alive or (q.id == s.owner and outbound) or s.get("rescued", 0) & (1 << q.id):
 				continue
 			if (
 				thrown
@@ -595,6 +602,12 @@ func advance_shot(sim, s, dt):
 				return true
 			if q.bubble > 0 and Hazards.touches(q, s.pos, dest):
 				Hazards.pop(sim, q)
+				# One blast breaks one shell. Sibling pellets from that trigger
+				# cannot kill the rescued player on the following simulation tick.
+				if s.has("volley"):
+					for pellet in sim.shots:
+						if pellet.get("volley", -1) == s.volley:
+							pellet.rescued = pellet.get("rescued", 0) | (1 << q.id)
 				if thrown:
 					loose(sim, dest, s.gun, s.ammo)
 				return true

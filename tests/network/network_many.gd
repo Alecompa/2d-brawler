@@ -11,6 +11,7 @@ var saw_rules = false
 var saw_break = false
 var saw_motion = false
 var saw_return = false
+var saw_steal = false
 var saw_tuna = false
 var saw_trap = false
 var saw_field = false
@@ -83,6 +84,16 @@ func _process(dt):
 			var shooter = a.sim.players[0]
 			shooter.gun = a.sim.Combat.GRAVITY
 			shooter.ammo = 1
+			var thief = a.sim.players[1]
+			var victim = a.sim.players[2]
+			thief.gun = a.sim.Combat.MAGNET
+			thief.ammo = 3
+			thief.face = 1
+			thief.pos = Vector2(1192, 480)
+			victim.pos = Vector2(1096, 480)
+			victim.gun = a.sim.Combat.RICO
+			victim.ammo = 4
+			victim.cd = 1.5
 			a.sim.Combat.Hazards.trap(a.sim, a.sim.players[3])
 			a.sim.players[3].wiggles = 1
 			thrower.pos = Vector2(642, 436)
@@ -133,6 +144,11 @@ func _process(dt):
 		if a.sim.map == 3:
 			if a.sim.players[0].gun == a.sim.Combat.GRAVITY and a.sim.players[0].wind > 0.1:
 				saw_field = true
+			var got_gun = a.sim.players[1].gun == a.sim.Combat.RICO and a.sim.players[1].ammo == 4
+			if got_gun and a.sim.players[2].gun == -1:
+				for item in a.sim.loot:
+					if not item.fixed and item.gun == a.sim.Combat.MAGNET and item.ammo == 2:
+						saw_steal = true
 			if a.sim.players[3].bubble > 0 and a.sim.players[3].wiggles == 1:
 				saw_trap = true
 			for shot in a.sim.shots:
@@ -188,6 +204,8 @@ func _process(dt):
 			saw_break,
 			" motion ",
 			saw_motion,
+			" passive steal ",
+			saw_steal,
 			" field ",
 			saw_field,
 			" escapes ",
@@ -210,6 +228,7 @@ func _process(dt):
 					and saw_podium
 					and saw_return
 					and saw_field
+					and saw_steal
 					and saw_tuna
 					and saw_trap
 					and saw_rocket

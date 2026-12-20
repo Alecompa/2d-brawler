@@ -30,6 +30,7 @@ func load_frame(g, frame, focus, push):
 	sim.party.toy_ready = frame.toy
 	sim.movement = g.sim.movement
 	sim.tune = g.sim.tune
+	sim.combat.values = frame.get("combat_values", g.sim.combat.values)
 	if sim.map != frame.map:
 		sim.map = frame.map
 		sim.machines.reset(sim)

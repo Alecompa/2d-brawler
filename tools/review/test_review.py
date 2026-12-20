@@ -31,13 +31,21 @@ def check():
         by_id = {i["id"]: i for i in items}
         assert request()["phase"] == server.PHASE
         if server.PHASE == 5:
-            assert len(items) == len(by_id) == 47
+            assert len(items) == len(by_id) == 56
             assert sum(i["batches"] == [1] for i in items) == 12
             assert sum(i["batches"] == [2] for i in items) == 10
             assert sum(i["batches"] == [3] for i in items) == 11
-            assert sum(i["frames"] == 64 for i in items) == 28
-            assert sum(i["group"] == "Sound FX" for i in items) == 19
+            assert sum(i["frames"] == 64 for i in items) == 36
+            assert sum(i["group"] == "Sound FX" for i in items) == 20
             assert sum(i["batches"] == [4] for i in items) == 14
+            assert sum(i["batches"] == [5] for i in items) == 9
+            report = request()["report"]
+            assert len(report["weapons"]) == 18 and report["duels"] == 2592
+            for i, row in enumerate(report["wins"]):
+                assert sum(row) == report["totals"][i]
+                for j, count in enumerate(row):
+                    if i != j:
+                        assert count + report["wins"][j][i] + report["draws"][i][j] == 16
             assert server.MODES["tuna"] == ["--tuna"] and server.MODES["bubble"] == ["--bubble"]
         else:
             assert len(items) == len(by_id) == 64
@@ -79,6 +87,13 @@ def check():
                 assert "already running" in request({"mode": mode}, path="/api/play")["message"]
                 app.match = None
             assert launch.call_count == len(server.MODES)
+            if server.PHASE == 5:
+                for pair in (None, [-1, 0], [1, 18], [True, 1], [1], ["--help", 1]):
+                    request({"mode": "duel", "pair": pair}, expected=400, path="/api/play")
+                for pair in ([0, 17], [14, 15], [6, 6]):
+                    request({"mode": "duel", "pair": pair}, path="/api/play")
+                    assert launch.call_args.args[0][-3:] == ["--duel", *map(str, pair)]
+                    app.match = None
         app.shutdown()
         print("Review checks passed")
 

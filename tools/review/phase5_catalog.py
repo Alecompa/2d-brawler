@@ -45,21 +45,21 @@ CLIPS += [
     ("ball-charge", "Charged throw", "Teleport Ball revision", "Hold Fire or Throw to move the target from 360 to 720 units. Rose releases at full charge and swaps across the entire lane."),
 ]
 CUES += [
-    ("magnet", "Magnetic pulse", "Magnet Gun", "Two tones sweep past each other. This plays on every trigger pull, even a miss."),
+    ("magnet", "Magnetic pulse", "Magnet Gun", "Two tones sweep past each other. Compare the pulse with the latch on a successful steal."),
     ("snatch", "Weapon latch", "Magnet Gun", "A metal snap and rising chime confirm the gun changed paws. Can you pick it out over the pulse?"),
     ("well", "Gravity wind-up", "Gravity Cannon", "A low hum and a rising pulse build toward full charge. Listen for the warning before release."),
     ("burst", "Gravity discharge", "Gravity Cannon", "A sharp crack drops into a low thump when the field releases its contents."),
 ]
 STOLEN_GEAR = {key for key, *_ in CLIPS + CUES} - RETURN_FIRE - ESCAPES
 CLIPS += [
-    ("tuna-action", "Electric Tuna", "Full speed", "Follow the spark across the gap in Switchyard. Both decks light up. Rose jumps before the last pulse and Cyan stays grounded."),
+    ("tuna-action", "Electric Tuna", "Full speed", "Watch which decks light up across the gap in Switchyard. Rose jumps before the last pulse and Cyan stays grounded."),
     ("tuna-counter", "Break contact", "Slow motion", "Both cats leave the metal before the countdown runs out. Is the warning clear enough with sound off?"),
     ("tuna-risk", "Short circuit", "Slow motion", "Cyan jumps. Rose stays on the charged floor and takes the hit from their own fish."),
     ("bubble-action", "Bubble Gun", "Full speed", "Cyan floats until the shell bursts on its own. Watch how long the trap takes and where Cyan lands."),
     ("bubble-counter", "Three taps", "Slow motion", "Cyan taps Jump three times. Watch the dots above the shrinking bubble and compare the escape height with the full ride."),
     ("bubble-risk", "Friendly fire", "Slow motion", "A third cat shoots the bubble and frees Cyan. The first shot breaks the shell and leaves the cat unharmed."),
     ("magnet-radius", "Over the shoulder", "Magnet Gun revision", "Rose faces away and still takes the blaster. The pulse now checks a short radius in every direction."),
-    ("magnet-wood", "Wood stays put", "Magnet Gun revision", "The first pulse leaves the bat in Cyan’s paws. The second pulls in a live bomb from behind Rose. Its fuse keeps ticking."),
+    ("magnet-wood", "Wood stays put", "Magnet Gun revision", "The bat stays in Cyan’s paws. A live bomb pulls in from behind Rose. Its fuse keeps ticking."),
     ("gravity-crown", "One shot at the crown", "Gravity Cannon revision", "Rose takes the cannon from the top of Petal Pass. One discharge empties it. The next refill brings back the usual prize."),
 ]
 CUES += [
@@ -68,6 +68,20 @@ CUES += [
     ("bubble", "Bubble launch", "Bubble Gun", "A pair of rising droplets marks the shot leaving the barrel."),
     ("trap", "Lift off", "Bubble Gun", "Two sliding notes play when the shell closes around a cat."),
     ("plink", "Bubble pop", "Bubble Gun", "The glassy pop signals that the cat can move and fire again."),
+]
+HAZARDS = {key for key, *_ in CLIPS + CUES} - RETURN_FIRE - ESCAPES - STOLEN_GEAR
+CLIPS += [
+    ("single-deck", "One live platform", "Electric Tuna revision", "Rose stays on the left deck. Only the metal under the fish lights up and shocks Cyan. Is the safe side clear?"),
+    ("passive-steal", "Walk into range", "Magnet revision", "Cyan walks into the dotted ring behind Rose. The magnet steals automatically. Rose only presses Fire to use the new blaster."),
+    ("passive-bomb", "Bat safe, bomb live", "Magnet revision", "The wooden bat stays put inside the ring. A bomb from behind snaps to Rose without a trigger press and keeps ticking."),
+    ("fish-return", "Return to sender", "Bat × Electric Tuna", "Cyan bats a charged fish off the floor. The next landing starts a fresh warning. Cyan jumps before the shock."),
+    ("bubble-return", "Bubble reversal", "Bat × Bubble Gun", "Cyan sends the bubble back. Watch for the change of direction and the three escape dots above Rose."),
+    ("shell-scatter", "One blast, one rescue", "Bubble × Scatter", "A third cat bursts the shell. Pellets from that same blast cannot take Cyan out, but a second shot can."),
+    ("field-theft", "Steal the field", "Magnet × Gravity", "The third cat approaches from behind and steals the cannon. The suspended bullet resumes its original flight."),
+    ("guard-return", "Block, grab, return", "Lid × Boomerang", "Cyan blocks the blade, picks it up and sends it back. Look for the dropped lid."),
+]
+CUES += [
+    ("blop", "Bubble blop", "Bubble Gun revision", "A low, hollow drop replaces the bright click. Compare with Bubble pop in Batch 4."),
 ]
 ITEMS = {
     key: (MEDIA / f"{key}.gif", "Motion", title, speed, note)
@@ -78,7 +92,7 @@ ITEMS.update({
     for key, title, sub, note in CUES
 })
 BATCHES = {1: RETURN_FIRE, 2: ESCAPES, 3: STOLEN_GEAR,
-           4: ITEMS.keys() - RETURN_FIRE - ESCAPES - STOLEN_GEAR}
+           4: HAZARDS, 5: ITEMS.keys() - RETURN_FIRE - ESCAPES - STOLEN_GEAR - HAZARDS}
 FRAMES = {key: 64 for key, *_ in CLIPS}
 SHEETS = {key: MEDIA / f"{key}-frames.png" for key in FRAMES}
 PAIRINGS = {}

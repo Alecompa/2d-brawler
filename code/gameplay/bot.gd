@@ -195,6 +195,42 @@ func plan(sim, p):
 		if held & discard:
 			return 0
 		return discard | (Sim.RIGHT if enemy.pos.x >= p.pos.x else Sim.LEFT)
+	# A trapped opponent is an opening for a steal, not a reason to
+	# waste another shot freeing them. Close the gap before the third tap.
+	if (
+		p.gun == Sim.Combat.BUBBLE
+		and enemy.bubble > 0
+		and enemy.gun >= 0
+		and sim.combat.enabled("Steal")
+		and best <= sim.combat.values["Steal reach"]
+		and p.guard <= 0
+		and enemy.guard <= 0
+	):
+		return Sim.GRAB if not held & Sim.GRAB else 0
+	# Break long close-range stalemates. A tool can become a projectile
+	# once the opponent has had a chance to dodge or jump the hazard.
+	if (
+		sim.combat.preview
+		and p.gun in [Sim.Combat.TUNA, Sim.Combat.BAT, Sim.Combat.BUBBLE, Sim.Combat.HOOK]
+		and p.swing <= 0
+		and p.hook <= 0
+		and enemy.bubble <= 0
+		and sim.combat.enabled("Throw")
+		and not held & Sim.THROW
+	):
+		if (
+			absf(p.pos.y - enemy.pos.y) < 24
+			and best < 260
+			and (
+				age > 5
+				or (
+					p.gun in [Sim.Combat.TUNA, Sim.Combat.BUBBLE]
+					and p.ammo < Sim.LOAD[p.gun]
+					and best < 145
+				)
+			)
+		):
+			return Sim.THROW | (Sim.RIGHT if enemy.pos.x > p.pos.x else Sim.LEFT)
 	if p.gun == Sim.Combat.GRAVITY and p.wind > 0:
 		return Sim.FIRE if p.wind < 0.46 + 0.12 * level else 0
 	if p.gun == Sim.Combat.BALL and p.wind > 0:
@@ -304,7 +340,11 @@ func plan(sim, p):
 			var metal = Sim.Combat.Gear.magnetic(sim.combat, enemy.gun)
 			if not metal and distance < 420:
 				keys |= Sim.THROW
-			horizontal = metal and p.pos.distance_to(enemy.pos) <= sim.combat.values["Magnet dist"]
+			horizontal = false
+			diagonal = false
+			vertical = false
+		if p.gun == Sim.Combat.BUBBLE and enemy.bubble > 0:
+			horizontal = false
 			diagonal = false
 			vertical = false
 		if p.gun == Sim.Combat.TUNA:
@@ -341,7 +381,14 @@ func plan(sim, p):
 			diagonal = dy < -70
 			vertical = diagonal and distance < 80
 		if p.gun in [2, Sim.Combat.STICKY]:
-			horizontal = distance < 680 and dy > -110
+			if (
+				sim.combat.preview
+				and distance < 152
+				and abs(dy) < 30
+				and sim.combat.enabled("Throw")
+			):
+				keys |= Sim.THROW
+			horizontal = distance < 680 and dy > -110 and not keys & Sim.THROW
 			diagonal = false
 			vertical = false
 		if (

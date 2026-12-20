@@ -9,12 +9,12 @@ static func fire(sim, p, origin):
 		c.projectile(sim, p, p.aim * 680 - Vector2(0, 160), 2.5)
 		sim.emit("toss", origin, p.id)
 	else:
-		c.projectile(sim, p, p.aim * 740, 1.25)
+		c.projectile(sim, p, p.aim * 850, 1.25)
 		sim.emit("bubble", origin, p.id)
 
 
 # The shot's bank slot carries a one-based socket ID while the fish is live.
-# Recompute the circuit from live surfaces so broken sections stay safe.
+# Only the actual landing surface conducts, even across a narrow gap.
 static func circuit(sim, shot):
 	var socket = shot.banks - 1
 	if (
@@ -23,14 +23,7 @@ static func circuit(sim, shot):
 		or not sim.machines.surfaces.has(sim.floors[socket])
 	):
 		return []
-	var result = [sim.floors[socket]]
-	for group in sim.Arenas.CIRCUITS.get(sim.map, []):
-		if socket in group:
-			for i in group:
-				if i != socket and sim.machines.surfaces.has(sim.floors[i]):
-					result.append(sim.floors[i])
-			break
-	return result
+	return [sim.floors[socket]]
 
 
 static func grounded(sim, p, plates):
@@ -66,7 +59,7 @@ static func pop(sim, p, predict = false):
 	p.wiggles = 0
 	p.v = Vector2.ZERO
 	if not predict:
-		sim.emit("plink", p.pos - Vector2(0, 22), p.id)
+		sim.emit("blop", p.pos - Vector2(0, 22), p.id)
 
 
 static func float_cat(sim, p, press, dt, predict):

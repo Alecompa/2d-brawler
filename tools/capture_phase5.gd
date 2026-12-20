@@ -20,10 +20,23 @@ const TICKS = {
 const Escapes = preload("res://tools/escape_clips.gd")
 const Gear = preload("res://tools/gear_clips.gd")
 const Hazards = preload("res://tools/hazard_clips.gd")
-var batch4_only = "--batch4" in OS.get_cmdline_user_args()
-var batch3_only = "--batch3" in OS.get_cmdline_user_args()
-var batch2_only = "--batch2" in OS.get_cmdline_user_args()
+const Matchups = preload("res://tools/matchup_clips.gd")
+const BATCHES = [null, Escapes, Gear, Hazards, Matchups]
+const CUES = [
+	["blade", "return", "block", "lid", "empty", "dry"],
+	["rocket", "detonate", "orb", "swap"],
+	["magnet", "snatch", "well", "burst"],
+	["sizzle", "shock", "bubble", "trap", "plink"],
+	["blop"]
+]
 var g
+
+
+func selected(i):
+	var args = Array(OS.get_cmdline_user_args())
+	return (
+		not args.any(func(arg): return arg.begins_with("--batch")) or "--batch%d" % (i + 1) in args
+	)
 
 
 func _initialize():
@@ -40,14 +53,9 @@ func export_cues():
 		):
 			return false
 	var cues = []
-	if not batch2_only and not batch3_only:
-		cues.append_array(["sizzle", "shock", "bubble", "trap", "plink"])
-	if not batch2_only and not batch4_only:
-		cues.append_array(["magnet", "snatch", "well", "burst"])
-	if not batch3_only and not batch4_only:
-		cues.append_array(["rocket", "detonate", "orb", "swap"])
-	if not batch2_only and not batch3_only and not batch4_only:
-		cues.append_array(["blade", "return", "block", "lid", "empty", "dry"])
+	for i in CUES.size():
+		if selected(i):
+			cues.append_array(CUES[i])
 	for key in cues:
 		var path = ProjectSettings.globalize_path(DIR.path_join("media/%s.wav" % key))
 		if Synth.cue(key).save_to_wav(path) != OK:
@@ -143,11 +151,11 @@ func expected(name, seen, winner):
 
 
 func record(s, name):
-	var batch = (
-		Hazards
-		if name in Hazards.TICKS
-		else Gear if name in Gear.TICKS else Escapes if name in Escapes.TICKS else null
-	)
+	var batch = null
+	for source in BATCHES:
+		if source and name in source.TICKS:
+			batch = source
+			break
 	if batch:
 		batch.stage(s, name)
 	else:
@@ -161,7 +169,7 @@ func record(s, name):
 	var view = Rect2i(79, 18, 160, 64) if name.begins_with("blade") else Rect2i(5, 55, 120, 54)
 	if batch == Escapes:
 		view = Escapes.VIEWS[name]
-	elif batch in [Gear, Hazards]:
+	elif batch:
 		view = batch.view(name)
 	for i in FRAMES:
 		# A staging window losing focus should not put the Pause panel in the clip.
@@ -215,13 +223,14 @@ func run():
 		g.mode = "play"
 		s = g.sim
 	var failures = 0
-	var clips = TICKS.keys() + Escapes.TICKS.keys() + Gear.TICKS.keys() + Hazards.TICKS.keys()
-	if batch2_only:
-		clips = Escapes.TICKS.keys()
-	if batch3_only:
-		clips = Gear.TICKS.keys()
-	if batch4_only:
-		clips = Hazards.TICKS.keys()
+	var clips = []
+	for i in BATCHES.size():
+		if selected(i):
+			clips.append_array(BATCHES[i].TICKS.keys() if BATCHES[i] else TICKS.keys())
+	if clips.is_empty():
+		push_error("No such review batch")
+		quit(1)
+		return
 	for name in clips:
 		if not await record(s, name):
 			push_error("Unexpected outcome or write failure for " + name)

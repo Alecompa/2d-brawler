@@ -702,7 +702,7 @@ func effect(e):
 		)
 		return
 	var tint = GOLD if e[2] < 0 else COLORS[e[2]]
-	if kind in ["plink", "bubble", "trap"]:
+	if kind in ["blop", "bubble", "trap"]:
 		tint = Color("7bfaff")
 	if kind in ["shock", "sizzle"]:
 		tint = GOLD

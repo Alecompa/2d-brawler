@@ -173,6 +173,7 @@ static func channel(key):
 				"shock",
 				"bubble",
 				"trap",
+				"blop",
 				"plink",
 				"rocket",
 				"detonate",

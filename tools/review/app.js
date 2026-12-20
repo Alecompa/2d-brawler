@@ -391,23 +391,55 @@ $('filter').onchange=()=>{
 $('playtest').onclick=()=>{$('launch').hidden=!$('launch').hidden}
 $('closeZoom').onclick=()=>$('zoom').close()
 $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
-function configurePreview(){
+let report
+function matchup(){
+  const a=Number($('yourGun').value), b=Number($('theirGun').value)
+  const draws=report.draws[a][b]
+  $('result').textContent=a===b
+    ? 'Same weapons · '+(8-draws)+' decisive rounds · '+draws+' draws'
+    : 'Bot trials · '+report.weapons[a]+' '+report.wins[a][b]+' – '+report.wins[b][a]+' '+report.weapons[b]+' · '+draws+' draws'
+}
+function configurePreview(data){
+  report=data
+  for(const id of ['yourGun','theirGun']){
+    report.weapons.forEach((name,i)=>$(id).add(new Option(name,i)))
+    $(id).onchange=matchup
+  }
+  $('yourGun').value='14'
+  $('theirGun').value='15'
+  $('flip').onclick=()=>{
+    const old=$('yourGun').value
+    $('yourGun').value=$('theirGun').value
+    $('theirGun').value=old
+    matchup()
+  }
+  matchup()
+  $('method').textContent=report.duels.toLocaleString('en-US')+' seeded duels per build in Claw Lab and Sunset Relay. Both seat orders, with pickups enabled. Wins below exclude mirrors and include weapon swaps. Each starter has 272 trials.'
+  report.weapons.forEach((name,i)=>{
+    const row=element('tr','')
+    row.append(element('td',name),element('td',report.baseline[i]),element('td',report.totals[i]))
+    $('balance').append(row)
+  })
   document.title='Fuse Cats · Phase 5 review'
   document.querySelector('h1').textContent='Phase 5 · Weapon review'
-  $('batch').replaceChildren(new Option('Batch 4 · Arena hazards','4'), new Option('Batch 3 · Stolen gear','3'), new Option('Batch 2 · Escapes','2'), new Option('Batch 1 · Return fire','1'))
+  $('batch').replaceChildren(new Option('Batch 5 · Matchups','5'), new Option('Batch 4 · Arena hazards','4'), new Option('Batch 3 · Stolen gear','3'), new Option('Batch 2 · Escapes','2'), new Option('Batch 1 · Return fire','1'))
 }
 function practiceModes(batch){
+  $('duel').hidden=batch!=='5'
+  $('launchStatus').textContent=''
   const drills={
+    5:[['magnet','Magnet practice'],['tuna','Tuna practice'],['bubble','Bubble practice']],
     1:[['blade','Blade practice'],['lid','Lid practice']],
     2:[['rocket','Rocket practice'],['ball','Ball practice']],
     4:[['tuna','Tuna practice'],['bubble','Bubble practice'],['magnet','Magnet practice'],['gravity','Gravity practice']],
     3:[['magnet','Magnet practice'],['gravity','Gravity practice'],['ball','Charged ball']]
   }
   const tips={
+    5:'Pick any two starting weapons. Both reset after a KO in Claw Lab. Walk close to steal with the magnet.',
     1:'Tap E or controller X as the pink blade comes back. Face the shooter to block with the lid.',
     2:'Jump, then press Down + Fire (S + F) in midair for a boost. The partner bats every second shot within reach.',
     4:'Jump just before the floor flashes. Tap Jump three times to escape a bubble (W or controller A). Wait for the partner to fire back.',
-    3:'Tap to steal, then fire the stolen gun. Hold to gather shots with the cannon or aim a longer ball throw. Release to launch.'
+    3:'Approach to steal, then fire the stolen gun. Hold to gather shots with the cannon or aim a longer ball throw. Release to launch.'
   }
   $('launch').querySelector('p').textContent='Join with Space or controller A. Fire with F or RT. '+tips[batch]+' Close the game before switching modes.'
   const modes=drills[batch]
@@ -421,7 +453,9 @@ function practiceModes(batch){
 $('launch').onclick=async event=>{
   const launch=event.target.closest('[data-mode]')
   if(!launch)return
-  try{$('launchStatus').textContent=(await request('play',{mode:launch.dataset.mode})).message}
+  const payload={mode:launch.dataset.mode}
+  if(payload.mode==='duel')payload.pair=[Number($('yourGun').value),Number($('theirGun').value)]
+  try{$('launchStatus').textContent=(await request('play',payload)).message}
   catch(e){$('launchStatus').textContent=e.message}
 }
 function loadBatch(){
@@ -436,7 +470,7 @@ function loadBatch(){
 }
 request('review').then(data=>{
   phase=data.phase||4
-  if(phase===5)configurePreview()
+  if(phase===5)configurePreview(data.report)
   allItems=data.items
   feedback=data.feedback
   $('batch').disabled=false

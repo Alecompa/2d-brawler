@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 PHASE = 5 if "--phase5" in sys.argv else 4
 if PHASE == 5:
     from phase5_catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
+    REPORT = json.loads(Path(__file__).with_name("weapon_report.json").read_text())
     MODES = {"tuna": ["--tuna"], "bubble": ["--bubble"], "magnet": ["--magnet"], "gravity": ["--gravity"], "rocket": ["--rocket"], "ball": ["--ball"], "blade": ["--blade"], "lid": ["--lid"], "match": [], "lobby": ["--lobby"]}
 else:
     from catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
@@ -87,7 +88,8 @@ class Review(BaseHTTPRequestHandler):
             return self.send_error(403)
         target = urlsplit(self.path).path
         if target == "/api/review":
-            return self.send(dict(phase=PHASE, items=catalog(), feedback=read_feedback()))
+            return self.send(dict(phase=PHASE, items=catalog(), feedback=read_feedback(),
+                                  report=REPORT if PHASE == 5 else None))
         if target == "/feedback.json":
             return self.send(read_feedback())
         if target == "/favicon.ico":
@@ -123,13 +125,21 @@ class Review(BaseHTTPRequestHandler):
                 return self.send(save(data))
             if self.path == "/api/play":
                 mode = data.get("mode", "tour")
-                if mode not in MODES:
+                if PHASE == 5 and mode == "duel":
+                    pair = data.get("pair")
+                    if (not isinstance(pair, list) or len(pair) != 2 or
+                            any(type(i) is not int or not 0 <= i < len(REPORT["weapons"]) for i in pair)):
+                        raise ValueError("Choose two weapons.")
+                    args = ["--duel", *map(str, pair)]
+                elif isinstance(mode, str) and mode in MODES:
+                    args = MODES[mode]
+                else:
                     raise ValueError("Unknown playtest")
                 child = self.server.match
                 if child and child.poll() is None:
                     return self.send({"message": "A playtest is already running."})
                 self.server.match = subprocess.Popen(
-                    [self.server.godot, "--path", str(ROOT), "--script", f"tools/phase{PHASE}_match.gd", "--", *MODES[mode]],
+                    [self.server.godot, "--path", str(ROOT), "--script", f"tools/phase{PHASE}_match.gd", "--", *args],
                     cwd=ROOT, start_new_session=True)
                 return self.send({"message": "Game launched. Press Space or A to join."})
             return self.send_error(404)

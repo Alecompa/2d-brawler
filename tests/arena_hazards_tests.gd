@@ -24,11 +24,11 @@ func clips():
 			s.tick(Clips.controls(name, i), DT)
 			for e in s.events:
 				seen.append(e[0] + str(e[2]))
-				if e[0] == "plink" and name == "bubble-risk":
+				if e[0] == "blop" and name == "bubble-risk":
 					check(i < 120, "Shot frees a third cat before timeout")
-				if e[0] == "plink" and name == "bubble-counter":
+				if e[0] == "blop" and name == "bubble-counter":
 					check(i == 145, "Burst on third press")
-				if e[0] == "plink" and name == "bubble-action":
+				if e[0] == "blop" and name == "bubble-action":
 					check(i > 245, "Full duration without taps")
 				if name == "magnet-wood" and e[0] == "boom":
 					check(absf(e[1].x - 480) < 10, "Rear bomb drawn in")
@@ -42,7 +42,7 @@ func circuits():
 	var shot = s.combat.projectile(s, p, Vector2.DOWN * 400, 1)
 	shot.pos = Vector2(490, 309)
 	s.tick([0, 0], DT)
-	check(shot.banks == 3 and C.Hazards.circuit(s, shot).size() == 2, "Two live sections")
+	check(shot.banks == 3 and C.Hazards.circuit(s, shot).size() == 1, "Only struck deck is live")
 	s.machines.timers[3] = 0.5
 	s.machines.rebuild(s)
 	check(C.Hazards.circuit(s, shot).size() == 1, "Broken branch disconnected")

@@ -37,18 +37,14 @@ def pack(key):
 
 if __name__ == "__main__":
     MEDIA.mkdir(parents=True, exist_ok=True)
-    weapons = []
-    if "--batch2" not in sys.argv and "--batch3" not in sys.argv:
-        weapons.extend(["tuna", "bubble"])
-        for key in ("magnet-radius", "magnet-wood", "gravity-crown"):
+    sys.path.insert(0, str(Path(__file__).parent / "review"))
+    from phase5_catalog import BATCHES, CLIPS
+
+    flags = {arg for arg in sys.argv if arg.startswith("--batch")}
+    selected = set().union(*(ids for number, ids in BATCHES.items()
+                             if not flags or f"--batch{number}" in flags))
+    if not selected:
+        sys.exit("Unknown review batch")
+    for key, *_ in CLIPS:
+        if key in selected:
             pack(key)
-    if "--batch3" not in sys.argv and "--batch4" not in sys.argv:
-        weapons.extend(["rocket", "ball"])
-        if "--batch2" not in sys.argv:
-            weapons.extend(["blade", "lid"])
-    if "--batch2" not in sys.argv and "--batch4" not in sys.argv:
-        weapons.extend(["magnet", "gravity"])
-        pack("ball-charge")
-    for weapon in weapons:
-        for shot in ("action", "counter", "risk"):
-            pack(f"{weapon}-{shot}")

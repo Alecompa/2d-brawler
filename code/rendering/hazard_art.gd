@@ -62,11 +62,6 @@ static func fish(g, sim, s, pos):
 			var h = 1 + ((j * 7 + tick * 13) % 5)
 			g.draw_line(Vector2(j, y), Vector2(j + 3, y - h), g.MILK, 1)
 			g.draw_line(Vector2(j + 3, y - h), Vector2(j + 6, y), color, 1)
-		if f != plates[0]:
-			var end = Vector2((x + right) / 2, y)
-			for k in range(1, 18):
-				var dot = pos.lerp(end, fmod((k + tick * 0.4) / 18, 1)).round()
-				g.box(dot.x, dot.y, 2, 1, color)
 	g.weapon(pos - Vector2(0, 6 + tick % 2), s.gun)
 	g.box(pos.x - 10, pos.y - 15, 21, 4, g.INK)
 	g.box(pos.x - 9, pos.y - 14, roundi(19 * ratio), 2, color)

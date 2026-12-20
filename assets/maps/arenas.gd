@@ -194,6 +194,5 @@ const PRIZES = [[4, 6], [5, 4], [8, 5], [4, 8], [6, 3], [3, 4], [9, 5], [6], [8]
 const REFILL = 8.0
 const GOLD_REFILL = 12.0
 
-# Shared wiring across steel walkways. Other metal ledges conduct locally.
-const CIRCUITS = {2: [[4, 6, 5]], 3: [[2, 3]], LARGE: [[20, 22], [21, 23]], ORBIT: [[4, 6, 5]]}
+# Insulated wood. Other ledges conduct only on the surface hit.
 const WOOD = {SHRINE: [2, 3, 4, 7], MEDIUM: [6, 7, 9, 10]}

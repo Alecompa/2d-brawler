@@ -68,9 +68,9 @@ func magnet():
 	var s = arena(C.MAGNET)
 	var a = s.players[0]
 	var b = s.players[1]
-	b.pos.x = 385
+	b.pos.x = 321
 	b.ammo = 4
-	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	check(
 		b.gun == -1 and b.ammo == 0 and a.gun == 0 and a.ammo == 4, "Steal exact remaining rounds"
 	)
@@ -83,14 +83,14 @@ func magnet():
 	b = s.players[1]
 	b.gun = 2
 	var bomb = s.combat.projectile(s, b, Vector2.ZERO, 0.5)
-	bomb.pos.x = 412
+	bomb.pos.x = 320
 	b.gun = 0
 	s.tick([Sim.FIRE, 0], DT)
 	check(
 		(
 			a.gun == C.MAGNET
 			and b.gun == 0
-			and bomb.pos.x < 412
+			and bomb.pos.x < 320
 			and bomb.owner == 1
 			and bomb.life < 0.5
 		),
@@ -98,15 +98,15 @@ func magnet():
 	)
 	s = arena(C.MAGNET)
 	b = s.players[1]
-	b.pos.x = 380
+	b.pos.x = 310
 	b.guard = 0.1
 	s.tick([Sim.FIRE, 0], DT)
-	check(b.gun == 0 and s.players[0].ammo == 2, "Guard prevents theft")
+	check(b.gun == 0 and s.players[0].ammo == 3, "Guard prevents theft without spending ammo")
 	s = arena(C.MAGNET)
 	b = s.players[1]
 	s.tick([Sim.FIRE, 0], DT)
 	check(b.gun == 0, "No long range theft")
-	b.pos.x = 86
+	b.pos.x = 120
 	for gun in [C.BAT, 1, C.TUNA]:
 		b.gun = gun
 		C.Gear.magnet(s, s.players[0])
@@ -117,12 +117,12 @@ func magnet():
 	s = arena(C.MAGNET)
 	a = s.players[0]
 	b = s.players[1]
-	b.pos.x = 370
+	b.pos.x = 305
 	b.gun = 2
 	var tossed = s.combat.projectile(s, b, Vector2.RIGHT * 750, 1.25)
 	tossed.thrown = true
 	tossed.ammo = 2
-	tossed.pos.x = 62
+	tossed.pos.x = 135
 	b.gun = C.STICKY
 	var sticky = s.combat.projectile(s, b, Vector2.RIGHT * 400, 0.7)
 	var attached = s.combat.projectile(s, b, Vector2.ZERO, 0.4)

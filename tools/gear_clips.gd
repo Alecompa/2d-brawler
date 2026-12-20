@@ -33,7 +33,7 @@ static func stage(s, name):
 	s.fixed_count = 0
 	s.scenery.broken = 65535
 	var xs = {
-		"magnet-action": [522, 684],
+		"magnet-action": [580, 684],
 		"magnet-counter": [490, 689],
 		"magnet-risk": [410, 840],
 		"gravity-action": [368, 850],
@@ -63,7 +63,7 @@ static func controls(name, t):
 	var b = 0
 	match name:
 		"magnet-action":
-			if t in [64, 176]:
+			if t == 176:
 				a = Sim.FIRE
 		"magnet-counter":
 			if t == 69:
@@ -109,7 +109,7 @@ static func expected(s, name, seen):
 		"magnet-action":
 			return s.winner == 0 and "snatch0" in seen and "fire0" in seen
 		"magnet-counter":
-			return s.winner == 1 and "magnet0" in seen and "snatch0" not in seen
+			return s.winner == 1 and "magnet0" not in seen and "snatch0" not in seen
 		"magnet-risk":
 			return (
 				s.winner == 1 and "magnet0" in seen and "snatch0" not in seen and "boom-1" in seen

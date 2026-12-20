@@ -8,20 +8,26 @@ With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- -
 
 ## Phase 5 weapon tests
 
-On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.command) and open [the weapon dashboard](http://127.0.0.1:8745/). The first run needs Godot 4 and Python 3 with Pillow to make the GIFs. Use `./"Review Phase 5.command" --rebuild` after art or sound changes. The server stores decisions by revision in `dist/phase5/feedback.json`, separately from Phase 4.
+On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.command) and open [the weapon dashboard](http://127.0.0.1:8745/). The first run needs Godot 4 and Python 3 with Pillow to make the GIFs. Use `./"Review Phase 5.command" --rebuild` to regenerate the latest batch after art or sound changes. Earlier batches rebuild only if media is missing. The server stores decisions by revision in `dist/phase5/feedback.json`, separately from Phase 4.
 
 Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. The eight drills use Claw Lab with seed 73 and automatically replace lost gear.
+
+**Batch 5 · Matchups**
+
+- Under **Playtest**, choose **You** and **Bot**, then **Play duel**. Start with Magnet against Gravity. Walk toward the charging cannon without pressing Fire. Try the reverse with **⇄**. Both kits reset after a KO. From a terminal use `godot --path . --script tools/phase5_match.gd -- --duel 14 15`.
+- Try Bat against Tuna and knock the fish off the lit platform. In a group, free a trapped teammate with one Scatter shot, then try a separate follow-up shot. Compare the new **Bubble blop** with Batch 4 at the same volume.
+- Expand **Bot balance results** to compare starting weapons [before and after tuning](design/weapon-interactions.md). Earlier batches keep their original clips. All playable drills use current rules.
 
 **Batch 4 · Arena hazards**
 
 - **Tuna practice** — Fire along the floor with **F** or **RT**. Hold **W** or controller **A** when the warning bar turns pink. The partner tries to jump on alternate charges. Stay grounded once to check the self-KO.
 - **Bubble practice** — Shoot the partner and watch the three dots. Wait for the return shot and tap **W** or **A** three times to get out early. Hold the button instead to see the full lift. In a three-player game, fire a blaster through another cat’s bubble to free it.
-- **Revisions** — Pulse with your back to the partner in Magnet practice. In Gravity practice the drill replaces the empty cannon. In **Three bots**, look for the single charge on top of Petal Pass in round two.
+- **Revisions** — Walk backward into range in Magnet practice. In Gravity practice the drill replaces the empty cannon. In **Three bots**, look for the single charge on top of Petal Pass in round two.
 - Open combat tuning with **V**. Change **Shock ms** or **Float ms** and compare the warning and escape windows. [Track interactions](design/weapon-interactions.md) separately from clip approvals.
 
 **Batch 3 · Stolen gear**
 
-- **Magnet practice** — Tap **F** or **RT** to take the partner’s weapon. Fire it back before the magnet returns after two seconds. On the next attempt, wait for the bomb and try the same pulse. Check that the fuse keeps ticking.
+- **Magnet practice** — Walk close without firing to take the partner’s weapon. Fire it back with **F** or **RT** before the magnet returns after two seconds. On the next attempt, let the bomb enter the ring. Check that the fuse keeps ticking.
 - **Gravity practice** — Hold **F** or **RT** just before the partner fires. Watch for the loose weapon and incoming shot near the muzzle. Release to send them back or hold through the automatic discharge. Adjust the reach of either new weapon with **V**.
 - **Charged ball** — Compare a tap with holding **F** or **RT** for 0.7 seconds. **X** on keyboard or controller **B** also charges the throw. Release when the marker reaches the landing spot. Try holding aim up and releasing both controls together.
 

@@ -1,17 +1,21 @@
 # Phase 5 · Weapon playground
 
-**Batch 4 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+**Batch 5 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
 
-## Arena hazards · Batch 4 in review
+## Matchups · Batch 5 in review
 
-The [dashboard](http://127.0.0.1:8745/) has six new weapon GIFs, three revision clips and five isolated cues. Compare the [practice drills](../playtesting.md#phase-5-weapon-tests) with a four-cat match. The regular launcher still uses the original ten weapons.
+Batch 4 received ten approvals and four change requests. The [dashboard](http://127.0.0.1:8745/) keeps those original clips and notes. Batch 5 shows the revised ledge shock, automatic magnet and lower bubble pop alongside the new counters. Review eight GIFs and one cue, then use **Playtest** to choose any two starting weapons. Compare the [practice drills](../playtesting.md#phase-5-weapon-tests) with a four-cat match. The regular launcher still uses the original ten weapons.
+
+The [interaction report](weapon-interactions.md) covers 153 different pairs and 18 mirrors. Try Rocket and Katana against Tuna, Bubble and Gravity from both sides. Check whether a human can identify the escape in time and whether control weapons earn their slot in a crowded fight.
+
+## Arena hazards · Batch 4 revisions
 
 | Weapon | Counter and risk | Defaults |
 | --- | --- | --- |
-| Electric Tuna | A thrown fish slaps a rival and charges the metal it lands on. Jump or move off the lit decks before discharge. A grounded thrower can be knocked out too. | Two fish, 850 ms warning, 1.15 s recovery |
+| Electric Tuna | A thrown fish slaps a rival and charges the metal it lands on. Jump or move off the lit deck before discharge. A grounded thrower can be knocked out too. | Two fish, 850 ms warning, 1.15 s recovery |
 | Bubble Gun | A hit lifts a cat and locks its attacks. Tap Jump three times, wait for the shell to expire or have another cat pop it with a shot. The cat keeps its weapon. | Four shots, 1.6 s maximum lift, 650 ms recovery |
 
-Switchyard, High Voltage, Neon Canyon and Orbit Nine have linked decks. Other metal conducts locally. The wooden gate and walkway on Petal Pass and selected Sky Market stalls insulate. A missing section drops out of the circuit. Losing the anchor cancels the shock.
+The warning and damage stay on the landing platform, including on a moving lift. A collapse cancels the charge. The wooden gate and walkway on Petal Pass and selected Sky Market stalls insulate.
 
 Review the floor warning at wide zoom and the bubble dots with sound muted. Check whether a rescue shot feels intentional in a crowded fight. Track unresolved pairings in the [weapon interaction checklist](weapon-interactions.md).
 
@@ -21,11 +25,11 @@ Eight approvals and three change requests were saved. The original queue keeps t
 
 | Weapon | What to look for | Defaults |
 | --- | --- | --- |
-| Magnet Gun | A circular pulse takes the closest eligible weapon and its remaining rounds. Bats, bows and tuna stay put. Nearby free bombs and stickies take priority, including thrown gear. Ownership and live fuses stay intact. | Three pulses, radius 200, recovery 420 ms |
+| Magnet Gun | Walking within the dotted ring automatically takes the closest eligible weapon and its remaining rounds. Bats, bows, tuna, empty weapons and other magnets stay put. Nearby free bombs and stickies take priority, including thrown gear. Ownership and live fuses stay intact. | Three contacts, radius 112 (28 art pixels), recovery 420 ms |
 | Gravity Cannon | Hold Fire to pull rivals and loose gear toward the muzzle and suspend up to six bullets, arrows or pellets. Release to launch the bundle and push nearby rivals. A rear attack or a live bomb gets through. | One charge, maximum range 420, automatic release after 850 ms |
 | Teleport Ball revision | Hold Fire or Throw to extend the marker. Release to commit. A tap keeps the original distance. | Range 360–720, full charge in 700 ms |
 
-Check that the magnetic latch is audible over a miss, the cannon’s open side is easy to read and the violet marker predicts the destination. The cannon leaves fixed dispensers, teleport balls and returning blades in place. Captured fire changes ownership on release. Losing the cannon restores the original shots. In preview matches the cannon can appear on rounds 2, 5, 8 and so on, only at a crown in the upper 36% of the map. The next refill restores the arena prize. Explicit kits, special modes and training remain available for testing.
+Check that the magnetic latch is audible on contact, the cannon’s open side is easy to read and the violet marker predicts the destination. The cannon leaves fixed dispensers, teleport balls and returning blades in place. Captured fire changes ownership on release. Losing the cannon restores the original shots. In preview matches the cannon can appear on rounds 2, 5, 8 and so on, only at a crown in the upper 36% of the map. The next refill restores the arena prize. Explicit kits, special modes and training remain available for testing.
 
 ## Escapes · Batch 2 approved
 
@@ -62,8 +66,9 @@ Build this first test around the existing Fire, Grab and Throw inputs. Keep the 
 | 1 · Return fire | Boomerang Blade first, then Trash Can Lid | The blade changes direction and can hit its owner. The lid blocks a frontal shot, leaves the back exposed and costs its protection when thrown. |
 | 2 · Escapes | Rocket Launcher and Teleport Ball | Recoil can save a falling cat or cause a self-KO. A rival can bat the ball away before the swap. Show the destination before it commits. |
 | 3 · Stolen gear | Magnet Gun and Gravity Cannon | A bomb can intercept a disarm. A charging cannon pulls gear into view and gives another player time to flank. Check ownership after release. |
-| 4 · Arena hazards | Electric Tuna and Bubble Gun | A visible charge warns cats to leave connected metal. A trapped cat can escape a rising bubble, and another player can burst it. |
-| 5 · Optional tricks | Perfect catch, head stomp, playing dead and lift crushes, one switch at a time | Compare each with the same encounter disabled. Watch for accidental activation, a misleading death pose, repeated stuns and ambiguous kill credit. |
+| 4 · Arena hazards | Electric Tuna and Bubble Gun | A visible charge warns cats to leave the charged platform. A trapped cat can escape a rising bubble, and another player can burst it. |
+| 5 · Matchups | Pick both starters, swap them and compare with bot results | Shots rescue trapped cats, redirects preserve the right owner and only the landing platform sparks. |
+| 6 · Optional tricks (proposed) | Perfect catch, head stomp, playing dead and lift crushes, one switch at a time | Compare each with the same encounter disabled. Watch for accidental activation, a misleading death pose, repeated stuns and ambiguous kill credit. |
 
 Eight weapon candidates are enough for the first pass. Keep the Railgun and Decoy Cat in reserve. Drop or rework a candidate if players cannot identify a counter or it duplicates an existing weapon.
 

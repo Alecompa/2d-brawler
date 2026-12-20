@@ -45,7 +45,7 @@ static func stage(s, name):
 		"bubble-action": [355, 695],
 		"bubble-counter": [355, 695],
 		"bubble-risk": [355, 680, 944],
-		"magnet-radius": [510, 688],
+		"magnet-radius": [510, 616],
 		"magnet-wood": [480, 650],
 		"gravity-crown": [452, 880]
 	}
@@ -90,13 +90,10 @@ static func controls(name, t):
 			if name == "bubble-risk":
 				return [a, b, Sim.FIRE if t == 68 else 0]
 		"magnet-radius":
-			if t == 66:
-				a = Sim.FIRE
 			if t == 162:
 				a = Sim.RIGHT | Sim.FIRE
 		"magnet-wood":
-			if t in [30, 143]:
-				a = Sim.FIRE
+			pass
 		"gravity-crown":
 			if t >= 12 and t < 48:
 				a = Sim.RIGHT
@@ -118,19 +115,19 @@ static func expected(s, name, seen):
 		"tuna-risk":
 			return "shock0" in seen and s.winner == 1
 		"bubble-action", "bubble-counter":
-			return "trap1" in seen and "plink1" in seen and not s.done
+			return "trap1" in seen and "blop1" in seen and not s.done
 		"bubble-risk":
 			return (
 				"trap1" in seen
 				and "fire2" in seen
-				and "plink1" in seen
+				and "blop1" in seen
 				and s.players[1].alive
 				and s.elapsed < 2
 			)
 		"magnet-radius":
 			return "snatch0" in seen and s.winner == 0
 		"magnet-wood":
-			return "snatch0" not in seen and seen.count("magnet0") == 2 and s.winner == 1
+			return "snatch0" not in seen and seen.count("magnet0") == 1 and s.winner == 1
 		"gravity-crown":
 			return "grab0" in seen and "burst0" in seen and s.players[0].ammo == 0
 	return false

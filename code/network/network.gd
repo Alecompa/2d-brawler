@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 15
+const VERSION = 16
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -414,8 +414,19 @@ func publish():
 		players.append(row)
 	var items = []
 	for item in s.loot:
-		items.append(
-			[item.pos, item.gun, item.wait > 0, item.get("ledge", -1), item.get("gold", false)]
+		(
+			items
+			. append(
+				[
+					item.pos,
+					item.gun,
+					item.wait > 0,
+					# Claw Lab racks (-2) are fixed but have no ledge. Loose gear uses -1.
+					item.get("ledge", -2 if item.fixed else -1),
+					item.get("gold", false),
+					item.ammo
+				]
+			)
 		)
 	var shots = []
 	for shot in s.shots:
@@ -584,6 +595,7 @@ func snapshot(data: Array):
 		if smooth and p.id != own and p.alive and old_players[p.id].alive:
 			interpolate(p, old_players[p.id], gap)
 	s.stations.clear()
+	s.fixed_count = 0
 	for row in state[13]:
 		var item = {
 			pos = row[0],
@@ -591,12 +603,14 @@ func snapshot(data: Array):
 			wait = 1 if row[2] else 0,
 			ledge = row[3],
 			gold = row[4],
-			fixed = row[3] >= 0
+			ammo = row[5],
+			fixed = row[3] != -1
 		}
 		s.loot.append(item)
 		if item.fixed:
+			s.fixed_count += 1
+		if item.ledge >= 0:
 			s.stations[item.ledge] = item
-	s.fixed_count = s.stations.size()
 	var previous = {}
 	for shot in old_shots:
 		previous[shot.uid] = shot

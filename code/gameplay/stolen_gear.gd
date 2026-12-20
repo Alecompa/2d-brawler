@@ -14,33 +14,46 @@ static func lined_up(delta, aim, reach, width):
 
 
 static func magnetic(c, gun):
-	return gun >= 0 and gun not in [1, c.BAT, c.TUNA]
+	return gun >= 0 and gun not in [1, c.BAT, c.TUNA, c.MAGNET]
 
 
-# A pulse draws every nearby free bomb, even behind the shooter. Live
-# fuses take precedence over a disarm and never change owner or deadline.
+# Resolve after every player has acted. A grab, catch or throw on this tick
+# gets priority. The host spends a charge only on actual contact.
 static func magnet(sim, p):
 	var c = sim.combat
+	if not p.alive or p.gun != c.MAGNET or p.ammo <= 0 or p.cd > 0 or p.guard > 0 or p.bubble > 0:
+		return
 	var start = center(p)
 	var reach = c.values["Magnet dist"]
 	var pulled = false
 	for shot in sim.shots:
 		if shot.gun not in [2, c.STICKY] or shot.stuck >= 0 or start.distance_to(shot.pos) > reach:
 			continue
+		# Never drain the rack by attracting the same live fuse each tick.
+		if shot.has("drawn"):
+			continue
 		pulled = true
+		shot.drawn = true
 		shot.reel = start
 		shot.v = shot.pos.direction_to(start) * 1450
-	if pulled:
-		sim.events.append(["magnet", start, p.id, start, -1])
-		return
 	var target = null
-	for q in sim.players:
-		if p.id == q.id or not q.alive or not magnetic(c, q.gun) or q.guard > 0:
-			continue
-		var distance = start.distance_to(center(q))
-		if distance <= reach:
-			reach = distance
-			target = q
+	if not pulled:
+		for q in sim.players:
+			if p.id == q.id or not q.alive or q.guard > 0 or q.ammo <= 0 or not magnetic(c, q.gun):
+				continue
+			var distance = start.distance_to(center(q))
+			if distance <= reach:
+				reach = distance
+				target = q
+	if not pulled and not target:
+		return
+	p.cd = c.DELAY[c.MAGNET]
+	p.kick = 0.09
+	if sim.party.glitch != 2 and not sim.lab:
+		p.ammo -= 1
+		if p.ammo == 0:
+			sim.emit("empty", start, p.id)
+	sim.party.stats[p.id][0] += 1
 	var end = start
 	var gun = -1
 	if target:
@@ -69,12 +82,29 @@ static func inside(p, point, reach):
 	return lined_up(delta, p.aim, reach, 42 + maxf(0, delta.dot(p.aim)) * 0.33)
 
 
+# Fused pickups stay on the ground until a deliberate grab transfers
+# the sticky. Launching the pickup would leave a dangling attachment.
+static func movable(sim, item):
+	if item.fixed or item.gun in [sim.Combat.BALL, sim.Combat.BOOMERANG]:
+		return false
+	for shot in sim.shots:
+		if shot.has("pickup") and is_same(shot.pickup, item):
+			return false
+	return true
+
+
 static func attract(sim, p, dt):
 	var c = sim.combat
 	var reach = c.values["Field dist"] * (0.55 + p.wind * 0.45)
 	var core = center(p) + p.aim * 76
 	for q in sim.players:
-		if q.id == p.id or not q.alive or q.dash > 0 or not inside(p, center(q), reach):
+		if (
+			q.id == p.id
+			or not q.alive
+			or q.bubble > 0
+			or q.dash > 0
+			or not inside(p, center(q), reach)
+		):
 			continue
 		var offset = core - center(q)
 		q.v += offset.limit_length(120) * (dt * 54)
@@ -93,7 +123,7 @@ static func attract(sim, p, dt):
 			shot.field = p.id
 			count += 1
 	for item in sim.loot:
-		if item.fixed or item.gun in [c.BALL, c.BOOMERANG] or not inside(p, item.pos, reach):
+		if not movable(sim, item) or not inside(p, item.pos, reach):
 			continue
 		item.pos = item.pos.move_toward(core, dt * 780)
 		item.vy = 0
@@ -127,7 +157,7 @@ static func release(sim, p):
 	for item in sim.loot.duplicate():
 		if count >= CAPACITY:
 			break
-		if item.fixed or item.gun in [c.BALL, c.BOOMERANG] or item.pos.distance_to(core) > 85:
+		if not movable(sim, item) or item.pos.distance_to(core) > 85:
 			continue
 		var shot = c.projectile(sim, p, p.aim * speed - Vector2(0, 90), 1.25)
 		shot.pos = item.pos
@@ -139,6 +169,9 @@ static func release(sim, p):
 		count += 1
 	for q in sim.players:
 		if p.id != q.id and q.alive and inside(p, center(q), 110 + p.wind * 130):
+			if q.bubble > 0:
+				c.Hazards.pop(sim, q)
+				continue
 			c.launch(q, p.aim * speed - Vector2(0, 240), 0.25)
 			q.slam = 0.46
 			q.hook = 0

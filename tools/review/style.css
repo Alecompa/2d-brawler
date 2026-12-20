@@ -116,3 +116,16 @@ nav:has(button:nth-child(5)) button{flex:1 1 32%}
 #zoom::backdrop{background:#05040de8}
 #zoom img{width:100%;max-height:80vh;object-fit:contain;display:block;image-rendering:pixelated}
 #closeZoom{display:block;margin:0 0 8px auto}
+#duel{padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.duelsetup{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.duelsetup label{display:grid;flex:1;gap:4px;color:var(--muted);font-size:12px}
+.duelsetup select{padding:7px;min-height:36px;color:var(--white);font-size:14px}
+.duelsetup [data-mode]{background:var(--mint);color:var(--ink)}
+#result{color:var(--mint);font-size:13px;margin:10px 0}
+#duel summary{cursor:pointer;font-size:13px}
+#duel table{width:100%;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#duel :is(td,th):first-child{text-align:left}
+#duel :is(td,th):last-child{color:var(--mint)}
+#duel tr:nth-child(even){background:var(--card)}
+#duel :is(th,td){padding:3px 6px}
+#duel #method{font-size:13px}

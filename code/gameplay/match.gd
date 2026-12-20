@@ -516,6 +516,10 @@ func tick(inputs, dt):
 				refill(item)
 	for p in players:
 		move_player(p, inputs[p.id], dt)
+	if combat.preview:
+		for p in players:
+			if p.gun == Combat.MAGNET:
+				Combat.Gear.magnet(self, p)
 	for p in players:
 		combat.melee(self, p)
 		if p.dash > 0 or p.swing > 0:

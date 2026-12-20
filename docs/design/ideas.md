@@ -43,9 +43,9 @@ The [Phase 5 proposal](phase5-plan.md) selects eight candidates for review and d
 
 | Prototype | Payoff and counterplay |
 | --- | --- |
-| Electric Tuna | Slap a cat or electrify connected metal. Jump or retreat onto wood during the charge. |
+| Electric Tuna | Slap a cat or electrify the landing platform. Jump or cross to the next ledge during the charge. |
 | Gravity Cannon | Spend a rare high pickup’s single charge to gather loose objects, shots and cats, then release them. Flank during the wind-up. |
-| Magnet Gun | Steal a metal weapon at close range. Nearby free bombs take priority and keep their fuses. |
+| Magnet Gun | Walk close to steal a loaded metal weapon automatically. Nearby free bombs take priority and keep their fuses. |
 | Boomerang Blade | Outbound and return paths both threaten. Catch it or dodge your own throw. |
 | Bubble Gun | Trap a cat in a rising bubble. Struggle to burst it or have another player shoot it. |
 | Rocket Launcher | Huge blast and recoil invite rocket escapes and self-eliminations. Telegraph the launch. |

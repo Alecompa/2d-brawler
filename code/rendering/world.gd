@@ -146,6 +146,18 @@ func _draw():
 			)
 			if p.get("bubble", 0) > 0:
 				HazardArt.shell(self, head - Vector2(0, 6), p)
+			if (
+				p.gun == sim.Combat.MAGNET
+				and p.ammo > 0
+				and p.cd <= 0
+				and p.guard <= 0
+				and p.bubble <= 0
+			):
+				GearArt.passive(
+					self,
+					head - Vector2(0, 3 if p.slide > 0 else 6),
+					sim.combat.values["Magnet dist"]
+				)
 			if p.get("wind", 0) > 0.06 and p.gun in [sim.Combat.GRAVITY, sim.Combat.BALL]:
 				GearArt.charging(self, sim, p, head)
 			if p.slide <= 0 and game.mode == "play":

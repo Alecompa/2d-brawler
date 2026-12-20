@@ -5,6 +5,14 @@ const FIELD = Color("85ff77")
 const Escapes = preload("res://code/gameplay/escapes.gd")
 
 
+static func passive(g, center, reach):
+	# A sparse ring shows the actual automatic range without hiding nearby shots.
+	for i in 12:
+		var ray = Vector2.RIGHT.rotated(i * TAU / 12 + g.clock_time * 0.65)
+		var dot = center + (ray * reach * 0.25).round()
+		g.box(dot.x, dot.y, 1, 1, g.MINT if i % 2 else PULSE)
+
+
 static func charging(g, sim, p, feet):
 	var ball = p.gun == sim.Combat.BALL
 	var tint = g.MINT if ball else FIELD
