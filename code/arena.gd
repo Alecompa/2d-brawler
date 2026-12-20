@@ -539,6 +539,7 @@ func step_game(dt):
 
 
 func _process(dt):
+	ui.podium.update(self, dt)
 	mixer.update_ambience(sim.map if mode in ["ready", "play", "result"] else -1, paused, dt)
 	if mode == "play" and not paused:
 		alerts.update(self)

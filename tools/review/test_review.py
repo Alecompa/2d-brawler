@@ -27,10 +27,15 @@ def check():
 
         items = request()["items"]
         by_id = {i["id"]: i for i in items}
-        assert len(items) == len(by_id) == 40
-        assert sum(i["batch"] == 2 for i in items) == 14
-        assert sum(i["batch"] == 1 for i in items) == 26
+        assert len(items) == len(by_id) == 50
+        assert sum(2 in i["batches"] for i in items) == 14
+        assert sum(1 in i["batches"] for i in items) == 26
+        assert sum(3 in i["batches"] for i in items) == 11
+        assert by_id["cat-heft"]["batches"] == [2, 3]
         for item in items:
+            if item["frames"]:
+                with urlopen(host + "/frames/" + item["id"]) as response:
+                    assert response.read(8) == b"\x89PNG\r\n\x1a\n"
             if item["group"] == "Ambience":
                 assert by_id[item["song"]]["group"] == "Music"
         for item in items:

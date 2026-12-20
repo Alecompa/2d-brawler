@@ -48,6 +48,7 @@ var save_timer = Timer.new()
 
 func _ready():
 	sounds = Synth.build(self)
+	sounds.victory.finished.connect(restore_music)
 	add_child(music)
 	add_child(ambience)
 	add_child(save_timer)
@@ -141,7 +142,18 @@ func apply_ambience():
 	ambience.stream_paused = suspended or muted or levels.Master == 0 or levels.Ambience == 0
 
 
+func stop_victory():
+	sounds.victory.stop()
+	restore_music()
+
+
+func restore_music():
+	music.volume_db = gain("Music")
+
+
 static func channel(key):
+	if key == "victory":
+		return "Music"
 	if key.begins_with("meow"):
 		return "Voices"
 	if key.begins_with("ui_"):
@@ -171,6 +183,8 @@ static func channel(key):
 
 func play_effect(key):
 	if not muted and levels.Master > 0 and levels[channel(key)] > 0:
+		if key == "victory":
+			music.volume_db = gain("Music") - 18
 		sounds[key].play()
 
 
@@ -180,7 +194,7 @@ func gain(key):
 
 
 func apply_mix():
-	music.volume_db = gain("Music")
+	music.volume_db = gain("Music") - (18 if sounds.victory.playing else 0)
 	music.stream_paused = muted or levels.Master == 0 or levels.Music == 0
 	apply_ambience()
 	for key in sounds:

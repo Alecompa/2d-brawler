@@ -2,9 +2,16 @@
 
 [Roadmap](roadmap.md) · [Idea notebook](ideas.md) · [Game controls](../../README.md#default-controls)
 
-## Batch 2 · 14 new candidates
+## Batch 3 · One revision and ten new previews
 
-The first review recorded 26 approvals and no revision notes. Use the batch selector to revisit them. Batch 2 opens separately with three reactions, two tracks, three ambient loops and six short cues. The meter counts decisions in the selected batch.
+The first two batches received 39 approvals and one change request. Heavy Lifting appears in both Batch 2 and Batch 3 with a single shared decision. The old note is under **Previous versions**. **All assets** lists 50 distinct items.
+
+- **Heavy Lifting** keeps both eye rows together and clear of the barrel. Pause the animation and focus its slider. Press End, then Right to compare frame 40 with frame 1. The GIF link opens the looping file.
+- **Curtain Call** shows the winner tossing the crown, second place clapping, third place wiping away tears and fourth place hiding behind its paws. Check the faces at the size you normally play.
+- **Nine Lives** plays the short victory theme alongside the same animation. Check the crown landing on beat three. Finish a match to hear the arena music dip and return. A rematch should cut the theme short.
+- **Voices** has one call per cat. Compare the eight in quick succession, then use **Z**, **]** or gamepad **Y** with default controls. **F4 → Voices** changes the calls. **Music** controls both the shuffle and the fanfare.
+
+## Using the dashboard
 
 Open [the local review queue](http://127.0.0.1:8744/). If the server has stopped, run [Review Phase 4.command](../../Review%20Phase%204.command) and leave its terminal open. Only this computer can access it. Stop it with Ctrl+C.
 
@@ -26,6 +33,8 @@ Choose **Playtest → Launch in Godot**, or run [Play Phase 4.command](../../Pla
 | Orbit Nine | Satellite Fever · 120 BPM | Bell answers over turbine noise, a vent release and echoed telemetry |
 | Cinder Pit | Slag Hammer · 148 BPM | The faster urgent ticks as the shortest fuse runs down under the industrial beat |
 | Petal Pass | Lantern Run · 136 BPM | Plucked strings, flute, bow releases and steel after the katana cut |
+
+## Batch 2 · Arena sounds and reactions
 
 **Ambience** loops every 16 seconds. Tick the song checkbox to add the matching score at the default music-to-ambience ratio. Toggle it mid-play to check masking. In the game, compare the seven F4 sliders for master, music, weapons, effects, voices, ambience and menus. Check mute and pause, then return to the lobby and listen for the environment to fade away.
 

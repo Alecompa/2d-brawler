@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Effects = preload("res://assets/audio/effects.gd")
+const Performances = preload("res://code/audio/performances.gd")
 const RATE = 22050
 # Reuse immutable PCM between scene instances. Each player owns its own stream.
 static var cue_data = {}
@@ -10,9 +11,17 @@ static func build(parent: Node) -> Dictionary:
 	var sounds = {}
 	for spec in Effects.PRESETS:
 		sounds[spec[0]] = player_for(parent, simple(spec))
-	for key in Effects.CUES:
+	for key in cue_keys():
 		sounds[key] = player_for(parent, cue(key))
 	return sounds
+
+
+static func cue_keys():
+	var keys = Effects.CUES.keys()
+	for i in Performances.CALLS.size():
+		keys.append("meow" + str(i))
+	keys.append("victory")
+	return keys
 
 
 static func player_for(parent: Node, stream: AudioStreamWAV) -> AudioStreamPlayer:
@@ -38,14 +47,11 @@ static func simple(spec: Array) -> AudioStreamWAV:
 	var phase = 0.0
 	var rng = RandomNumberGenerator.new()
 	rng.seed = hash(spec[0])
-	var voice = spec[0].begins_with("meow")
 	var noisy = spec[0] in ["fire", "shatter", "crack"]
 	for i in n:
 		var t = float(i) / n
 		phase += lerpf(spec[1], spec[2], t) * TAU / RATE
 		var wave = signf(sin(phase)) * 0.5
-		if voice:
-			wave = (sin(phase) + 0.4 * sin(phase * 2)) * sin(PI * t) * 0.65
 		if noisy:
 			wave += rng.randf_range(-0.65, 0.65)
 		bytes.encode_s16(i * 2, int(wave * 6200 * (1 - t)))
@@ -58,8 +64,12 @@ static func cue(key: String) -> AudioStreamWAV:
 	var mix = PackedFloat32Array()
 	var rng = RandomNumberGenerator.new()
 	rng.seed = hash(key)
-	for voice in Effects.CUES[key]:
-		add_voice(mix, voice, rng)
+	if key.begins_with("meow"):
+		mix = Performances.call_pcm(key.trim_prefix("meow").to_int(), RATE)
+	else:
+		var voices = Performances.fanfare() if key == "victory" else Effects.CUES[key]
+		for voice in voices:
+			add_voice(mix, voice, rng)
 	var bytes = PackedByteArray()
 	bytes.resize(mix.size() * 2)
 	# Roll off DC from slow clock noise and keep headroom for overlapping cues.

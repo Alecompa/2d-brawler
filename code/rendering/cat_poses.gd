@@ -117,12 +117,13 @@ static func head(rows, state):
 			rows[6] = "#Sc#w#w##w#w#"
 			rows[7] = rows[8]
 		HEFT:
-			if fmod(t, 1.6) < 0.25:
-				rows[6] = "#Sc#w######w#"
-				rows[7] = "#Sc##ww##ww##"
-			else:
-				rows[6] = "#Sc##w####w##"
-				rows[7] = "#Sc##ww###ww#"
+			# The eyes squeeze in on the lift. Both pixel rows travel together.
+			var lifting = fmod(t, 1.6) < 0.25
+			var eyes = "#Sc##ww##ww##" if lifting else "#Sc##ww###ww#"
+			# Leave the bottom visor row clear of the barrel on the lowest pose.
+			rows[5] = eyes
+			rows[6] = eyes
+			rows[7] = rows[8]
 		PANIC, FALL:
 			rows[0] = "#..........#."
 			rows[1] = "#w#.......#w#"

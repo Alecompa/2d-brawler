@@ -12,7 +12,10 @@
 - [x] Add three more reactions, flybys, ticking fuses, menu cues and a seven-channel mixer.
 - [x] Add Mango Static and Signal Rush to the shuffle, three ambient loops and a five-round review match.
 - [x] Offer paired music and ambience playback and a full fuse countdown on the dashboard.
-- [ ] Review the assets with players, iterate on notes and check the mix on real speakers.
+- [x] Apply the Batch 2 eye revision, check all rendered frames and add frame stepping.
+- [x] Give eight cats distinct voices, four podium places distinct reactions and the winner a short theme.
+- [ ] Review Batch 3 and check the mix on real speakers.
+- [ ] Test final knockout framing, a skippable replay and optional impact feedback.
 
 ## On main
 

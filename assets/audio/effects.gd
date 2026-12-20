@@ -16,14 +16,6 @@ const PRESETS = [
 	["ding", 936, 1420, 0.19],
 	["pop", 550, 108, 0.085],
 	["charge", 230, 1600, 0.34],
-	["meow0", 840, 240, 0.24],
-	["meow1", 920, 275, 0.24],
-	["meow2", 1000, 310, 0.24],
-	["meow3", 1080, 345, 0.24],
-	["meow4", 1160, 380, 0.24],
-	["meow5", 1240, 415, 0.24],
-	["meow6", 1320, 450, 0.24],
-	["meow7", 1400, 485, 0.24]
 ]
 
 # Layered one-shots. Each voice has a start and length in ms, initial and

@@ -43,6 +43,13 @@ func _initialize():
 	check(poses.update(cat, 6.33, false, false).pose == Poses.IDLE, "Volley cannot extend flinch")
 	cat.gun = Match.Combat.DOUBLE
 	check(poses.update(cat, 7, false, false).pose == Poses.HEFT, "Brace for heavy gun")
+	for frame in 41:
+		var rows = preload("res://assets/art/sprites.gd").HEAD.duplicate()
+		Poses.head(rows, {pose = Poses.HEFT, age = frame / 25.0})
+		check(
+			rows[5] == rows[6] and rows[6].count("ww") == 2 and not "w" in rows[7],
+			"Both eye rows follow the lift"
+		)
 	cat.v.x = 200
 	check(poses.update(cat, 7, false, false).pose == Poses.NORMAL, "Running releases brace")
 	cat.voice = 0.4

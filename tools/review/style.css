@@ -97,3 +97,13 @@ nav small{display:none}
 .transport{gap:6px;flex-wrap:wrap}
 .transport input{width:72px}
 }
+.stills{height:auto;max-height:34vh;object-fit:contain;image-rendering:pixelated;cursor:default}
+.scrub{display:flex;align-items:center;gap:8px;padding:8px;font:12px ui-monospace,Menlo,monospace}
+.scrub input{flex:1;min-width:25px;accent-color:var(--mint);cursor:pointer}
+.scrub output{min-width:50px;text-align:right}
+.scrub button{font:600 12px system-ui;min-width:70px;padding:5px}
+.scrub a{color:var(--mint);line-height:25px}
+.stills+.audio{padding:10px 16px}
+.stills+.audio canvas{height:44px}
+nav:has(button:nth-child(5)){flex-wrap:wrap}
+nav:has(button:nth-child(5)) button{flex:1 1 32%}

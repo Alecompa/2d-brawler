@@ -1,5 +1,7 @@
 # Playtesting Fuse Cats
 
+In [Batch 3](design/phase4-review.md), pause Heavy Lifting at frame 40 and step across the loop. Both eyes should remain two pixels tall. Try the eight cat calls and check the Voices slider. Finish a match with four players to see all podium places. Compare a muted finish, a full fanfare and a quick rematch. Check that the normal track returns each time.
+
 For the [Phase 4 review](design/phase4-review.md), play the five-round match against three bots. In Sky Market, Switchyard and Orbit Nine, compare music and ambience independently with **F4**. In Cinder Pit, check that only the shortest fuse ticks and accelerates before detonation. Verify that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
 
 ## Arena picker

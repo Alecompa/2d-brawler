@@ -41,12 +41,18 @@ func run():
 	var sim = game.sim
 	var sounds = game.mixer.sounds
 	var distinct = []
-	for key in Synth.Effects.CUES:
+	for key in Synth.cue_keys():
 		var stream = sounds[key].stream
 		check_levels(key, stream)
 		var fingerprint = hash(stream.data)
 		check(fingerprint not in distinct, key + " duplicates another cue")
 		distinct.append(fingerprint)
+	check(Synth.Performances.CALLS.size() == sim.party.CATS.size(), "Every cat has a voice")
+	for skin in sim.party.CATS.size():
+		sim.party.skins[0] = skin
+		game.effect(["meow", Vector2.ZERO, 0])
+		var voice = sounds["meow" + str(skin)]
+		check(voice.playing and voice.stream.get_length() <= 0.6, "Voice fits the mouth animation")
 	# Exercise the last round of each weapon. At playback time the fighter
 	# has already dropped it, so reading the current loadout would be wrong.
 	for gun in sim.GUNS.size():

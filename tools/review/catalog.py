@@ -52,8 +52,8 @@ BATCH_TWO = {
                    "A bullet just misses. Can you spot the ears flatten and spring back without losing sight of the shot?"),
     "cat-meow": (MEDIA / "cat-meow.gif", "Motion", "Speak up", "Cat animation",
                  "Watch the paws lift and mouth open with the meow. Try the same pose in the match with voice volume up."),
-    "cat-heft": (MEDIA / "cat-heft.gif", "Motion", "Heavy lifting", "Cat animation",
-                 "Standing still with the Double, the cat slips, readjusts its grip and breaks a sweat. Check the muzzle stays readable."),
+    "cat-heft": (MEDIA / "cat-heft.gif", "Motion", "Heavy lifting", "Revised · Nori",
+                 "Both rows of each eye move together, one pixel above the barrel. Compare frame 40 with frame 1 as Nori shifts grip."),
     "mango_static": (MUSIC / "mango_static.mp3", "Music", "Mango Static", "Sky Market · 116 BPM",
                      "Offbeat keys weave through the melody. Skip to 0:33 for the chime break and compare it with the market wind bells."),
     "signal_rush": (MUSIC / "signal_rush.mp3", "Music", "Signal Rush", "Switchyard · 144 BPM",
@@ -78,4 +78,28 @@ BATCH_TWO = {
                 "Compare this exit sound with Confirm. Can you tell them apart with your eyes closed?"),
 }
 PAIRINGS = {"sky_market": "mango_static", "switchyard": "signal_rush", "orbit_nine": "satellite_fever"}
-ITEMS = {**BATCH_TWO, **ITEMS}
+FRAMES = {"cat-heft": 40, "podium": 80}
+SHEETS = {key: MEDIA / (key + "-frames.png") for key in FRAMES}
+BATCH_THREE = {
+    # Carry the original key so the prior request stays attached to the revised asset.
+    "cat-heft": BATCH_TWO["cat-heft"],
+    "podium": (MEDIA / "podium.gif", "Motion", "Curtain call", "Podium",
+               "The winner tosses the crown, second place claps and the bronze cat wipes away a tear. Check the crown landing at 0.8 seconds."),
+    "victory": (MEDIA / "victory.wav", "Music", "Nine lives", "Podium · 150 BPM",
+                "A two-bar victory theme. In the game the arena track dips for the fanfare and comes back when the last bell fades."),
+}
+CALLS = [
+    ("Byte", "Two quick digital syllables with a downward answer."),
+    ("Miso", "One soft arch that settles into a low purr."),
+    ("Vex", "A sharp pickup and a raspy upward call."),
+    ("Pip", "Two tiny chirps, each higher than the last."),
+    ("Ghost", "A wavering call with a quieter echo."),
+    ("Tank", "A low, grainy growl. Check it on small speakers."),
+    ("Nori", "A warm two-part call that dips at the end."),
+    ("Pixel", "Three staccato notes climbing like an arcade pickup."),
+]
+for index, (name, note) in enumerate(CALLS):
+    key = f"meow{index}"
+    BATCH_THREE[key] = (MEDIA / (key + ".wav"), "Voices", name, "Meow", note)
+
+ITEMS = {**BATCH_THREE, **BATCH_TWO, **ITEMS}

@@ -68,6 +68,28 @@ func run():
 	game.sim.combat.toggle("Sparks")
 	game.effect(["catch", Vector2.ZERO, 0])
 	check(game.rings.is_empty(), "Sparks toggle respected")
+	game.mode = "over"
+	var music = game.mixer.music
+	var volume = game.mixer.gain("Music")
+	game._process(0.01)
+	var fanfare = game.mixer.sounds.victory
+	check(fanfare.playing and music.volume_db < volume - 15, "Fanfare ducks music")
+	var playback = fanfare.get_stream_playback()
+	game._process(0.4)
+	check(
+		fanfare.get_stream_playback() == playback and game.ui.podium.elapsed > 0,
+		"One theme per finish"
+	)
+	game.lobby()
+	game._process(0.1)
+	check(
+		not fanfare.playing and is_equal_approx(music.volume_db, volume), "Back restores the song"
+	)
+	game.mixer.muted = true
+	game.mode = "over"
+	game._process(0.01)
+	check(not fanfare.playing, "Respect muted finishes")
+	game.mixer.muted = false
 	game.lobby()
 	await process_frame
 	check(game.mode == "lobby", "Return to normal lobby")

@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from catalog import BATCH_TWO, DIST, ITEMS, PAIRINGS, ROOT
+from catalog import BATCH_THREE, BATCH_TWO, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
 
 HERE = Path(__file__).resolve().parent
 PORT = 8744
@@ -23,7 +23,8 @@ def catalog():
     rows = []
     for key, (path, group, title, sub, note) in ITEMS.items():
         revision = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-        rows.append(dict(id=key, batch=2 if key in BATCH_TWO else 1, song=PAIRINGS.get(key),
+        batches = [n for n, group_items in [(2, BATCH_TWO), (3, BATCH_THREE)] if key in group_items]
+        rows.append(dict(id=key, batches=batches or [1], frames=FRAMES.get(key), song=PAIRINGS.get(key),
                          group=group, title=title, sub=sub, note=note,
                          revision=revision, url=f"/media/{key}?v={revision}"))
     return rows
@@ -86,6 +87,8 @@ class Review(BaseHTTPRequestHandler):
             return self.send(b"", "image/x-icon", 204)
         if target in STATIC:
             path = HERE / STATIC[target]
+        elif target.startswith("/frames/") and target[8:] in SHEETS:
+            path = SHEETS[target[8:]]
         elif target.startswith("/media/") and target[7:] in ITEMS:
             path = ITEMS[target[7:]][0]
         else:

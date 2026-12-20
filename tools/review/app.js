@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id)
 const labels = {approved: 'Approved', pending: 'Pending', changes: 'Changes'}
 const drafts = new Map()
-let allItems, items, feedback, group, current, stopPlayer, busy = false, volume = .65
+let allItems, items, feedback, group, current, stopPlayer, busy = false, volume = Number(localStorage.getItem('previewVolume') ?? .16)
 let context
 function element(tag, text, cls) {
   const el = document.createElement(tag)
@@ -81,6 +81,7 @@ function refresh() {
 function select(item, scroll=false) {
   if(busy) return
   stopPlayer?.()
+  stopPlayer=null
   current=item
   $('title').textContent=item.title
   $('category').textContent=item.sub
@@ -93,7 +94,8 @@ function select(item, scroll=false) {
   refresh()
   const stage=$('preview')
   stage.replaceChildren()
-  if(item.group==='Motion') {
+  if(item.frames) motionPlayer(item,stage)
+  else if(item.group==='Motion') {
     const img=new Image()
     img.alt=item.title+' animation'
     img.src=item.url
@@ -103,6 +105,79 @@ function select(item, scroll=false) {
   } else audioPlayer(item,stage)
   if(scroll && innerWidth<=760) $('tabs').scrollIntoView({block:'start'})
 }
+function sheetView(item,stage){
+  const view=element('canvas','','stills')
+  view.setAttribute('aria-label',item.title+' animation')
+  const sheet=new Image()
+  let index=0
+  function show(frame){
+    index=frame
+    if(!sheet.naturalWidth)return
+    const w=view.width,h=view.height
+    view.getContext('2d').drawImage(sheet,(index%8)*w,Math.floor(index/8)*h,w,h,0,0,w,h)
+  }
+  sheet.onload=()=>{
+    view.width=sheet.naturalWidth/8
+    view.height=sheet.naturalHeight*8/item.frames
+    show(index)
+  }
+  sheet.onerror=()=>view.replaceWith(element('p','Frame preview unavailable. Open the GIF below.'))
+  sheet.src='/frames/'+item.id+'?v='+item.revision
+  stage.append(view)
+  return show
+}
+
+function motionPlayer(item,stage){
+  const show=sheetView(item,stage)
+  const controls=element('div','','scrub')
+  const toggle=element('button','Ⅱ Pause')
+  const slider=element('input')
+  slider.type='range'
+  slider.min=1
+  slider.max=item.frames
+  slider.setAttribute('aria-label','Animation frame')
+  const count=element('output')
+  const gif=element('a','GIF ↗')
+  gif.href=item.url
+  gif.target='_blank'
+  gif.rel='noopener'
+  controls.append(toggle,slider,count,gif)
+  stage.append(controls)
+  let playing=true,start=performance.now(),frame=-1,handle
+  function render(i){
+    if(i===frame)return
+    frame=i
+    slider.value=i+1
+    count.textContent=(i+1)+' / '+item.frames
+    show(i)
+  }
+  function tick(){
+    render(Math.floor((performance.now()-start)/40)%item.frames)
+    handle=requestAnimationFrame(tick)
+  }
+  function pause(){
+    cancelAnimationFrame(handle)
+    playing=false
+    toggle.textContent='▶ Play'
+  }
+  slider.oninput=()=>{pause();render(+slider.value-1)}
+  slider.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+    e.preventDefault()
+    pause()
+    render((frame+(e.key==='ArrowRight'?1:-1)+item.frames)%item.frames)
+  }
+  toggle.onclick=()=>{
+    if(playing)return pause()
+    toggle.textContent='Ⅱ Pause'
+    playing=true
+    start=performance.now()-frame*40
+    tick()
+  }
+  stopPlayer=pause
+  tick()
+}
+
 function step(n) {
   const subset=rows()
   if(!subset.length) return
@@ -145,13 +220,15 @@ async function countdown(decode){
 }
 function audioPlayer(item,stage) {
   let audio, gain, source, started, offset=0, frame, closed=false
+  const finish=item.id==='victory'
+  const animate=finish && sheetView(allItems.find(i=>i.id==='podium'),stage)
   const fuse=['fuse','urgent'].includes(item.id)
   const song=allItems.find(x=>x.id===item.song)
   let backing, backingGain, songBuffer
   const panel=element('div','','audio')
   const info=element('div','','audioinfo')
   const time=element('span','Loading…')
-  info.append(element('span',song?'AMBIENT LOOP':item.group==='Music'?'FULL TRACK':'ONE SHOT'),time)
+  info.append(element('span',finish?'VICTORY THEME':song?'AMBIENT LOOP':item.group==='Music'?'FULL TRACK':'ONE SHOT'),time)
   const wave=element('canvas')
   wave.width=960
   wave.height=248
@@ -165,7 +242,7 @@ function audioPlayer(item,stage) {
   const level=element('input')
   level.type='range'
   level.value=volume*100
-  level.oninput=()=>{volume=+level.value/100;if(gain)gain.gain.value=volume}
+  level.oninput=()=>{volume=+level.value/100;localStorage.setItem('previewVolume',volume);if(gain)gain.gain.value=volume}
   const label=element('label','Volume')
   label.append(level)
   const transport=element('div','','transport')
@@ -193,6 +270,7 @@ function audioPlayer(item,stage) {
   }
   function draw() {
     const pos=position()
+    if(animate)animate(Math.min(79,Math.floor(pos*25)))
     const progress=pos/audio.duration
     time.textContent=format(pos)+' / '+format(audio.duration)
     wave.setAttribute('aria-valuenow',Math.round(progress*100))
@@ -301,7 +379,7 @@ $('start').onclick=async()=>{
 }
 function loadBatch(){
   const batch=$('batch').value
-  items=allItems.filter(item=>!batch || item.batch===Number(batch))
+  items=allItems.filter(item=>!batch || item.batches.includes(Number(batch)))
   $('filter').value=''
   const first=items.find(i=>decision(i).state==='pending')||items[0]
   group=first.group

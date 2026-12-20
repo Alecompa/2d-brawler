@@ -10,11 +10,14 @@ func _initialize():
 		push_error("Cannot create " + directory)
 		quit(1)
 		return
-	for key in Synth.Effects.CUES:
+	var keys = Synth.cue_keys()
+	if "--performances" in OS.get_cmdline_user_args():
+		keys = keys.filter(func(key): return key == "victory" or key.begins_with("meow"))
+	for key in keys:
 		var path = directory.path_join(key + ".wav")
 		if Synth.cue(key).save_to_wav(path) != OK:
 			push_error("Could not export " + path)
 			quit(1)
 			return
-	print("Exported %d game cues to %s" % [Synth.Effects.CUES.size(), directory])
+	print("Exported %d game cues to %s" % [keys.size(), directory])
 	quit()
