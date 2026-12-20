@@ -118,7 +118,13 @@ func run():
 	step(p, Sim.FIRE)
 	s.move_player(guest, Sim.FIRE, DT, true)
 	check(
-		p.v.x < -500 and guest.v == p.v and s.shots.size() == 5 and guest.gun == -1,
+		(
+			p.v.x < -500
+			and guest.v == p.v
+			and s.shots.size() == 5
+			and guest.gun == 3
+			and guest.ammo == 0
+		),
 		"Predict recoil without duplicate shots"
 	)
 	p = player()

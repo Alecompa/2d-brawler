@@ -19,6 +19,11 @@ Try the eight cat calls and check the Voices slider. Finish a match with four pl
 
 For the [Phase 4 review](design/phase4-review.md), play the five-round match against three bots. In Sky Market, Switchyard and Orbit Nine, compare music and ambience independently with **F4**. In Cinder Pit, check that only the shortest fuse ticks and accelerates before detonation. Verify that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
 
+## Replay and ammo checks
+
+- Finish two rounds on different maps. On the podium choose Replay. A quick tap should leave the loop alone. Hold a direction for 0.45 seconds to step once, then release. Try both mouse targets, D-pad, shoulders and keyboard. Rematch and revisit the earlier game. Lobby clears the archive.
+- Empty a Double. Listen for both shots and then the descending double click. Hold Fire through cooldown and check for silence, then press again for one dry click. Throw the empty Double, catch it and verify zero ammo. Grab a fresh pickup. Repeat with Weapons muted and on a guest.
+
 ## Arena picker
 
 Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a click. Highlight a row with up/down or the pointer. The preview shows the arena at the start of the round, with light platform edges and gold moving ledges. **Arena toys** changes the preview too. Previewing a map leaves the rotation unchanged.

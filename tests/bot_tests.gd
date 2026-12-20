@@ -195,6 +195,7 @@ func run():
 	sim.start(2, 22, 0)
 	var shooter = sim.players[0]
 	shooter.gun = 0
+	shooter.ammo = Sim.LOAD[0]
 	var attacks = []
 	for level in 3:
 		var b = Brain.new(42)

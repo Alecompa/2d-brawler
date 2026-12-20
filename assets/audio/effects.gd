@@ -23,6 +23,21 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	# Two metal clicks and a descending pulse, after the last shot's attack.
+	"empty":
+	[
+		["noise", 112, 22, 18500, 6400, 0.26],
+		["pulse", 115, 52, 940, 780, 0.14],
+		["noise", 183, 26, 13200, 2100, 0.22],
+		["pulse", 186, 95, 445, 278, 0.17],
+		["triangle", 188, 87, 870, 540, 0.11],
+	],
+	"dry":
+	[
+		["noise", 0, 18, 12300, 3800, 0.23],
+		["pulse", 2, 45, 445, 278, 0.16],
+		["triangle", 6, 53, 828, 488, 0.11],
+	],
 	# Blaster. A short pulse leaves space between volleys.
 	"fire0":
 	[

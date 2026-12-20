@@ -511,6 +511,7 @@ func snapshot(data: Array):
 	if own < 0:
 		leave("SEAT LOST")
 		return
+	s.round_no = state[6]
 	if changed:
 		pending.clear()
 		serial = 0
@@ -523,7 +524,6 @@ func snapshot(data: Array):
 		game.play("round")
 	game.mode = state[3]
 	game.paused = state[4]
-	s.round_no = state[6]
 	s.scores = state[7]
 	s.winner = state[8]
 	s.practice = state[9]

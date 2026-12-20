@@ -697,6 +697,8 @@ func handle(g, e):
 	if screen == "Lobby":
 		return g.roster.handle(g, e, n, key)
 	if screen == "Replay":
+		if g.highlights.library.handle(g, e):
+			return true
 		if (
 			n in [OKAY, CANCEL]
 			or (

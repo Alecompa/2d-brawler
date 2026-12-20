@@ -53,8 +53,11 @@ func run():
 		game.effect(["meow", Vector2.ZERO, 0])
 		var voice = sounds["meow" + str(skin)]
 		check(voice.playing and voice.stream.get_length() <= 0.6, "Voice fits the mouth animation")
-	# Exercise the last round of each weapon. At playback time the fighter
-	# has already dropped it, so reading the current loadout would be wrong.
+	# The last shot and the empty cue share the weapons channel.
+	check(
+		game.mixer.channel("empty") == "Weapons" and game.mixer.channel("dry") == "Weapons",
+		"Ammo mixer"
+	)
 	for gun in sim.GUNS.size():
 		sim.start(2, 14, 0)
 		var p = sim.players[0]
@@ -64,7 +67,10 @@ func run():
 		sim.combat.fire(sim, p)
 		for event in sim.events:
 			game.effect(event)
-		check(p.gun == -1 and sounds[WEAPONS[gun]].playing, sim.GUNS[gun] + " cue")
+		check(
+			p.gun == gun and p.ammo == 0 and sounds.empty.playing and sounds[WEAPONS[gun]].playing,
+			sim.GUNS[gun] + " cue"
+		)
 	game.mode = "ready"
 	game.timer = 0
 	game.step_game(1.0 / 120)

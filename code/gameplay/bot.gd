@@ -168,6 +168,12 @@ func plan(sim, p):
 			best = dist
 	if enemy == null:
 		return 0
+	# A spent weapon still makes a dangerous throw. Let the final swing or hook finish.
+	if p.gun >= 0 and p.ammo == 0 and p.hook <= 0 and p.swing <= 0:
+		var discard = Sim.THROW if sim.combat.enabled("Throw") else Sim.GRAB
+		if held & discard:
+			return 0
+		return discard | (Sim.RIGHT if enemy.pos.x >= p.pos.x else Sim.LEFT)
 	var goal = enemy.pos
 	var keys = 0
 	var cautious = level == 0 and age < hold_until and p.ground

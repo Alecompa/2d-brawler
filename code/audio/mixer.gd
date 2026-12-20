@@ -163,6 +163,8 @@ static func channel(key):
 		or (
 			key
 			in [
+				"empty",
+				"dry",
 				"slash",
 				"swing",
 				"hook",

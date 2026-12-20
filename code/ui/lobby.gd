@@ -21,8 +21,8 @@ const ACCENTS = {
 	"Exit": 0
 }
 const STRIP_Y = 130
-const EXIT_RECT = Rect2(273, 4, 38, 13)
-const BACK_RECT = Rect2(9, 4, 38, 13)
+const EXIT_RECT = Rect2(273, 6, 38, 13)
+const BACK_RECT = Rect2(9, 6, 38, 13)
 var title = true
 var rotation = []
 var focus = false
@@ -393,8 +393,8 @@ func input_name(g, id):
 
 func title_art(g):
 	g.logo()
-	g.plate(273, 4, 38, 13, g.PINK, g.INK)
-	g.label("EXIT", 292, 8, g.MILK, 1, true)
+	g.plate(273, EXIT_RECT.position.y, 38, 13, g.PINK, g.INK)
+	g.label("EXIT", 292, EXIT_RECT.position.y + 4, g.MILK, 1, true)
 	for side in 2:
 		var x = 80 + side * 160
 		g.ledge(x - 43, 118, 86, g.COLORS[side])
@@ -550,7 +550,7 @@ func draw(g):
 			var seat = seat_for(g, driver)
 			if seat >= 0:
 				var point_x = roundi(r.get_center().x) - 3
-				var point_y = 18 if i >= rows.size() - 2 else int(r.position.y) - 5
+				var point_y = int(r.position.y) - 5
 				g.stamp(
 					["ccccccc", ".ccccc.", "..ccc..", "...c..."],
 					point_x,

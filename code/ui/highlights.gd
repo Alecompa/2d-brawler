@@ -2,6 +2,8 @@ extends RefCounted
 
 const RATE = 30
 const POST = 12
+var library = preload("res://code/ui/replay_library.gd").new()
+var game_number = 1
 var recent = []
 var best = []
 var finish = []
@@ -24,7 +26,11 @@ var best_focus = Vector2.ZERO
 var final_focus = Vector2.ZERO
 
 
-func reset():
+func reset(rematch = false):
+	if rematch:
+		library.close()
+	else:
+		library.clear()
 	recent.clear()
 	best = []
 	finish = []
@@ -61,12 +67,18 @@ func record(g):
 
 func sample(g, dt):
 	var s = g.sim
-	if g.mode == "lobby" or (g.mode == "ready" and s.round_no == 1 and last_round > 0):
-		reset()
+	if g.mode == "lobby":
+		if last_round or not library.clips.is_empty():
+			reset()
+		return
 	if g.mode not in ["play", "result"] or g.paused or s.practice:
 		return
 	if last_round != s.round_no or map != s.map:
+		library.store_round(game_number, last_round, best, best_hit, best_focus)
+		game_number = g.series.games + 1
 		last_round = s.round_no
+		best = []
+		score = -1
 		recent.clear()
 		post = 0
 		last_alive = s.players.size()
@@ -138,6 +150,7 @@ func update(g, dt):
 		presented = false
 	elif not presented:
 		presented = true
+		library.store_round(game_number, last_round, best, best_hit, best_focus)
 		if (
 			g.bindings.auto_replay
 			and finish.size() >= 6
@@ -150,9 +163,17 @@ func update(g, dt):
 			time = 0
 	showing = automatic or (g.ui.page == "Replay" and not best.is_empty())
 	if not showing:
+		if library.index >= 0 or library.held != "":
+			library.close()
 		return
-	var frames = finish if automatic else best
-	var hit = final_hit if automatic else best_hit
+	if not automatic:
+		if library.index < 0:
+			library.select_clip(-1)
+		if library.advance(dt):
+			g.play("ui_move")
+			time = 0
+	var frames = finish if automatic else library.frames
+	var hit = final_hit if automatic else library.clips[library.index].hit
 	var start = maxi(0, hit - 32) if automatic else 0
 	var lead = maxi(0, hit - start - 9)
 	var duration = lead / 30.0 + (frames.size() - start - lead) / 18.0
@@ -164,7 +185,7 @@ func update(g, dt):
 		time = 0
 	var index = start + minf(time * RATE, lead) + maxf(0, time - lead / 30.0) * 18
 	progress = time / duration
-	var focus = final_focus if automatic else best_focus
+	var focus = final_focus if automatic else library.clips[library.index].focus
 	view.load_frame(
 		g, frames[mini(int(index), frames.size() - 1)], focus, smoothstep(hit - 9, hit + 3, index)
 	)
@@ -181,4 +202,6 @@ func draw(g):
 	g.prompts(
 		[[("A" if automatic else "B") if pad else ("ENTER" if automatic else "ESC"), action]], 168
 	)
+	if not automatic:
+		library.draw(g, pad)
 	g.box(0, 178, 320 * progress, 2, g.GOLD)

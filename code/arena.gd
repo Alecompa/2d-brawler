@@ -244,6 +244,7 @@ func connection(id, connected):
 			ui.pad_input = true
 			pads.append(id)
 	else:
+		highlights.library.cancel()
 		pads.erase(id)
 		if roster.driver == id:
 			roster.focus = false
@@ -288,7 +289,7 @@ func lobby():
 func reset_view():
 	impact = Impact.new()
 	if sim.round_no <= 1:
-		highlights.reset()
+		highlights.reset(series.games > 0 and mode != "lobby")
 	net.reset_round()
 	surface.size = Vector2i(sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
 	brains.clear()
@@ -376,6 +377,8 @@ func toggle_device(id):
 
 
 func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		highlights.library.cancel()
 	if (
 		what == NOTIFICATION_APPLICATION_FOCUS_OUT
 		and net.role == "local"
@@ -660,6 +663,8 @@ func effect(e):
 		play("meow" + str(sim.party.skins[e[2]]))
 	elif kind != "shell":
 		play(kind)
+	if kind in ["empty", "dry"]:
+		return
 	if kind == "heart":
 		sparks.append({kind = kind, p = e[1], v = Vector2(0, -280), life = 0.46, c = PINK})
 		return
@@ -975,7 +980,7 @@ func seats():
 			label("OUT", x + 56, 5, PINK)
 		elif p.gun >= 0:
 			weapon(Vector2(x + 59, 8), p.gun)
-			label(str(p.ammo), x + 71, 5, GOLD)
+			label(str(p.ammo), x + 71, 5, PINK if p.ammo == 0 else GOLD)
 		else:
 			label("--", x + 59, 5, DIM)
 

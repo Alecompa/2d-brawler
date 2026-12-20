@@ -43,6 +43,8 @@ In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc**
 | Meow | Z | Right bracket | Y |
 | Aim up | Q | Slash | Stick or D-pad up |
 
+The last shot ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
+
 Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** pauses local play. **F10** opens settings. For network play, the host controls the match and guests can open their own settings with Start.
 
 ![Four cats fighting above the streets of Sunset Relay](docs/previews/sunset.png)
@@ -53,7 +55,7 @@ Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** p
 
 Choose a race to **1–15 wins** or the highest score after **1–15 rounds**. The default is first to five. Draws count as rounds and give no points. Ties for first go to overtime.
 
-The final knockout plays once in slow motion. Skip with a click, **Enter**, **Space**, **Esc** or controller **A**, **B** or **Start**. The podium’s **Replay** can show a different highlight even if automatic playback is off.
+The final knockout plays once in slow motion. Skip with a click, **Enter**, **Space**, **Esc** or controller **A**, **B** or **Start**. Open **Replay** on the podium for one highlight per round, including direct rematches. Hold **← / →**, **LB / RB** or the on-screen buttons for 0.45 seconds to switch clips. Release before stepping again. The latest 64 clips stay on this device until you return to the lobby.
 
 The podium shows each cat's round points, match award, match wins and total points. The streak counts consecutive match victories by the champion. **Rematch** keeps the series going. **Lobby** clears the series.
 

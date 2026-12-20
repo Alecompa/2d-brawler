@@ -372,7 +372,11 @@ func move_player(p, keys, dt, prediction = false):
 		if not prediction:
 			combat.grab(self, p)
 	elif keys & FIRE and p.hook <= 0:
-		combat.fire(self, p, prediction)
+		if p.gun >= 0 and p.ammo == 0:
+			if press & FIRE and p.cd <= 0 and not prediction:
+				emit("dry", p.pos, p.id)
+		else:
+			combat.fire(self, p, prediction)
 
 
 func hurtbox(p):

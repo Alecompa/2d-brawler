@@ -207,7 +207,7 @@ func toss(sim, p):
 
 func fire(sim, p, predict = false):
 	var g = p.gun
-	if g < 0 or p.cd > 0 or not available(g):
+	if g < 0 or p.ammo <= 0 or p.cd > 0 or not available(g):
 		return
 	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
 	if g == HOOK:
@@ -234,7 +234,6 @@ func fire(sim, p, predict = false):
 				vel.y -= 345
 				life = (values["Sticky ms"] if g == STICKY else sim.tune["Fuse ms"]) * 0.001
 			projectile(sim, p, vel, life)
-		# Preserve the weapon even on the last round, when the hand becomes empty.
 		sim.events.append(["fire", origin + p.aim * 34, p.id, g])
 		if g in [3, DOUBLE]:
 			sim.events.append(["shell", origin, p.id, p.face])
@@ -245,8 +244,8 @@ func fire(sim, p, predict = false):
 		p.ammo -= 1
 	p.cd = DELAY[g]
 	p.kick = 0.09
-	if p.ammo == 0:
-		p.gun = -1
+	if p.ammo == 0 and not predict:
+		sim.emit("empty", origin, p.id)
 
 
 func launch(p, v, seconds):
