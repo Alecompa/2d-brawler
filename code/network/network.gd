@@ -76,6 +76,7 @@ var last_frame = -1
 var last_receive = 0
 var own = -1
 var pad = null
+var joined_seat = -1
 var serial = 0
 var pending = {}
 var events = []
@@ -138,6 +139,7 @@ func open_session(server):
 	saved_combat = game.sim.combat
 	if not server:
 		game.wardrobe.clear()
+		joined_seat = saved.find(pad)
 		local_seats = game.collection.seats.duplicate()
 		local_looks = game.collection.looks.duplicate(true)
 		game.collection.seats.fill(-1)
@@ -190,11 +192,10 @@ func leave(reason = "DISCONNECTED"):
 		saved = game.devices.duplicate()
 	else:
 		game.wardrobe.clear()
-		if own >= 0:
-			var local = saved.find(pad)
+		if own >= 0 and joined_seat >= 0:
 			var profile = game.collection.seats[own]
-			if local >= 0 and profile == local_seats[local] and profile >= 0:
-				local_looks[local] = game.collection.profiles[profile].look.duplicate()
+			if profile >= 0 and profile == local_seats[joined_seat]:
+				local_looks[joined_seat] = game.collection.profiles[profile].look.duplicate()
 		game.collection.seats = local_seats
 		game.collection.looks = local_looks
 		game.sim.tune = saved_tune
@@ -210,6 +211,7 @@ func leave(reason = "DISCONNECTED"):
 	blends.clear()
 	panel = false
 	own = -1
+	joined_seat = -1
 	game.roster.remote_colors = 0
 	pad = null
 	game.devices = saved.duplicate()
@@ -589,17 +591,17 @@ func snapshot(data: Array):
 		leave("INVALID WARDROBE")
 		return
 	game.collection.looks = state[34].map(func(parts): return game.Closet.clean(parts))
-	if old_seat != own:
-		if old_seat == -1:
-			var local = saved.find(pad)
-			game.collection.bind_seat(game,own,local_seats[local])
-			if local_seats[local] < 0:
-				dress.rpc_id(1,PackedByteArray(local_looks[local]),-1,-1)
-		else:
-			game.wardrobe.cards[own] = game.wardrobe.cards[old_seat]
-			game.wardrobe.cards[old_seat] = null
-			game.collection.seats[own] = game.collection.seats[old_seat]
-			game.collection.seats[old_seat] = -1
+	# A controller can change while connecting. Only a joined local seat has a profile to submit.
+	if old_seat == -1 and joined_seat >= 0:
+		var profile = local_seats[joined_seat]
+		game.collection.bind_seat(game, own, profile)
+		if profile < 0:
+			dress.rpc_id(1, PackedByteArray(local_looks[joined_seat]), -1, -1)
+	elif old_seat >= 0 and old_seat != own:
+		game.wardrobe.cards[own] = game.wardrobe.cards[old_seat]
+		game.wardrobe.cards[old_seat] = null
+		game.collection.seats[own] = game.collection.seats[old_seat]
+		game.collection.seats[old_seat] = -1
 	if state[3] != "lobby":
 		game.wardrobe.clear()
 	if game.mode == "over" and state[3] != "over":
