@@ -11,6 +11,9 @@ const BOOMERANG = 10
 const LID = 11
 const ROCKET = 12
 const BALL = 13
+const MAGNET = 14
+const GRAVITY = 15
+const Gear = preload("res://code/gameplay/stolen_gear.gd")
 const Escapes = preload("res://code/gameplay/escapes.gd")
 const ReturnFire = preload("res://code/gameplay/return_fire.gd")
 const NAMES = [
@@ -27,11 +30,15 @@ const NAMES = [
 	"Boomerang",
 	"Lid",
 	"Rocket",
-	"Ball"
+	"Ball",
+	"Magnet",
+	"Gravity"
 ]
-const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1, 3, 1]
-const DELAY = [0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5, 0.16, 0.16, 0.78, 0.24]
-const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0, 0, 0, 0, 0]
+const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1, 3, 1, 3, 4]
+const DELAY = [
+	0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5, 0.16, 0.16, 0.78, 0.24, 0.42, 0.52
+]
+const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 const ROWS = {
 	"Throw speed": [1200, 600, 2000, 50, "Throw"],
 	"Steal reach": [55, 20, 90, 5, "Steal"],
@@ -51,7 +58,9 @@ const ROWS = {
 	"Turn ms": [100, 0, 400, 10, "Boomerang"],
 	"Lid speed": [1200, 600, 2000, 50, "Lid"],
 	"Missile spd": [940, 480, 1500, 20, "Rocket"],
-	"Swap ms": [400, 180, 900, 20, "Ball"]
+	"Swap ms": [400, 180, 900, 20, "Ball"],
+	"Magnet dist": [480, 200, 820, 20, "Magnet"],
+	"Field dist": [420, 200, 620, 20, "Gravity"]
 }
 
 var preview = false
@@ -96,6 +105,7 @@ func cycle(index):
 
 
 func clear_action(p):
+	p.wind = 0.0
 	p.swing = 0.0
 	p.hook = 0.0
 	p.catch_time = 0.0
@@ -243,11 +253,41 @@ func toss(sim, p):
 	sim.emit("toss", shot.pos, p.id)
 
 
+# Hold either ball input, or Fire on the cannon. Other weapons fire on press.
+func wind_up(sim, p, keys, dt, predict):
+	var ball = p.gun == BALL
+	var held = keys & sim.FIRE or (ball and keys & sim.THROW and enabled("Throw"))
+	if held and (ball or p.wind < 1):
+		if p.wind == 0 and not predict and not ball:
+			sim.emit("well", Gear.center(p), p.id)
+		p.wind = minf(1, p.wind + dt / (Escapes.CHARGE_TIME if ball else Gear.WIND_TIME))
+		if not ball and not predict:
+			Gear.attract(sim, p, dt)
+	elif p.wind > 0:
+		fire(sim, p, predict)
+		p.wind = 0.0
+
+
 func fire(sim, p, predict = false):
 	var g = p.gun
 	if g < 0 or p.ammo <= 0 or p.cd > 0 or not available(g):
 		return
 	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+	if g in [MAGNET, GRAVITY]:
+		p.cd = DELAY[g]
+		p.kick = 0.09
+		if sim.party.glitch != 2 and not sim.lab:
+			p.ammo -= 1
+		if not predict:
+			sim.party.stats[p.id][0] += 1
+			if p.ammo == 0:
+				sim.emit("empty", origin, p.id)
+			if g == MAGNET:
+				Gear.magnet(sim, p)
+			else:
+				Gear.release(sim, p)
+		p.wind = 0.0
+		return
 	if g in [ROCKET, BALL]:
 		Escapes.fire(sim, p, predict)
 		p.cd = DELAY[g]
@@ -393,6 +433,8 @@ func melee(sim, p):
 	for shot in sim.shots.duplicate():
 		if (shot.owner == p.id and shot.get("banks", 0) == 0) or not in_arc(p, shot.pos, 94):
 			continue
+		shot.erase("field")
+		shot.erase("reel")
 		if shot.gun == BALL and not blade:
 			if shot.get("deflector", -1) == p.id and shot.get("lock", 0.0) > 0:
 				continue
@@ -418,7 +460,16 @@ func melee(sim, p):
 
 func advance_shot(sim, s, dt):
 	s.last_pos = s.pos
+	if s.has("field") and Gear.suspend(sim, s, dt):
+		return false
 	s.life -= dt
+	if s.has("reel"):
+		s.pos = s.pos.move_toward(s.reel, dt * 1450)
+		if s.pos == s.reel:
+			s.erase("reel")
+			s.v = Vector2.ZERO
+		elif s.life > 0:
+			return false
 	if s.gun == BALL:
 		s.lock = maxf(0, s.get("lock", 0.0) - dt)
 		return Escapes.ball_step(sim, s, dt)

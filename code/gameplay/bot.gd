@@ -183,6 +183,10 @@ func plan(sim, p):
 		if held & discard:
 			return 0
 		return discard | (Sim.RIGHT if enemy.pos.x >= p.pos.x else Sim.LEFT)
+	if p.gun == Sim.Combat.GRAVITY and p.wind > 0:
+		return Sim.FIRE if p.wind < 0.46 + 0.12 * level else 0
+	if p.gun == Sim.Combat.BALL and p.wind > 0:
+		return Sim.FIRE if best > 500 and p.wind < 0.7 else 0
 	var goal = enemy.pos
 	var keys = 0
 	var cautious = level == 0 and age < hold_until and p.ground
@@ -284,6 +288,15 @@ func plan(sim, p):
 			horizontal = distance < 100 and abs(dy) < 58
 			diagonal = false
 			vertical = false
+		if p.gun == Sim.Combat.MAGNET:
+			if enemy.gun < 0 and distance < 420:
+				keys |= Sim.THROW
+			if enemy.gun < 0 or best > sim.combat.values["Magnet dist"]:
+				horizontal = false
+				diagonal = false
+				vertical = false
+		if p.gun == Sim.Combat.GRAVITY:
+			horizontal = distance < sim.combat.values["Field dist"] and abs(offset) < 70
 		if p.gun == Sim.Combat.ROCKET:
 			horizontal = abs(offset) < 38
 			if best < sim.tune["Blast radius"] * 1.4:

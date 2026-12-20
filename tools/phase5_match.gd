@@ -5,7 +5,9 @@ const DRILLS = {
 	"--blade": Sim.Combat.BOOMERANG,
 	"--lid": Sim.Combat.LID,
 	"--rocket": Sim.Combat.ROCKET,
-	"--ball": Sim.Combat.BALL
+	"--ball": Sim.Combat.BALL,
+	"--magnet": Sim.Combat.MAGNET,
+	"--gravity": Sim.Combat.GRAVITY
 }
 var game
 var options = OS.get_cmdline_user_args()
@@ -27,17 +29,51 @@ class Partner:
 
 	func controls(sim, p, dt):
 		var player = sim.players[0]
+		if not player.alive and weapon in [Sim.Combat.MAGNET, Sim.Combat.GRAVITY]:
+			# Put the drill weapon back in hand on respawn, before the next volley.
+			refill = 2.0
+			clock = 1.4
+			return 0
 		var flying = sim.shots.any(func(s): return s.gun == weapon)
 		if (player.gun == weapon and player.ammo > 0) or flying:
 			refill = 0
 		else:
 			refill += dt
-			if refill >= 1.0 and player.alive and sim.combat.available(weapon):
+			if (
+				refill >= (2.0 if weapon == Sim.Combat.MAGNET else 1.0)
+				and player.alive
+				and sim.combat.available(weapon)
+			):
 				sim.loot.clear()
 				sim.combat.clear_action(player)
 				player.gun = weapon
 				player.ammo = Sim.LOAD[weapon]
 				refill = 0
+		if weapon == Sim.Combat.MAGNET:
+			if p.alive and player.gun == weapon:
+				if p.gun == -1:
+					p.gun = 0
+					p.ammo = Sim.LOAD[0]
+				clock -= dt
+				if clock <= 0:
+					clock = 3.2
+					p.gun = 2
+					p.ammo = Sim.LOAD[2]
+					return Sim.FIRE
+				if p.gun == 2 and clock < 3.1:
+					p.gun = 0
+					p.ammo = Sim.LOAD[0]
+			return 0
+		if weapon == Sim.Combat.GRAVITY:
+			clock -= dt
+			if clock <= 0 and p.alive:
+				clock = 1.45
+				p.gun = 0
+				p.ammo = Sim.LOAD[0]
+				if sim.loot.is_empty():
+					sim.combat.loose(sim, Vector2(580, 616), 3, 3)
+				return Sim.FIRE
+			return 0
 		if weapon in [Sim.Combat.ROCKET, Sim.Combat.BALL]:
 			# The first shot passes. Bat every other one back if it comes within reach.
 			for shot in sim.shots:
@@ -96,7 +132,11 @@ func drill(gun):
 	s.fixed_count = 0
 	for p in s.players:
 		p.home = Vector2(486 + p.id * 308, 632)
-		if gun == Sim.Combat.ROCKET:
+		if gun == Sim.Combat.MAGNET:
+			p.home.x = 420 + p.id * 420
+		elif gun == Sim.Combat.GRAVITY:
+			p.home.x = 368 + p.id * 482
+		elif gun == Sim.Combat.ROCKET:
 			p.home.x = 390 + p.id * 500
 		elif gun == Sim.Combat.BALL:
 			p.home.x = 420 + p.id * 240
@@ -104,8 +144,14 @@ func drill(gun):
 		p.last_pos = p.home
 		p.face = 1 if p.id == 0 else -1
 		p.aim = Vector2(p.face, 0)
-		p.gun = gun if p.id == 0 else (0 if gun == Sim.Combat.LID else -1)
+		p.gun = (
+			gun
+			if p.id == 0
+			else (0 if gun in [Sim.Combat.LID, Sim.Combat.MAGNET, Sim.Combat.GRAVITY] else -1)
+		)
 		p.ammo = Sim.LOAD[p.gun] if p.gun >= 0 else 0
+	if gun == Sim.Combat.GRAVITY:
+		s.combat.loose(s, Vector2(580, 616), 3, 3)
 	game.reset_view()
 	game.brains[1] = Partner.new(gun)
 	game.mode = "play"

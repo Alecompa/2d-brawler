@@ -1,0 +1,143 @@
+extends RefCounted
+
+const WIND_TIME = 0.85
+const CAPACITY = 6
+
+
+static func center(p):
+	return p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+
+
+static func lined_up(delta, aim, reach, width):
+	var along = delta.dot(aim)
+	return along >= 0 and along <= reach and absf(delta.cross(aim)) <= width
+
+
+# Resolve the nearest target before transferring anything. A live bomb
+# keeps its original owner and countdown even when reeled towards the gun.
+static func magnet(sim, p):
+	var c = sim.combat
+	var start = center(p)
+	var reach = c.values["Magnet dist"]
+	var target = null
+	var bomb = null
+	for q in sim.players:
+		if p.id == q.id or not q.alive or q.gun < 0 or q.guard > 0:
+			continue
+		var delta = center(q) - start
+		if lined_up(delta, p.aim, reach, 34):
+			reach = delta.dot(p.aim)
+			target = q
+	for shot in sim.shots:
+		if shot.thrown or shot.gun not in [2, c.STICKY] or shot.stuck >= 0:
+			continue
+		var delta = shot.pos - start
+		if lined_up(delta, p.aim, reach, 62):
+			reach = delta.dot(p.aim)
+			bomb = shot
+	var end = start + p.aim * reach
+	var gun = -1
+	if bomb:
+		end = bomb.pos
+		bomb.reel = start
+		bomb.v = bomb.pos.direction_to(start) * 1450
+	elif target:
+		gun = target.gun
+		end = center(target)
+		c.loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)
+		c.clear_action(target)
+		c.clear_action(p)
+		p.gun = gun
+		p.ammo = target.ammo
+		target.gun = -1
+		target.ammo = 0
+		p.guard = 0.42
+		target.guard = 0.42
+		sim.party.stats[p.id][2] += 1
+		sim.party.reward(sim, p, 40)
+		sim.emit("snatch", end, p.id)
+	sim.events.append(["magnet", start, p.id, end, gun])
+
+
+# The field is directional. Keep the rear open and never touch spawn
+# dispensers or reset a live fuse. Captured bullets retain their owner
+# until launch, so a disarm or KO simply lets them resume their flight.
+static func inside(p, point, reach):
+	var delta = point - center(p)
+	return lined_up(delta, p.aim, reach, 42 + maxf(0, delta.dot(p.aim)) * 0.33)
+
+
+static func attract(sim, p, dt):
+	var c = sim.combat
+	var reach = c.values["Field dist"] * (0.55 + p.wind * 0.45)
+	var core = center(p) + p.aim * 76
+	for q in sim.players:
+		if q.id == p.id or not q.alive or q.dash > 0 or not inside(p, center(q), reach):
+			continue
+		var offset = core - center(q)
+		q.v += offset.limit_length(120) * (dt * 54)
+		q.v = q.v.limit_length(920)
+		q.lock = 0.03
+	var count = 0
+	for shot in sim.shots:
+		if shot.get("field", -1) == p.id:
+			count += 1
+	for shot in sim.shots:
+		if count >= CAPACITY:
+			break
+		if shot.has("field") or shot.thrown or shot.gun not in [0, 1, 3, c.DOUBLE, c.RICO]:
+			continue
+		if inside(p, shot.pos, reach):
+			shot.field = p.id
+			count += 1
+	for item in sim.loot:
+		if item.fixed or item.gun in [c.BALL, c.BOOMERANG] or not inside(p, item.pos, reach):
+			continue
+		item.pos = item.pos.move_toward(core, dt * 780)
+		item.vy = 0
+
+
+static func suspend(sim, shot, dt):
+	var p = sim.players[shot.field]
+	if not p.alive or p.wind <= 0 or p.gun != sim.Combat.GRAVITY:
+		shot.erase("field")
+		return false
+	var orbit = Vector2.RIGHT.rotated(shot.uid * 2.4 + sim.elapsed * 9) * 24
+	shot.pos = shot.pos.move_toward(center(p) + p.aim * 76 + orbit, 1400 * dt)
+	return true
+
+
+static func release(sim, p):
+	var c = sim.combat
+	var core = center(p) + p.aim * 76
+	var speed = 820 + p.wind * 730
+	var count = 0
+	for shot in sim.shots:
+		if shot.get("field", -1) != p.id:
+			continue
+		shot.erase("field")
+		shot.owner = p.id
+		shot.returned = true
+		shot.banks = 0
+		shot.v = p.aim.rotated(0.035 * ((count + 1) % 3 - 1)) * speed
+		shot.life = 1.0
+		count += 1
+	for item in sim.loot.duplicate():
+		if count >= CAPACITY:
+			break
+		if item.fixed or item.gun in [c.BALL, c.BOOMERANG] or item.pos.distance_to(core) > 85:
+			continue
+		var shot = c.projectile(sim, p, p.aim * speed - Vector2(0, 90), 1.25)
+		shot.pos = item.pos
+		shot.last_pos = item.pos
+		shot.gun = item.gun
+		shot.thrown = true
+		shot.ammo = item.ammo
+		sim.loot.erase(item)
+		count += 1
+	for q in sim.players:
+		if p.id != q.id and q.alive and inside(p, center(q), 110 + p.wind * 130):
+			c.launch(q, p.aim * speed - Vector2(0, 240), 0.25)
+			q.slam = 0.46
+			q.hook = 0
+	sim.events.append(["burst", center(p), p.id, p.aim])

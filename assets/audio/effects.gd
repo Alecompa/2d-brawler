@@ -23,6 +23,44 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	# Two coils chirp in opposite directions. A separate latch marks a transfer.
+	"magnet":
+	[
+		["triangle", 0, 167, 280, 1480, 0.22],
+		["pulse", 0, 135, 570, 230, 0.105],
+		["sine", 32, 164, 1540, 362, 0.168],
+		["noise", 21, 91, 15700, 5000, 0.13],
+		["triangle", 92, 93, 730, 297, 0.11],
+	],
+	"snatch":
+	[
+		["noise", 0, 34, 16800, 4300, 0.20],
+		["sine", 0, 76, 290, 82, 0.22],
+		["noise", 45, 33, 14500, 2500, 0.19],
+		["pulse", 58, 78, 1175, 1175, 0.117],
+		["triangle", 93, 124, 1760, 1750, 0.16],
+		["sine", 108, 136, 880, 880, 0.128],
+	],
+	# A rising minor fifth with a tightening three-beat pulse, then a low discharge.
+	"well":
+	[
+		["triangle", 0, 824, 80, 224, 0.184, 48],
+		["sine", 25, 805, 121, 334, 0.159, 85],
+		["noise", 0, 693, 800, 10200, 0.119, 110],
+		["pulse", 164, 134, 208, 292, 0.079, 12],
+		["pulse", 384, 110, 294, 392, 0.096, 12],
+		["pulse", 532, 101, 392, 587, 0.091, 9],
+		["sine", 608, 224, 587, 1175, 0.119, 14],
+	],
+	"burst":
+	[
+		["noise", 0, 184, 19900, 3180, 0.27],
+		["sine", 0, 264, 228, 48, 0.27],
+		["triangle", 5, 331, 374, 52, 0.215],
+		["pulse", 11, 120, 588, 117, 0.099],
+		["noise", 96, 231, 12300, 2300, 0.143],
+		["sine", 150, 219, 92, 42, 0.11],
+	],
 	# Two-stage ignition. The motor catches just as the missile accelerates.
 	"rocket":
 	[

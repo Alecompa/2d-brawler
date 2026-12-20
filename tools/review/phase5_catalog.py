@@ -1,4 +1,4 @@
-"""Return fire and Escapes. Captures and cues come from tools/capture_phase5.gd."""
+"""Phase 5 review. Captures and cues come from tools/capture_phase5.gd."""
 from catalog import ROOT
 
 DIST = ROOT / "dist/phase5"
@@ -34,6 +34,22 @@ CUES += [
     ("orb", "Ball launch", "Teleport Ball", "A rising sequence marks the throw. Compare it with the arrival sound."),
     ("swap", "Position swap", "Teleport Ball", "A pitch drop and a bright chord mark the instant the cat changes places."),
 ]
+ESCAPES = {key for key, *_ in CLIPS + CUES} - RETURN_FIRE
+CLIPS += [
+    ("magnet-action", "Magnet Gun", "Full speed", "Rose pulls the blaster from Cyan’s paws and fires it back. The magnet drops at the shooter’s feet."),
+    ("magnet-counter", "Jump the beam", "Slow motion", "Cyan clears the pulse and keeps the blaster. Is the miss easy to distinguish from a successful steal?"),
+    ("magnet-risk", "Live delivery", "Slow motion", "A bomb crosses the beam. The magnet reels it in with the fuse still ticking. Cyan keeps the weapon."),
+    ("gravity-action", "Gravity Cannon", "Full speed", "Rose gathers two shots and a loose weapon, then fires the bundle back. Watch the green field and the orbiting shots."),
+    ("gravity-counter", "Behind the field", "Slow motion", "Cyan jumps and dashes past the open side. A shot from behind gets through the field."),
+    ("gravity-risk", "Bomb through the field", "Slow motion", "The field can stop blaster fire. A live bomb passes through and detonates during the charge."),
+    ("ball-charge", "Charged throw", "Teleport Ball revision", "Hold Fire or Throw to move the target from 360 to 720 units. Rose releases at full charge and swaps across the entire lane."),
+]
+CUES += [
+    ("magnet", "Magnetic pulse", "Magnet Gun", "Two tones sweep past each other. This plays on every trigger pull, even a miss."),
+    ("snatch", "Weapon latch", "Magnet Gun", "A metal snap and rising chime confirm the gun changed paws. Can you pick it out over the pulse?"),
+    ("well", "Gravity wind-up", "Gravity Cannon", "A low hum and a rising pulse build toward full charge. Listen for the warning before release."),
+    ("burst", "Gravity discharge", "Gravity Cannon", "A sharp crack drops into a low thump when the field releases its contents."),
+]
 ITEMS = {
     key: (MEDIA / f"{key}.gif", "Motion", title, speed, note)
     for key, title, speed, note in CLIPS
@@ -42,7 +58,7 @@ ITEMS.update({
     key: (MEDIA / f"{key}.wav", "Sound FX", title, sub, note)
     for key, title, sub, note in CUES
 })
-BATCHES = {1: RETURN_FIRE, 2: ITEMS.keys() - RETURN_FIRE}
+BATCHES = {1: RETURN_FIRE, 2: ESCAPES, 3: ITEMS.keys() - RETURN_FIRE - ESCAPES}
 FRAMES = {key: 64 for key, *_ in CLIPS}
 SHEETS = {key: MEDIA / f"{key}-frames.png" for key in FRAMES}
 PAIRINGS = {}

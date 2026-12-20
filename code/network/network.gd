@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 13
+const VERSION = 14
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -47,7 +47,8 @@ const PLAYER_FIELDS = [
 	"warp",
 	"voice",
 	"watch",
-	"launch_time"
+	"launch_time",
+	"wind"
 ]
 var game
 var role = "local"

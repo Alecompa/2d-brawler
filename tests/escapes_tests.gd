@@ -65,6 +65,7 @@ func ball():
 	var p = s.players[0]
 	var origin = p.pos
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	check(
 		p.gun == -1 and s.shots[0].target == origin + Vector2(360, -22), "Target shown on release"
 	)
@@ -81,6 +82,7 @@ func ball():
 	s = arena(C.BALL)
 	p = s.players[0]
 	s.tick([Sim.THROW, 0], DT)
+	s.tick([0, 0], DT)
 	s.kill(p)
 	for i in 140:
 		s.tick([0, 0], DT)
@@ -91,6 +93,7 @@ func ball():
 	p = s.players[0]
 	p.pos = Vector2(1260, 140)
 	s.tick([Sim.RIGHT | Sim.UP | Sim.FIRE, 0], DT)
+	s.tick([Sim.RIGHT | Sim.UP, 0], DT)
 	check(s.shots[0].target == Vector2(1264, 100), "Marker clamps to playable bounds")
 	s.toggle_combat("Ball")
 	check(s.shots.is_empty(), "Disable ball mid-flight")

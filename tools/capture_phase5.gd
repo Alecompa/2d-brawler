@@ -18,6 +18,8 @@ const TICKS = {
 	"lid-risk": 194
 }
 const Escapes = preload("res://tools/escape_clips.gd")
+const Gear = preload("res://tools/gear_clips.gd")
+var batch3_only = "--batch3" in OS.get_cmdline_user_args()
 var batch2_only = "--batch2" in OS.get_cmdline_user_args()
 var g
 
@@ -35,8 +37,12 @@ func export_cues():
 			!= OK
 		):
 			return false
-	var cues = ["rocket", "detonate", "orb", "swap"]
+	var cues = []
 	if not batch2_only:
+		cues.append_array(["magnet", "snatch", "well", "burst"])
+	if not batch3_only:
+		cues.append_array(["rocket", "detonate", "orb", "swap"])
+	if not batch2_only and not batch3_only:
 		cues.append_array(["blade", "return", "block", "lid", "empty", "dry"])
 	for key in cues:
 		var path = ProjectSettings.globalize_path(DIR.path_join("media/%s.wav" % key))
@@ -133,20 +139,22 @@ func expected(name, seen, winner):
 
 
 func record(s, name):
-	var second = name in Escapes.TICKS
-	if second:
-		Escapes.stage(s, name)
+	var batch = Gear if name in Gear.TICKS else Escapes if name in Escapes.TICKS else null
+	if batch:
+		batch.stage(s, name)
 	else:
 		stage(s, name)
-	var duration = Escapes.TICKS[name] if second else TICKS[name]
+	var duration = batch.TICKS[name] if batch else TICKS[name]
 	if g:
 		g.reset_view()
 		g.clock_time = 3.2
 	var seen = []
 	var tick = 0
 	var view = Rect2i(79, 18, 160, 64) if name.begins_with("blade") else Rect2i(5, 55, 120, 54)
-	if second:
+	if batch == Escapes:
 		view = Escapes.VIEWS[name]
+	elif batch == Gear:
+		view = Gear.view(name)
 	for i in FRAMES:
 		# A staging window losing focus should not put the Pause panel in the clip.
 		if g:
@@ -154,7 +162,7 @@ func record(s, name):
 		var until = roundi((i + 1) * float(duration) / FRAMES)
 		while tick < until:
 			if not s.done:
-				s.tick(Escapes.controls(name, tick) if second else controls(name, tick), DT)
+				s.tick(batch.controls(name, tick) if batch else controls(name, tick), DT)
 				for event in s.events:
 					seen.append(event[0] + str(event[2]))
 					if g:
@@ -172,7 +180,7 @@ func record(s, name):
 			if image.get_region(view).save_png(path) != OK:
 				return false
 	print(name, "  ", seen, " winner ", s.winner)
-	return Escapes.expected(s, name, seen) if second else expected(name, seen, s.winner)
+	return batch.expected(s, name, seen) if batch else expected(name, seen, s.winner)
 
 
 func run():
@@ -199,8 +207,12 @@ func run():
 		g.mode = "play"
 		s = g.sim
 	var failures = 0
-	var clips = [] if batch2_only else TICKS.keys()
-	for name in clips + Escapes.TICKS.keys():
+	var clips = TICKS.keys() + Escapes.TICKS.keys() + Gear.TICKS.keys()
+	if batch2_only:
+		clips = Escapes.TICKS.keys()
+	if batch3_only:
+		clips = Gear.TICKS.keys()
+	for name in clips:
 		if not await record(s, name):
 			push_error("Unexpected outcome or write failure for " + name)
 			failures += 1

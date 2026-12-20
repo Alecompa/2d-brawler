@@ -37,9 +37,14 @@ def pack(key):
 
 if __name__ == "__main__":
     MEDIA.mkdir(parents=True, exist_ok=True)
-    weapons = ["rocket", "ball"]
+    weapons = []
+    if "--batch3" not in sys.argv:
+        weapons.extend(["rocket", "ball"])
+        if "--batch2" not in sys.argv:
+            weapons.extend(["blade", "lid"])
     if "--batch2" not in sys.argv:
-        weapons.extend(["blade", "lid"])
+        weapons.extend(["magnet", "gravity"])
+        pack("ball-charge")
     for weapon in weapons:
         for shot in ("action", "counter", "risk"):
             pack(f"{weapon}-{shot}")

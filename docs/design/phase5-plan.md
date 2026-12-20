@@ -1,17 +1,29 @@
 # Phase 5 · Weapon playground
 
-**Batch 2 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+**Batch 3 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
 
-## Escapes · Batch 2 in review
+## Stolen gear · Batch 3 in review
 
-The [dashboard](http://127.0.0.1:8745/) opens on **Escapes**. The first shot passes the practice partner. On alternate shots the partner tries to bat the projectile back. Compare the six exchanges and four sounds with the [playable drills](../playtesting.md#phase-5-weapon-tests).
+The [dashboard](http://127.0.0.1:8745/) opens on **Stolen gear**. Seven clips and four cues cover the two new weapons and a longer Teleport Ball throw. Try each [practice drill](../playtesting.md#phase-5-weapon-tests) before taking the six prototypes into a four-cat match.
+
+| Weapon | What to look for | Defaults |
+| --- | --- | --- |
+| Magnet Gun | The nearest armed rival in line loses their weapon and remaining rounds. The magnet drops where the shooter stood. A nearer live bomb can intercept the pulse and keep its fuse and owner. | Three pulses, range 480, recovery 420 ms |
+| Gravity Cannon | Hold Fire to pull rivals and loose gear toward the muzzle and suspend up to six bullets, arrows or pellets. Release to launch the bundle and push nearby rivals. A rear attack or a live bomb gets through. | Four charges, maximum range 420, automatic release after 850 ms |
+| Teleport Ball revision | Hold Fire or Throw to extend the marker. Release to commit. A tap keeps the original distance. | Range 360–720, full charge in 700 ms |
+
+Check that the magnetic latch is audible over a miss, the cannon’s open side is easy to read and the violet marker predicts the destination. The cannon leaves fixed dispensers, teleport balls and returning blades in place. Captured fire changes ownership on release. Losing the cannon restores the original shots. Batches 4 and 5 remain proposals.
+
+## Escapes · Batch 2 approved
+
+Select **Escapes** on the dashboard to revisit the ten approved items. The first shot passes the practice partner. On alternate shots the partner tries to bat the projectile back. Compare the six exchanges and four sounds with the [playable drills](../playtesting.md#phase-5-weapon-tests).
 
 | Weapon | Behaviour to judge | Defaults |
 | --- | --- | --- |
 | Rocket Launcher | Fire downward in the air to recover. Firing too close to the floor can kill the shooter. The bat transfers ownership and a katana can cut a rocket out of flight. | Three rounds, 100 ms ignition, speed 940, recoil 1100, blast radius 1.25 times the bomb radius |
-| Teleport Ball | Fire or throw to swap with the ball. A marker shows the destination. A bat redirects the marker while the original thrower remains linked to it. A katana cancels the swap. | 360 units of travel at speed 800, then a 400 ms countdown. One ball drops at the departure point. |
+| Teleport Ball | Fire or throw to swap with the ball. A marker shows the destination. A bat redirects the marker while the original thrower remains linked to it. A katana cancels the swap. | A tap travels 360 units at speed 800, then a 400 ms countdown. One ball drops at the departure point. |
 
-Check whether the blast feels avoidable, whether the marker is visible through a crowd and whether a redirected swap is easy to understand without sound. Batches 3–5 remain proposals.
+The approved Teleport Ball clip included a request to charge the throw for extra distance. The original tap example remains in Escapes. Batch 3 shows the full charge.
 
 ## Return fire · Batch 1 approved
 
