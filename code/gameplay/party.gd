@@ -1,6 +1,11 @@
 extends RefCounted
 
 const CATS = ["Byte", "Miso", "Vex", "Pip", "Ghost", "Tank", "Nori", "Pixel"]
+enum Variant { CLASSIC, ARMS_RACE, CHAOS }
+const VARIANTS = ["Classic", "Arms Race", "Chaos"]
+var variant = Variant.CLASSIC
+var fixed_rounds = false
+
 const MODES = [
 	"Classic", "Moon cats", "Infinite ammo", "Sword night", "One shot", "Hyperdrive", "Random kit"
 ]
@@ -37,7 +42,9 @@ func next_round(sim):
 	toy_ready = true
 	refill = 0
 	glitch = 0
-	var interval = rules.Glitches
+	if variant == Variant.ARMS_RACE:
+		return
+	var interval = 1 if variant == Variant.CHAOS else rules.Glitches
 	if interval > 0 and sim.map != sim.TRAINING and sim.round_no % interval == 0:
 		var candidates = pool.duplicate()
 		if not sim.combat.enabled("Katana"):
@@ -46,7 +53,10 @@ func next_round(sim):
 			glitch = candidates[sim.rng.randi_range(0, candidates.size() - 1)]
 
 
-func kit(sim):
+func kit(sim, seat):
+	if variant == Variant.ARMS_RACE and sim.map != sim.TRAINING:
+		var ladder = range(sim.GUNS.size()).filter(func(gun): return sim.combat.available(gun))
+		return ladder[sim.scores[seat] % ladder.size()]
 	match glitch:
 		3:
 			return sim.Combat.BLADE

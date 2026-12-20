@@ -46,6 +46,6 @@ Separated docking pads reward grappling across the central gap. Angled shots can
 
 ## Verification
 
-Godot 4.7.2 passed lobby input and pool tests, gameplay, movement, combat, party menus, audio, camera, rendering, CRT and zoom. Bots completed all 132 seeded rounds including 36 on the new stages. The network tests checked guest cat and colour changes with 50 ms outgoing delay and 10% loss per endpoint and a separate host with three guests. The new build uses protocol 6. Controllers were simulated, and networking was tested on loopback. Physical controllers and separate computers still need a hands-on pass.
+Godot 4.7.2 passed lobby input and pool tests, gameplay, movement, combat, party menus, audio, camera, rendering, CRT and zoom. Bots completed all 132 seeded rounds including 36 on the new stages. The network tests checked guest cat and colour changes with 50 ms outgoing delay and 10% loss per endpoint and a separate host with three guests. The [match rules update](../README.md#match-rules) uses protocol 7. Controllers were simulated, and networking was tested on loopback. Physical controllers and separate computers still need a hands-on pass.
 
 See the [polish checklist](polish.md) and [multiplayer setup](network.md).

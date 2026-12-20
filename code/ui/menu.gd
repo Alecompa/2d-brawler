@@ -16,6 +16,7 @@ const KEYS = {
 	KEY_ESCAPE: CANCEL
 }
 const PROFILES = ["Keyboard 1", "Keyboard 2", "Controller"]
+var pool_parent = "Party"
 var page = ""
 var index = 0
 var profile = 2
@@ -25,7 +26,7 @@ var axes = {}
 var debug_index = 0
 var net_index = 0
 var digit = 0
-var last_base = ""
+var last_base = "Lobby"
 var return_settings = false
 var layout_page = ""
 var pointer = []
@@ -55,13 +56,35 @@ func sync(g):
 		last_base = current
 		index = 0
 		pointer.clear()
-		if page in ["First arena", "Replay", "Network", "Party"]:
+		if (
+			page
+			in [
+				"First arena",
+				"Replay",
+				"Network",
+				"Party",
+				"Glitch pool",
+				"Rules",
+				"Return to title?",
+				"Exit game?"
+			]
+		):
 			open("")
 
 
 func choices(g, screen):
 	var guest = g.net.role == "client"
 	match screen:
+		"Exit game?":
+			return ["Cancel", "Exit game"]
+		"Return to title?":
+			return ["Cancel", "Return to title"]
+		"Rules":
+			return (
+				["Mode", "Victory", "Target", "Starting kit"]
+				+ g.sim.party.rules.keys()
+				+ ["Glitch pool", "Back"]
+			)
 		"First arena":
 			return ["Shuffle"] + g.sim.NAMES.slice(0, g.sim.TRAINING)
 		"Pause":
@@ -103,6 +126,26 @@ func choices(g, screen):
 
 
 func value(g, row):
+	var s = g.sim
+	var party = s.party
+	match row:
+		"Mode":
+			return party.VARIANTS[party.variant]
+		"Victory":
+			return "Most wins" if party.fixed_rounds else "First to"
+		"Target":
+			return (
+				("%d rounds" if party.fixed_rounds else "%d wins") % s.tune.Wins
+				if s.tune.Wins != 1
+				else "1 round" if party.fixed_rounds else "1 win"
+			)
+		"Starting kit":
+			if party.variant == party.Variant.ARMS_RACE:
+				return "By score"
+			return "Empty" if s.starter < 0 else s.GUNS[s.starter]
+		"Glitch pool":
+			return "%d / 6" % party.pool.size()
+
 	if page == "First arena":
 		var id = g.sim.NAMES.find(row)
 		return g.sim.Arenas.THEMES.get(id, "ALL WEAPONS" if id >= 0 else "RANDOM ORDER")
@@ -118,6 +161,10 @@ func value(g, row):
 		"Adaptive music":
 			return flag(g.bindings.adaptive)
 		"Glitches":
+			if party.variant == party.Variant.CHAOS:
+				return "Every round"
+			if party.variant == party.Variant.ARMS_RACE:
+				return "Off"
 			var v = g.sim.party.rules.Glitches
 			return "OFF" if not v else "EVERY %d" % v
 	if row in g.sim.party.MODES:
@@ -141,7 +188,7 @@ func back(g):
 			g.lobby()
 
 	elif page == "Glitch pool":
-		open("Party")
+		open(pool_parent)
 	elif page in ["Button mapping", "Controller guide", "Party", "Display"]:
 		open("Settings")
 	else:
@@ -150,8 +197,35 @@ func back(g):
 
 func act(g, row, d, device):
 	var cfg = g.bindings
-	var r = g.sim.party.rules
+	var s = g.sim
+	var party = s.party
+	var r = party.rules
+	if (
+		page in ["Rules", "Glitch pool", "Party"]
+		and g.net.role == "client"
+		and row not in ["Back", "Glitch pool"]
+	):
+		return
 	match row:
+		"Cancel":
+			open("")
+		"Return to title":
+			g.roster.return_to_title(g)
+		"Exit game":
+			g.net.leave()
+			g.get_tree().quit()
+		"Mode":
+			party.variant = posmod(party.variant + d, party.VARIANTS.size())
+		"Victory":
+			party.fixed_rounds = not party.fixed_rounds
+		"Target":
+			s.tune.Wins = posmod(s.tune.Wins - 1 + d, 15) + 1
+		"Starting kit":
+			if party.variant != party.Variant.ARMS_RACE:
+				s.cycle_starter(d)
+		"Glitch pool":
+			pool_parent = page
+			open(row)
 		"Play", "Rematch":
 			g.launch()
 		"Resume":
@@ -166,7 +240,7 @@ func act(g, row, d, device):
 		"Replay":
 			g.highlights.time = 0
 			open(row)
-		"Settings", "Display", "Controller guide", "First arena", "Network", "Button mapping", "Party", "Glitch pool":
+		"Settings", "Display", "Controller guide", "First arena", "Network", "Button mapping", "Party":
 			open(row)
 		"Layout":
 			profile = posmod(profile + d, 3)
@@ -185,6 +259,8 @@ func act(g, row, d, device):
 			cfg.dynamic = g.camera.dynamic
 			cfg.save()
 		"Glitches":
+			if party.variant != party.Variant.CLASSIC:
+				return
 			r.Glitches = [0, 4, 5][posmod([0, 4, 5].find(r.Glitches) + d, 3)]
 		"Audio", "Tuning", "Camera", "Diagnostics":
 			return_settings = page == "Settings"
@@ -323,10 +399,7 @@ func handle(g, e):
 	if n == JOY_BUTTON_START and g.net.role == "client" and g.mode != "lobby":
 		open("Settings" if page == "" else "")
 		return true
-	if page == "" and g.mode == "lobby" and not g.roster.focus and key == KEY_ESCAPE:
-		open("Settings")
-		return true
-	if key == KEY_F10:
+	if key == KEY_F10 and not g.roster.title:
 		open("Settings" if page == "" else "")
 		return true
 	var screen = page if page else base(g)
@@ -359,7 +432,25 @@ func handle(g, e):
 				act(
 					g,
 					rows[i],
-					-1 if pt.x < pointer[i].get_center().x and rows[i] in ["Bots", "Layout"] else 1,
+					(
+						-1
+						if (
+							pt.x < pointer[i].get_center().x
+							and (
+								rows[i]
+								in [
+									"Bots",
+									"Layout",
+									"Mode",
+									"Victory",
+									"Target",
+									"Starting kit",
+									"Glitches"
+								]
+							)
+						)
+						else 1
+					),
 					e.device
 				)
 				return true
@@ -564,7 +655,11 @@ func draw(g):
 	var guide = screen == "Controller guide"
 	var awards = screen == "Awards"
 	var mapping = screen == "Button mapping"
-	var height = 10 if mapping else 11 if screen == "First arena" else 13 if awards else 15
+	var height = (
+		10
+		if mapping or screen == "Rules"
+		else 11 if screen == "First arena" else 13 if awards else 15
+	)
 	var width = 202
 	var top = 145 if guide else 101 if awards else 28 if mapping else 91 - rows.size() * height / 2
 	g.box(0, 0, 320, 180, Color(g.INK, 0.78))
@@ -573,7 +668,7 @@ func draw(g):
 	if guide:
 		draw_guide(g)
 	if awards:
-		g.label("P%d WINS" % (g.sim.winner + 1), 104, 35, g.GOLD, 1, true)
+		g.label("P%d WINS" % (g.sim.champion() + 1), 104, 35, g.GOLD, 1, true)
 		var order = range(g.devices.size())
 		order.sort_custom(func(a, b): return g.sim.scores[a] > g.sim.scores[b])
 		for place in mini(3, order.size()):
@@ -604,6 +699,14 @@ func draw(g):
 		var x = rect.position.x
 		var y = rect.position.y
 		var text = value(g, row)
+		if (
+			screen == "Rules"
+			and row in ["Mode", "Victory", "Target", "Starting kit", "Glitches"]
+			and g.net.role != "client"
+			and text not in ["By score", "Every round"]
+			and not (row == "Glitches" and g.sim.party.variant != 0)
+		):
+			text = "< " + text + " >"
 		var c = g.INK if focus else g.MILK
 		g.plate(
 			x,
@@ -626,8 +729,38 @@ func draw(g):
 	)
 	if mapping and message:
 		hint = message
-	if screen == "Party":
+	if screen in ["Exit game?", "Return to title?"]:
+		var warning = "CLOSE FUSE CATS?"
+		if g.net.role != "local":
+			warning = (
+				"ENDS THE SESSION FOR ALL PLAYERS"
+				if g.net.role == "host"
+				else "DISCONNECTS YOU FROM THE HOST"
+			)
+		g.label(warning, 160, 56, g.PINK, 1, true)
+	if screen in ["Party", "Rules"]:
+		var party = g.sim.party
 		var help = {
+			"Mode":
+			[
+				"LAST CAT STANDING SCORES ONE WIN",
+				"EACH WIN ADVANCES YOUR STARTING WEAPON",
+				"A RANDOM GLITCH EVERY ROUND"
+			][party.variant],
+			"Victory":
+			(
+				"HIGHEST SCORE AT LIMIT / TIES GO TO OVERTIME"
+				if party.fixed_rounds
+				else "REACH THE WIN TARGET TO TAKE THE MATCH"
+			),
+			"Target": "DRAWS COUNT AS ROUNDS" if party.fixed_rounds else "DRAWS SCORE NO POINTS",
+			"Starting kit":
+			(
+				"ARMS RACE USES YOUR SCORE"
+				if party.variant == party.Variant.ARMS_RACE
+				else "EQUIP EVERY CAT AT SPAWN"
+			),
+			"Back": "CHANGES APPLY TO THE NEXT MATCH",
 			"Overcharge": "TRICKS CHARGE A THREE SECOND BOOST",
 			"Arena toys": "SPRING  /  PORTALS  /  VENDING MACHINE",
 			"Ghost cats": "FLY AFTER A KO   GRAB TO FOLLOW",
@@ -635,6 +768,11 @@ func draw(g):
 			"Glitches": "OFF OR EVERY FOUR OR FIVE ROUNDS",
 			"Glitch pool": "PICK THE MODIFIERS IN ROTATION"
 		}
+		if party.variant != party.Variant.CLASSIC:
+			help.Glitches = "CONTROLLED BY MODE"
+		if g.net.role == "client":
+			hint = "HOST RULES   /   READ ONLY"
+			help.Back = "RETURN TO THE LOBBY"
 		g.label(help.get(rows[index], ""), 160, 149, g.GOLD, 1, true)
 	if screen == "Glitch pool" and g.sim.party.pool.is_empty():
 		g.label("EMPTY POOL  /  CLASSIC ONLY", 160, 149, g.GOLD, 1, true)

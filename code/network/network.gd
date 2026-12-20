@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 6
+const VERSION = 7
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -59,6 +59,8 @@ var expires = 0
 var addresses = []
 var saved = []
 var saved_tune = {}
+var saved_starter
+var saved_stage
 var saved_party
 var saved_combat
 var saved_movement
@@ -126,6 +128,8 @@ func open_session(server):
 	saved_tune = game.sim.tune.duplicate()
 	saved_movement = game.sim.movement
 	saved_party = game.sim.party
+	saved_starter = game.sim.starter
+	saved_stage = game.roster.stage
 	saved_combat = game.sim.combat
 	if not server:
 		game.sim.party = preload("res://code/gameplay/party.gd").new()
@@ -174,6 +178,10 @@ func leave(reason = "DISCONNECTED"):
 			if game.devices[i] <= REMOTE:
 				game.remove_seat(i)
 		saved = game.devices.duplicate()
+	else:
+		game.sim.tune = saved_tune
+		game.sim.starter = saved_starter
+		game.roster.stage = saved_stage
 	role = "local"
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -186,7 +194,6 @@ func leave(reason = "DISCONNECTED"):
 	own = -1
 	pad = null
 	game.devices = saved.duplicate()
-	game.sim.tune = saved_tune
 	game.sim.movement = saved_movement
 	game.sim.combat = saved_combat
 	game.sim.party = saved_party
@@ -439,7 +446,8 @@ func publish():
 		s.party.glitch,
 		s.party.toy_ready,
 		s.party.stats if game.mode == "over" else [],
-		s.party.colors
+		s.party.colors,
+		[s.party.variant, s.party.fixed_rounds, s.starter, game.roster.stage, s.party.pool]
 	]
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
@@ -458,7 +466,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 27 or state[0] != VERSION:
+	if not state is Array or state.size() != 28 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -503,6 +511,11 @@ func snapshot(data: Array):
 	s.slow = state[20]
 	s.party.skins = state[21]
 	s.party.colors = state[26]
+	s.party.variant = state[27][0]
+	s.party.fixed_rounds = state[27][1]
+	s.starter = state[27][2]
+	game.roster.stage = state[27][3]
+	s.party.pool = state[27][4]
 	game.sync_colors()
 	for i in state[22].size():
 		s.party.rules[s.party.rules.keys()[i]] = state[22][i]

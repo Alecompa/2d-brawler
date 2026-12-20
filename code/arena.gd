@@ -322,7 +322,7 @@ func source_point(point):
 
 
 func _input(e):
-	if roster.title:
+	if roster.title and ui.page == "":
 		roster.start_input(self, e)
 		return
 	if ui.handle(self, e):
@@ -453,7 +453,7 @@ func step_game(dt):
 		sim.finish_frame(dt)
 		timer -= dt
 		if timer <= 0:
-			if sim.scores.max() >= sim.tune.Wins:
+			if sim.champion() >= 0:
 				mode = "over"
 			else:
 				sim.next()
@@ -729,9 +729,7 @@ func menu_input(e):
 
 
 func cycle_kit():
-	sim.starter = (sim.starter + 2) % (Sim.GUNS.size() + 1) - 1
-	while not sim.combat.available(sim.starter):
-		sim.starter = (sim.starter + 2) % (Sim.GUNS.size() + 1) - 1
+	sim.cycle_starter(1)
 	if sim.map == Sim.TRAINING:
 		sim.round_no -= 1
 		sim.next(sim.map)
@@ -793,7 +791,12 @@ func menu():
 		var fill = round(54.0 * (value - limits[0]) / (limits[1] - limits[0]))
 		if i == ui.debug_index:
 			box(3, y - 2, 126, 9, VIOLET)
-		label(key, 5, y, MILK if i == ui.debug_index else DIM)
+		label(
+			"Rounds" if key == "Wins" and sim.party.fixed_rounds else key,
+			5,
+			y,
+			MILK if i == ui.debug_index else DIM
+		)
 		label(str(value), 68 - str(value).length() * 4, y, MILK)
 		box(72, y + 1, 55, 3, NAVY)
 		box(72, y + 1, fill, 3, MINT)
@@ -866,18 +869,7 @@ func hud():
 	if sim.map != Sim.TRAINING:
 		label("R%02d" % sim.round_no, 5, 170, MINT)
 	label(Sim.NAMES[sim.map], 5 if sim.map == Sim.TRAINING else 24, 170)
-	if sim.party.glitch:
-		label(sim.party.MODES[sim.party.glitch], 160, 170, PINK, 1, true)
-	elif Sim.Arenas.THEMES.has(sim.map) and not sim.practice:
-		label(
-			Sim.Arenas.THEMES[sim.map] if mode == "ready" else "FIRST TO " + str(sim.tune.Wins),
-			160,
-			170,
-			GOLD,
-			1,
-			true
-		)
-	elif sim.map == Sim.TRAINING:
+	if sim.map == Sim.TRAINING:
 		var hint = (
 			"INSTANT RESPAWN"
 			if net.role == "client"
@@ -885,14 +877,22 @@ func hud():
 		)
 		label(hint, 160, 170, GOLD, 1, true)
 	else:
-		label(
-			"PRACTICE" if sim.practice else "FIRST TO " + str(sim.tune.Wins),
-			160,
-			170,
-			GOLD,
-			1,
-			true
+		var goal = sim.goal_label()
+		if sim.party.fixed_rounds:
+			goal = (
+				"OVERTIME"
+				if sim.round_no > sim.tune.Wins
+				else "ROUND %d/%d" % [sim.round_no, sim.tune.Wins]
+			)
+		var variant = (
+			sim.party.MODES[sim.party.glitch]
+			if sim.party.glitch
+			else sim.party.VARIANTS[sim.party.variant]
 		)
+		var summary = variant + "  /  " + goal
+		if mode == "ready" and Sim.Arenas.THEMES.has(sim.map) and not sim.party.glitch:
+			summary = Sim.Arenas.THEMES[sim.map]
+		label("PRACTICE" if sim.practice else summary, 160, 170, GOLD, 1, true)
 	if mode == "play" and not paused and not debug and not audio_panel.opened and not net.panel:
 		var action = (
 			("START MENU" if has_pad() else "F10 MENU")
@@ -915,11 +915,12 @@ func hud():
 		label("GET READY", 160, 26, INK, 2, true)
 	if mode == "result" and sim.slow <= 0:
 		var w = sim.winner
-		banner(
-			"DRAW" if w < 0 else "P%d WINS" % (w + 1),
-			"NEXT ARENA...",
-			COLORS[w] if w >= 0 else MILK
-		)
+		var upcoming = "NEXT ARENA..."
+		if sim.champion() >= 0:
+			upcoming = "MATCH COMPLETE"
+		elif sim.party.fixed_rounds and sim.round_no >= sim.tune.Wins:
+			upcoming = "TIED / OVERTIME"
+		banner("DRAW" if w < 0 else "P%d WINS" % (w + 1), upcoming, COLORS[w] if w >= 0 else MILK)
 
 
 # Interpolate simulation samples before rounding once to the virtual display.

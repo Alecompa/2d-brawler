@@ -74,6 +74,22 @@ func start(count, seed_value, first = -1):
 		bag.erase(first)
 
 
+# The last round winner and the match champion can be different players.
+func champion():
+	if scores.is_empty() or practice:
+		return -1
+	var best = scores.max()
+	if (round_no if party.fixed_rounds else best) < tune.Wins or scores.count(best) != 1:
+		return -1
+	return scores.find(best)
+
+
+func goal_label():
+	if not party.fixed_rounds:
+		return "FIRST TO %d" % tune.Wins
+	return "%d ROUND%s" % [tune.Wins, "" if tune.Wins == 1 else "S"]
+
+
 func next(chosen = -1):
 	if chosen < 0:
 		if bag.is_empty():
@@ -103,7 +119,7 @@ func next(chosen = -1):
 	for i in scores.size():
 		var f = floors[i]
 		var pos = Vector2((f[0] + f[2]) * 0.5, f[1])
-		var kit = party.kit(self)
+		var kit = party.kit(self, i)
 		var p = {
 			id = i,
 			home = pos,
@@ -190,6 +206,12 @@ func dispenser(index, previous = -1):
 	return 0
 
 
+func cycle_starter(direction):
+	starter = posmod(starter + 1 + direction, GUNS.size() + 1) - 1
+	while not combat.available(starter):
+		starter = posmod(starter + 1 + direction, GUNS.size() + 1) - 1
+
+
 func toggle_combat(feature):
 	combat.toggle(feature)
 	if combat.enabled(feature):
@@ -265,7 +287,7 @@ func move_player(p, keys, dt, prediction = false):
 			p.pos = p.home
 			p.last_pos = p.home
 			p.v = Vector2.ZERO
-			p.gun = party.kit(self)
+			p.gun = party.kit(self, p.id)
 			p.ammo = 1 if party.glitch == 4 else LOAD[p.gun] if p.gun >= 0 else 0
 		return
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))

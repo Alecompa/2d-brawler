@@ -43,7 +43,7 @@ func run():
 	pad(m.OKAY)
 	check(g.devices.has(12), "Join pad")
 	pad(m.OKAY)
-	pad(m.RIGHT, 4)
+	pad(m.RIGHT, 5)
 	pad(m.OKAY)
 	check(m.page == "Settings", "Navigate settings")
 	pad(m.DOWN, 2)

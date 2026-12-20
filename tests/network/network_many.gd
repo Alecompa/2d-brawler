@@ -7,6 +7,7 @@ var server
 var tested = false
 var ready_at = 0
 var expected = 0
+var saw_rules = false
 
 
 func _initialize():
@@ -23,6 +24,12 @@ func run():
 	start = Time.get_ticks_msec()
 	server = OS.get_cmdline_user_args()[0] == "host"
 	n.address = "127.0.0.1"
+	if server:
+		a.sim.party.variant = a.sim.party.Variant.CHAOS
+		a.sim.party.fixed_rounds = true
+		a.sim.tune.Wins = 7
+		a.sim.party.pool = [1]
+		a.roster.stage = a.sim.LARGE
 	n.open_session(server)
 	n.panel = false
 
@@ -50,6 +57,18 @@ func _process(dt):
 			var ok = n.links.size() == 3 and n.peak > 0 and n.peak <= 1320
 			n.leave()
 			quit(0 if ok else 1)
+	elif n.own > 0 and a.mode == "lobby" and not saw_rules:
+		a.ui.open("Rules")
+		a.ui.act(a, "Mode", 1, -2)
+		a.ui.act(a, "Target", 1, -2)
+		saw_rules = (
+			a.sim.party.variant == a.sim.party.Variant.CHAOS
+			and a.sim.party.fixed_rounds
+			and a.sim.tune.Wins == 7
+			and a.roster.stage == a.sim.LARGE
+			and a.sim.party.pool == [1]
+		)
+		a.ui.open("")
 	elif n.own > 0 and a.mode == "play":
 		if not tested:
 			var e = InputEventKey.new()
@@ -65,9 +84,24 @@ func _process(dt):
 			and a.sim.map == a.sim.LARGE
 			and a.sim.bounds.x == 2560
 			and a.camera.dynamic
+			and a.sim.party.glitch == 1
+			and saw_rules
 		):
 			ready_at = 1
 	elif n.role == "local":
 		print("CLIENT ", expected, " synchronized ", ready_at, " ", n.notice)
-		quit(0 if ready_at and a.devices == [-2] else 1)
+		quit(
+			(
+				0
+				if (
+					ready_at
+					and a.devices == [-2]
+					and a.sim.tune.Wins == 5
+					and not a.sim.party.fixed_rounds
+					and a.roster.stage == -1
+					and a.sim.starter == -1
+				)
+				else 1
+			)
+		)
 	return false

@@ -11,6 +11,22 @@ A 2–4 player pixel-art arena brawler built with **Godot 4.7.2**. Each cat gets
 
 On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) launches the game if Godot is installed at `/Applications/Godot.app`. From a terminal with Godot on your PATH, run `godot --path .` in the folder containing `project.godot`.
 
+## Match rules
+
+Open **Rules** in the lobby with a click or use **A / Enter** and the directional controls. Left and right change a value. The host sets the rules and guests can inspect them.
+
+| Mode | How it plays |
+| --- | --- |
+| Classic | Last survivor scores one point. Choose an empty or armed start and optional periodic glitches. |
+| Arms Race | Everyone starts with a blaster. Each win advances that player's next starting weapon. The ladder skips disabled weapons and wraps. Floor pickups remain available. Glitches are off. |
+| Chaos | Every round rolls a modifier from the enabled glitch pool. An empty or unavailable pool gives a normal round. |
+
+**First to** ends when someone reaches the win target. **Most wins** compares scores after the chosen round count. Draws count as rounds and give no points. A tie for first sends everyone into overtime until one player leads. Both modes of scoring use a target of 1–15. Rematches keep your settings.
+
+**Back** or **Esc** from the lobby clears seats and returns to the title. Press **A / Enter** then up from Play to focus Back. **Exit** is available on both screens. Exiting and leaving an online lobby require confirmation.
+
+![Match rules](docs/previews/rules.png)
+
 ## Settings and controller navigation
 
 Use the **D-pad**, left stick or keyboard arrows to move through menus. **A / Enter** selects, **B / Esc** goes back, and left/right adjusts a value. In the lobby, choose **Settings**. During a match, press **Start / Esc** and select **Settings**. Guests can use Start for local settings. **F10** opens settings directly without pausing.
@@ -121,6 +137,7 @@ Run these commands from the project root. Substitute the path to your Godot exec
 ```sh
 # Simulation, input mappings, 132 bot rounds and camera tracking
 godot --headless --script tests/lobby_tests.gd
+godot --headless --script tests/rules_tests.gd
 godot --headless --script tests/audio_tests.gd
 godot --headless --script tests/gameplay_tests.gd
 godot --headless --script tests/movement_tests.gd

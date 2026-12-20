@@ -18,7 +18,7 @@ func run():
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
-	for i in 31:
+	for i in 34:
 		if i == 1:
 			a.roster.title = false
 			a.devices = [-2, -1, 2, 3]
@@ -36,6 +36,7 @@ func run():
 			a.set_debug(false)
 			a.mode = "over"
 			a.sim.winner = 2
+			a.sim.scores[2] = a.sim.tune.Wins
 		if i == 10:
 			a.devices = [-2, -1, a.BOT, a.BOT]
 			a.train()
@@ -118,6 +119,18 @@ func run():
 		if i == 30:
 			a.ui.open("First arena")
 			a.ui.index = a.roster.stage + 1
+		if i == 31:
+			a.ui.open("Rules")
+			a.sim.party.variant = a.sim.party.Variant.ARMS_RACE
+			a.sim.party.fixed_rounds = true
+			a.ui.index = 1
+		if i == 32:
+			a.ui.open("Exit game?")
+		if i == 33:
+			a.ui.open("")
+			a.roster.stage = 9
+			a.launch()
+			a.mode = "play"
 		if i == 12:
 			a.set_debug(false)
 			a.paused = true

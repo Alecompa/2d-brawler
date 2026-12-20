@@ -46,7 +46,7 @@ func run():
 			var point = Vector2(301, 174)
 			check(a.source_point(point).x > 302 and a.source_point(point).y > 174, "curved click")
 			check(im.get_pixel(0, 0).r < 0.02, "rounded corner")
-			var play = a.roster.button_rect(6, 0)
+			var play = a.roster.button_rect(a.roster.actions(a).size(), 0)
 			var x = roundi((play.position.x + 6) * im.get_width() / 320.0)
 			var y = roundi(play.get_center().y * im.get_height() / 180.0)
 			check(im.get_pixel(x, y).g > 0.5, "mint play button")

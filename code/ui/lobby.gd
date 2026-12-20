@@ -9,6 +9,8 @@ const WASD = {
 	KEY_S: JOY_BUTTON_DPAD_DOWN
 }
 const TINTS = ["Rose", "Ice", "Gold", "Lime", "Lilac", "Peach", "Mint", "Snow"]
+const EXIT_RECT = Rect2(273, 4, 38, 13)
+const BACK_RECT = Rect2(9, 4, 38, 13)
 var title = true
 var stage = -1
 var focus = false
@@ -16,8 +18,26 @@ var driver = -2
 var action = 0
 
 
+func return_to_title(g):
+	g.net.leave()
+	g.net.expires = 0
+	g.devices.clear()
+	g.ui.open("")
+	g.lobby()
+	title = true
+
+
 func start_input(g, e):
+	if (
+		(e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE)
+		or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B)
+	):
+		g.ui.open("Exit game?")
+		return
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if EXIT_RECT.has_point(g.source_point(e.position)):
+			g.ui.open("Exit game?")
+			return
 		title = false
 	elif (
 		e is InputEventJoypadButton
@@ -39,15 +59,24 @@ func start_input(g, e):
 
 func actions(g):
 	return (
-		["Settings", "Network"]
+		["Rules", "Settings", "Network", "Back", "Exit"]
 		if g.net.role == "client"
-		else ["Play", "Train", "Bots", "Arena", "Settings", "Network"]
+		else ["Play", "Train", "Bots", "Arena", "Rules", "Settings", "Network", "Back", "Exit"]
 	)
 
 
 func activate(g, row, d):
 	focus = false
-	if row == "Play" and g.devices.size() < 2:
+	if row == "Back":
+		if g.net.role == "local":
+			return_to_title(g)
+		else:
+			g.ui.open("Return to title?")
+	elif row == "Exit":
+		g.ui.open("Exit game?")
+	elif row == "Rules":
+		g.ui.open("Rules")
+	elif row == "Play" and g.devices.size() < 2:
 		g.net.say("JOIN OR ADD A BOT FIRST")
 	elif row == "Train":
 		if g.devices.is_empty():
@@ -140,6 +169,9 @@ func handle(g, e, n, key):
 		return true
 	var pad = e is InputEventJoypadButton or e is InputEventJoypadMotion
 	var id = e.device if pad else -2 if key in WASD else -1
+	if key == KEY_ESCAPE and not focus:
+		activate(g, "Back", 1)
+		return true
 	if key in [KEY_1, KEY_2]:
 		if guest:
 			g.net.pad = -2 if key == KEY_1 else -1
@@ -162,8 +194,14 @@ func handle(g, e, n, key):
 		action = posmod(action, rows.size())
 		if n == m.CANCEL:
 			focus = false
-		elif n in [m.LEFT, m.RIGHT, m.UP, m.DOWN]:
-			action = posmod(action + (-1 if n in [m.LEFT, m.UP] else 1), rows.size())
+		elif n in [m.UP, m.DOWN]:
+			var count = rows.size() - 2
+			if action < count:
+				action = count if action < count * 0.5 else count + 1
+			else:
+				action = 0 if action == count else count - 1
+		elif n in [m.LEFT, m.RIGHT]:
+			action = posmod(action + (-1 if n == m.LEFT else 1), rows.size())
 		elif n == m.OKAY:
 			activate(g, rows[action], 1)
 		return true
@@ -212,6 +250,8 @@ func input_name(g, id):
 
 func title_art(g):
 	g.logo()
+	g.plate(273, 4, 38, 13, g.PINK, g.INK)
+	g.label("EXIT", 292, 8, g.MILK, 1, true)
 	for side in 2:
 		var x = 80 + side * 160
 		g.ledge(x - 43, 118, 86, g.COLORS[side])
@@ -289,8 +329,12 @@ func card(g, i):
 
 
 func button_rect(count, i):
-	var w = 50 if count == 6 else 100
-	return Rect2(160 - count * w / 2 + i * w, 127, w - 2, 15)
+	if i == count - 2:
+		return BACK_RECT
+	if i == count - 1:
+		return EXIT_RECT
+	var w = 43 if count == 9 else 100
+	return Rect2(161 - (count - 2) * w / 2 + i * w, 125, w - 2, 14)
 
 
 func draw(g):
@@ -300,34 +344,46 @@ func draw(g):
 	var guest = g.net.role == "client"
 	g.box(0, 0, 320, 180, Color(g.INK, 0.37))
 	g.box(0, 0, 320, 21, g.INK)
-	g.label("CAT SELECT", 9, 5, g.MINT, 2)
+	g.label("CAT SELECT", 160, 5, g.MINT, 2, true)
 	var status = "ONLINE" if guest else "HOST" if g.net.role == "host" else "LOCAL"
 	if guest and g.net.own < 0:
 		status = "CONNECTING"
-	g.label(status + "  %d/4" % g.devices.size(), 160, 8, g.MILK, 1, true)
-	g.label(
-		"WAIT FOR HOST" if guest else "SHUFFLE" if stage < 0 else g.sim.NAMES[stage],
-		265,
-		8,
-		g.GOLD,
-		1,
-		true
-	)
+	g.label(status, 82, 8, g.DIM, 1, true)
+	g.label("%d / 4" % g.devices.size(), 239, 8, g.MILK, 1, true)
 	for i in 4:
 		card(g, i)
 	var rows = actions(g)
-	g.box(0, 123, 320, 57, g.INK)
+	g.box(0, 122, 320, 58, g.INK)
+	var party = g.sim.party
+	var summary = (
+		"%s   /   %s   /   %s"
+		% [
+			party.VARIANTS[party.variant],
+			g.sim.goal_label(),
+			"Shuffle" if stage < 0 else g.sim.NAMES[stage]
+		]
+	)
+	g.label(summary, 160, 143, g.GOLD, 1, true)
 	for i in rows.size():
 		var r = button_rect(rows.size(), i)
 		var row = rows[i]
 		var hot = focus and action == i
 		var color = g.GOLD if hot else g.MINT if row == "Play" else g.VIOLET
+		if row == "Exit" and not hot:
+			color = g.PINK
 		var lit = hot or (row == "Play" and g.devices.size() >= 2)
 		g.plate(r.position.x, r.position.y, r.size.x, r.size.y, color, color if lit else g.NAVY)
-		var caption = "- BOTS %d +" % g.devices.count(g.BOT) if row == "Bots" else row
+		var caption = "-BOT %d+" % g.devices.count(g.BOT) if row == "Bots" else row
 		if row == "Play" and g.devices.size() < 2:
 			caption = "NEED 2"
-		g.label(caption, r.get_center().x, 132, g.INK if lit else g.MILK, 1, true)
+		g.label(
+			caption,
+			r.get_center().x,
+			floori(r.get_center().y - 2.5),
+			g.INK if lit else g.MILK,
+			1,
+			true
+		)
 	var hint = (
 		"A MENU   B LEAVE   LB/RB BOTS   START PLAY"
 		if g.devices.any(func(d): return d >= 0)
@@ -341,7 +397,7 @@ func draw(g):
 			if driver >= 0
 			else "ARROWS MOVE   ENTER SELECT   ESC BACK"
 		)
-	g.label(hint, 160, 151, g.MINT, 1, true)
+	g.label(hint, 160, 155, g.MINT, 1, true)
 	var joins = (
 		"1 WASD   2 ARROWS"
 		+ (
@@ -358,4 +414,4 @@ func draw(g):
 			how += "    L/R CAT   UP/DOWN COLOR"
 	if not guest and g.devices.size() < 4 and not focus:
 		how += "    " + joins
-	g.label(how, 160, 166, g.MILK, 1, true)
+	g.label(how, 160, 168, g.MILK, 1, true)

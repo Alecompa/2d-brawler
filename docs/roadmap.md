@@ -107,7 +107,8 @@ See the [implementation notes and in-game previews](lobby-and-arenas.md) and [po
 
 - [x] Classic one-life rounds and continuous training with selectable kits and bots
 - [ ] Nine Lives across rounds, Gun Ladder, 30-second Crown Chase and 2v2 teams
-- [ ] King of the Rooftop moving zone, Hot Potato, Juggernaut and Chaos Arcade with modifiers every round
+- [x] Chaos with a modifier every round and Arms Race with score-based starting weapons
+- [ ] King of the Rooftop moving zone, Hot Potato and Juggernaut
 - [x] Trigger Happy for attacks, Street Samurai for melee, Thief for steals and Parkour Master for wall jumps
 - [x] Wrong Button for self-eliminations, Pacifist for zero attacks, Return to Sender for reflected kills, Catastrophe for explosions and Cat Choir for meows
 - [ ] Friendly Fire for accidental team kills when teams are implemented
@@ -125,3 +126,11 @@ Initial plan recorded before gameplay changes. Replaced the proposed grab and fi
 - Protocol 4 carries the throw action, combat state and tuning. The mixed-seat localhost test passed with 50 ms outgoing delay and 10% loss on each endpoint. It checked the guest throw and synchronized finish. A host with three guests reached 962 bytes of compressed snapshot payload in the final run. Controllers were simulated and separate computers remain untested.
 
 See the [combat drills](playtesting.md#combat) for controls and examples.
+
+## Lobby match setup
+
+- [x] Add host controls for Classic, Arms Race and Chaos, starting gear, party rules and the win condition.
+- [x] Keep first to five as the default. Support a fixed round count with overtime until a unique leader emerges.
+- [x] Show the host's selections to guests and carry them into gameplay, results and rematches.
+- [x] Add Back to title and confirmed Exit actions with keyboard, controller and pointer navigation.
+- [x] Verify scoring, local bots, training, network play, display and navigation.
