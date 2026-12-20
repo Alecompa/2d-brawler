@@ -10,6 +10,10 @@ With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- -
 
 Run [Review Phase 6.command](../Review%20Phase%206.command) and open [the collection](http://127.0.0.1:8746/). Select a look for its [real unlock goal](design/phase6-plan.md#collection). Pause the loop and drag to a frame. Approve once or list exceptions in the notes. Feedback stays in `dist/phase6/feedback.json`.
 
+Select **Try lobby cards** on the page or run [Try Lobby Cards.command](../Try%20Lobby%20Cards.command). Two independent cards open in a temporary local lobby. Try A/D and C on the first, left/right and K on the second. W or Up opens the full editor. S or Down cancels. For a pad seat press LS, browse with left/right and confirm with A or cancel with B. Click either side of the cat to cycle, then click Equip. Right-click to cancel. Check that the grey Live Wire preview shows six minutes and 38 attacks, stays locked and leaves the other card in colour.
+
+Press **Unlock chime** for the isolated sound. In the short match listen for one chime as the crown lifts after the replay. Lower the Menus level to zero and check that another unlock stays silent.
+
 Choose **Try all looks** or **Play unlock match**, then join with Space or controller A. Close one preview before starting the other. Both use temporary profiles. For persistence drills use the normal launcher with a separate test profile.
 
 In Cat Select, click Wardrobe or press **C** for WASD, **K** for arrows or **LS** on your own pad. Up/down selects a slot and left/right changes it. Change Voice to hear a sample and Victory to preview the podium. Enter or A applies the draft. Esc or B cancels. Guest is temporary. Each saved profile can occupy one seat.

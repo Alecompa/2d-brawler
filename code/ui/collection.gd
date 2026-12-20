@@ -1,5 +1,8 @@
 extends RefCounted
 
+# A future platform adapter can subscribe without parsing the podium text.
+signal outfit_unlocked(profile_index: int, outfit_id: int)
+
 # Stable indices in the save file and protocol. Append new entries.
 const NAMES = ["Original", "Big Break", "Night Market", "Live Wire", "Paper Ronin", "Moonwalk", "Foundry", "Hot Streak", "Box Royalty"]
 const SLOTS = ["fur", "head", "face", "body", "tail", "voice", "victory"]
@@ -21,6 +24,7 @@ var writable = true
 var ticks = 0
 var token = ""
 var notice = ""
+var unlock_pending = false
 
 static func original(look):
 	return not (look[0] or look[1] or look[2] or look[3] or look[4])
@@ -149,6 +153,7 @@ func remember(g,i,save_color = true):
 	save()
 
 func begin():
+	unlock_pending = false
 	notice = ""
 	ticks = 0
 	token = Crypto.new().generate_random_bytes(12).hex_encode()
@@ -179,4 +184,6 @@ func credit(i,key,played,gains):
 		p.counts[id] += maxi(0,gains[id])
 		if id not in before and owned(who,id):
 			notice += "P%d +%s  " % [i+1,NAMES[id]]
+			unlock_pending = true
+			outfit_unlocked.emit(who, id)
 	save()

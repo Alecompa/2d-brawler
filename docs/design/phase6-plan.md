@@ -1,8 +1,21 @@
 # Phase 6 · Wardrobe and unlocks
 
-**Ready for one collection review on `codex/phase-6-wardrobe`.** [Design notebook](ideas.md#6--wardrobe-and-identity) · [Roadmap](roadmap.md) · [Acceptance drills](../playtesting.md#phase-6-wardrobe-drills)
+**All eight outfit designs approved on `codex/phase-6-wardrobe`.** [Design notebook](ideas.md#6--wardrobe-and-identity) · [Roadmap](roadmap.md) · [Acceptance drills](../playtesting.md#phase-6-wardrobe-drills)
 
 Can you follow your cat through a four-way scramble, then recognise it on the podium? The hardest test puts four players in the same costume on the same cat at maximum zoom out. Keep player colour, seat marker, eyes, paws and weapon readable through every pose.
+
+## Lobby card proposal
+
+[Try Lobby Cards.command](../../Try%20Lobby%20Cards.command) opens a disposable local lobby with two players browsing. The regular launcher keeps the full wardrobe. This proposal changes only the contents of an active 72 × 93 card. It keeps the other players, team colours, arena selection and Play visible.
+
+- Open Wardrobe on your card. Its portrait switches to a whole cat and the cat name row becomes an outfit carousel. Left and right cycle Original and the eight presets. Each device owns its draft.
+- Use C, K or pad A to equip a set and return to normal cat and colour controls. Down or pad B cancels. Up opens the full editor for individual parts, profile, voice and victory options. A preset preserves the selected voice and victory.
+- Owned sets show an Equip action. Locked sets show a grey cat, a padlock and two lines of progress. Keep the player border in colour. Only equipped looks enter play. The prototype uses the regular editor for LAN.
+- The full editor also greys locked looks, marks each locked part and disables Apply. A mixed draft must contain only owned parts. Progress remains visible until all requirements are met.
+
+## Achievement audio
+
+A fresh unlock emits `outfit_unlocked(profile_index, outfit_id)` locally. At the crown lift, 400 ms into the podium, play the 802 ms `ui_unlock` chime once for all new rewards. It follows the Menus volume and mute settings. Save loading, browsing and repeat results stay silent. A future Steam integration can listen for this signal after deciding which local profile represents the signed-in account. No platform calls are made.
 
 ## One review for the whole phase
 
@@ -67,4 +80,5 @@ Launch [Review Phase 6.command](../../Review%20Phase%206.command) and open the [
 - [x] Check time and feat boundaries, save round trips, newer save protection, duplicate results, seat changes, replay look retention and same-map seeded simulation parity.
 - [x] Capture static and animated renders, including slides, wall cling, dash, both directions, CRT, camera changes and winner poses.
 - [x] Exercise keyboard, pointer, simulated pad and three loopback guests. Check the unlock launcher with a loss and equip the reward.
-- [ ] Review the collection together. Physical pads, separate machines and longer-term progression pacing remain hands-on checks.
+- [x] Review all eight outfit designs together.
+- [ ] Try the optional lobby cards on physical pads. Separate machines and longer-term progression pacing remain hands-on checks.

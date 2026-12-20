@@ -76,6 +76,28 @@ func run():
 	g.roster.click(g,Vector2(132,112))
 	check(g.wardrobe.seat == 1,"Pointer open")
 	key(g,KEY_ESCAPE)
+	g.wardrobe = preload("res://tools/phase6_card_picker.gd").new()
+	key(g, KEY_C)
+	key(g, KEY_K)
+	key(g, KEY_D)
+	key(g, KEY_LEFT)
+	check(g.wardrobe.browsing == {-2:2, -1:8}, "Independent keyboard cards")
+	key(g, KEY_K)
+	check(g.collection.looks[1] == Book.EMPTY and -1 in g.wardrobe.browsing, "Locked card cannot equip")
+	key(g, KEY_C)
+	check(g.collection.looks[0] == Book.preset(2) and -1 in g.wardrobe.browsing, "Equip only one seat")
+	key(g, KEY_UP)
+	check(g.wardrobe.seat == 1 and g.wardrobe.locked_item(g.collection) == 8, "Inspect locked preset in editor")
+	key(g, KEY_ESCAPE)
+	g.roster.click(g,Vector2(132,112))
+	var click = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(148,90)
+	g._input(click)
+	click.position = Vector2(122,103)
+	g._input(click)
+	check(g.collection.looks[1] == Book.preset(1), "Pointer card selection")
 	g.remove_seat(0)
 	check(g.collection.seats[0] == 1,"Profile moves with seat")
 	g.pads = [4]
@@ -83,6 +105,15 @@ func run():
 	var pad = InputEventJoypadButton.new()
 	pad.device = 4
 	pad.pressed = true
+	pad.button_index = JOY_BUTTON_LEFT_STICK
+	g._input(pad)
+	check(4 in g.wardrobe.browsing, "Pad opens own card")
+	pad.button_index = JOY_BUTTON_DPAD_LEFT
+	g._input(pad)
+	pad.button_index = JOY_BUTTON_A
+	g._input(pad)
+	check(g.collection.looks[1] == Book.preset(1), "Pad chooses Big Break from saved Night Market")
+	g.wardrobe = preload("res://code/ui/wardrobe.gd").new()
 	pad.button_index = JOY_BUTTON_LEFT_STICK
 	g._input(pad)
 	check(g.wardrobe.seat == 1,"Pad opens own seat")

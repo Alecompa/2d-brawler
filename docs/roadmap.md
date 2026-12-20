@@ -36,15 +36,15 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Prepare two new drills, a charged throw test, seven GIFs and four sound effects for Batch 3.
 - [ ] Review Stolen gear and the Teleport Ball revision before starting Arena hazards.
 
-## Phase 6 · Wardrobe in review
+## Phase 6 · Outfit art approved
 
 The [implementation plan](design/phase6-plan.md) covers two starter outfits and six earned sets, with one collection review. [Playtest drills](playtesting.md#phase-6-wardrobe-drills) cover visibility, saving and LAN.
 
 - [x] Fit Pip’s bomber and Miso’s scarf to the existing poses, then complete six more looks.
 - [x] Add local profiles, try-on, unlocks, voice and podium choices.
 - [x] Verify replay and LAN consistency and prepare one review page.
-
-- [ ] Review all eight looks on the [wardrobe page](http://127.0.0.1:8746/).
+- [x] Review all eight looks, grey out locked outfits and play a chime for new unlocks.
+- [x] Prototype independent outfit selection in [lobby cards](design/phase6-plan.md#lobby-card-proposal).
 
 ## Playable features
 

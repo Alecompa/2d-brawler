@@ -32,7 +32,9 @@ def check():
         assert request()["phase"] == server.PHASE
         if server.PHASE == 6:
             assert list(by_id) == ["wardrobe"]
-            assert set(server.MODES) == {"studio", "unlock"}
+            assert set(server.MODES) == {"studio", "unlock", "cards"}
+            with urlopen(host + "/frames/unlock.wav") as response:
+                assert response.read(4) == b"RIFF"
         elif server.PHASE == 5:
             assert len(items) == len(by_id) == 33
             assert sum(i["batches"] == [1] for i in items) == 12
@@ -75,7 +77,8 @@ def check():
             for mode, flags in server.MODES.items():
                 request({"mode": mode}, path="/api/play")
                 argv = launch.call_args.args[0]
-                assert argv[4:] == [f"tools/phase{server.PHASE}_match.gd", "--", *flags]
+                script = "tools/phase6_cards.gd" if mode == "cards" else f"tools/phase{server.PHASE}_match.gd"
+                assert argv[4:] == [script, "--", *flags]
                 launch.return_value.poll.return_value = None
                 assert "already running" in request({"mode": mode}, path="/api/play")["message"]
                 app.match = None

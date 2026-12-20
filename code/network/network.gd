@@ -588,6 +588,7 @@ func snapshot(data: Array):
 		game.wardrobe.seat = -1
 	if game.mode == "over" and state[3] != "over":
 		game.collection.notice = ""
+		game.collection.unlock_pending = false
 	s.round_no = state[6]
 	s.combat.preview = state[33]
 	if changed:

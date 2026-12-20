@@ -13,3 +13,4 @@ section canvas,#track,input,textarea{width:100%}section canvas{margin-bottom:8px
 input{accent-color:#56f3d9}aside{margin-top:22px;border-top:1px solid #393559;padding-top:22px}
 textarea{resize:vertical;min-height:84px;margin-bottom:10px}output{font-size:13px}
 @media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}button{font-size:13px}}
+#proposal{background:#191537;padding:14px 18px;border:1px solid #474268;border-radius:10px;margin-bottom:24px}#proposal button{color:#56f3d9}#proposal div{margin-right:auto}

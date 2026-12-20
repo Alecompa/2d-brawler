@@ -30,6 +30,11 @@ async function post(url,data){
   if(!res.ok) throw Error(body.error);
   return body;
 }
+$("#listen").onclick=()=>{
+  const sound = $("#unlock");
+  sound.currentTime=0;
+  sound.play().catch(e=>{$("output").textContent=e.message;});
+};
 async function start(){
   const data=await (await fetch("/api/review")).json();
   const item=data.items[0];

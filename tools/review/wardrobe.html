@@ -2,7 +2,13 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fuse Cats · Wardrobe</title><link rel="stylesheet" href="/wardrobe.css">
 <header><strong>FUSE CATS <span>/ 06</span></strong><div><button data-mode="studio">Try all looks</button> <button data-mode="unlock">Play unlock match ↗</button></div></header>
-<main><div class="row"><div><small>COLLECTION 01</small><h1>Wardrobe</h1></div><button id="pause">Pause motion</button></div>
+<main><div class="row" id="proposal">
+<div><small>LOBBY PROPOSAL</small><h2>Pick outfits side by side</h2></div>
+<button data-mode="cards">Try lobby cards ↗</button>
+<audio id="unlock" src="/frames/unlock.wav" preload="auto"></audio>
+<button id="listen">▶ Unlock chime</button>
+</div>
+<div class="row"><div><small>COLLECTION 01</small><h1>Wardrobe</h1></div><button id="pause">Pause motion</button></div>
 <p>Each outfit sits beside its original cat. Select a card for the native size and unlock goal.</p>
 <section id="cards"></section>
 <div class="row" id="detail"><canvas width="80" height="60"></canvas><div><b id="name"></b><p id="goal"></p></div></div>

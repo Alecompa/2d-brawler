@@ -40,6 +40,10 @@ func _initialize():
 	run.call_deferred()
 
 func run():
+	var synth = preload("res://code/audio/synth.gd")
+	if synth.cue("ui_unlock").save_to_wav(ProjectSettings.globalize_path("res://dist/phase6/unlock.wav")) != OK:
+		quit(1)
+		return
 	var art = Sheet.new()
 	art.sim.start(4,73)
 	root.size = Vector2i(640,360)

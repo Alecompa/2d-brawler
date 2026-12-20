@@ -17,8 +17,8 @@ if PHASE == 6:
     ROOT = Path(__file__).resolve().parents[2]
     DIST = ROOT / "dist/phase6"
     ITEMS = {"wardrobe": (DIST / "atlas.png", "Wardrobe", "Collection", "", "")}
-    MODES = {"unlock": ["--unlock"], "studio": []}
-    FRAMES, PAIRINGS, SHEETS, BATCHES = {}, {}, {}, {}
+    MODES = {"unlock": ["--unlock"], "studio": [], "cards": []}
+    FRAMES, PAIRINGS, SHEETS, BATCHES = {}, {}, {"unlock.wav": DIST / "unlock.wav"}, {}
 elif PHASE == 5:
     from phase5_catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
     MODES = {"magnet": ["--magnet"], "gravity": ["--gravity"], "rocket": ["--rocket"], "ball": ["--ball"], "blade": ["--blade"], "lid": ["--lid"], "match": [], "lobby": ["--lobby"]}
@@ -138,9 +138,12 @@ class Review(BaseHTTPRequestHandler):
                 child = self.server.match
                 if child and child.poll() is None:
                     return self.send({"message": "A playtest is already running."})
+                script = "tools/phase6_cards.gd" if mode == "cards" else f"tools/phase{PHASE}_match.gd"
                 self.server.match = subprocess.Popen(
-                    [self.server.godot, "--path", str(ROOT), "--script", f"tools/phase{PHASE}_match.gd", "--", *MODES[mode]],
+                    [self.server.godot, "--path", str(ROOT), "--script", script, "--", *MODES[mode]],
                     cwd=ROOT, start_new_session=True)
+                if mode == "cards":
+                    return self.send({"message": "Lobby open. Try A/D on P1 and the arrow keys on P2."})
                 return self.send({"message": "Game launched. Press Space or A to join."})
             return self.send_error(404)
         except (ValueError, KeyError, TypeError, OSError) as exc:

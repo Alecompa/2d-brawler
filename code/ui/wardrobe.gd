@@ -37,6 +37,13 @@ func voice(g,i,id):
 	var index = g.sim.party.skins[i] if not id else 7 + Book.OPTIONS[5].find(id)
 	g.play("meow" + str(index))
 
+func select_set(id):
+	preset = id
+	var parts = Book.preset(id)
+	for j in 5:
+		draft[j] = parts[j]
+
+
 func cycle(g,d):
 	warning = ""
 	if row == 0:
@@ -46,10 +53,7 @@ func cycle(g,d):
 				break
 		load_draft(Book.EMPTY if profile < 0 else g.collection.profiles[profile].look)
 	elif row == 1:
-		preset = posmod(maxi(preset,0)+d,9)
-		var parts = Book.preset(preset)
-		for j in 5:
-			draft[j] = parts[j]
+		select_set(posmod(maxi(preset,0)+d,Book.NAMES.size()))
 	else:
 		var j = row-2
 		var ids = Book.OPTIONS[j]
@@ -128,6 +132,17 @@ func value(i):
 		return Book.NAMES[preset] if preset >= 0 else "Custom"
 	return (Book.VOICES if i == 7 else Book.POSES if i == 8 else Book.NAMES)[draft[i-2]]
 
+static func padlock(g, x, y, color):
+	g.stamp([".###.", "#...#", "#...#", "#####", "##.##", "#####"], x, y, {"#": color})
+
+
+func locked_item(book):
+	for id in draft:
+		if not book.owned(profile, id):
+			return id
+	return 0
+
+
 func draw(g):
 	if seat < 0 or g.mode != "lobby" or seat >= g.devices.size():
 		return
@@ -137,34 +152,56 @@ func draw(g):
 	if profile >= 0 and profile != b.seats[seat] and b.profiles[profile].cat >= 0:
 		cat = b.profiles[profile].cat
 	var id = maxi(preset,0) if row < 2 else draft[row-2]
+	var blocked = locked_item(b)
+	if blocked and b.owned(profile, id):
+		id = blocked
+	var grey = Color("acacb4")
 	g.box(0,0,320,180,g.INK)
 	g.label("P%d / WARDROBE" % (seat+1),10,7,c,2)
 	g.label("TRY ON ANY LOOK",308-59,10,g.DIM)
 	g.plate(9,24,130,117,g.VIOLET,g.NAVY)
 	for i in 12:
 		g.box(12+i*10,103,7,1,g.VIOLET)
+	g.grey_preview = blocked != 0
 	if row == 8:
 		preview.elapsed = fmod(g.clock_time,preview.LOOP)
 		preview.dancer(g,seat,74,102,0,draft)
 	else:
 		g.model_cat(draft,cat,c,77,102+roundi(sin(4*g.clock_time)),3)
+	g.grey_preview = false
 	g.label(g.sim.party.CATS[cat],74,30,c,1,true)
-	g.label(value(row),74,110,g.MILK,2,true)
-	g.label("OWNED" if b.owned(profile,id) else "PREVIEW ONLY",74,128,g.MINT if b.owned(profile,id) else g.GOLD,1,true)
+	if blocked:
+		g.label(Book.NAMES[id],74,110,grey,2,true)
+		padlock(g, 50, 127, g.GOLD)
+		g.label("LOCKED",78,128,g.GOLD,1,true)
+	else:
+		g.label(value(row),74,110,g.MILK,2,true)
+		g.label("OWNED",74,128,g.MINT,1,true)
 	for i in ROWS.size():
 		var y = 24+i*13
-		g.box(147,y,164,12,c if row == i else g.NAVY)
-		g.label(ROWS[i],153,y+4,g.INK if row == i else g.DIM)
-		g.label("<",201,y+4,g.INK if row == i else c)
-		g.label(value(i),255,y+4,g.INK if row == i else g.MILK,1,true)
-		g.label(">",302,y+4,g.INK if row == i else c)
+		var item = draft[i-2] if i >= 2 else maxi(preset,0) if i == 1 else 0
+		var locked = not b.owned(profile, item)
+		var selected = row == i
+		var hot = selected and not locked
+		g.box(147,y,164,12,c if selected else g.NAVY)
+		if locked:
+			g.box(148,y+1,162,10,Color("282831") if selected else g.NAVY)
+			padlock(g, 214, y+3, grey)
+		g.label(ROWS[i],153,y+4,g.INK if hot else g.DIM)
+		g.label("<",201,y+4,g.INK if hot else c)
+		g.label(value(i),255,y+4,grey if locked else g.INK if hot else g.MILK,1,true)
+		g.label(">",302,y+4,g.INK if hot else c)
 	var p = Book.fresh() if profile < 0 else b.profiles[profile]
 	var info = "Guest / no saving" if profile < 0 else "%d min played" % (p.ticks/7200)
 	if id >= 3:
 		info = "%d/%d min + %d/%d %s" % [mini(p.ticks/7200,Book.MINUTES[id]),Book.MINUTES[id],mini(p.counts[id],Book.GOALS[id]),Book.GOALS[id],Book.FEATS[id]]
 	g.label(warning if warning else info,74,154,g.PINK if warning else g.GOLD,1,true)
 	g.box(148,148,75,18,g.NAVY)
-	g.box(231,148,79,18,c)
+	g.box(231,148,79,18,Color("34343f") if blocked else c)
 	g.label("B BACK" if g.ui.pad_input else "ESC BACK",185,154,g.MILK,1,true)
-	g.label("A APPLY" if g.ui.pad_input else "ENTER APPLY",270,154,g.INK,1,true)
+	if blocked:
+		padlock(g, 249, 153, grey)
+		g.label("LOCKED",274,154,grey,1,true)
+	else:
+		g.label("A APPLY" if g.ui.pad_input else "ENTER APPLY",270,154,g.INK,1,true)
 	g.label("UP/DOWN SLOT   LEFT/RIGHT CHANGE   FINISH MATCHES TO SAVE PROGRESS",160,171,g.DIM,1,true)

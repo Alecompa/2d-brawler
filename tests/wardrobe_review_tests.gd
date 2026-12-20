@@ -17,6 +17,8 @@ func check_preview():
 		push_error("Expected isolated near-unlock preview")
 		quit(1)
 		return
+	var rewards = []
+	book.outfit_unlocked.connect(func(who, id): rewards.append([who, id]))
 	game.mode = "play"
 	for i in 3:
 		game.sim.kill(game.sim.players[i],3)
@@ -24,6 +26,27 @@ func check_preview():
 		game.step_game(1.0/120)
 	if game.mode != "over" or not book.owned(0,3) or book.owned(0,4) or "Live Wire" not in book.notice:
 		push_error("Unlock preview failed")
+		quit(1)
+		return
+	var sound = game.mixer.sounds.ui_unlock
+	game.muted = false
+	game.mixer.levels.Menus = 80
+	game.mixer.levels.Master = 80
+	game.mixer.apply_mix()
+	if rewards != [[0, 3]] or not book.unlock_pending or sound.playing:
+		push_error("Expected one pending unlock until the podium")
+		quit(1)
+		return
+	game.ui.podium.update(game, 0)
+	game.ui.podium.update(game, 0.41)
+	if book.unlock_pending or not sound.playing:
+		push_error("Missing unlock sound")
+		quit(1)
+		return
+	sound.stop()
+	game.ui.podium.update(game, 0.5)
+	if sound.playing:
+		push_error("Repeated unlock sound")
 		quit(1)
 		return
 	game.lobby()
@@ -36,6 +59,9 @@ func check_preview():
 		quit(1)
 		return
 	print("Wardrobe preview passed")
+	for cue in game.mixer.sounds.values():
+		cue.stop()
 	game.free()
 	game = null
+	await create_timer(0.25).timeout
 	quit(0)

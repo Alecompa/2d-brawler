@@ -28,6 +28,11 @@ func update(g, dt):
 		g.play("victory")
 	else:
 		elapsed = fmod(elapsed + dt, LOOP)
+	# Wait until the replay clears and the crown lifts. Several local unlocks
+	# share one chime. Reliable guest credit may arrive after the podium.
+	if g.collection.unlock_pending and elapsed >= 0.4:
+		g.collection.unlock_pending = false
+		g.play("ui_unlock")
 
 
 func dancer(g, id, x, y, place, preview = null):
