@@ -75,9 +75,15 @@ func run():
 			sim.tick([randi() % 256, randi() % 256, randi() % 256, randi() % 256], DT)
 	var scene = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(scene)
+	scene.roster.title = false
+	scene.toggle_device(-2)
+	scene.toggle_device(-1)
 	scene.set_physics_process(false)
 	scene.muted = true
-	scene.set_debug(true)
+	scene.connection(10, true)
+	scene.connection(11, true)
+	scene.launch()
+	scene.mode = "play"
 	for id in [-2, -1]:
 		for index in 9:
 			var key = InputEventKey.new()
@@ -112,8 +118,7 @@ func run():
 		btn.pressed = false
 		Input.parse_input_event(btn)
 		Input.flush_buffered_events()
-	if scene.devices.has(10):
-		scene.toggle_device(10)
+	scene.lobby()
 	scene.toggle_device(10)
 	scene.toggle_device(11)
 	check(scene.sim.players.size() == 4, "four seats")

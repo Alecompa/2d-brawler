@@ -20,11 +20,20 @@ func _draw():
 			stamp(["c..c..", "cc.cc.", ".cc.cc", "cc.cc.", "c..c.."], x, 90, {"c": MINT})
 	for f in sim.floors:
 		var x = roundi(f[0] * 0.25)
+		if sim.Arenas.POOLS.has(sim.map):
+			game.sky.locations.platform(
+				self, sim.map, x, roundi(f[1] * 0.25), roundi(f[2] * 0.25) - x
+			)
+			continue
 		ledge(
 			x,
 			roundi(f[1] * 0.25),
 			roundi(f[2] * 0.25) - x,
-			[MINT, PINK, GOLD, MINT, COLORS[1], GOLD, MINT, MINT][sim.map],
+			(
+				MINT
+				if sim.map == sim.TRAINING
+				else [MINT, PINK, GOLD, MINT, PALETTE[1], GOLD, MINT][sim.map]
+			),
 			f[1] >= sim.bounds.y * 0.85
 		)
 	for spot in sim.party.toys(sim):

@@ -2,7 +2,7 @@
 
 ## Claw Lab
 
-In the default lobby, press **2** to remove the second keyboard seat for solo practice. Alternatively, keep both players, join controllers, add bots or invite guests. Press **T** or controller **X** to train. **Y** followed by **X** gives you a single controller from the default local lobby. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Press **Esc → L** or **Start → B** to leave.
+Start with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. For solo practice press **T** or controller **X** immediately. For more fighters, join additional inputs, add bots or invite guests. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Press **Esc → L** or **Start → B** to leave.
 
 | Drill | What to try |
 | --- | --- |
@@ -50,7 +50,7 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 
 Press **F3** to open or close the camera panel. The host and local players can also select **Tab → F3 Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
 
-**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. The original five arenas fill the screen at 100%. The new stages fit at 67% and 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, press B in the lobby, enable **Respawn** in the tuning menu and select a map on the camera page.
+**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. The eight standard arenas fill the screen at 100%. Sky Market and Neon Canyon fit at 67% and 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, press B in the lobby, enable **Respawn** in the tuning menu and select a map on the camera page.
 
 | Arena | Size in art pixels | Layout |
 | --- | --- | --- |

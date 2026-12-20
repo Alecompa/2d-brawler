@@ -15,6 +15,7 @@ const AWARDS = [
 	"Wrong button",
 	"Pacifist"
 ]
+var colors = [0, 1, 2, 3]
 var skins = [0, 1, 2, 3]
 var rules = {
 	"Overcharge": true, "Arena toys": true, "Ghost cats": true, "Ghost nudges": false, "Glitches": 0

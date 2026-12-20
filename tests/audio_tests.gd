@@ -37,6 +37,9 @@ func run():
 	m.autoplay = true
 	m.settings_path = "user://audio-test-%d.cfg" % OS.get_process_id()
 	root.add_child(game)
+	game.roster.title = false
+	game.toggle_device(-2)
+	game.toggle_device(-1)
 	game.crt.visible = false
 	check(m.tracks.size() == 2 and m.music.playing, "Startup playlist")
 	var initial = m.title

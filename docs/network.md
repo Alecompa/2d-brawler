@@ -1,18 +1,18 @@
 # Network play
 
-Use the same project version on all computers. Unzip it, import `project.godot` into Godot 4.7.2 and press **F5**. Use the game window for all shortcuts. Playing on one computer still works without a network session.
+Use the same project version on all computers. Unzip it, import `project.godot` into Godot 4.7.2 and press **F5**. At the title, join with **A / Start** on a pad or **1 / 2** for a keyboard. Use the game window for all shortcuts. Playing on one computer still works without a network session.
 
 1. On the host computer, press **H** in the lobby. The network panel shows local IPv4 addresses. Choose the host's Wi-Fi or Ethernet address for a shared LAN. Press **N** to close the panel.
 2. On each other computer, press **J** in the lobby. Type or paste the host IPv4 address without a port, then press **Enter**. Wait for the **YOU** seat. Each guest has one fighter and can press **1** for WASD, **2** for arrows, or **A** on a controller in the lobby.
-3. Hosting from the default lobby keeps WASD and frees the second keyboard seat. Use **2** to restore it. Host controllers and bots still work. Each guest needs an open seat out of four. Remove bots with **-** if necessary.
+3. Hosting preserves all explicitly joined seats. A guest starts with the first local human input they joined with. Host controllers and bots still work. Each guest needs an open seat out of four. Remove bots with **-** if necessary.
 4. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then **L** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
 5. Press **N**, then **X** to leave or stop hosting. Closing the host ends the session for everyone.
 
-The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. Guests choose their own cat from Cats. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
+The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
 
 ## Training together
 
-Use the Phase 3 build on every computer. It uses protocol 5 with ten input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and the round-ending slow motion. Guests receive the same switches, values and movement state. Their local settings return after disconnecting. Camera and audio remain local.
+Use the same lobby build on every computer. It uses protocol 6 with ten input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and the round-ending slow motion. Guests receive the same switches, values and movement state. Their local settings return after disconnecting. Camera and audio remain local.
 
 ## Playing from different homes
 

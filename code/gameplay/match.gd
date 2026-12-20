@@ -61,14 +61,17 @@ var bag = []
 var practice = false
 
 
-func start(count, seed_value):
+func start(count, seed_value, first = -1):
 	rng.seed = seed_value
 	party.start(count)
 	scores.resize(count)
 	scores.fill(0)
 	round_no = 0
 	bag.clear()
-	next()
+	next(first)
+	if first >= 0:
+		bag = range(TRAINING)
+		bag.erase(first)
 
 
 func next(chosen = -1):
@@ -155,7 +158,7 @@ func next(chosen = -1):
 		var x = (f[0] + f[2]) * 0.5
 		if i < 4:
 			x += 60 if x < bounds.x * 0.5 else -60
-		var g = combat.cycle(round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12])
+		var g = dispenser(round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12])
 		loot.append(
 			{pos = Vector2(x, f[1] - 16), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
 		)
@@ -167,13 +170,24 @@ func next(chosen = -1):
 				{pos = Vector2(pair[0], 616), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
 			)
 	fixed_count = loot.size()
-	if party.glitch == 3:
-		for item in loot:
-			item.gun = Combat.BLADE
-			item.ammo = LOAD[item.gun]
 	if party.glitch == 4:
 		loot.clear()
 		fixed_count = 0
+
+
+func dispenser(index, previous = -1):
+	if party.glitch == 3 and combat.available(Combat.BLADE):
+		return Combat.BLADE
+	if not Arenas.POOLS.has(map):
+		return combat.cycle(previous + 1 if previous >= 0 else index)
+	var pool = Arenas.POOLS[map]
+	if previous >= 0:
+		index = pool.find(previous) + 1
+	for n in pool.size():
+		var gun = pool[(index + n) % pool.size()]
+		if combat.available(gun):
+			return gun
+	return 0
 
 
 func toggle_combat(feature):
@@ -184,7 +198,7 @@ func toggle_combat(feature):
 		starter = -1
 	for item in loot:
 		if not combat.available(item.gun):
-			item.gun = Combat.BLADE if party.glitch == 3 else combat.cycle(item.gun + 1)
+			item.gun = dispenser(0, item.gun)
 			item.ammo = LOAD[item.gun]
 	for p in players:
 		if not combat.available(p.gun):
@@ -342,7 +356,7 @@ func tick(inputs, dt):
 		if item.wait > 0:
 			item.wait -= dt
 			if item.wait <= 0:
-				item.gun = Combat.BLADE if party.glitch == 3 else combat.cycle(item.gun + 1)
+				item.gun = dispenser(0, item.gun)
 				item.ammo = LOAD[item.gun]
 	for p in players:
 		move_player(p, inputs[p.id], dt)

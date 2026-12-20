@@ -9,7 +9,7 @@ var bindings = preload("res://code/ui/bindings.gd").new()
 var highlights = preload("res://code/ui/highlights.gd").new()
 var brains = []
 var crt = ColorRect.new()
-var swapped_keyboard = false
+var roster = preload("res://code/ui/lobby.gd").new()
 const KEYS = [
 	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X, KEY_Z],
 	[
@@ -49,7 +49,7 @@ var camera_page = false
 var movement_panel = preload("res://code/gameplay/movement_panel.gd").new()
 
 var pads = Input.get_connected_joypads()
-var devices = [-2, -1]
+var devices = []
 var mode = "lobby"
 var timer = 0.0
 
@@ -90,6 +90,7 @@ func _ready():
 	add_child(surface)
 	surface.canvas_transform = Transform2D(0, Vector2.ONE * ART_BORDER)
 	world.game = self
+	world.COLORS = COLORS
 	surface.add_child(world)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.size = Vector2(320, 180)
@@ -163,22 +164,43 @@ func update_view(dt):
 
 
 func bots(delta):
-	if delta > 0:
-		if devices.count(BOT) >= 3:
-			return
-		if net.role == "local" and devices == [-2, -1]:
-			devices.pop_back()
-			swapped_keyboard = true
-		if devices.size() >= 4:
-			return
+	if delta > 0 and devices.size() < 4 and devices.count(BOT) < 3:
 		devices.append(BOT)
-	elif devices.has(BOT):
-		devices.remove_at(devices.rfind(BOT))
-		if swapped_keyboard and not devices.has(BOT):
-			if devices == [-2]:
-				devices.append(-1)
-			swapped_keyboard = false
-	lobby()
+		lobby()
+	elif delta < 0 and devices.has(BOT):
+		remove_seat(devices.rfind(BOT))
+		lobby()
+
+
+func remove_seat(i):
+	devices.remove_at(i)
+	for choices in [sim.party.skins, sim.party.colors]:
+		choices.append(choices.pop_at(i))
+
+
+func sync_colors():
+	for i in 4:
+		COLORS[i] = PALETTE[sim.party.colors[i]]
+
+
+func change_color(i, direction):
+	var choice = sim.party.colors[i]
+	for step in PALETTE.size():
+		choice = posmod(choice + direction, PALETTE.size())
+		if select_color(i, choice):
+			break
+
+
+func select_color(i, choice):
+	var colors = sim.party.colors
+	var other = colors.find(choice)
+	if other >= 0 and other < devices.size():
+		return false
+	if other >= 0:
+		colors[other] = colors[i]
+	colors[i] = choice
+	sync_colors()
+	return true
 
 
 func has_pad():
@@ -195,17 +217,25 @@ func connection(id, connected):
 			set_debug(false)
 	if net.role == "client":
 		if not connected and net.pad == id:
-			net.pad = -2
+			net.pad = null
+			roster.focus = false
+			net.say("PAD LOST   A REJOIN OR 1 / 2 KEYS")
 		return
 	if not connected and devices.has(id):
 		if mode == "lobby":
-			devices.erase(id)
+			remove_seat(devices.find(id))
 			lobby()
 		else:
 			paused = true
 
 
 func lobby():
+	if net.role != "client":
+		for i in range(devices.size() - 1, -1, -1):
+			if devices[i] >= 0 and devices[i] not in pads:
+				remove_seat(i)
+	sync_colors()
+	roster.focus = false
 	mode = "lobby"
 	paused = false
 	set_debug(false)
@@ -247,7 +277,7 @@ func train():
 func launch():
 	if devices.size() < 2 or missing():
 		return
-	sim.start(devices.size(), randi())
+	sim.start(devices.size(), randi(), roster.stage)
 	reset_view()
 	mode = "ready"
 	timer = 1.15
@@ -264,14 +294,12 @@ func missing():
 
 func toggle_device(id):
 	if devices.has(id):
-		devices.erase(id)
+		remove_seat(devices.find(id))
 	elif devices.size() < 4:
 		devices.append(id)
-	elif id >= 0:
-		for k in [-1, -2]:
-			if devices.has(k):
-				devices[devices.find(k)] = id
-				break
+	else:
+		net.say("LOBBY FULL")
+		return
 	lobby()
 
 
@@ -294,6 +322,9 @@ func source_point(point):
 
 
 func _input(e):
+	if roster.title:
+		roster.start_input(self, e)
+		return
 	if ui.handle(self, e):
 		return
 	if not net.panel and not net.editing and audio_panel.handle(self, e):
@@ -355,34 +386,12 @@ func _input(e):
 		set_debug(false)
 		return
 	if (key == KEY_L or btn == JOY_BUTTON_B) and (paused or debug or mode == "over"):
-		devices = devices.filter(func(d): return d < 0 or pads.has(d))
 		lobby()
 		return
-	if mode == "lobby":
-		if key == KEY_T or btn == JOY_BUTTON_X:
-			train()
-			return
-		if key in [KEY_B, KEY_EQUAL, KEY_PLUS, KEY_KP_ADD] or btn == JOY_BUTTON_RIGHT_SHOULDER:
-			bots(1)
-		if key in [KEY_MINUS, KEY_KP_SUBTRACT] or btn == JOY_BUTTON_LEFT_SHOULDER:
-			bots(-1)
-		if key == KEY_1:
-			toggle_device(-2)
-		if key == KEY_2:
-			toggle_device(-1)
-		if btn == JOY_BUTTON_Y:
-			devices = devices.filter(func(d): return d >= 0 or d <= net.REMOTE)
-			if not devices.has(e.device) and devices.size() < 4:
-				devices.append(e.device)
-			lobby()
-		if btn == JOY_BUTTON_A and not devices.has(e.device):
-			toggle_device(e.device)
-		if btn == JOY_BUTTON_B and devices.has(e.device):
-			toggle_device(e.device)
 	if key in [KEY_ENTER, KEY_SPACE] or btn == JOY_BUTTON_START:
-		if mode in ["lobby", "over"]:
+		if mode == "over":
 			launch()
-		elif btn == JOY_BUTTON_START and not missing():
+		elif mode != "lobby" and btn == JOY_BUTTON_START and not missing():
 			paused = not paused
 	if key == KEY_ESCAPE and mode != "lobby" and not missing():
 		paused = not paused
@@ -687,7 +696,6 @@ func menu_input(e):
 					1:
 						paused = not paused
 					2:
-						devices = devices.filter(func(d): return d < 0 or pads.has(d))
 						lobby()
 					3:
 						menu_x = 185 if menu_x == 3 else 3
@@ -813,69 +821,36 @@ func seats():
 	box(0, 0, 320, 17, INK)
 	for i in 4:
 		var x = i * 80
-		var active = i < devices.size()
-		if not active and mode != "lobby":
-			continue
-		var c = COLORS[i] if active else VIOLET
+		if i >= devices.size():
+			break
+		var c = COLORS[i]
 		box(x + 1, 1, 78, 14, NAVY)
 		box(x + 1, 15, 78, 1, c)
 		box(x + 1, 1, 2, 14, c)
 		cat_icon(Vector2(x + 11, 8), sim.party.skins[i], c)
-		label(("B" if active and devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
-		if not active:
-			if mode == "lobby":
-				label("OPEN", x + 37, 5, DIM)
-			continue
-		var id = devices[i]
-		var device = (
-			("YOU" if i == net.own else "NET")
-			if id <= net.REMOTE
-			else (
-				"BOT"
-				if id == BOT
-				else ["WASD", "ARROWS"][id + 2] if id < 0 else "PAD" + str(id + 1)
+		label(("B" if devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
+		var p = sim.players[i]
+		if sim.party.rules.Overcharge:
+			box(
+				x + 3,
+				14,
+				roundi(74 * (p.boost / 3.0 if p.boost > 0 else p.charge / 100.0)),
+				1,
+				GOLD if p.boost > 0 else MINT
 			)
-		)
-		if mode == "lobby":
-			if id in [-1, -2] and bindings.maps[id + 2] != bindings.defaults[id + 2]:
-				device = "KEYS " + str(id + 3)
-			label(device, x + 34, 5)
-			stamp(["....c", "...cc", "c.cc.", ".cc.."], x + 68, 6, {"c": MINT})
+		if sim.map == Sim.TRAINING:
+			label(
+				"DASH" if sim.movement.enabled("Dash") else "LAB", x + 34, 5, DIM if p.spent else c
+			)
 		else:
-			var p = sim.players[i]
-			if sim.party.rules.Overcharge:
-				box(
-					x + 3,
-					14,
-					roundi(74 * (p.boost / 3.0 if p.boost > 0 else p.charge / 100.0)),
-					1,
-					GOLD if p.boost > 0 else MINT
-				)
-			if sim.map == Sim.TRAINING:
-				label(
-					"DASH" if sim.movement.enabled("Dash") else "LAB",
-					x + 34,
-					5,
-					DIM if p.spent else c
-				)
-			else:
-				label("%02d" % sim.scores[i], x + 34, 3, c, 2)
-			if not p.alive:
-				label("OUT", x + 56, 5, PINK)
-			elif p.gun >= 0:
-				weapon(Vector2(x + 59, 8), p.gun)
-				label(str(p.ammo), x + 71, 5, GOLD)
-			else:
-				label("--", x + 59, 5, DIM)
-
-
-func lobby_art():
-	logo()
-	for side in 2:
-		var x = 52 + 216 * side
-		ledge(10 + 216 * side, 119, 84, COLORS[side])
-		hero(x, 119, side, 1 - 2 * side)
-		label(sim.party.CATS[sim.party.skins[side]], x, 132, COLORS[side], 1, true)
+			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
+		if not p.alive:
+			label("OUT", x + 56, 5, PINK)
+		elif p.gun >= 0:
+			weapon(Vector2(x + 59, 8), p.gun)
+			label(str(p.ammo), x + 71, 5, GOLD)
+		else:
+			label("--", x + 59, 5, DIM)
 
 
 func banner(title, subtitle, c):
@@ -893,6 +868,15 @@ func hud():
 	label(Sim.NAMES[sim.map], 5 if sim.map == Sim.TRAINING else 24, 170)
 	if sim.party.glitch:
 		label(sim.party.MODES[sim.party.glitch], 160, 170, PINK, 1, true)
+	elif Sim.Arenas.THEMES.has(sim.map) and not sim.practice:
+		label(
+			Sim.Arenas.THEMES[sim.map] if mode == "ready" else "FIRST TO " + str(sim.tune.Wins),
+			160,
+			170,
+			GOLD,
+			1,
+			true
+		)
 	elif sim.map == Sim.TRAINING:
 		var hint = (
 			"INSTANT RESPAWN"
@@ -948,7 +932,7 @@ func screen_pos(body):
 
 func _draw():
 	if mode == "lobby":
-		lobby_art()
+		roster.draw(self)
 	else:
 		# Labels stay readable at every zoom level.
 		for p in sim.players:
@@ -965,7 +949,7 @@ func _draw():
 			)
 			box(x - 1, y + 7, 3, 1, COLORS[p.id])
 		hud()
-	seats()
+		seats()
 	if paused and net.role == "client":
 		banner("HOST PAUSED", "F10 SETTINGS", GOLD)
 	if debug:

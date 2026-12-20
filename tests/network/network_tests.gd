@@ -35,6 +35,8 @@ func key(code, unicode = 0):
 func start():
 	a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
+	a.roster.title = false
+	a.toggle_device(-2)
 	a.muted = true
 	net = a.net
 	server = OS.get_cmdline_user_args()[0] == "host"
@@ -87,7 +89,13 @@ func _process(_dt):
 		quit(1)
 		return false
 	if server:
-		if phase == 0 and a.devices.size() == 4 and net.received > 5 and a.sim.party.skins[3] == 7:
+		if (
+			phase == 0
+			and a.devices.size() == 4
+			and net.received > 5
+			and a.sim.party.skins[3] == 7
+			and a.sim.party.colors[3] == 4
+		):
 			phase = 1
 			a.sim.practice = true
 			a.launch()
@@ -134,10 +142,12 @@ func _process(_dt):
 			quit()
 	else:
 		if net.own == 3 and a.mode == "lobby" and not picked_cat:
-			net.choose_cat.rpc_id(1, 7)
+			for j in 4:
+				key(KEY_D)
+			key(KEY_S)
 			picked_cat = true
 		if phase == 0 and net.own == 3 and a.mode == "play":
-			if a.sim.map != a.sim.MEDIUM or a.sim.bounds.x != 1920:
+			if a.sim.map != a.sim.MEDIUM or a.sim.bounds.x != 1920 or a.COLORS[3] != a.PALETTE[4]:
 				push_error("Remote medium map mismatch")
 				quit(1)
 				return false

@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 5
+const VERSION = 6
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -68,7 +68,7 @@ var clock = 0
 var last_frame = -1
 var last_receive = 0
 var own = -1
-var pad = -2
+var pad = null
 var serial = 0
 var pending = {}
 var events = []
@@ -110,6 +110,13 @@ func open_session(server):
 	if not server and (not address.is_valid_ip_address() or ":" in address):
 		say("ENTER A VALID IPV4 ADDRESS")
 		return
+	if not server:
+		var locals = game.devices.filter(func(d): return d >= -2)
+		if locals.is_empty():
+			editing = false
+			say("JOIN WITH A PAD OR 1 / 2 FIRST")
+			return
+		pad = locals[0]
 	var transport = ENetMultiplayerPeer.new()
 	var err = transport.create_server(PORT, 8) if server else transport.create_client(address, PORT)
 	if err != OK:
@@ -143,8 +150,6 @@ func open_session(server):
 	multiplayer.server_relay = false
 	multiplayer.multiplayer_peer = transport
 	if server:
-		if game.devices == [-2, -1]:
-			game.devices = [-2]
 		addresses = []
 		for ip in IP.get_local_addresses():
 			if not ":" in ip and not ip.begins_with("127.") and not ip.begins_with("169.254."):
@@ -164,6 +169,11 @@ func open_session(server):
 func leave(reason = "DISCONNECTED"):
 	if role == "local":
 		return
+	if role == "host":
+		for i in range(game.devices.size() - 1, -1, -1):
+			if game.devices[i] <= REMOTE:
+				game.remove_seat(i)
+		saved = game.devices.duplicate()
 	role = "local"
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -174,7 +184,7 @@ func leave(reason = "DISCONNECTED"):
 	blends.clear()
 	panel = false
 	own = -1
-	pad = -2
+	pad = null
 	game.devices = saved.duplicate()
 	game.sim.tune = saved_tune
 	game.sim.movement = saved_movement
@@ -215,7 +225,7 @@ func disconnected(id):
 	if i < 0:
 		return
 	if game.mode == "lobby":
-		game.devices.remove_at(i)
+		game.remove_seat(i)
 		game.lobby()
 	else:
 		game.devices[i] = game.BOT
@@ -286,7 +296,7 @@ func client_tick():
 		body.pos = body.pos.lerp(b[1], 1.0 / b[2])
 		b[2] -= 1
 	blends = blends.filter(func(b): return b[2] > 0)
-	var keys = game.controls(pad)
+	var keys = 0 if pad == null else game.controls(pad)
 	if game.paused or game.mode != "play":
 		keys = 0
 	serial += 1
@@ -355,12 +365,25 @@ func remote_keys(device):
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func choose_cat(choice: int):
-	if role != "host" or game.mode != "lobby" or choice < 0 or choice >= game.sim.party.CATS.size():
+func cycle_cat(direction: int):
+	if role != "host" or game.mode != "lobby" or direction not in [-1, 1]:
 		return
 	var seat = game.devices.find(REMOTE - multiplayer.get_remote_sender_id())
 	if seat >= 0:
-		game.sim.party.skins[seat] = choice
+		var party = game.sim.party
+		party.skins[seat] = posmod(party.skins[seat] + direction, party.CATS.size())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func cycle_color(direction: int, swatch: int = -1):
+	if role != "host" or game.mode != "lobby" or direction not in [-1, 1]:
+		return
+	var seat = game.devices.find(REMOTE - multiplayer.get_remote_sender_id())
+	if seat >= 0:
+		if swatch >= 0 and swatch < game.PALETTE.size():
+			game.select_color(seat, swatch)
+		else:
+			game.change_color(seat, direction)
 
 
 func publish():
@@ -415,7 +438,8 @@ func publish():
 		s.party.rules.values(),
 		s.party.glitch,
 		s.party.toy_ready,
-		s.party.stats if game.mode == "over" else []
+		s.party.stats if game.mode == "over" else [],
+		s.party.colors
 	]
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
@@ -434,7 +458,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 26 or state[0] != VERSION:
+	if not state is Array or state.size() != 27 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -478,6 +502,8 @@ func snapshot(data: Array):
 	s.combat.disabled = state[19]
 	s.slow = state[20]
 	s.party.skins = state[21]
+	s.party.colors = state[26]
+	game.sync_colors()
 	for i in state[22].size():
 		s.party.rules[s.party.rules.keys()[i]] = state[22][i]
 	s.party.glitch = state[23]
@@ -592,7 +618,7 @@ func handle(e):
 	if role == "client":
 		if key == KEY_ESCAPE or key in [KEY_TAB, KEY_F1] or btn == JOY_BUTTON_BACK:
 			panel = true
-		if btn == JOY_BUTTON_A and game.mode == "lobby":
+		if btn == JOY_BUTTON_A and pad == null:
 			pad = e.device
 		if key == KEY_1:
 			pad = -2
@@ -603,15 +629,6 @@ func handle(e):
 
 
 func overlay():
-	if game.mode == "lobby" and role != "local":
-		game.label(
-			"HOST" if role == "host" else "ONLINE" if own >= 0 else "CONNECTING",
-			160,
-			137,
-			game.MINT,
-			1,
-			true
-		)
 	if editing:
 		game.banner("JOIN BY IPV4", address + "-", game.MINT)
 		game.plate(79, 108, 162, 11, game.INK)

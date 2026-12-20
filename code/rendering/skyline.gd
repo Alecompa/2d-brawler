@@ -1,5 +1,7 @@
 extends "res://code/rendering/pixels.gd"
 
+const Maps = preload("res://assets/maps/arenas.gd")
+var locations = preload("res://code/rendering/locations.gd").new()
 const Skies = preload("res://assets/art/skylines.gd")
 
 var index = 0
@@ -26,6 +28,9 @@ func layer_offset(depth):
 
 func draw_traffic():
 	var clock_time = get_parent().clock_time
+	if Maps.POOLS.has(index):
+		locations.motion(self, index, clock_time)
+		return
 	traffic.draw_set_transform(layer_offset(0.13))
 	# Distant traffic stays below the contrast of weapons and fighters.
 	for i in 3:
@@ -46,8 +51,12 @@ func stripe(x, y, w, h, c):
 func _draw():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 582 + index
-	var t = Skies.THEMES[index].map(func(s): return Color(s))
-	var sun = Skies.SUN_X[index]
+	if Maps.POOLS.has(index):
+		locations.paint(self, index, rng)
+		return
+	var theme = 7 if index == Maps.TRAINING else index
+	var t = Skies.THEMES[theme].map(func(s): return Color(s))
+	var sun = Skies.SUN_X[theme]
 	for y in range(0, 180, 2):
 		var a = clampf((y - 14) / 58.0, 0, 2)
 		box(0, y, 320, 2, t[0].lerp(t[1], a) if a < 1 else t[1].lerp(t[2], a - 1))

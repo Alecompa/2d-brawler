@@ -18,8 +18,9 @@ func run():
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
-	for i in 25:
+	for i in 31:
 		if i == 1:
+			a.roster.title = false
 			a.devices = [-2, -1, 2, 3]
 			a.sim.start(4, 22)
 			a.mode = "play"
@@ -77,9 +78,15 @@ func run():
 		if i in range(16, 23):
 			a.set_debug(false)
 			a.ui.open(
-				["Settings", "Controller guide", "Button mapping", "Display", "Party", "Cats", ""][
-					i - 16
-				]
+				[
+					"Settings",
+					"Controller guide",
+					"Button mapping",
+					"Display",
+					"Party",
+					"First arena",
+					""
+				][i - 16]
 			)
 			if i == 22:
 				a.sim.players[0].boost = 1.5
@@ -93,6 +100,24 @@ func run():
 			a.sim.kill(a.sim.players[0])
 			a.highlights.sample(a, 0.1)
 			a.ui.open("Replay")
+		if i in range(25, 28):
+			a.ui.open("")
+			a.mode = "play"
+			a.sim.next(i - 25 + a.sim.Arenas.SHRINE)
+			a.reset_view()
+		if i == 28:
+			a.connection(0, true)
+			a.devices = [0]
+			a.lobby()
+		if i == 29:
+			a.toggle_device(-2)
+			a.bots(1)
+			a.sim.party.skins = [4, 5, 7, 3]
+			a.change_color(1, 1)
+			a.roster.stage = a.sim.Arenas.SHRINE
+		if i == 30:
+			a.ui.open("First arena")
+			a.ui.index = a.roster.stage + 1
 		if i == 12:
 			a.set_debug(false)
 			a.paused = true
@@ -111,6 +136,9 @@ func run():
 		await process_frame
 	a.set_debug(false)
 	a.ui.open("")
+	a.devices = [-2, -1, a.BOT, a.BOT]
+	a.lobby()
+	a.connection(0, false)
 	a.connection(9, false)
 	check(not a.pads.has(9), "Controller removed")
 	for size in [Vector2i(1280, 720), Vector2i(1024, 630), Vector2i(720, 450), Vector2i(640, 360)]:

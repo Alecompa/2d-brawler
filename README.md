@@ -1,12 +1,13 @@
 # Fuse Cats
 
-A 2–4 player pixel-art arena brawler built with **Godot 4.7.2**. Each cat gets one life per round. Grab a weapon, dodge the other cats and survive to score a point. First to five wins by default. The game rotates through seven arenas.
+A 2–4 player pixel-art arena brawler built with **Godot 4.7.2**. Each cat gets one life per round. Grab a weapon, dodge the other cats and survive to score a point. First to five wins by default. The game rotates through ten arenas.
 
 ## Run the game
 
 1. Open [project.godot](project.godot) in the standard Godot editor and press **F5**. No plugins, external asset packs or .NET runtime are needed.
-2. For two players on one keyboard, press **Space**. For a solo match, press **B** to replace the second keyboard seat with a bot, then **Space**.
-3. Press **Esc** to pause and **L** to return to the lobby. Press **Space** or controller **Start** to rematch.
+2. Press **A / Start** on your controller, **1 / Space** for WASD or **2** for arrows. Only that input joins. Clicking the title opens an empty lobby.
+3. Friends join with **A** on their own pad or **1 / 2** for an unused keyboard layout. To play alone, add a bot with **RB** or **B** on the keyboard. Press **Start / Space** to play.
+4. Press **Esc** to pause and **L** to return to the lobby. Press **Space** or controller **Start** to rematch.
 
 On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) launches the game if Godot is installed at `/Applications/Godot.app`. From a terminal with Godot on your PATH, run `godot --path .` in the folder containing `project.godot`.
 
@@ -19,11 +20,15 @@ Use the **D-pad**, left stick or keyboard arrows to move through menus. **A / En
 - **Audio** controls volume, mute, playlist and adaptive music. **Display** controls fullscreen, CRT and dynamic camera. Each computer stores bindings and display preferences in `user://preferences.cfg`.
 - **Party** controls overcharge, interactive arenas, ghost play and glitch rounds. **Tuning** and **Camera** provide fine adjustments. Party rules are set by the host and last for the session.
 
-Choose **Cats** in the lobby to change a seat's character with left/right. The eight cats share hitboxes and abilities. [Phase 3 details](docs/phase-3.md) cover the arena features, ghost controls and highlight replay.
+In **Cat Select**, each player uses left/right for their cat and up/down for their colour. WASD uses **A/D** and **W/S**. The eight cats share hitboxes and abilities. Click a device header to cycle free inputs, a portrait to change the cat, or an available swatch to choose its colour. Bot cards support portrait and colour clicks too. Press **A / Enter** to focus the bottom menu, then use directions and **A / Enter** to select. **B / Esc** returns to the cards.
+
+Choose **Arena** to pick the first round, then the shuffle continues through the remaining stages. Choose **Shuffle** for a random opener again. [Lobby and arenas](docs/lobby-and-arenas.md) describes the layouts and weapon pools. See the [polish and particle checklist](docs/polish.md) for what shipped and what is planned.
+
+[Phase 3 details](docs/phase-3.md) cover the arena features, ghost controls and highlight replay.
 
 ## Try the training arena
 
-Press **T** or **X on a controller** in the lobby to enter Claw Lab with the current roster. For solo play, press **2** first to remove the second keyboard seat. For training against bots, press **B** up to three times before entering. Everyone respawns on the next physics tick. Claw Lab stays out of normal matches.
+Press **T** or **X on a controller** in the lobby to enter Claw Lab with the current roster. For solo play, join with one input. For training against bots, press **B** up to three times before entering. Everyone respawns on the next physics tick. Claw Lab stays out of normal matches.
 
 Press **G** or controller **Back → Y** to tune movement. See the [movement drills and settings](docs/playtesting.md#claw-lab) and [Phase 1 development record](docs/phase-1.md).
 
@@ -31,7 +36,7 @@ Press **V** or **Back → RB** to tune combat. In that panel, **K** or **LB** cy
 
 ## Players and controls
 
-Press **1** or **2** to toggle a keyboard layout. On a controller, **A** on Play joins, **B** leaves and **Y** switches to controllers only. In a full lobby a new controller can replace a keyboard seat. Check the roster at the top before starting.
+Press **1** or **2** to toggle a keyboard layout. On a controller, **A** joins and **B** leaves from the cards. A full roster keeps every seat until someone leaves or a bot is removed.
 
 | Action | Keyboard 1 | Keyboard 2 | Controller |
 | --- | --- | --- | --- |
@@ -75,7 +80,7 @@ assets/
   maps/                   Arena names, bounds and platform layouts
   shaders/                Pixel scaling and CRT shaders
 code/
-  ui/                     Settings, bindings, controller guide and highlights
+  ui/                     Title, player cards, settings, bindings and highlights
   arena.gd                Input, lobby, round transitions, HUD and tuning
   gameplay/               Movement, tuning, match simulation and bot decisions
   audio/                  Playlist, mixer, controls and effect synthesis
@@ -98,7 +103,7 @@ The game generates its art and sound effects at runtime and plays pre-rendered M
 | Cat sprites, weapons or logo | [Sprite patterns](assets/art/sprites.gd) and [drawing code](code/rendering/art.gd) |
 | Bitmap lettering | [Glyphs](assets/art/font.gd) and [pixel primitives](code/rendering/pixels.gd) |
 | Arena geometry | [Arena data](assets/maps/arenas.gd). Each ledge stores left X, top Y and right X. The first four ledges are spawn points. |
-| Skyline colors and parallax | [Skyline data](assets/art/skylines.gd) and [renderer](code/rendering/skyline.gd). Keep palette and sun entries in the same order as maps. |
+| Skyline colors and parallax | [Skyline data](assets/art/skylines.gd) and [renderer](code/rendering/skyline.gd). The [non-city renderer](code/rendering/locations.gd) draws the three themed locations and their platforms. |
 | Music | [Score and renderer](tools/render_music.py) and [playlist](code/audio/mixer.gd). To rebuild both MP3s, run `python tools/render_music.py` with NumPy, SciPy and FFmpeg installed. |
 | Sound effects | [Presets](assets/audio/effects.gd) and [synthesizer](code/audio/synth.gd) |
 | Movement and tuning | [Movement simulation](code/gameplay/movement.gd) and [live controls](code/gameplay/movement_panel.gd) |
@@ -114,7 +119,8 @@ The game generates its art and sound effects at runtime and plays pre-rendered M
 Run these commands from the project root. Substitute the path to your Godot executable for `godot` if needed.
 
 ```sh
-# Simulation, input mappings, 96 bot rounds and camera tracking
+# Simulation, input mappings, 132 bot rounds and camera tracking
+godot --headless --script tests/lobby_tests.gd
 godot --headless --script tests/audio_tests.gd
 godot --headless --script tests/gameplay_tests.gd
 godot --headless --script tests/movement_tests.gd

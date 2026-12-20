@@ -8,7 +8,17 @@ const MILK = Color("f4ffff")
 const GOLD = Color("ffdd51")
 const MINT = Color("35ffe2")
 const PINK = Color("ff359c")
-const COLORS = [Color("ff507e"), Color("3eeaff"), Color("ffcb43"), Color("afff5b")]
+const PALETTE = [
+	Color("ff507e"),
+	Color("3eeaff"),
+	Color("ffcb43"),
+	Color("afff5b"),
+	Color("c095ff"),
+	Color("ff8943"),
+	Color("43ffb0"),
+	MILK
+]
+var COLORS = PALETTE.slice(0, 4)
 
 const FONT = preload("res://assets/art/font.gd").FONT
 var letters = {}

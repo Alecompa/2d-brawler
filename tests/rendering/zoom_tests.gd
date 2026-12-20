@@ -10,6 +10,9 @@ func _initialize():
 func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
+	a.roster.title = false
+	a.toggle_device(-2)
+	a.toggle_device(-1)
 	a.set_physics_process(false)
 	a.set_process(false)
 	a.sim.next(0)

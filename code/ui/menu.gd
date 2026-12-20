@@ -55,17 +55,15 @@ func sync(g):
 		last_base = current
 		index = 0
 		pointer.clear()
-		if page in ["Cats", "Replay", "Network", "Party"]:
+		if page in ["First arena", "Replay", "Network", "Party"]:
 			open("")
 
 
 func choices(g, screen):
 	var guest = g.net.role == "client"
 	match screen:
-		"Lobby":
-			if guest:
-				return ["Cats", "Settings", "Network"]
-			return ["Play", "Training", "Bots", "Cats", "Settings", "Network"]
+		"First arena":
+			return ["Shuffle"] + g.sim.NAMES.slice(0, g.sim.TRAINING)
 		"Pause":
 			return ["Resume", "Settings", "Tuning", "Lobby"]
 		"Awards":
@@ -101,22 +99,16 @@ func choices(g, screen):
 			)
 		"Controller guide":
 			return ["Button mapping", "Back"]
-		"Cats":
-			var rows = []
-			for i in g.devices.size():
-				if guest and i != g.net.own or (not guest and g.devices[i] <= g.net.REMOTE):
-					continue
-				rows.append("P" + str(i + 1))
-			return rows + ["Back"]
 	return []
 
 
 func value(g, row):
+	if page == "First arena":
+		var id = g.sim.NAMES.find(row)
+		return g.sim.Arenas.THEMES.get(id, "ALL WEAPONS" if id >= 0 else "RANDOM ORDER")
 	match row:
 		"Layout":
 			return "< " + PROFILES[profile] + " >"
-		"Bots":
-			return "<  %d  >" % g.devices.count(g.BOT)
 		"CRT":
 			return flag(g.crt.visible)
 		"Fullscreen":
@@ -132,8 +124,6 @@ func value(g, row):
 		return flag(g.sim.party.MODES.find(row) in g.sim.party.pool)
 	if row in g.sim.party.rules:
 		return flag(g.sim.party.rules[row])
-	if page == "Cats" and row != "Back":
-		return "< " + g.sim.party.CATS[g.sim.party.skins[int(row[1]) - 1]] + " >"
 	if row in g.bindings.ACTIONS:
 		return g.bindings.title(profile, g.bindings.ACTIONS.find(row))
 	return ""
@@ -149,8 +139,7 @@ func back(g):
 			g.paused = false
 		elif g.mode == "over" and g.net.role != "client":
 			g.lobby()
-		elif g.mode == "lobby":
-			open("Settings")
+
 	elif page == "Glitch pool":
 		open("Party")
 	elif page in ["Button mapping", "Controller guide", "Party", "Display"]:
@@ -169,18 +158,15 @@ func act(g, row, d, device):
 			if not g.missing():
 				g.paused = false
 		"Lobby":
-			g.devices = g.devices.filter(func(x): return x < 0 or x in g.pads)
 			g.lobby()
 		"Bots":
 			g.bots(d)
 		"Back":
 			back(g)
-		"Training":
-			g.train()
 		"Replay":
 			g.highlights.time = 0
 			open(row)
-		"Settings", "Display", "Controller guide", "Cats", "Network", "Button mapping", "Party", "Glitch pool":
+		"Settings", "Display", "Controller guide", "First arena", "Network", "Button mapping", "Party", "Glitch pool":
 			open(row)
 		"Layout":
 			profile = posmod(profile + d, 3)
@@ -238,13 +224,9 @@ func act(g, row, d, device):
 					if profile == 2
 					else "PRESS A KEY  /  ESC CANCEL"
 				)
-			elif page == "Cats":
-				var i = int(row[1]) - 1
-				var choice = posmod(g.sim.party.skins[i] + d, g.sim.party.CATS.size())
-				if g.net.role == "client":
-					g.net.choose_cat.rpc_id(1, choice)
-				else:
-					g.sim.party.skins[i] = choice
+			elif page == "First arena":
+				g.roster.stage = g.sim.NAMES.find(row)
+				open("")
 
 
 func capture(g, e):
@@ -341,7 +323,7 @@ func handle(g, e):
 	if n == JOY_BUTTON_START and g.net.role == "client" and g.mode != "lobby":
 		open("Settings" if page == "" else "")
 		return true
-	if page == "" and g.mode == "lobby" and key == KEY_ESCAPE:
+	if page == "" and g.mode == "lobby" and not g.roster.focus and key == KEY_ESCAPE:
 		open("Settings")
 		return true
 	if key == KEY_F10:
@@ -350,6 +332,8 @@ func handle(g, e):
 	var screen = page if page else base(g)
 	if not screen:
 		return false
+	if screen == "Lobby":
+		return g.roster.handle(g, e, n, key)
 	if screen == "Replay":
 		if n in [OKAY, CANCEL]:
 			open("")
@@ -358,12 +342,6 @@ func handle(g, e):
 	if rows.is_empty():
 		return false
 	index = posmod(index, rows.size())
-	if screen == "Lobby" and index == 0 and n == OKAY and e is InputEventJoypadButton:
-		if (
-			(g.net.role == "client" and g.net.pad != e.device)
-			or (g.net.role != "client" and not e.device in g.devices)
-		):
-			return false
 	if e is InputEventMouseMotion and layout_page == screen:
 		for i in mini(pointer.size(), rows.size()):
 			if pointer[i].has_point(g.source_point(e.position)):
@@ -389,13 +367,12 @@ func handle(g, e):
 		index = posmod(index + (1 if n == DOWN else -1), rows.size())
 		message = ""
 	elif n == CANCEL:
-		if screen == "Lobby" and e is InputEventJoypadButton:
-			return false
 		back(g)
 	elif (
 		n == OKAY
 		or (
 			n in [LEFT, RIGHT]
+			and screen != "First arena"
 			and not value(g, rows[index]).is_empty()
 			and not rows[index] in g.bindings.ACTIONS
 		)
@@ -517,7 +494,7 @@ func draw_guide(g):
 	for b in [
 		[29, 1, "A", g.MINT],
 		[37, -7, "B", g.PINK],
-		[21, -7, "X", g.COLORS[1]],
+		[21, -7, "X", g.PALETTE[1]],
 		[29, -15, "Y", g.GOLD]
 	]:
 		g.box(x + b[0] - 3, y + b[1] - 3, 7, 7, b[3])
@@ -575,7 +552,7 @@ func draw(g):
 		open("Settings")
 		return_settings = false
 	var screen = page if page else base(g)
-	if not screen:
+	if not screen or screen == "Lobby":
 		return
 	if screen == "Replay":
 		g.highlights.draw(g)
@@ -584,45 +561,39 @@ func draw(g):
 	pointer.clear()
 	var rows = choices(g, screen)
 	index = posmod(index, rows.size())
-	var lobby = screen == "Lobby"
 	var guide = screen == "Controller guide"
 	var awards = screen == "Awards"
 	var mapping = screen == "Button mapping"
-	var height = 10 if mapping else 13 if lobby or awards else 15
-	var width = 110 if lobby else 202
-	var top = (
-		62
-		if lobby
-		else 145 if guide else 101 if awards else 28 if mapping else 91 - rows.size() * height / 2
-	)
-	if not lobby:
-		g.box(0, 0, 320, 180, Color(g.INK, 0.78))
-		g.plate(29, 6, 262, 168, g.MINT, g.INK)
-		g.label(screen, 160, 12, g.MINT, 2, true)
-		if guide:
-			draw_guide(g)
-		if awards:
-			g.label("P%d WINS" % (g.sim.winner + 1), 104, 35, g.GOLD, 1, true)
-			var order = range(g.devices.size())
-			order.sort_custom(func(a, b): return g.sim.scores[a] > g.sim.scores[b])
-			for place in mini(3, order.size()):
-				var winner = order[place]
-				var x = [188, 161, 215][place]
-				var y = [39, 44, 47][place]
-				g.box(x - 12, y, 25, 54 - y, g.COLORS[winner])
-				g.label(str(place + 1), x, y + 1, g.INK, 1, true)
-				g.cat_icon(Vector2(x, y - 8), g.sim.party.skins[winner], g.COLORS[winner])
-			for i in order.size():
-				var id = order[i]
-				var y = 58 + i * 10
-				g.label(
-					"%d  P%d  %s" % [i + 1, id + 1, g.sim.party.CATS[g.sim.party.skins[id]]],
-					57,
-					y,
-					g.COLORS[id]
-				)
-				g.label(g.sim.party.award(id), 124, y, g.MILK)
-				g.label(str(g.sim.scores[id]), 248, y, g.GOLD)
+	var height = 10 if mapping else 11 if screen == "First arena" else 13 if awards else 15
+	var width = 202
+	var top = 145 if guide else 101 if awards else 28 if mapping else 91 - rows.size() * height / 2
+	g.box(0, 0, 320, 180, Color(g.INK, 0.78))
+	g.plate(29, 6, 262, 168, g.MINT, g.INK)
+	g.label(screen, 160, 12, g.MINT, 2, true)
+	if guide:
+		draw_guide(g)
+	if awards:
+		g.label("P%d WINS" % (g.sim.winner + 1), 104, 35, g.GOLD, 1, true)
+		var order = range(g.devices.size())
+		order.sort_custom(func(a, b): return g.sim.scores[a] > g.sim.scores[b])
+		for place in mini(3, order.size()):
+			var winner = order[place]
+			var x = [188, 161, 215][place]
+			var y = [39, 44, 47][place]
+			g.box(x - 12, y, 25, 54 - y, g.COLORS[winner])
+			g.label(str(place + 1), x, y + 1, g.INK, 1, true)
+			g.cat_icon(Vector2(x, y - 8), g.sim.party.skins[winner], g.COLORS[winner])
+		for i in order.size():
+			var id = order[i]
+			var y = 58 + i * 10
+			g.label(
+				"%d  P%d  %s" % [i + 1, id + 1, g.sim.party.CATS[g.sim.party.skins[id]]],
+				57,
+				y,
+				g.COLORS[id]
+			)
+			g.label(g.sim.party.award(id), 124, y, g.MILK)
+			g.label(str(g.sim.scores[id]), 248, y, g.GOLD)
 	for i in rows.size():
 		var row = rows[i]
 		var rect = Rect2(160 - width / 2, top + height * i, width, height - 1)
@@ -633,10 +604,6 @@ func draw(g):
 		var x = rect.position.x
 		var y = rect.position.y
 		var text = value(g, row)
-		if row == "Play" and g.devices.size() < 2:
-			text = "NEED 2"
-		if row == "Training" and g.devices.is_empty():
-			text = "JOIN FIRST"
 		var c = g.INK if focus else g.MILK
 		g.plate(
 			x,
@@ -654,47 +621,23 @@ func draw(g):
 			g.label(
 				text, x + rect.size.x - 8 - 4 * text.length(), baseline, g.INK if focus else g.MINT
 			)
-			if page == "Cats" and row != "Back":
-				var id = int(row[1]) - 1
-				g.cat_icon(Vector2(133, baseline + 3), g.sim.party.skins[id], g.COLORS[id])
-	if lobby:
-		g.box(0, 145, 320, 35, g.INK)
-		var info = "1 / 2  KEYBOARDS    B / -  BOTS"
-		if g.has_pad():
-			info = "A JOIN ON PLAY    B LEAVE    Y PAD ONLY    START PLAY"
-		if g.net.role == "client":
-			info = "WAIT FOR HOST    1 / 2 INPUT" + ("    A PAD" if g.has_pad() else "")
-		g.label(info, 160, 151, g.MILK, 1, true)
-		g.label(
-			"D-PAD MOVE   A SELECT" if g.has_pad() else "ARROWS MOVE   ENTER SELECT   SPACE PLAY",
-			160,
-			166,
-			g.MINT,
-			1,
-			true
-		)
-	else:
-		var hint = (
-			"D-PAD MOVE   A SELECT   B BACK"
-			if g.has_pad()
-			else "ARROWS MOVE   ENTER SELECT   ESC BACK"
-		)
-		if mapping and message:
-			hint = message
-		if screen == "Party":
-			var help = {
-				"Overcharge": "TRICKS CHARGE A THREE SECOND BOOST",
-				"Arena toys": "SPRING  /  PORTALS  /  VENDING MACHINE",
-				"Ghost cats": "FLY AFTER A KO   GRAB TO FOLLOW",
-				"Ghost nudges": "GHOST EMOTES CAN BUMP DROPPED GEAR",
-				"Glitches": "OFF OR EVERY FOUR OR FIVE ROUNDS",
-				"Glitch pool": "PICK THE MODIFIERS IN ROTATION"
-			}
-			g.label(help.get(rows[index], ""), 160, 149, g.GOLD, 1, true)
-		if screen == "Glitch pool" and g.sim.party.pool.is_empty():
-			g.label("EMPTY POOL  /  CLASSIC ONLY", 160, 149, g.GOLD, 1, true)
-		if screen == "Pause" and g.missing():
-			hint = "PAD LOST   RECONNECT OR RETURN TO LOBBY"
-		if page == "Cats":
-			hint = "LEFT / RIGHT  CHANGE CAT"
-		g.label(hint, 160, 162, g.PINK if capturing else g.DIM, 1, true)
+	var hint = (
+		"D-PAD MOVE   A SELECT   B BACK" if g.has_pad() else "ARROWS MOVE   ENTER SELECT   ESC BACK"
+	)
+	if mapping and message:
+		hint = message
+	if screen == "Party":
+		var help = {
+			"Overcharge": "TRICKS CHARGE A THREE SECOND BOOST",
+			"Arena toys": "SPRING  /  PORTALS  /  VENDING MACHINE",
+			"Ghost cats": "FLY AFTER A KO   GRAB TO FOLLOW",
+			"Ghost nudges": "GHOST EMOTES CAN BUMP DROPPED GEAR",
+			"Glitches": "OFF OR EVERY FOUR OR FIVE ROUNDS",
+			"Glitch pool": "PICK THE MODIFIERS IN ROTATION"
+		}
+		g.label(help.get(rows[index], ""), 160, 149, g.GOLD, 1, true)
+	if screen == "Glitch pool" and g.sim.party.pool.is_empty():
+		g.label("EMPTY POOL  /  CLASSIC ONLY", 160, 149, g.GOLD, 1, true)
+	if screen == "Pause" and g.missing():
+		hint = "PAD LOST   RECONNECT OR RETURN TO LOBBY"
+	g.label(hint, 160, 162, g.PINK if capturing else g.DIM, 1, true)

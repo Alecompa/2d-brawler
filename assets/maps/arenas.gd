@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Keep IDs aligned with assets/art/skylines.gd.
+# City stages use the first seven skyline themes. Claw Lab stays last.
 const NAMES = [
 	"Sunset Relay",
 	"Split Summit",
@@ -9,11 +9,20 @@ const NAMES = [
 	"Twin Peaks",
 	"Sky Market",
 	"Neon Canyon",
+	"Petal Pass",
+	"Cinder Pit",
+	"Orbit Nine",
 	"Claw Lab"
 ]
 const MEDIUM = 5
 const LARGE = 6
-const TRAINING = 7
+const SHRINE = 7
+const CALDERA = 8
+const ORBIT = 9
+const TRAINING = 10
+# Fixed dispensers only. Carried gear and glitch kits have their own rules.
+const POOLS = {SHRINE: [1, 6], CALDERA: [2, 8], ORBIT: [5, 9]}
+const THEMES = {SHRINE: "BOW / KATANA", CALDERA: "BOMB / STICKY", ORBIT: "RICOCHET / GRAPPLE"}
 # Simulation coordinates have four units per sprite pixel.
 const SIZES = [
 	Vector2(1280, 720),
@@ -23,6 +32,9 @@ const SIZES = [
 	Vector2(1280, 720),
 	Vector2(1920, 1080),
 	Vector2(2560, 1440),
+	Vector2(1280, 720),
+	Vector2(1280, 720),
+	Vector2(1280, 720),
 	Vector2(1280, 720)
 ]
 
@@ -124,6 +136,40 @@ const MAPS = [
 		[948, 488, 1228],
 		[1332, 488, 1612],
 		[1172, 628, 1388]
+	],
+	# Petal Pass. Two low approaches flank the ridge above a long duelling lane.
+	[
+		[32, 484, 300],
+		[980, 484, 1248],
+		[232, 344, 448],
+		[832, 344, 1048],
+		[500, 224, 780],
+		[460, 480, 820],
+		[0, 624, 1280]
+	],
+	# Cinder Pit. Lob into a low central bowl or climb the outside steps.
+	[
+		[100, 440, 348],
+		[932, 440, 1180],
+		[348, 308, 544],
+		[736, 308, 932],
+		[0, 264, 180],
+		[1100, 264, 1280],
+		[408, 540, 872],
+		[0, 588, 280],
+		[1000, 588, 1280]
+	],
+	# Orbit Nine. Two rings of isolated docking pads around a central gap.
+	[
+		[36, 524, 260],
+		[1020, 524, 1244],
+		[344, 392, 552],
+		[728, 392, 936],
+		[60, 260, 280],
+		[1000, 260, 1220],
+		[532, 232, 748],
+		[288, 620, 560],
+		[720, 620, 992]
 	],
 	# Claw Lab: a sprint lane, a central dash gap and staggered wall exits.
 	[

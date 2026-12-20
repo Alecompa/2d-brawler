@@ -17,6 +17,8 @@ func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
 	a.bindings.path = "user://crt-test-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
+	a.roster.title = false
+	a.toggle_device(-2)
 	a.set_physics_process(false)
 	a.muted = true
 	for i in 3:
@@ -25,7 +27,7 @@ func run():
 		if i == 1:
 			a.toggle_crt()
 		if i == 2:
-			a.launch()
+			check(a.mode == "ready", "Click Play through CRT")
 			a.sim.next(a.sim.LARGE)
 			a.reset_view()
 			a.mode = "play"
@@ -44,10 +46,15 @@ func run():
 			var point = Vector2(301, 174)
 			check(a.source_point(point).x > 302 and a.source_point(point).y > 174, "curved click")
 			check(im.get_pixel(0, 0).r < 0.02, "rounded corner")
-			var play = a.ui.pointer[0]
-			var x = roundi((play.position.x + 22) * im.get_width() / 320.0)
+			var play = a.roster.button_rect(6, 0)
+			var x = roundi((play.position.x + 6) * im.get_width() / 320.0)
 			var y = roundi(play.get_center().y * im.get_height() / 180.0)
-			check(im.get_pixel(x, y).r > 0.5, "play button")
+			check(im.get_pixel(x, y).g > 0.5, "mint play button")
+			var event = InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.position = play.get_center()
+			event.pressed = true
+			a._input(event)
 		im.save_png("user://crt-%d.png" % i)
 	print("CRT checks: ", failures, " failures")
 	quit(failures)

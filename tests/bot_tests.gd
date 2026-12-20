@@ -19,13 +19,17 @@ func _initialize():
 func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
+	a.roster.title = false
+	a.toggle_device(-2)
 	a.muted = true
 	for i in 4:
 		a.bots(1)
 	check(a.devices == [-2, -3, -3, -3], "solo + 3 bots")
 	for i in 3:
 		a.bots(-1)
-	check(a.devices == [-2, -1], "restore keyboard")
+	check(a.devices == [-2], "no implicit keyboard")
+	a.toggle_device(-1)
+	a.connection(0, true)
 	a.toggle_device(0)
 	a.bots(1)
 	check(a.devices == [-2, -1, 0, -3], "mixed lobby")

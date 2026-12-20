@@ -14,7 +14,7 @@ The audit found missing direction controls in the main tuning panel, camera, aud
 
 ### How to play
 
-**Cats** changes a local or bot seat in the lobby. A guest controls their own choice. The eight designs use accessories and distinct meow pitches while retaining the seat colour and hitbox. The meow defaults are Z, right bracket and controller Y.
+The original Cats menu has moved into the [lobby cards](lobby-and-arenas.md). A guest controls their own choice. The eight designs use accessories and distinct meow pitches while retaining the seat colour and hitbox. The meow defaults are Z, right bracket and controller Y.
 
 **Overcharge** fills the bar under a seat through dashes, wall jumps, low slides past shots, steals, timed catches and deflections. At 100 points it grants three seconds of stronger throws, faster dashes and weapon handling, and higher jumps. An elimination clears it. Adaptive music changes playback speed in the lobby, under pressure, in glitch transitions and during the final slow-motion sequence. Toggle it in Audio.
 
@@ -34,4 +34,4 @@ The portal regression caught both gates activating on one tick. Movement now end
 
 Godot 4.7.2 passed gameplay, movement, combat, party and menu checks, audio, camera, rendering, CRT and zoom tests. All 96 seeded bot matches finished. The UI tests cover simulated direction and button events, saving and reloading duplicate swaps, delivery of the reassigned action, trigger mapping, resetting the controller layout, nested settings, the address keypad and replay entry and exit. The party tests exercise all six modifiers, interactive props, ghost following, charge and meowing.
 
-The mixed-seat localhost test verified guest character selection, party settings, dash, throw and scoring with simulated delay and loss. A separate three-guest test reached 1,048 bytes of compressed snapshot payload. Physical controllers and separate computers still need hands-on testing. Use protocol 5 on every seat.
+The mixed-seat localhost test verified guest character selection, party settings, dash, throw and scoring with simulated delay and loss. A separate three-guest test reached 1,048 bytes of compressed snapshot payload. Physical controllers and separate computers still need hands-on testing. That build used protocol 5. See the [network guide](network.md) for the current version.

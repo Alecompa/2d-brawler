@@ -16,6 +16,8 @@ func _initialize():
 func run():
 	a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
+	a.roster.title = false
+	a.toggle_device(-2)
 	n = a.net
 	a.muted = true
 	start = Time.get_ticks_msec()
@@ -67,5 +69,5 @@ func _process(dt):
 			ready_at = 1
 	elif n.role == "local":
 		print("CLIENT ", expected, " synchronized ", ready_at, " ", n.notice)
-		quit(0 if ready_at and a.devices == [-2, -1] else 1)
+		quit(0 if ready_at and a.devices == [-2] else 1)
 	return false

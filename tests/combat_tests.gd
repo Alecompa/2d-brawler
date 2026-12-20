@@ -153,6 +153,9 @@ func run():
 	check(s.slow == 0 and s.scores == [1, 0], "Freeze outcome")
 	var game = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(game)
+	game.roster.title = false
+	game.toggle_device(-2)
+	game.toggle_device(-1)
 	game.set_physics_process(false)
 	game.muted = true
 	game.train()

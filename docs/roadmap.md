@@ -42,6 +42,16 @@ Keep movement inputs intact. Use grab for stealing and timed catches, a dedicate
 
 See the [Phase 3 record](phase-3.md) for what shipped, controls and tests.
 
+## Lobby and themed arenas
+
+- [x] Input-driven title, zero default seats, four live cards, eight colours and independent device controls
+- [x] Host-authoritative guest cat and colour choices, stable identity after a player leaves
+- [x] First-arena picker, ten-stage rotation and themed dispenser refills
+- [x] Petal Pass with bows and katanas, Cinder Pit with explosives and Orbit Nine with ricochet rifles and grapples
+- [x] Scenery, platform art, parallax, drifting petals, embers, meteor trails and docking jets
+
+See the [implementation notes and in-game previews](lobby-and-arenas.md) and [polish and particle checklist](polish.md).
+
 ## Idea bank
 
 ### Movement and tricks

@@ -81,6 +81,9 @@ func run():
 	check(cam.zoom < 0.56, "emergency zoom out on respawn")
 	var a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
+	a.roster.title = false
+	a.toggle_device(-2)
+	a.toggle_device(-1)
 	a.muted = true
 	a.set_debug(true)
 	click(a, 95, 135)
