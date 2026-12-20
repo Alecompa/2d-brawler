@@ -21,14 +21,17 @@
 - [x] Draw two controller layouts with live buttons and verify remapped actions on the native pixel grid.
 - [x] Approve the local and guest lobby revisions and Controller A. All 64 current previews were approved.
 
-## Phase 5 · Batch 1 in review
+## Phase 5 · Batch 2 in review
 
 The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The [review launcher](../Review%20Phase%205.command) enables these prototypes on the Phase 5 branch.
 
 - [x] Add a returning blade that anyone can catch and a shield that blocks frontal fire until thrown.
 - [x] Add sparring drills, bot reactions, host-controlled combat, return effects, sounds and tuning.
 - [x] Capture six exchanges and six sound samples for the [local dashboard](http://127.0.0.1:8745/).
-- [ ] Review the two prototypes and decide whether to keep, revise or shelve each one.
+- [x] Record all 12 Batch 1 approvals with no requested revisions.
+- [x] Add the Rocket Launcher, Teleport Ball, recoil escapes, bat redirects, destination markers, bot support and network updates to preview matches.
+- [x] Prepare two sparring drills, six GIFs and four weapon cues for Batch 2.
+- [ ] Review Batch 2 before starting Stolen gear.
 
 ## Playable features
 

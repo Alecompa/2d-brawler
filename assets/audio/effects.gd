@@ -23,6 +23,43 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	# Two-stage ignition. The motor catches just as the missile accelerates.
+	"rocket":
+	[
+		["noise", 0, 47, 18300, 3800, 0.26],
+		["pulse", 2, 62, 270, 66, 0.15],
+		["triangle", 0, 123, 175, 42, 0.27],
+		["noise", 68, 308, 2300, 16500, 0.26, 42],
+		["sine", 72, 270, 90, 490, 0.14, 30],
+		["triangle", 110, 231, 173, 680, 0.10, 12],
+	],
+	"detonate":
+	[
+		["noise", 0, 97, 20900, 3700, 0.32],
+		["triangle", 0, 275, 211, 36, 0.32],
+		["sine", 8, 363, 103, 39, 0.23],
+		["noise", 29, 439, 13800, 800, 0.24],
+		["noise", 139, 128, 7500, 3200, 0.115],
+		["pulse", 205, 63, 135, 45, 0.09],
+	],
+	# A hollow rising arpeggio followed by a short reversed glissando on arrival.
+	"orb":
+	[
+		["triangle", 0, 134, 180, 784, 0.23],
+		["sine", 0, 122, 392, 392, 0.16],
+		["pulse", 49, 114, 587, 587, 0.104],
+		["sine", 99, 167, 988, 988, 0.17],
+		["triangle", 148, 157, 1568, 1568, 0.12],
+	],
+	"swap":
+	[
+		["sine", 0, 92, 1750, 147, 0.21],
+		["noise", 0, 100, 16000, 4600, 0.172],
+		["pulse", 49, 74, 988, 392, 0.112],
+		["triangle", 84, 191, 294, 1175, 0.217],
+		["sine", 143, 166, 784, 784, 0.143],
+		["sine", 165, 190, 1175, 1175, 0.126],
+	],
 	# Two metal clicks and a descending pulse, after the last shot's attack.
 	"empty":
 	[

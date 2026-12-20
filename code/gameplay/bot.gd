@@ -112,7 +112,11 @@ func defend(sim, p):
 	if not threat:
 		return 0
 	var face = Sim.LEFT if center.x > threat.pos.x else Sim.RIGHT
-	if p.gun == Sim.Combat.LID and absf(threat.v.x) > absf(threat.v.y):
+	if (
+		threat.gun != Sim.Combat.ROCKET
+		and p.gun == Sim.Combat.LID
+		and absf(threat.v.x) > absf(threat.v.y)
+	):
 		# Hold the shield into the volley instead of throwing it away.
 		return face
 	if level == 2:
@@ -218,7 +222,10 @@ func plan(sim, p):
 	var edge = platform_below(sim, p.pos.x + dir * 65, p.pos.y)
 	# Chill waits with its local pickup and gives approaching players space.
 	# Fierce fires and shifts back from retaliation before pressing in again.
-	var ranged = p.gun in [0, 1, 2, Sim.Combat.RICO, Sim.Combat.STICKY, Sim.Combat.BOOMERANG]
+	var ranged = (
+		p.gun
+		in [0, 1, 2, Sim.Combat.RICO, Sim.Combat.STICKY, Sim.Combat.BOOMERANG, Sim.Combat.ROCKET]
+	)
 	var spacing = (
 		p.ground
 		and ranged
@@ -277,6 +284,20 @@ func plan(sim, p):
 			horizontal = distance < 100 and abs(dy) < 58
 			diagonal = false
 			vertical = false
+		if p.gun == Sim.Combat.ROCKET:
+			horizontal = abs(offset) < 38
+			if best < sim.tune["Blast radius"] * 1.4:
+				keys |= Sim.THROW
+				horizontal = false
+				diagonal = false
+				vertical = false
+		if p.gun == Sim.Combat.BALL:
+			var landing = clampf(p.pos.x + signf(dx) * 360, 16, sim.bounds.x - 16)
+			horizontal = distance > 200 and platform_below(sim, landing, p.pos.y) < sim.bounds.y
+			vertical = dy < -120 and distance < 160
+			diagonal = false
+			if not horizontal and not vertical:
+				keys |= Sim.GRAB
 		if p.gun == Sim.Combat.BOOMERANG and best > sim.combat.values["Blade reach"]:
 			horizontal = false
 			diagonal = false

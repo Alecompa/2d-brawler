@@ -13,7 +13,7 @@ Phases 1–4 delivered movement and practice tools, weapons and effects, party r
 | Phase | Intended experience | Work and completion check |
 | --- | --- | --- |
 | 4 · Feel and sound · Complete | Know what happened with a glance or a sound | Seven songs, a victory theme, eight cat voices, reactive animation, controller feedback, a live button guide and skippable replays. All 64 review items approved. |
-| [5 · Weapon playground](phase5-plan.md) · Batch 1 in review | Improvise a ridiculous escape or reversal | Prototype 8–10 new weapons in small batches. Try playing dead, perfect catches, stomps and environmental kills after the presentation pass. Every prototype should have a counter and a bot drill. |
+| [5 · Weapon playground](phase5-plan.md) · Batch 2 in review | Improvise a ridiculous escape or reversal | Prototype 8–10 new weapons in small batches. Try playing dead, perfect catches, stomps and environmental kills after the presentation pass. Every prototype should have a counter and a bot drill. |
 | 6 · Wardrobe | Recognise a friend instantly | Layer fur, outfits, faces, tails, voices and celebrations. Save local profiles and unlock cosmetics. Verify four similar cats remain distinct at maximum zoom out. |
 | 7 · World expansion | Read a new arena through one landmark and one rule | Add 6–8 locations first, then variants toward 20–24 locations. Check every spawn, traversal with disabled assists, preview and host snapshot. |
 | 8 · Party | Build a memorable evening from a short ruleset | New modes, modifier cards, teams, saved presets, favourite rotations and weapon pools. Check ties, team scoring and host control. |
@@ -38,4 +38,4 @@ The [review guide](phase4-review.md) covers the four batches and three playtest 
 
 ## Next milestone
 
-The [Phase 5 plan](phase5-plan.md) groups eight weapon candidates into four reviews and reserves a separate pass for universal tricks. Batch 1 pairs the Boomerang Blade and Trash Can Lid in two repeatable Claw Lab drills and a four-cat match. Both await review.
+The [Phase 5 plan](phase5-plan.md) groups eight weapon candidates into four reviews and reserves a separate pass for universal tricks. All twelve Batch 1 previews were approved. Batch 2 adds Rocket Launcher and Teleport Ball drills, counters and audio for review. Both batches share a four-cat preview match.

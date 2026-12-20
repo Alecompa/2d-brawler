@@ -17,6 +17,8 @@ const TICKS = {
 	"lid-counter": 210,
 	"lid-risk": 194
 }
+const Escapes = preload("res://tools/escape_clips.gd")
+var batch2_only = "--batch2" in OS.get_cmdline_user_args()
 var g
 
 
@@ -33,7 +35,10 @@ func export_cues():
 			!= OK
 		):
 			return false
-	for key in ["blade", "return", "block", "lid", "empty", "dry"]:
+	var cues = ["rocket", "detonate", "orb", "swap"]
+	if not batch2_only:
+		cues.append_array(["blade", "return", "block", "lid", "empty", "dry"])
+	for key in cues:
 		var path = ProjectSettings.globalize_path(DIR.path_join("media/%s.wav" % key))
 		if Synth.cue(key).save_to_wav(path) != OK:
 			return false
@@ -128,21 +133,28 @@ func expected(name, seen, winner):
 
 
 func record(s, name):
-	stage(s, name)
+	var second = name in Escapes.TICKS
+	if second:
+		Escapes.stage(s, name)
+	else:
+		stage(s, name)
+	var duration = Escapes.TICKS[name] if second else TICKS[name]
 	if g:
 		g.reset_view()
 		g.clock_time = 3.2
 	var seen = []
 	var tick = 0
 	var view = Rect2i(79, 18, 160, 64) if name.begins_with("blade") else Rect2i(5, 55, 120, 54)
+	if second:
+		view = Escapes.VIEWS[name]
 	for i in FRAMES:
 		# A staging window losing focus should not put the Pause panel in the clip.
 		if g:
 			g.paused = false
-		var until = roundi((i + 1) * float(TICKS[name]) / FRAMES)
+		var until = roundi((i + 1) * float(duration) / FRAMES)
 		while tick < until:
 			if not s.done:
-				s.tick(controls(name, tick), DT)
+				s.tick(Escapes.controls(name, tick) if second else controls(name, tick), DT)
 				for event in s.events:
 					seen.append(event[0] + str(event[2]))
 					if g:
@@ -160,7 +172,7 @@ func record(s, name):
 			if image.get_region(view).save_png(path) != OK:
 				return false
 	print(name, "  ", seen, " winner ", s.winner)
-	return expected(name, seen, s.winner)
+	return Escapes.expected(s, name, seen) if second else expected(name, seen, s.winner)
 
 
 func run():
@@ -187,7 +199,8 @@ func run():
 		g.mode = "play"
 		s = g.sim
 	var failures = 0
-	for name in TICKS:
+	var clips = [] if batch2_only else TICKS.keys()
+	for name in clips + Escapes.TICKS.keys():
 		if not await record(s, name):
 			push_error("Unexpected outcome or write failure for " + name)
 			failures += 1

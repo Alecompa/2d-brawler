@@ -1,4 +1,4 @@
-"""Return fire. Captures and cues come from tools/capture_phase5.gd."""
+"""Return fire and Escapes. Captures and cues come from tools/capture_phase5.gd."""
 from catalog import ROOT
 
 DIST = ROOT / "dist/phase5"
@@ -19,6 +19,21 @@ CUES = [
     ("empty", "Last round", "Live on main", "This double click plays after the last shot. The empty weapon stays in hand."),
     ("dry", "Empty trigger", "Live on main", "A fresh press of Fire on an empty weapon. Holding Fire stays quiet."),
 ]
+RETURN_FIRE = {key for key, *_ in CLIPS + CUES}
+CLIPS += [
+    ("rocket-action", "Rocket rescue", "Full speed", "Rose fires down while falling, lands back on the ledge and takes a second shot. Watch how far the recoil pushes Rose."),
+    ("rocket-counter", "Bat the rocket", "Slow motion", "Cyan swings into the missile. The returning rocket can now hit Rose. Does the exhaust make the reversal easy to see?"),
+    ("rocket-risk", "Too close", "Slow motion", "Rose fires into the platform underfoot. The blast still reaches Rose on the way up. Compare with the airborne shot in Rocket rescue."),
+    ("ball-action", "Teleport Ball", "Full speed", "Follow the violet brackets. Rose swaps behind Cyan just before the volley. The ball drops where Rose stood."),
+    ("ball-counter", "Move the target", "Slow motion", "Cyan bats the ball away. Rose still teleports, but the destination shifts to the left edge of the ledge. Watch the brackets change sides."),
+    ("ball-risk", "Ambush", "Slow motion", "Cyan waits by the marker with a katana. Can you tell when Rose will arrive from the shrinking bar?"),
+]
+CUES += [
+    ("rocket", "Rocket ignition", "Rocket Launcher", "A short thump leads into a rising motor as the rocket accelerates."),
+    ("detonate", "Impact blast", "Rocket Launcher", "Listen for the sharp crack and low rumble. Is it distinct from a regular bomb?"),
+    ("orb", "Ball launch", "Teleport Ball", "A rising sequence marks the throw. Compare it with the arrival sound."),
+    ("swap", "Position swap", "Teleport Ball", "A pitch drop and a bright chord mark the instant the cat changes places."),
+]
 ITEMS = {
     key: (MEDIA / f"{key}.gif", "Motion", title, speed, note)
     for key, title, speed, note in CLIPS
@@ -27,7 +42,7 @@ ITEMS.update({
     key: (MEDIA / f"{key}.wav", "Sound FX", title, sub, note)
     for key, title, sub, note in CUES
 })
-BATCHES = {1: ITEMS}
+BATCHES = {1: RETURN_FIRE, 2: ITEMS.keys() - RETURN_FIRE}
 FRAMES = {key: 64 for key, *_ in CLIPS}
 SHEETS = {key: MEDIA / f"{key}-frames.png" for key in FRAMES}
 PAIRINGS = {}

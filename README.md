@@ -4,7 +4,7 @@
 
 **One life. Four cats. Ten arenas.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
 
-**Phase 5 · Batch 1 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [weapon dashboard](http://127.0.0.1:8745/) to try the Boomerang Blade and Trash Can Lid. [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
+**Phase 5 · Batch 2 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [weapon dashboard](http://127.0.0.1:8745/) to try the Rocket Launcher and Teleport Ball. Select Batch 1 to revisit the Boomerang Blade and Trash Can Lid. [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
 
 **Phase 4 is live.** Five new chiptunes join the shuffle. Each cat has a voice, close calls make ears twitch and the last knockout gets a skippable replay.
 

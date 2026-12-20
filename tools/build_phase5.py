@@ -1,4 +1,5 @@
 """Pack Phase 5 gameplay into looped GIFs and the review player's 8-column strips."""
+import sys
 from pathlib import Path
 from PIL import Image
 
@@ -7,7 +8,8 @@ MEDIA = ROOT / "media"
 
 
 def pack(key):
-    size = (160, 64) if key.startswith("blade") else (120, 54)
+    with Image.open(ROOT / "frames" / f"{key}-00.png") as first:
+        size = first.size
     w, h = size
     sheet = Image.new("RGB", (w * 8, h * 8))
     distinct = set()
@@ -35,6 +37,9 @@ def pack(key):
 
 if __name__ == "__main__":
     MEDIA.mkdir(parents=True, exist_ok=True)
-    for weapon in ("blade", "lid"):
+    weapons = ["rocket", "ball"]
+    if "--batch2" not in sys.argv:
+        weapons.extend(["blade", "lid"])
+    for weapon in weapons:
         for shot in ("action", "counter", "risk"):
             pack(f"{weapon}-{shot}")

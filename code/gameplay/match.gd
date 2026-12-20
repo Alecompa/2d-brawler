@@ -213,7 +213,7 @@ func next(chosen = -1):
 	if map == TRAINING:
 		var rack = [[120, 2], [320, 8], [900, 9], [1160, 3]]
 		if combat.preview:
-			rack.append_array([[220, 0], [1060, 1]])
+			rack.append_array([[220, 0], [1060, 1], [425, 6], [795, 7]])
 		for pair in rack:
 			var g = combat.cycle(pair[1])
 			loot.append(
@@ -229,8 +229,9 @@ func next(chosen = -1):
 # Only review matches replace seat dispensers. Leave the contested
 # weapon and the remaining map-specific loot alone.
 func preview_gun(index, fallback):
-	for n in 2:
-		var gun = Combat.BOOMERANG + posmod(index + n, 2)
+	var picks = [Combat.ROCKET, Combat.BALL, Combat.BOOMERANG, Combat.LID]
+	for n in picks.size():
+		var gun = picks[posmod(index + n, picks.size())]
 		if combat.available(gun):
 			return gun
 	return fallback
@@ -239,7 +240,7 @@ func preview_gun(index, fallback):
 func refill(item):
 	var gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
 	if combat.preview and item.get("ledge", 4) < 4 and party.glitch != 3:
-		gun = preview_gun(item.gun + 1, gun)
+		gun = preview_gun(item.gun - Combat.ROCKET + 1, gun)
 	item.gun = gun
 	item.ammo = LOAD[gun]
 
@@ -286,7 +287,7 @@ func toggle_combat(feature):
 		return
 	if not combat.available(starter):
 		starter = -1
-	if feature in ["Boomerang", "Lid"]:
+	if feature in ["Boomerang", "Lid", "Rocket", "Ball"]:
 		shots = shots.filter(func(shot): return shot.gun != GUNS.find(feature))
 	for item in loot:
 		if not combat.available(item.gun):
@@ -313,6 +314,9 @@ func kill(p, source = -1, kind = ""):
 		if kind == "return":
 			party.stats[source][3] += 1
 	p.alive = false
+	for shot in shots:
+		if shot.gun == Combat.BALL and shot.owner == p.id:
+			shot.cancelled = true
 	p.boost = 0.0
 	p.charge = 0
 	p.respawn = 0.0 if map == TRAINING else 0.35 if lab else 0.75
@@ -364,6 +368,10 @@ func move_player(p, keys, dt, prediction = false):
 	if dx:
 		p.face = dx
 	p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
+	if p.gun == Combat.ROCKET and keys & DOWN and keys & FIRE:
+		p.aim = Vector2(dx, 1).normalized()
+		keys &= ~DOWN
+		press &= ~DOWN
 	p.cd -= dt * (1.35 if p.boost > 0 else 1.0)
 	p.kick = max(0, p.kick - dt)
 	combat.reel(p, keys, self, dt)

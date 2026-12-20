@@ -9,6 +9,9 @@ const STICKY = 8
 const HOOK = 9
 const BOOMERANG = 10
 const LID = 11
+const ROCKET = 12
+const BALL = 13
+const Escapes = preload("res://code/gameplay/escapes.gd")
 const ReturnFire = preload("res://code/gameplay/return_fire.gd")
 const NAMES = [
 	"Blaster",
@@ -22,11 +25,13 @@ const NAMES = [
 	"Sticky",
 	"Grapple",
 	"Boomerang",
-	"Lid"
+	"Lid",
+	"Rocket",
+	"Ball"
 ]
-const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1]
-const DELAY = [0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5, 0.16, 0.16]
-const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0, 0, 0]
+const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1, 3, 1]
+const DELAY = [0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5, 0.16, 0.16, 0.78, 0.24]
+const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0, 0, 0, 0, 0]
 const ROWS = {
 	"Throw speed": [1200, 600, 2000, 50, "Throw"],
 	"Steal reach": [55, 20, 90, 5, "Steal"],
@@ -44,7 +49,9 @@ const ROWS = {
 	"Blade speed": [880, 480, 1480, 40, "Boomerang"],
 	"Blade reach": [440, 160, 880, 20, "Boomerang"],
 	"Turn ms": [100, 0, 400, 10, "Boomerang"],
-	"Lid speed": [1200, 600, 2000, 50, "Lid"]
+	"Lid speed": [1200, 600, 2000, 50, "Lid"],
+	"Missile spd": [940, 480, 1500, 20, "Rocket"],
+	"Swap ms": [400, 180, 900, 20, "Ball"]
 }
 
 var preview = false
@@ -216,6 +223,9 @@ func projectile(sim, p, velocity, life):
 func toss(sim, p):
 	if p.gun < 0 or not enabled("Throw"):
 		return
+	if p.gun == BALL:
+		fire(sim, p)
+		return
 	if p.gun in [BOOMERANG, LID]:
 		ReturnFire.release(sim, p, false)
 		return
@@ -238,6 +248,11 @@ func fire(sim, p, predict = false):
 	if g < 0 or p.ammo <= 0 or p.cd > 0 or not available(g):
 		return
 	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+	if g in [ROCKET, BALL]:
+		Escapes.fire(sim, p, predict)
+		p.cd = DELAY[g]
+		p.kick = 0.09
+		return
 	if g in [BOOMERANG, LID]:
 		ReturnFire.release(sim, p, predict)
 		return
@@ -378,7 +393,13 @@ func melee(sim, p):
 	for shot in sim.shots.duplicate():
 		if (shot.owner == p.id and shot.get("banks", 0) == 0) or not in_arc(p, shot.pos, 94):
 			continue
-		if blade:
+		if shot.gun == BALL and not blade:
+			if shot.get("deflector", -1) == p.id and shot.get("lock", 0.0) > 0:
+				continue
+			shot.deflector = p.id
+			shot.lock = 0.15
+			Escapes.aim_ball(sim, shot, p.swing_dir)
+		elif blade:
 			if shot.gun in [2, STICKY] or shot.get("thrown", false):
 				continue
 			sim.shots.erase(shot)
@@ -398,6 +419,11 @@ func melee(sim, p):
 func advance_shot(sim, s, dt):
 	s.last_pos = s.pos
 	s.life -= dt
+	if s.gun == BALL:
+		s.lock = maxf(0, s.get("lock", 0.0) - dt)
+		return Escapes.ball_step(sim, s, dt)
+	if s.gun == ROCKET and not s.thrown:
+		return Escapes.rocket_step(sim, s, dt)
 	var gravity = sim.machines.gravity(sim, s.pos.x)
 	var thrown = s.get("thrown", false)
 	var bomb = not thrown and s.gun in [2, STICKY]

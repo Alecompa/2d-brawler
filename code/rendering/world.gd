@@ -1,5 +1,6 @@
 extends "res://code/rendering/art.gd"
 
+const EscapeArt = preload("res://code/rendering/escape_art.gd")
 var game
 var machines = preload("res://code/rendering/mechanisms.gd").new()
 var districts = preload("res://code/rendering/districts.gd").new()
@@ -151,6 +152,10 @@ func _draw():
 			ReturnArt.disc(self, s, pos)
 		elif s.thrown:
 			weapon(pos, s.gun, Vector2.RIGHT.rotated(round(clock_time * 22) * PI / 4))
+		elif s.gun == sim.Combat.ROCKET:
+			EscapeArt.missile(self, s, pos)
+		elif s.gun == sim.Combat.BALL:
+			EscapeArt.orb(self, s, pos, sim.combat.values["Swap ms"])
 		elif s.gun in [2, 8]:
 			weapon(pos - Vector2(0, 4), s.gun)
 			if fmod(s.life, 0.10 if s.life < 0.45 else 0.25) < 0.06:
@@ -167,7 +172,7 @@ func _draw():
 		if s.has("kind"):
 			game.Contacts.draw(self, s)
 			continue
-		var radius = round(sim.tune["Blast radius"] * 0.25)
+		var radius = round(s.get("radius", sim.tune["Blast radius"]) * 0.25)
 		draw_circle((s.p * 0.25).round(), radius, Color(1, 0.35, 0.16, s.life * 2))
 		draw_circle((s.p * 0.25).round(), round(radius * (1 - s.life * 3)), MILK, false, 2)
 	for s in game.sparks:

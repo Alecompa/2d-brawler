@@ -227,13 +227,12 @@ func sweep(sim, p):
 			smash(sim, i, p.id)
 
 
-func blast(sim, point, owner):
+func blast(sim, point, owner, radius = -1):
+	if radius < 0:
+		radius = sim.tune["Blast radius"]
 	if not sim.party.rules["Arena toys"]:
 		return
 	for i in props.size():
 		var r = props[i].rect
-		if (
-			intact(i)
-			and point.distance_to(point.clamp(r.position, r.end)) <= sim.tune["Blast radius"]
-		):
+		if intact(i) and point.distance_to(point.clamp(r.position, r.end)) <= radius:
 			smash(sim, i, owner)

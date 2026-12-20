@@ -8,14 +8,25 @@ With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- -
 
 ## Phase 5 weapon tests
 
-On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.command) and open [Return fire](http://127.0.0.1:8745/). The first run needs Godot 4 and Python 3 with Pillow to make the GIFs. Use `./"Review Phase 5.command" --rebuild` after art or sound changes. The server stores decisions by revision in `dist/phase5/feedback.json`, separately from Phase 4.
+On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.command) and open [the weapon dashboard](http://127.0.0.1:8745/). The first run needs Godot 4 and Python 3 with Pillow to make the GIFs. Use `./"Review Phase 5.command" --rebuild` after art or sound changes. The server stores decisions by revision in `dist/phase5/feedback.json`, separately from Phase 4.
 
-Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. Both practice drills use Claw Lab with seed 73. Lost gear returns one second after it leaves play.
+Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. The four drills use Claw Lab with seed 73. Lost or spent gear returns one second after its projectiles leave play.
+
+**Batch 2 · Escapes**
+
+- **Rocket practice** — Fire horizontally, then try a second shot at the partner with the bat. Hold **W** or controller **A** to jump. Near the apex press **S + F** or **Down + RT**. Repeat close to the ground to see the self-KO risk.
+- **Ball practice** — Use **F** or **RT**. Watch the violet brackets and countdown, then turn around and throw back toward the partner. Check that the marker moves when the bat hits the ball. During a match, recover the ball where you left it.
+- Both partners try to bat every second shot within reach. Use **V** for missile speed and swap delay, **G** for recoil strength.
+
+**Batch 1 · Return fire**
 
 - **Blade practice** — Fire horizontally with **F** or **RT**. The partner jumps. Tap **E** or controller **X** just before the pink blade reaches you. Repeat without catching, then move out of its path.
 - **Lid practice** — Face the shooter and listen for the block. Turn away for the next shot. Throw with **X** on keyboard or **B** on controller. Check that the shield disappears from your paws until you get it back.
-- **Three bots** — Play first to three against Chill, Normal and Fierce. Test both weapons on Sunset Relay, Petal Pass and Neon Canyon. Press **V** to adjust blade speed, reach, turn time or lid speed.
-- **Lobby** — Join friends locally or on LAN with this same branch on every device. The host enables preview pickups. Confirm both players see the return colour, the catch and the same winner.
+
+**Both batches**
+
+- **Three bots** — Play first to three against Chill, Normal and Fierce. Test all four prototypes on Sunset Relay, Petal Pass and Neon Canyon. Press **V** to adjust blade speed, reach, turn time or lid speed.
+- **Lobby** — Join friends locally or on LAN with this same branch on every device. The host enables preview pickups. Confirm both players see the same destination after a redirect and agree on the winner after a rocket hits.
 
 Pause any clip and use the frame slider to pinpoint a missed catch. Check **Sound FX** with headphones and compare the last round and empty trigger cues. Approve an item or request changes with a timing or mix note.
 

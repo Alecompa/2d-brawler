@@ -31,9 +31,11 @@ def check():
         by_id = {i["id"]: i for i in items}
         assert request()["phase"] == server.PHASE
         if server.PHASE == 5:
-            assert len(items) == len(by_id) == 12
-            assert sum(i["frames"] == 64 for i in items) == 6
-            assert sum(i["group"] == "Sound FX" for i in items) == 6
+            assert len(items) == len(by_id) == 22
+            assert sum(i["batches"] == [1] for i in items) == 12
+            assert sum(i["batches"] == [2] for i in items) == 10
+            assert sum(i["frames"] == 64 for i in items) == 12
+            assert sum(i["group"] == "Sound FX" for i in items) == 10
         else:
             assert len(items) == len(by_id) == 64
             assert sum(2 in i["batches"] for i in items) == 14

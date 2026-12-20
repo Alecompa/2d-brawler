@@ -11,6 +11,8 @@ var saw_rules = false
 var saw_break = false
 var saw_motion = false
 var saw_return = false
+var saw_ball = false
+var saw_rocket = false
 var saw_gap = false
 var saw_podium = false
 
@@ -75,6 +77,13 @@ func _process(dt):
 			blade.thrown = true
 			blade.ammo = 1
 			a.sim.combat.ReturnFire.cast(a.sim, blade)
+			thrower.pos = Vector2(220, 152)
+			thrower.gun = a.sim.Combat.BALL
+			var ball = a.sim.combat.projectile(a.sim, thrower, Vector2.RIGHT, 1)
+			a.sim.Combat.Escapes.aim_ball(a.sim, ball, Vector2.RIGHT)
+			thrower.pos = Vector2(320, 82)
+			thrower.gun = a.sim.Combat.ROCKET
+			a.sim.combat.projectile(a.sim, thrower, Vector2.RIGHT * 940, 1.65)
 		if tested and a.sim.map == 3 and t - ready_at > 2400 and not a.sim.machines.missing(7):
 			a.sim.scenery.blast(a.sim, Vector2(44, 190), 0)
 		if tested and t - ready_at > 3200 and a.mode != "over":
@@ -110,6 +119,14 @@ func _process(dt):
 			for shot in a.sim.shots:
 				if shot.gun == a.sim.Combat.BOOMERANG and shot.banks == 1:
 					saw_return = true
+				if (
+					shot.gun == a.sim.Combat.BALL
+					and shot.target == Vector2(580, 130)
+					and shot.life > 0
+				):
+					saw_ball = true
+				if shot.gun == a.sim.Combat.ROCKET and shot.life > 0:
+					saw_rocket = true
 			var deck = a.sim.floors[6]
 			if deck[0] > 600 and abs(a.sim.stations[6].pos.x - deck[0] - 120) < 1:
 				saw_motion = true
@@ -150,6 +167,8 @@ func _process(dt):
 			saw_break,
 			" motion ",
 			saw_motion,
+			" escapes ",
+			saw_rocket and saw_ball,
 			" return ",
 			saw_return,
 			" gap ",
@@ -167,6 +186,8 @@ func _process(dt):
 					and saw_gap
 					and saw_podium
 					and saw_return
+					and saw_rocket
+					and saw_ball
 					and not a.sim.combat.preview
 					and a.sim.machines.timers.is_empty()
 					and a.devices == [-2]

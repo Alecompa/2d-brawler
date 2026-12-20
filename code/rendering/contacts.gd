@@ -11,6 +11,9 @@ static func draw(g, ring):
 		return
 	var p = (ring.p * 0.25).round()
 	var t = 1.0 - ring.life / LIFE
+	if ring.kind == "swap":
+		preload("res://code/rendering/escape_art.gd").portal(g, p, t)
+		return
 	if ring.kind in ["return", "block"]:
 		preload("res://code/rendering/return_art.gd").contact(g, p, ring, t)
 		return

@@ -1,18 +1,26 @@
 extends SceneTree
 
 const Sim = preload("res://code/gameplay/match.gd")
+const DRILLS = {
+	"--blade": Sim.Combat.BOOMERANG,
+	"--lid": Sim.Combat.LID,
+	"--rocket": Sim.Combat.ROCKET,
+	"--ball": Sim.Combat.BALL
+}
 var game
 var options = OS.get_cmdline_user_args()
 var waiting = "--lobby" not in options
 
 
-# This brain only lives in the two isolated drills. The normal lobby and
+# This brain only lives in the isolated drills. The normal lobby and
 # rematches rebuild the ordinary brains via reset_view().
 class Partner:
 	var level = 0
 	var weapon
 	var refill = 0.0
 	var clock = 1.0
+	var last_id = -1
+	var counter = true
 
 	func _init(gun):
 		weapon = gun
@@ -20,7 +28,7 @@ class Partner:
 	func controls(sim, p, dt):
 		var player = sim.players[0]
 		var flying = sim.shots.any(func(s): return s.gun == weapon)
-		if player.gun == weapon or flying:
+		if (player.gun == weapon and player.ammo > 0) or flying:
 			refill = 0
 		else:
 			refill += dt
@@ -28,8 +36,27 @@ class Partner:
 				sim.loot.clear()
 				sim.combat.clear_action(player)
 				player.gun = weapon
-				player.ammo = 1
+				player.ammo = Sim.LOAD[weapon]
 				refill = 0
+		if weapon in [Sim.Combat.ROCKET, Sim.Combat.BALL]:
+			# The first shot passes. Bat every other one back if it comes within reach.
+			for shot in sim.shots:
+				if shot.gun != weapon or shot.thrown or shot.owner != player.id:
+					continue
+				if last_id != shot.uid:
+					last_id = shot.uid
+					counter = not counter
+				if not counter or not p.alive or not sim.combat.available(Sim.Combat.BAT):
+					continue
+				p.gun = Sim.Combat.BAT
+				p.ammo = Sim.LOAD[p.gun]
+				var delta = shot.pos - (p.pos - Vector2(0, 22))
+				if delta.length() < 90 and delta.dot(shot.v) < 0:
+					return Sim.FIRE | (Sim.LEFT if delta.x < 0 else Sim.RIGHT)
+			if not counter:
+				p.gun = -1
+				p.ammo = 0
+			return 0
 		if weapon == Sim.Combat.BOOMERANG:
 			# Hop over both legs of a horizontal throw, leaving the catch to the player.
 			if flying and p.ground:
@@ -56,7 +83,7 @@ func _initialize():
 	game.mixer.settings_path = "user://phase5-audio.cfg"
 	game.sim.combat.preview = true
 	root.add_child.call_deferred(game)
-	root.title = "Fuse Cats  /  Return fire"
+	root.title = "Fuse Cats  /  Weapon playground"
 
 
 func drill(gun):
@@ -69,6 +96,10 @@ func drill(gun):
 	s.fixed_count = 0
 	for p in s.players:
 		p.home = Vector2(486 + p.id * 308, 632)
+		if gun == Sim.Combat.ROCKET:
+			p.home.x = 390 + p.id * 500
+		elif gun == Sim.Combat.BALL:
+			p.home.x = 420 + p.id * 240
 		p.pos = p.home
 		p.last_pos = p.home
 		p.face = 1 if p.id == 0 else -1
@@ -84,12 +115,13 @@ func drill(gun):
 func _process(_delta):
 	if waiting and game.is_node_ready() and not game.roster.title and not game.devices.is_empty():
 		waiting = false
-		if "--blade" in options or "--lid" in options:
-			drill(Sim.Combat.BOOMERANG if "--blade" in options else Sim.Combat.LID)
-		else:
-			game.roster.rotation = [0, 7, Sim.LARGE]
-			for level in 3:
-				game.bots(1, level)
-			game.sim.tune.Wins = 3
-			game.launch()
+		for flag in DRILLS:
+			if flag in options:
+				drill(DRILLS[flag])
+				return false
+		game.roster.rotation = [0, 7, Sim.LARGE]
+		for level in 3:
+			game.bots(1, level)
+		game.sim.tune.Wins = 3
+		game.launch()
 	return false

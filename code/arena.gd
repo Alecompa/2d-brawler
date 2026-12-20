@@ -668,11 +668,15 @@ func effect(e):
 	if kind == "heart":
 		sparks.append({kind = kind, p = e[1], v = Vector2(0, -280), life = 0.46, c = PINK})
 		return
-	if kind == "boom":
-		rings.append({p = e[1], life = 0.24})
+	if kind == "swap":
+		for point in [e[1], e[3]]:
+			rings.append({kind = kind, p = point, life = Contacts.LIFE})
+	if kind in ["boom", "detonate"]:
+		var radius = e[3] if kind == "detonate" else sim.tune["Blast radius"]
+		rings.append({p = e[1], life = 0.24, radius = radius})
 		for particle in sparks:
 			var delta = particle.p - e[1]
-			if delta.length() < sim.tune["Blast radius"] and particle.kind != "ghost":
+			if delta.length() < radius and particle.kind != "ghost":
 				particle.v += delta.normalized() * 420
 	if not sim.combat.enabled("Sparks"):
 		return
@@ -687,12 +691,13 @@ func effect(e):
 	var tint = GOLD if e[2] < 0 else COLORS[e[2]]
 	if kind == "ko":
 		sparks.append({p = e[1], v = Vector2(0, -95), kind = "ghost", life = 0.68, c = tint})
-	var big = kind in ["ko", "boom", "bonk"]
+	var big = kind in ["ko", "boom", "detonate", "bonk"]
 	var count = roundi((24 if big else 6) * sim.combat.values["Sparks %"] * 0.01)
 	for i in count:
 		var v = Vector2.RIGHT.rotated(randf() * TAU) * randf_range(70, 420 if big else 160)
-		if kind == "boom":
+		if kind in ["boom", "detonate"]:
 			v *= 1.5
+			tint = GOLD if i % 2 else Color("ff6230")
 		elif kind in ["catch", "steal", "hook"]:
 			v.y = -abs(v.y) - 90
 		elif kind == "bank":

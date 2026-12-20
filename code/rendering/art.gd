@@ -66,7 +66,9 @@ func weapon(pos, g, aim = Vector2.RIGHT):
 				PINK,
 				Color("6dff80"),
 				GOLD,
-				PALETTE[1]
+				PALETTE[1],
+				Color("ff692f"),
+				Color("bc76ff")
 			][g]
 		)
 	)

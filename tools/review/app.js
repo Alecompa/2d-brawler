@@ -394,9 +394,18 @@ $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
 function configurePreview(){
   document.title='Fuse Cats · Phase 5 review'
   document.querySelector('h1').textContent='Phase 5 · Weapon review'
-  $('batch').replaceChildren(new Option('Batch 1 · Return fire','1'))
-  $('launch').querySelector('p').textContent='Join with Space or controller A. Fire with F or RT. Tap E or controller X as the pink blade comes back. Face the shooter to block with the lid. Close the game before switching modes.'
-  const modes=[['blade','Blade practice'],['lid','Lid practice'],['match','Three bots'],['lobby','Lobby']]
+  $('batch').replaceChildren(new Option('Batch 2 · Escapes','2'), new Option('Batch 1 · Return fire','1'))
+}
+function practiceModes(batch){
+  const escapes=batch==='2'
+  const tips=escapes
+    ? 'Jump, then press Down + Fire (S + F) in midair for a boost. Watch the violet target for the swap. Your partner bats every second shot within reach.'
+    : 'Tap E or controller X as the pink blade comes back. Face the shooter to block with the lid.'
+  $('launch').querySelector('p').textContent='Join with Space or controller A. Fire with F or RT. '+tips+' Close the game before switching modes.'
+  const modes=escapes
+    ? [['rocket','Rocket practice'],['ball','Ball practice']]
+    : [['blade','Blade practice'],['lid','Lid practice']]
+  modes.push(['match','Three bots'],['lobby','Lobby'])
   $('launch').querySelector('.launchers').replaceChildren(...modes.map(([mode,label])=>{
     const button=element('button',label+' ↗')
     button.dataset.mode=mode
@@ -411,6 +420,7 @@ $('launch').onclick=async event=>{
 }
 function loadBatch(){
   const batch=$('batch').value
+  if(phase===5)practiceModes(batch)
   items=allItems.filter(item=>!batch || item.batches.includes(Number(batch)))
   $('filter').value=''
   const first=items.find(i=>decision(i).state==='pending')||items[0]

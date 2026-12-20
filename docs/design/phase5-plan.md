@@ -1,8 +1,19 @@
 # Phase 5 · Weapon playground
 
-**Batch 1 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+**Batch 2 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
 
-## Return fire · Batch 1
+## Escapes · Batch 2 in review
+
+The [dashboard](http://127.0.0.1:8745/) opens on **Escapes**. The first shot passes the practice partner. On alternate shots the partner tries to bat the projectile back. Compare the six exchanges and four sounds with the [playable drills](../playtesting.md#phase-5-weapon-tests).
+
+| Weapon | Behaviour to judge | Defaults |
+| --- | --- | --- |
+| Rocket Launcher | Fire downward in the air to recover. Firing too close to the floor can kill the shooter. The bat transfers ownership and a katana can cut a rocket out of flight. | Three rounds, 100 ms ignition, speed 940, recoil 1100, blast radius 1.25 times the bomb radius |
+| Teleport Ball | Fire or throw to swap with the ball. A marker shows the destination. A bat redirects the marker while the original thrower remains linked to it. A katana cancels the swap. | 360 units of travel at speed 800, then a 400 ms countdown. One ball drops at the departure point. |
+
+Check whether the blast feels avoidable, whether the marker is visible through a crowd and whether a redirected swap is easy to understand without sound. Batches 3–5 remain proposals.
+
+## Return fire · Batch 1 approved
 
 Use the [playtest guide](../playtesting.md#phase-5-weapon-tests) and [local dashboard](http://127.0.0.1:8745/). The regular launcher keeps the ten-weapon pool. The preview launcher alternates the new pickups near spawns and preserves the contested prize. Both weapons leave the hand on Fire or Throw. Grab transfers the physical weapon to the catcher.
 
@@ -11,7 +22,7 @@ Use the [playtest guide](../playtesting.md#phase-5-weapon-tests) and [local dash
 | Boomerang Blade | Flies out in amber, pauses and turns pink. The blade retraces its path to the launch point. The owner can move away, catch it or take the hit. | Speed 880, reach 440, turn 100 ms, shared catch window 125 ms |
 | Trash Can Lid | Blocks repeated frontal gunfire while held. Try a rear shot, a steep attack, melee or explosives to get past it. Catching the thrown lid gives the defender the shield. | Throw speed 1200 |
 
-The six GIFs use scripted inputs in the game simulation. Each pair of slow-motion clips shows a counter and a risk. Four isolated weapon cues accompany the two empty-weapon sounds from main. The three-bot match lets reviewers hear the mix during play. Decisions are pending for both prototypes. Batches 2–5 remain proposals.
+The six GIFs use scripted inputs in the game simulation. Each pair of slow-motion clips shows a counter and a risk. Four isolated weapon cues accompany the two empty-weapon sounds from main. The three-bot match lets reviewers hear the mix during play. All 12 items were approved without revision notes. Both weapons remain available in preview play.
 
 ## First playtest
 

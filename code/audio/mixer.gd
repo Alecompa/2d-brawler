@@ -165,6 +165,10 @@ static func channel(key):
 			in [
 				"empty",
 				"dry",
+				"rocket",
+				"detonate",
+				"orb",
+				"swap",
 				"blade",
 				"return",
 				"lid",
