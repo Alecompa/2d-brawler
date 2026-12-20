@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 11
+const VERSION = 12
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -424,7 +424,8 @@ func publish():
 				shot.gun,
 				shot.owner,
 				shot.thrown,
-				roundi(shot.life * 100) if shot.gun in [2, 8] else 0
+				roundi(shot.life * 100) if shot.gun in [2, 8] else 0,
+				shot.banks
 			]
 		)
 	var state = [
@@ -466,7 +467,8 @@ func publish():
 		s.machines.snapshot(),
 		s.party.bot_levels.map(func(v): return game.bindings.bot_level if v < 0 else v),
 		game.series.snapshot() if game.mode == "over" else [],
-		s.elapsed
+		s.elapsed,
+		s.combat.preview
 	]
 	# Protocol 11 permits extra lobby metadata after the party settings.
 	if game.mode == "lobby":
@@ -488,7 +490,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 33 or state[0] != VERSION:
+	if not state is Array or state.size() != 34 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -512,6 +514,7 @@ func snapshot(data: Array):
 		leave("SEAT LOST")
 		return
 	s.round_no = state[6]
+	s.combat.preview = state[33]
 	if changed:
 		pending.clear()
 		serial = 0
@@ -599,7 +602,8 @@ func snapshot(data: Array):
 			gun = row[3],
 			owner = row[4],
 			thrown = row[5],
-			life = row[6] * 0.01
+			life = row[6] * 0.01,
+			banks = row[7]
 		}
 		s.shots.append(shot)
 		if smooth and previous.has(shot.uid):

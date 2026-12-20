@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id)
 const labels = {approved: 'Approved', pending: 'Pending', changes: 'Changes'}
 const drafts = new Map()
 let allItems, items, feedback, group, current, stopPlayer, busy = false, volume = Number(localStorage.getItem('previewVolume') ?? .16)
+let phase=4
 let context
 function element(tag, text, cls) {
   const el = document.createElement(tag)
@@ -12,7 +13,7 @@ function element(tag, text, cls) {
 }
 async function request(path, payload) {
   const res = await fetch('/api/' + path, payload === undefined ? {} : {
-    method:'POST', headers:{'Content-Type':'application/json','X-Review':'phase4'},
+    method:'POST', headers:{'Content-Type':'application/json','X-Review':'phase'+phase},
     body:JSON.stringify(payload)
   })
   const json = await res.json()
@@ -60,7 +61,8 @@ function refresh() {
         c.height=72
         const ctx = c.getContext('2d')
         ctx.imageSmoothingEnabled=false
-        ctx.drawImage(img, 0, 0, 112, 72)
+        const h=Math.min(72,Math.round(112*img.naturalHeight/img.naturalWidth))
+        ctx.drawImage(img, 0, (72-h)>>1, 112, h)
         thumb.replaceWith(c)
       }
       img.src=item.url
@@ -389,7 +391,21 @@ $('filter').onchange=()=>{
 $('playtest').onclick=()=>{$('launch').hidden=!$('launch').hidden}
 $('closeZoom').onclick=()=>$('zoom').close()
 $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
-for(const launch of document.querySelectorAll('[data-mode]'))launch.onclick=async()=>{
+function configurePreview(){
+  document.title='Fuse Cats · Phase 5 review'
+  document.querySelector('h1').textContent='Phase 5 · Weapon review'
+  $('batch').replaceChildren(new Option('Batch 1 · Return fire','1'))
+  $('launch').querySelector('p').textContent='Join with Space or controller A. Fire with F or RT. Tap E or controller X as the pink blade comes back. Face the shooter to block with the lid. Close the game before switching modes.'
+  const modes=[['blade','Blade practice'],['lid','Lid practice'],['match','Three bots'],['lobby','Lobby']]
+  $('launch').querySelector('.launchers').replaceChildren(...modes.map(([mode,label])=>{
+    const button=element('button',label+' ↗')
+    button.dataset.mode=mode
+    return button
+  }))
+}
+$('launch').onclick=async event=>{
+  const launch=event.target.closest('[data-mode]')
+  if(!launch)return
   try{$('launchStatus').textContent=(await request('play',{mode:launch.dataset.mode})).message}
   catch(e){$('launchStatus').textContent=e.message}
 }
@@ -403,6 +419,8 @@ function loadBatch(){
   select(first)
 }
 request('review').then(data=>{
+  phase=data.phase||4
+  if(phase===5)configurePreview()
   allItems=data.items
   feedback=data.feedback
   $('batch').disabled=false

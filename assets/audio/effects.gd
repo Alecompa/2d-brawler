@@ -125,6 +125,50 @@ const CUES = {
 		["noise", 137, 77, 9600, 1600, 0.17],
 		["sine", 137, 119, 590, 202, 0.156],
 	],
+	# Boomerang. Three pulses spin up to a bright, upward whistle.
+	"blade":
+	[
+		["noise", 0, 40, 18800, 7300, 0.21],
+		["triangle", 0, 84, 280, 100, 0.19],
+		["sine", 3, 121, 659, 1319, 0.128, 12],
+		["noise", 35, 54, 2700, 15000, 0.143, 17],
+		["pulse", 51, 53, 660, 887, 0.102, 5],
+		["noise", 94, 44, 4200, 17900, 0.104, 13],
+		["triangle", 106, 81, 880, 1320, 0.143, 8],
+		["noise", 143, 56, 6100, 18700, 0.082, 11],
+	],
+	# Turn. Two falling notes announce danger even off camera.
+	"return":
+	[
+		["noise", 0, 34, 17800, 9400, 0.11],
+		["pulse", 0, 85, 1568, 1568, 0.13],
+		["sine", 0, 98, 784, 784, 0.108],
+		["triangle", 65, 139, 1175, 895, 0.17],
+		["sine", 65, 156, 588, 449, 0.14],
+		["noise", 89, 84, 14600, 2400, 0.12, 12],
+	],
+	# Lid. Air and an uneven, hollow clatter as the rim wobbles away.
+	"lid":
+	[
+		["noise", 0, 128, 3700, 13200, 0.206, 19],
+		["triangle", 0, 102, 480, 131, 0.18],
+		["sine", 9, 87, 984, 810, 0.118],
+		["pulse", 54, 44, 493, 336, 0.124],
+		["sine", 53, 83, 926, 711, 0.09],
+		["noise", 96, 78, 9800, 2200, 0.114, 18],
+		["sine", 113, 95, 690, 390, 0.092],
+	],
+	# Block. A hard attack followed by the lid's inharmonic metallic ring.
+	"block":
+	[
+		["noise", 0, 34, 20400, 6100, 0.249],
+		["sine", 0, 76, 254, 111, 0.19],
+		["triangle", 0, 113, 2085, 2074, 0.102],
+		["sine", 2, 175, 1267, 1262, 0.107],
+		["sine", 4, 264, 675, 664, 0.114],
+		["sine", 4, 239, 654, 647, 0.076],
+		["noise", 35, 44, 14800, 7300, 0.109],
+	],
 	# Two short pickup notes and a longer octave on the downbeat.
 	"round":
 	[

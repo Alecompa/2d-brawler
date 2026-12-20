@@ -7,12 +7,26 @@ const BLADE = 6
 const BAT = 7
 const STICKY = 8
 const HOOK = 9
+const BOOMERANG = 10
+const LID = 11
+const ReturnFire = preload("res://code/gameplay/return_fire.gd")
 const NAMES = [
-	"Blaster", "Bow", "Bomb", "Scatter", "Double", "Ricochet", "Katana", "Bat", "Sticky", "Grapple"
+	"Blaster",
+	"Bow",
+	"Bomb",
+	"Scatter",
+	"Double",
+	"Ricochet",
+	"Katana",
+	"Bat",
+	"Sticky",
+	"Grapple",
+	"Boomerang",
+	"Lid"
 ]
-const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5]
-const DELAY = [0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5]
-const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0]
+const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1]
+const DELAY = [0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5, 0.16, 0.16]
+const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0, 0, 0]
 const ROWS = {
 	"Throw speed": [1200, 600, 2000, 50, "Throw"],
 	"Steal reach": [55, 20, 90, 5, "Steal"],
@@ -26,9 +40,14 @@ const ROWS = {
 	"Reel speed": [1250, 600, 2000, 50, "Grapple"],
 	"Sparks %": [100, 20, 180, 10, "Sparks"],
 	"Slow ms": [450, 100, 750, 50, "Slow"],
-	"Time %": [25, 10, 80, 5, "Slow"]
+	"Time %": [25, 10, 80, 5, "Slow"],
+	"Blade speed": [880, 480, 1480, 40, "Boomerang"],
+	"Blade reach": [440, 160, 880, 20, "Boomerang"],
+	"Turn ms": [100, 0, 400, 10, "Boomerang"],
+	"Lid speed": [1200, 600, 2000, 50, "Lid"]
 }
 
+var preview = false
 var values = {}
 var disabled = []
 
@@ -54,14 +73,18 @@ func toggle(feature):
 		disabled.erase(feature)
 
 
+func gun_count():
+	return NAMES.size() if preview else BOOMERANG
+
+
 func available(g):
-	return g < DOUBLE or enabled(NAMES[g])
+	return g < DOUBLE or (g < gun_count() and enabled(NAMES[g]))
 
 
 func cycle(index):
-	var g = posmod(index, NAMES.size())
+	var g = posmod(index, gun_count())
 	while not available(g):
-		g = (g + 1) % NAMES.size()
+		g = (g + 1) % gun_count()
 	return g
 
 
@@ -106,16 +129,18 @@ func grab(sim, p):
 	# Catch takes precedence over a pickup under the player's feet.
 	if enabled("Catch"):
 		for shot in sim.shots:
-			if not shot.thrown or shot.owner == p.id:
+			if not shot.thrown or (shot.owner == p.id and shot.get("banks", 0) == 0):
+				continue
+			if shot.pos.distance_to(center) < 65:
+				catch_weapon(sim, p, shot)
+				sim.shots.erase(shot)
+				return
+			if shot.v == Vector2.ZERO:
 				continue
 			var window = values["Catch ms"] * 0.001
 			var closest = Geometry2D.get_closest_point_to_segment(
 				center, shot.pos, shot.pos + shot.v * window
 			)
-			if shot.pos.distance_to(center) < 65:
-				catch_weapon(sim, p, shot)
-				sim.shots.erase(shot)
-				return
 			if closest.distance_to(center) < 48:
 				p.catch_time = window
 				return
@@ -191,6 +216,9 @@ func projectile(sim, p, velocity, life):
 func toss(sim, p):
 	if p.gun < 0 or not enabled("Throw"):
 		return
+	if p.gun in [BOOMERANG, LID]:
+		ReturnFire.release(sim, p, false)
+		return
 	var shot = projectile(
 		sim,
 		p,
@@ -210,6 +238,9 @@ func fire(sim, p, predict = false):
 	if g < 0 or p.ammo <= 0 or p.cd > 0 or not available(g):
 		return
 	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+	if g in [BOOMERANG, LID]:
+		ReturnFire.release(sim, p, predict)
+		return
 	if g == HOOK:
 		if not grapple(sim, p, origin, predict):
 			p.cd = 0.14
@@ -358,6 +389,8 @@ func melee(sim, p):
 			shot.stuck = -1
 			shot.erase("pickup")
 			shot.banks = 0
+			if shot.gun == BOOMERANG:
+				ReturnFire.cast(sim, shot)
 		sim.party.reward(sim, p, 30)
 		sim.emit("bonk", shot.pos, p.id)
 
@@ -368,15 +401,18 @@ func advance_shot(sim, s, dt):
 	var gravity = sim.machines.gravity(sim, s.pos.x)
 	var thrown = s.get("thrown", false)
 	var bomb = not thrown and s.gun in [2, STICKY]
-	if thrown:
+	var blade = s.gun == BOOMERANG
+	if thrown and not blade:
 		s.v.y += 930 * dt * gravity
 	elif s.gun == 1:
 		s.v.y += 550 * dt * gravity
 	elif bomb and s.stuck < 0:
 		s.v.y += 1550 * dt * gravity
-	var dest = s.pos + s.v * dt
+	var dest = ReturnFire.step(sim, s, dt) if blade else s.pos + s.v * dt
 	var wall = dest.x < 0 or dest.x > sim.bounds.x
-	var floor_y = sim.land_y(s.pos, dest) if thrown or bomb or s.gun == RICO else 10000.0
+	var floor_y = (
+		sim.land_y(s.pos, dest) if (thrown and not blade) or bomb or s.gun == RICO else 10000.0
+	)
 	if bomb:
 		if s.stuck >= 0:
 			if s.has("pickup"):
@@ -437,8 +473,9 @@ func advance_shot(sim, s, dt):
 				s.v.y *= -1
 				dest.y = clampf(dest.y, 82, floor_y)
 			sim.events.append(["bank", dest, s.owner, s.v.normalized()])
+		var outbound = s.get("banks", 0) == 0 or (blade and s.v == Vector2.ZERO)
 		for q in sim.players:
-			if not q.alive or (q.id == s.owner and s.get("banks", 0) == 0):
+			if not q.alive or (q.id == s.owner and outbound):
 				continue
 			if (
 				thrown
@@ -448,6 +485,8 @@ func advance_shot(sim, s, dt):
 			):
 				catch_weapon(sim, q, s)
 				return true
+			if q.gun == LID and ReturnFire.blocked(sim, q, s, dest):
+				return true
 			if (
 				q.slide > 0
 				and not s.get("graze", false)
@@ -456,9 +495,12 @@ func advance_shot(sim, s, dt):
 			):
 				s.graze = true
 				sim.party.reward(sim, q, 25)
-			if sim.hurtbox(q).grow(5 if thrown else 0).has_point(dest):
+			# Sliding clears the boomerang's thin, flat trajectory.
+			if sim.hurtbox(q).grow(5 if thrown and not blade else 0).has_point(dest):
 				sim.kill(q, s.owner, "return" if s.get("returned", false) else "")
 				if thrown:
+					if s.gun in [BOOMERANG, LID]:
+						dest.y = minf(dest.y, q.pos.y - 16)
 					loose(sim, dest, s.gun, s.ammo)
 				return true
 		if thrown and (floor_y < 10000 or wall or s.life <= 0):

@@ -1,10 +1,21 @@
 # Phase 5 · Weapon playground
 
-**Proposal only. Development has not started.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+**Batch 1 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+
+## Return fire · Batch 1
+
+Use the [playtest guide](../playtesting.md#phase-5-weapon-tests) and [local dashboard](http://127.0.0.1:8745/). The regular launcher keeps the ten-weapon pool. The preview launcher alternates the new pickups near spawns and preserves the contested prize. Both weapons leave the hand on Fire or Throw. Grab transfers the physical weapon to the catcher.
+
+| Weapon | Behaviour to judge | Default settings |
+| --- | --- | --- |
+| Boomerang Blade | Flies out in amber, pauses and turns pink. The blade retraces its path to the launch point. The owner can move away, catch it or take the hit. | Speed 880, reach 440, turn 100 ms, shared catch window 125 ms |
+| Trash Can Lid | Blocks repeated frontal gunfire while held. Try a rear shot, a steep attack, melee or explosives to get past it. Catching the thrown lid gives the defender the shield. | Throw speed 1200 |
+
+The six GIFs use scripted inputs in the game simulation. Each pair of slow-motion clips shows a counter and a risk. Four isolated weapon cues accompany the two empty-weapon sounds from main. The three-bot match lets reviewers hear the mix during play. Decisions are pending for both prototypes. Batches 2–5 remain proposals.
 
 ## First playtest
 
-Can a player turn an incoming attack against its owner after seeing it once? Start with the **Boomerang Blade** in Claw Lab. A rival can duck the outward pass, catch the returning blade and throw it back. The owner has to watch both directions. The review should show whether the losing player understood the danger and had a fair chance to react.
+Can a player turn an incoming attack against its owner after seeing it once? Start with the **Boomerang Blade** in Claw Lab. A rival can jump over the outward pass, catch the returning blade and throw it back. The owner has to watch both directions. The review should show whether the losing player understood the danger and had a fair chance to react.
 
 Build this first test around the existing Fire, Grab and Throw inputs. Keep the ten current weapons available for comparison. Add prototypes to normal match rotations only after testing them in isolation.
 

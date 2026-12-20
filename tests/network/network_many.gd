@@ -10,6 +10,7 @@ var expected = 0
 var saw_rules = false
 var saw_break = false
 var saw_motion = false
+var saw_return = false
 var saw_gap = false
 var saw_podium = false
 
@@ -29,6 +30,7 @@ func run():
 	server = OS.get_cmdline_user_args()[0] == "host"
 	n.address = "127.0.0.1"
 	if server:
+		a.sim.combat.preview = true
 		a.sim.party.variant = a.sim.party.Variant.CHAOS
 		a.sim.party.fixed_rounds = true
 		a.sim.tune.Wins = 7
@@ -67,6 +69,12 @@ func _process(dt):
 		if tested and t - ready_at > 1950 and a.sim.map == a.sim.LARGE:
 			a.sim.next()
 			a.reset_view()
+			# Send one unobstructed blade across the sky and back.
+			var thrower = {id = 0, pos = Vector2(260, 62), slide = 0, gun = a.sim.Combat.BOOMERANG}
+			var blade = a.sim.combat.projectile(a.sim, thrower, Vector2(1100, 0), 1.25)
+			blade.thrown = true
+			blade.ammo = 1
+			a.sim.combat.ReturnFire.cast(a.sim, blade)
 		if tested and a.sim.map == 3 and t - ready_at > 2400 and not a.sim.machines.missing(7):
 			a.sim.scenery.blast(a.sim, Vector2(44, 190), 0)
 		if tested and t - ready_at > 3200 and a.mode != "over":
@@ -92,12 +100,16 @@ func _process(dt):
 			and a.sim.tune.Wins == 7
 			and a.roster.rotation == [a.sim.LARGE, 3]
 			and a.sim.party.pool == [1]
+			and a.sim.combat.preview
 		)
 		a.ui.open("")
 	elif n.own > 0 and a.mode == "play":
 		if a.sim.map == a.sim.LARGE and not a.sim.scenery.intact(0):
 			saw_break = true
 		if a.sim.map == 3:
+			for shot in a.sim.shots:
+				if shot.gun == a.sim.Combat.BOOMERANG and shot.banks == 1:
+					saw_return = true
 			var deck = a.sim.floors[6]
 			if deck[0] > 600 and abs(a.sim.stations[6].pos.x - deck[0] - 120) < 1:
 				saw_motion = true
@@ -138,6 +150,8 @@ func _process(dt):
 			saw_break,
 			" motion ",
 			saw_motion,
+			" return ",
+			saw_return,
 			" gap ",
 			saw_gap,
 			" ",
@@ -152,6 +166,8 @@ func _process(dt):
 					and saw_motion
 					and saw_gap
 					and saw_podium
+					and saw_return
+					and not a.sim.combat.preview
 					and a.sim.machines.timers.is_empty()
 					and a.devices == [-2]
 					and a.sim.tune.Wins == 5

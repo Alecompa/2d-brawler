@@ -102,7 +102,9 @@ func defend(sim, p):
 		if t <= 0 or t > eta or t >= shot.life:
 			continue
 		var miss = relative * t - gap
-		var gravity = 930 if shot.thrown else 550 if shot.gun == 1 else 0
+		var gravity = (
+			930 if shot.thrown and shot.gun != Sim.Combat.BOOMERANG else 550 if shot.gun == 1 else 0
+		)
 		miss.y += 0.5 * gravity * sim.machines.gravity(sim, shot.pos.x) * t * t
 		if absf(miss.x) <= 18 and absf(miss.y) <= 23:
 			eta = t
@@ -110,6 +112,9 @@ func defend(sim, p):
 	if not threat:
 		return 0
 	var face = Sim.LEFT if center.x > threat.pos.x else Sim.RIGHT
+	if p.gun == Sim.Combat.LID and absf(threat.v.x) > absf(threat.v.y):
+		# Hold the shield into the volley instead of throwing it away.
+		return face
 	if level == 2:
 		if (
 			p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE]
@@ -213,7 +218,7 @@ func plan(sim, p):
 	var edge = platform_below(sim, p.pos.x + dir * 65, p.pos.y)
 	# Chill waits with its local pickup and gives approaching players space.
 	# Fierce fires and shifts back from retaliation before pressing in again.
-	var ranged = p.gun in [0, 1, 2, Sim.Combat.RICO, Sim.Combat.STICKY]
+	var ranged = p.gun in [0, 1, 2, Sim.Combat.RICO, Sim.Combat.STICKY, Sim.Combat.BOOMERANG]
 	var spacing = (
 		p.ground
 		and ranged
@@ -272,6 +277,13 @@ func plan(sim, p):
 			horizontal = distance < 100 and abs(dy) < 58
 			diagonal = false
 			vertical = false
+		if p.gun == Sim.Combat.BOOMERANG and best > sim.combat.values["Blade reach"]:
+			horizontal = false
+			diagonal = false
+			vertical = false
+		if p.gun == Sim.Combat.LID:
+			var flight = distance / sim.combat.values["Lid speed"]
+			horizontal = abs(dy + 95 * flight - 465 * flight * flight) < 27
 		if p.gun == Sim.Combat.HOOK:
 			if dy >= -70 and distance < 320:
 				keys |= Sim.THROW
@@ -328,7 +340,7 @@ func plan(sim, p):
 		for shot in sim.shots:
 			if (
 				shot.get("thrown", false)
-				and shot.owner != p.id
+				and (shot.owner != p.id or shot.get("banks", 0) > 0)
 				and shot.pos.distance_to(p.pos) < 100
 			):
 				keys |= Sim.GRAB

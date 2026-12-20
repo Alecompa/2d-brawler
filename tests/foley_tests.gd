@@ -58,7 +58,7 @@ func run():
 		game.mixer.channel("empty") == "Weapons" and game.mixer.channel("dry") == "Weapons",
 		"Ammo mixer"
 	)
-	for gun in sim.GUNS.size():
+	for gun in WEAPONS.size():
 		sim.start(2, 14, 0)
 		var p = sim.players[0]
 		p.gun = gun
@@ -71,6 +71,25 @@ func run():
 			p.gun == gun and p.ammo == 0 and sounds.empty.playing and sounds[WEAPONS[gun]].playing,
 			sim.GUNS[gun] + " cue"
 		)
+	sim.combat.preview = true
+	for key in ["blade", "return", "lid", "block"]:
+		check(game.mixer.channel(key) == "Weapons", key + " channel")
+		if key in ["blade", "lid"]:
+			sim.start(2, 14, 0)
+			var thrower = sim.players[0]
+			thrower.gun = sim.Combat.BOOMERANG if key == "blade" else sim.Combat.LID
+			thrower.ammo = 1
+			sim.combat.fire(sim, thrower)
+			for event in sim.events:
+				game.effect(event)
+			check(thrower.gun == -1, "The weapon itself leaves the hand")
+		else:
+			game.effect([key, Vector2.ZERO, 0, Vector2.RIGHT])
+			check(
+				game.rings.back().kind == key and game.rings.back().outgoing == Vector2.RIGHT,
+				key + " direction"
+			)
+		check(sounds[key].playing, key + " cue")
 	game.mode = "ready"
 	game.timer = 0
 	game.step_game(1.0 / 120)

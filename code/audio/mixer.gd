@@ -165,6 +165,10 @@ static func channel(key):
 			in [
 				"empty",
 				"dry",
+				"blade",
+				"return",
+				"lid",
+				"block",
 				"slash",
 				"swing",
 				"hook",

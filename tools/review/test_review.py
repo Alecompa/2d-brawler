@@ -6,6 +6,8 @@ from threading import Thread
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
+from unittest.mock import patch
+
 import server
 
 
@@ -15,9 +17,9 @@ def check():
         host = f"http://127.0.0.1:{app.server_port}"
         Thread(target=app.serve_forever, daemon=True).start()
 
-        def request(data=None, origin=host, expected=200):
-            headers = {"Content-Type": "application/json", "X-Review": "phase4", "Origin": origin}
-            req = Request(host + "/api/review", None if data is None else json.dumps(data).encode(), headers)
+        def request(data=None, origin=host, expected=200, path="/api/review"):
+            headers = {"Content-Type": "application/json", "X-Review": f"phase{server.PHASE}", "Origin": origin}
+            req = Request(host + path, None if data is None else json.dumps(data).encode(), headers)
             try:
                 with urlopen(req) as r:
                     assert r.status == expected
@@ -27,13 +29,19 @@ def check():
 
         items = request()["items"]
         by_id = {i["id"]: i for i in items}
-        assert len(items) == len(by_id) == 64
-        assert sum(2 in i["batches"] for i in items) == 14
-        assert sum(1 in i["batches"] for i in items) == 26
-        assert sum(3 in i["batches"] for i in items) == 11
-        assert by_id["cat-heft"]["batches"] == [2, 3, 4]
-        assert sum(4 in i["batches"] for i in items) == 15
-        assert sum(i["group"] == "UI" for i in items) == 12
+        assert request()["phase"] == server.PHASE
+        if server.PHASE == 5:
+            assert len(items) == len(by_id) == 12
+            assert sum(i["frames"] == 64 for i in items) == 6
+            assert sum(i["group"] == "Sound FX" for i in items) == 6
+        else:
+            assert len(items) == len(by_id) == 64
+            assert sum(2 in i["batches"] for i in items) == 14
+            assert sum(1 in i["batches"] for i in items) == 26
+            assert sum(3 in i["batches"] for i in items) == 11
+            assert by_id["cat-heft"]["batches"] == [2, 3, 4]
+            assert sum(4 in i["batches"] for i in items) == 15
+            assert sum(i["group"] == "UI" for i in items) == 12
         for item in items:
             if item["frames"]:
                 with urlopen(host + "/frames/" + item["id"]) as response:
@@ -53,6 +61,19 @@ def check():
         result = request(row)
         assert request()["feedback"][row["id"]][row["revision"]] == result
         request(dict(row, state="pending", updated=result["updated"]))
+        app.godot = "godot"
+        app.match = None
+        with patch.object(server.subprocess, "Popen") as launch:
+            request({"mode": "../other"}, expected=400, path="/api/play")
+            launch.assert_not_called()
+            for mode, flags in server.MODES.items():
+                request({"mode": mode}, path="/api/play")
+                argv = launch.call_args.args[0]
+                assert argv[4:] == [f"tools/phase{server.PHASE}_match.gd", "--", *flags]
+                launch.return_value.poll.return_value = None
+                assert "already running" in request({"mode": mode}, path="/api/play")["message"]
+                app.match = None
+            assert launch.call_count == len(server.MODES)
         app.shutdown()
         print("Review checks passed")
 

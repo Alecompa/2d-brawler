@@ -322,9 +322,9 @@ func open_lab(index):
 
 func lab_equip(d):
 	var player = sim.players[0]
-	sim.lab_weapon = posmod(sim.lab_weapon + d, Sim.GUNS.size())
+	sim.lab_weapon = posmod(sim.lab_weapon + d, sim.combat.gun_count())
 	while not sim.combat.available(sim.lab_weapon):
-		sim.lab_weapon = posmod(sim.lab_weapon + d, Sim.GUNS.size())
+		sim.lab_weapon = posmod(sim.lab_weapon + d, sim.combat.gun_count())
 	sim.combat.clear_action(player)
 	player.gun = sim.lab_weapon
 	player.ammo = Sim.LOAD[player.gun]
@@ -676,8 +676,8 @@ func effect(e):
 				particle.v += delta.normalized() * 420
 	if not sim.combat.enabled("Sparks"):
 		return
-	if kind in ["catch", "bonk", "bank"] and sim.combat.values["Sparks %"] > 0:
-		var outgoing = e[3] if kind == "bank" and e.size() > 3 else Vector2.UP
+	if kind in ["catch", "bonk", "bank", "block", "return"] and sim.combat.values["Sparks %"] > 0:
+		var outgoing = e[3] if e.size() > 3 else Vector2.UP
 		rings.append({kind = kind, p = e[1], life = Contacts.LIFE, outgoing = outgoing})
 	if kind == "shell":
 		sparks.append(

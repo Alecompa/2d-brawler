@@ -196,6 +196,8 @@ func next(chosen = -1):
 		var gold = map != TRAINING and i == Arenas.EXTRA[map][0] and party.glitch != 3
 		var seed_index = round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12]
 		var g = prize() if gold else dispenser(seed_index)
+		if combat.preview and i < 4 and party.glitch != 3:
+			g = preview_gun(i + round_no - 1, g)
 		var item = {
 			pos = Vector2(x, f[1] - 16),
 			gun = g,
@@ -209,7 +211,10 @@ func next(chosen = -1):
 		stations[i] = item
 
 	if map == TRAINING:
-		for pair in [[120, 2], [320, 8], [900, 9], [1160, 3]]:
+		var rack = [[120, 2], [320, 8], [900, 9], [1160, 3]]
+		if combat.preview:
+			rack.append_array([[220, 0], [1060, 1]])
+		for pair in rack:
 			var g = combat.cycle(pair[1])
 			loot.append(
 				{pos = Vector2(pair[0], 616), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
@@ -219,6 +224,24 @@ func next(chosen = -1):
 		loot.clear()
 		stations.clear()
 		fixed_count = 0
+
+
+# Only review matches replace seat dispensers. Leave the contested
+# weapon and the remaining map-specific loot alone.
+func preview_gun(index, fallback):
+	for n in 2:
+		var gun = Combat.BOOMERANG + posmod(index + n, 2)
+		if combat.available(gun):
+			return gun
+	return fallback
+
+
+func refill(item):
+	var gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
+	if combat.preview and item.get("ledge", 4) < 4 and party.glitch != 3:
+		gun = preview_gun(item.gun + 1, gun)
+	item.gun = gun
+	item.ammo = LOAD[gun]
 
 
 func prize():
@@ -263,10 +286,11 @@ func toggle_combat(feature):
 		return
 	if not combat.available(starter):
 		starter = -1
+	if feature in ["Boomerang", "Lid"]:
+		shots = shots.filter(func(shot): return shot.gun != GUNS.find(feature))
 	for item in loot:
 		if not combat.available(item.gun):
-			item.gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
-			item.ammo = LOAD[item.gun]
+			refill(item)
 	for p in players:
 		if not combat.available(p.gun):
 			combat.clear_action(p)
@@ -430,8 +454,7 @@ func tick(inputs, dt):
 		if item.wait > 0:
 			item.wait -= dt
 			if item.wait <= 0:
-				item.gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
-				item.ammo = LOAD[item.gun]
+				refill(item)
 	for p in players:
 		move_player(p, inputs[p.id], dt)
 	for p in players:

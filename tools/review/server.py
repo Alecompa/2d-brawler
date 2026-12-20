@@ -1,20 +1,27 @@
-"""Local Phase 4 review. No external dependencies or access to arbitrary project files."""
+"""Local asset review. No external dependencies or access to arbitrary project files."""
 import hashlib
 import json
 import mimetypes
 import os
 import shutil
 import subprocess
+import sys
 from threading import Lock
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
+PHASE = 5 if "--phase5" in sys.argv else 4
+if PHASE == 5:
+    from phase5_catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
+    MODES = {"blade": ["--blade"], "lid": ["--lid"], "match": [], "lobby": ["--lobby"]}
+else:
+    from catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
+    MODES = {"tour": [], "lobby": ["--lobby"], "quick": ["--one-round"]}
 
 HERE = Path(__file__).resolve().parent
-PORT = 8744
+PORT = 8745 if PHASE == 5 else 8744
 FEEDBACK = DIST / "feedback.json"
 STATIC = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js"}
 
@@ -80,7 +87,7 @@ class Review(BaseHTTPRequestHandler):
             return self.send_error(403)
         target = urlsplit(self.path).path
         if target == "/api/review":
-            return self.send(dict(items=catalog(), feedback=read_feedback()))
+            return self.send(dict(phase=PHASE, items=catalog(), feedback=read_feedback()))
         if target == "/feedback.json":
             return self.send(read_feedback())
         if target == "/favicon.ico":
@@ -105,7 +112,7 @@ class Review(BaseHTTPRequestHandler):
 
     def post(self):
         if (not self.valid_host() or self.headers.get("Origin") != "http://" + self.headers["Host"]
-                or self.headers.get_content_type() != "application/json" or self.headers.get("X-Review") != "phase4"):
+                or self.headers.get_content_type() != "application/json" or self.headers.get("X-Review") != f"phase{PHASE}"):
             return self.send_error(403)
         try:
             length = int(self.headers["Content-Length"])
@@ -115,15 +122,14 @@ class Review(BaseHTTPRequestHandler):
             if self.path == "/api/review":
                 return self.send(save(data))
             if self.path == "/api/play":
-                modes = {"tour": [], "lobby": ["--lobby"], "quick": ["--one-round"]}
                 mode = data.get("mode", "tour")
-                if mode not in modes:
+                if mode not in MODES:
                     raise ValueError("Unknown playtest")
                 child = self.server.match
                 if child and child.poll() is None:
                     return self.send({"message": "A playtest is already running."})
                 self.server.match = subprocess.Popen(
-                    [self.server.godot, "--path", str(ROOT), "--script", "tools/phase4_match.gd", "--", *modes[mode]],
+                    [self.server.godot, "--path", str(ROOT), "--script", f"tools/phase{PHASE}_match.gd", "--", *MODES[mode]],
                     cwd=ROOT, start_new_session=True)
                 return self.send({"message": "Game launched. Press Space or A to join."})
             return self.send_error(404)
@@ -136,5 +142,5 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", PORT), Review) as server:
         server.godot = os.getenv("GODOT") or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
         server.match = None
-        print(f"Review Phase 4 at http://127.0.0.1:{PORT}/", flush=True)
+        print(f"Review Phase {PHASE} at http://127.0.0.1:{PORT}/", flush=True)
         server.serve_forever()

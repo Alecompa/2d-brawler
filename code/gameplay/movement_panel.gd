@@ -35,6 +35,10 @@ func toggle_row(game, m):
 		m.toggle(feature)
 
 
+func row_count(m):
+	return m.ROWS.size() if not combat or m.preview else m.ROWS.keys().find("Blade speed")
+
+
 func handle(game, e):
 	var m = game.sim.combat if combat else game.sim.movement
 	var key = e.keycode if e is InputEventKey and e.pressed else 0
@@ -45,18 +49,23 @@ func handle(game, e):
 		elif btn == JOY_BUTTON_BACK:
 			game.set_debug(false)
 		return true
+	var count = row_count(m)
+	if drag >= count:
+		drag = -1
+	selected = clampi(selected, 0, count)
 	if key in [KEY_G, KEY_V] and e.echo:
 		return true
 	if key in [KEY_G, KEY_V] and combat != (key == KEY_V):
 		combat = not combat
+		selected = 0
 		drag = -1
 		return true
 	if key in [KEY_ESCAPE, KEY_TAB, KEY_F1, KEY_G, KEY_V] or btn in [JOY_BUTTON_BACK, JOY_BUTTON_B]:
 		game.set_debug(false)
 		return true
 	if btn in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
-		selected = posmod(selected + (1 if btn == JOY_BUTTON_DPAD_DOWN else -1), m.ROWS.size() + 1)
-	if selected == m.ROWS.size():
+		selected = posmod(selected + (1 if btn == JOY_BUTTON_DPAD_DOWN else -1), count + 1)
+	if selected == count:
 		if btn in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
 			toolbar = posmod(toolbar + (1 if btn == JOY_BUTTON_DPAD_RIGHT else -1), BUTTONS.size())
 		if btn == JOY_BUTTON_A:
@@ -89,7 +98,7 @@ func handle(game, e):
 					action(game, m, i)
 					return true
 		if Rect2(4, 26, 124, 130).has_point(pt):
-			selected = int((pt.y - 26) / 10)
+			selected = int((pt.y - 26) * count / 130.0)
 			if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 				adjust(m, selected, 1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 			elif e.button_index == MOUSE_BUTTON_LEFT:
@@ -107,6 +116,7 @@ func handle(game, e):
 
 func draw(game):
 	var m = game.sim.combat if combat else game.sim.movement
+	var count = row_count(m)
 	game.draw_set_transform(Vector2(game.menu_x, 3))
 	game.plate(0, 0, 132, 174, game.MINT, game.INK)
 	game.ui.tuning_tabs(game)
@@ -116,13 +126,13 @@ func draw(game):
 			159,
 			b[1],
 			10,
-			game.GOLD if selected == m.ROWS.size() and b == BUTTONS[toolbar] else game.VIOLET
+			game.GOLD if selected == count and b == BUTTONS[toolbar] else game.VIOLET
 		)
 		game.label(
 			b[2],
 			b[0] + b[1] * 0.5,
 			161,
-			game.INK if selected == m.ROWS.size() and b == BUTTONS[toolbar] else game.MILK,
+			game.INK if selected == count and b == BUTTONS[toolbar] else game.MILK,
 			1,
 			true
 		)
@@ -136,16 +146,16 @@ func draw(game):
 	game.label(
 		"B CLOSE" if controller >= 0 else "V CLOSE" if combat else "G CLOSE", 99, 18, game.DIM
 	)
-	for i in m.ROWS.size():
+	for i in count:
 		var name = m.ROWS.keys()[i]
 		var r = m.ROWS[name]
 		var v = m.values[name]
-		var y = 28 + i * 10
+		var y = 28 + ceili(i * 130.0 / count)
 		var active = m.enabled(r[4])
 		var accent = game.MINT if active else game.PINK
 		if selected == i:
-			game.box(3, y - 2, 126, 9, game.VIOLET)
-			game.box(2, y - 2, 2, 9, game.GOLD)
+			game.box(3, y - 2, 126, mini(9, 130 / count), game.VIOLET)
+			game.box(2, y - 2, 2, mini(9, 130 / count), game.GOLD)
 		game.box(6, y, 5, 5, accent)
 		if not active:
 			game.box(7, y + 1, 3, 3, game.INK)

@@ -21,9 +21,14 @@
 - [x] Draw two controller layouts with live buttons and verify remapped actions on the native pixel grid.
 - [x] Approve the local and guest lobby revisions and Controller A. All 64 current previews were approved.
 
-## Phase 5 · Proposed
+## Phase 5 · Batch 1 in review
 
-The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The first proposed drill is a Boomerang Blade catch and reversal. No Phase 5 gameplay is implemented.
+The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The [review launcher](../Review%20Phase%205.command) enables these prototypes on the Phase 5 branch.
+
+- [x] Add a returning blade that anyone can catch and a shield that blocks frontal fire until thrown.
+- [x] Add sparring drills, bot reactions, host-controlled combat, return effects, sounds and tuning.
+- [x] Capture six exchanges and six sound samples for the [local dashboard](http://127.0.0.1:8745/).
+- [ ] Review the two prototypes and decide whether to keep, revise or shelve each one.
 
 ## Playable features
 

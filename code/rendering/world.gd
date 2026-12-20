@@ -145,7 +145,11 @@ func _draw():
 				accessory(face + Vector2(0, -10), sim.party.skins[p.id], c)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)
-		if s.thrown:
+		if s.gun == ReturnArt.Combat.BOOMERANG:
+			ReturnArt.blade(self, s, pos)
+		elif s.gun == ReturnArt.Combat.LID:
+			ReturnArt.disc(self, s, pos)
+		elif s.thrown:
 			weapon(pos, s.gun, Vector2.RIGHT.rotated(round(clock_time * 22) * PI / 4))
 		elif s.gun in [2, 8]:
 			weapon(pos - Vector2(0, 4), s.gun)

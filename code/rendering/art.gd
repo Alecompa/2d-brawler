@@ -2,6 +2,7 @@ extends "res://code/rendering/pixels.gd"
 
 const Sprites = preload("res://assets/art/sprites.gd")
 
+const ReturnArt = preload("res://code/rendering/return_art.gd")
 const Poses = preload("res://code/rendering/cat_poses.gd")
 var poses = Poses.new()
 var clock_time = 0.0
@@ -63,7 +64,9 @@ func weapon(pos, g, aim = Vector2.RIGHT):
 				MINT,
 				GOLD,
 				PINK,
-				Color("6dff80")
+				Color("6dff80"),
+				GOLD,
+				PALETTE[1]
 			][g]
 		)
 	)
@@ -208,6 +211,8 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			var tip = hand + p.swing_dir.rotated((angle - 0.15 * j) * d) * 20
 			box(tip.x, tip.y, 2, 2, Color(MINT if p.attack == 6 else GOLD, 1 - j / 8.0))
 		weapon(hand + aim * 11, p.attack, aim)
+	elif p.gun in [ReturnArt.Combat.BOOMERANG, ReturnArt.Combat.LID]:
+		ReturnArt.held(self, p, pos)
 	elif p.gun >= 0:
 		weapon(hand + p.aim * (7 - round(p.kick * 18)), p.gun, p.aim)
 		if state.pose == Poses.HEFT:

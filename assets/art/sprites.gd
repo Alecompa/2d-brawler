@@ -40,6 +40,75 @@ const HERO = [
 	"..#sss#......#sss#...",
 	"..#####......#####..."
 ]
+# The blade turns by 45 degrees per frame. Quarter turns use the native
+# transform, intermediate frames have their own pixels to avoid shimmer.
+const BOOMERANG = [
+	"..#########..",
+	".#wwwwwwccc#.",
+	"..##ccccssw#.",
+	"....##ss#sw#.",
+	"......##csw#.",
+	".......#csw#.",
+	".......#ssw#.",
+	".......#Scw#.",
+	"........#cw#.",
+	"........#cw#.",
+	".........#w#.",
+	"..........#..",
+	".............",
+]
+const BLADE_TURN = [
+	"...##........",
+	"...#w##......",
+	"....#ww#.....",
+	".....#cw##...",
+	"......#ccw#..",
+	"......#sccw#.",
+	".......#Swc#.",
+	"......#sccw#.",
+	"......#ccw#..",
+	".....#sw##...",
+	"....#cw#.....",
+	"...#w##......",
+	"...##........",
+]
+const LID = [
+	"....#####....",
+	"..##wwwww##..",
+	".#wwcccccww#.",
+	".#wc#ccc#cc#.",
+	"#wc#s###s#cs#",
+	"#wc#swccs#cs#",
+	"#wc#SsssS#cs#",
+	".#cc#####cs#.",
+	".#sccccccss#.",
+	"..##ssssS##..",
+	"....#####....",
+]
+const RIM = [
+	"..###..",
+	".#www#.",
+	".#wcw#.",
+	"#wc#cw#",
+	"#wsScw#",
+	"#c#Ssc#",
+	"#c#csc#",
+	"#s#Ssc#",
+	"#csSsc#",
+	"#sc#ss#",
+	".#scs#.",
+	".#sss#.",
+	"..###..",
+]
+const LID_EDGE = [
+	".....###.....",
+	"....#scs#....",
+	".###########.",
+	"#wwwwwwwwccc#",
+	"#ccssssssssS#",
+	".###########.",
+]
+
 const ARMS = [
 	[
 		"..######....",
@@ -124,7 +193,9 @@ const ARMS = [
 		"#S#ccc#...##",
 		"##.####..##.",
 		".......###.."
-	]
+	],
+	BOOMERANG,
+	LID
 ]
 
 const LOGO = {
