@@ -6,6 +6,8 @@ These are candidates. Start with one strong example, play it with friends and ex
 
 ## 4 · Sound and character
 
+The [feature list](../roadmap.md) records the first seven songs, victory theme, voices, arena ambience, combat cues, reactions and replay. The targets below describe the wider sound and animation ideas.
+
 ### Original score
 
 Aim for 12–16 pieces. Give each a memorable hook and leave room around shots and countdowns. The two existing tracks establish the palette. Keep random listening available while testing location-based cues.
@@ -37,7 +39,7 @@ Try a live title fight, quick menu transitions, cats entering seat cards, loopin
 
 ## 5 · Weapons and universal tricks
 
-Grow toward 25–30 distinct silhouettes. Use the existing throw, catch and steal rules wherever possible. Begin with readable projectiles, then tackle linked objects and unusual status effects.
+The [Phase 5 proposal](phase5-plan.md) selects eight candidates for review and describes their counters, drills and tests. The longer-term target is 25–30 distinct silhouettes. Use the existing throw, catch and steal rules wherever possible. Begin with readable projectiles, then tackle linked objects and unusual status effects.
 
 | Prototype | Payoff and counterplay |
 | --- | --- |

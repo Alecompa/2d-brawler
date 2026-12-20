@@ -38,6 +38,7 @@ var layout_page = ""
 var pointer = []
 var pad_input = null
 const Sheets = preload("res://code/ui/sheets.gd")
+var guide_art = preload("res://code/ui/pad_guide.gd").new()
 var picker = preload("res://code/ui/arena_picker.gd").new()
 var podium = preload("res://code/ui/podium.gd").new()
 var next_bot = 1
@@ -906,42 +907,6 @@ func network(g, n):
 	return true
 
 
-func draw_guide(g):
-	var x = 90
-	var y = 69
-	g.box(x - 47, y - 22, 94, 43, g.VIOLET)
-	g.box(x - 42, y - 24, 84, 47, g.VIOLET)
-	for side in [-1, 1]:
-		var h = x + side * 35
-		g.box(h - 12, y + 15, 24, 17, g.VIOLET)
-		g.box(h - 9, y + 29, 18, 6, g.VIOLET)
-		g.box(h - 9, y - 30, 18, 6, g.MINT)
-		g.label("LB" if side < 0 else "RB", h, y - 30, g.INK, 1, true)
-		g.label("LT" if side < 0 else "RT", h, y - 38, g.DIM, 1, true)
-		g.box(x + side * 15 - 5, y + 7, 11, 10, g.INK)
-		g.box(x + side * 15 - 3, y + 8, 7, 6, g.DIM)
-	g.box(x - 38, y - 9, 19, 7, g.INK)
-	g.box(x - 32, y - 15, 7, 19, g.INK)
-	for b in [
-		[29, 1, "A", g.MINT],
-		[37, -7, "B", g.PINK],
-		[21, -7, "X", g.PALETTE[1]],
-		[29, -15, "Y", g.GOLD]
-	]:
-		g.box(x + b[0] - 3, y + b[1] - 3, 7, 7, b[3])
-		g.label(b[2], x + b[0] - 1, y + b[1] - 2, g.INK)
-	g.label("STICK  MOVE / AIM", x, 114, g.MILK, 1, true)
-	g.label("START  PAUSE", x, 124, g.MILK, 1, true)
-	g.label("BACK  TUNING", x, 134, g.MILK, 1, true)
-	var bits = 0
-	for id in g.pads:
-		bits |= g.bindings.mask(id)
-	for i in 10:
-		var c = g.GOLD if bits & (1 << i) else g.MINT
-		g.label(g.bindings.title(2, i), 162, 37 + i * 10, c)
-		g.label(g.bindings.ACTIONS[i], 203, 37 + i * 10, g.MILK)
-
-
 func row_text(g, screen, row):
 	var text = value(g, row)
 	if (
@@ -1059,7 +1024,7 @@ func draw(g):
 		picker.draw(g, self, rows)
 		return
 	if guide:
-		draw_guide(g)
+		guide_art.draw(g)
 	for i in rows.size():
 		var row = rows[i]
 		var rect = Rect2(160 - width / 2, top + height * i, width, height - 1)

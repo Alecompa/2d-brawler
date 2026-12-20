@@ -2,7 +2,7 @@
 
 [Phase roadmap](design/roadmap.md) · [Detailed design notebook](design/ideas.md)
 
-## Phase 4 · In review
+## Phase 4 · Complete
 
 [Review guide](design/phase4-review.md) · [Local dashboard](http://127.0.0.1:8744/)
 
@@ -17,20 +17,27 @@
 - [x] Record ten Batch 3 approvals and shift Nori’s left eye one pixel after the regrip.
 - [x] Frame the final knockout, support replay skip and offer local hit effects and opt-in rumble.
 - [x] Audit mouse, keyboard and pad navigation, show individual lobby cursors and capture twelve menu screens.
-- [ ] Review Batch 4 and check the mix, rumble and multiplayer flow on physical devices.
+- [x] Review Batch 4, lower the lobby action and match rows and give cat and colour changes separate input hints.
+- [x] Draw two controller layouts with live buttons and verify remapped actions on the native pixel grid.
+- [x] Approve the local and guest lobby revisions and Controller A. All 64 current previews were approved.
 
-## On main
+## Phase 5 · Proposed
+
+The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The first proposed drill is a Boomerang Blade catch and reversal. No Phase 5 gameplay is implemented.
+
+## Playable features
 
 | Area | Playable features |
 | --- | --- |
 | Multiplayer | Two to four seats, shared keyboard, gamepads, mixed local and LAN players, up to three bots with independent attack rates. Host authority, local prediction and reconnect-to-lobby flow. |
-| Lobby | Join by input, eight cats with equal hitboxes, eight colours, controller tabs, remapping, button guide and saved preferences. |
-| Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, highlight replay, running match wins, point totals and streaks until lobby return. |
+| Lobby | Join by input, eight cats with equal hitboxes, eight colours, individual player cursors, controller tabs, remapping, a live controller diagram and saved preferences. |
+| Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, skippable final knockout, manual highlight replay, running match wins, point totals and streaks until lobby return. |
 | Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. |
 | Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Sparse dispensers, longer refills and crowned power pickups. |
 | Arenas | Ten [remastered arenas](playtesting.md#map-lab) with functional lifts, moving gear, portals, springs, fans, destructible sections, spills, collapsing stalls, vents, gravity zones and breakable props. Arena toys can be disabled. |
 | Party rules | Overcharge rewards tricks with three seconds of boosted movement and handling. Ghost cats fly, follow, emote and optionally nudge pickups. Six glitches include Moon Cats, Infinite Ammo, Sword Night, One Shot, Hyperdrive and Random Kit. |
-| Presentation | Twelve-pose run cycle, ear and tail reactions, grooming, ghost trails, muzzle flashes, spinning weapons, blinking fuses, shell casings, debris, slow-motion finishes and victory dances. Adaptive chiptunes, eight meow pitches and adjustable audio. |
+| Presentation | Twelve-pose run cycle, ear and tail reactions, grooming, ghost trails, muzzle flashes, spinning weapons, blinking fuses, shell casings, debris, slow-motion finishes and victory dances. Local impact accents and optional controller rumble. |
+| Sound | Seven shuffled chiptunes, a victory theme, eight cat voices and three ambient loops. Weapon cues, near misses, fuse warnings and a seven-channel mixer. Music and voice levels persist independently. |
 | Playtesting | Solo Map Lab, multiplayer Claw Lab, tuning controls, input and performance overlays, network diagnostics, full-map or dynamic camera, parallax, integer scaling and optional CRT. |
 
 ## Bots and arena selection
@@ -44,6 +51,7 @@
 ## Next playtests
 
 - [ ] Compare how often players run out of ammo on the two largest maps and the smaller arenas. Track whether a player can hold a crown spawn for the entire round.
+- [ ] Check the mix on real speakers and try opt-in rumble on a knockout, catch and bat hit.
 - [ ] Test shoulder navigation with two physical pads and check that all seated players can tell who is editing a card.
 - [ ] Compare guest movement on lifts, hit feedback and end scores across separate computers with variable latency.
 
@@ -88,9 +96,10 @@
 - [ ] Translucent tail for Ghost and full industrial armour for Tank
 - [ ] Tail leans with horizontal acceleration
 - [ ] Look toward approaching enemies
-- [ ] Unique report for each gun, bass hit on round start and a music filter on the last knockout
-- [ ] Explore 45–65 ms hit stop, 1–3 pixel camera shake, falling magazines and floating skulls
-- [ ] Contact flashes on catches and katana cuts, directional sparks on ricochets
+- [x] Distinct weapon reports and a round start cue
+- [x] A 55 ms visual hold and two-pixel camera kick after a round is decided
+- [x] Contact flashes on catches and katana cuts, directional sparks on ricochets
+- [ ] Try a music filter on the last knockout, falling magazines and floating skulls
 - [ ] Reduced-effects mode that preserves hazard warnings, tags, trails and weapon visibility
 - [ ] Material-specific landing dust, blasts disturbing petals, embers and orbital dust
 

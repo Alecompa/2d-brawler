@@ -51,15 +51,21 @@ func run():
 	g.connection(2, true)
 	g.connection(5, true)
 	pad(2, ui.OKAY)
+	check(roster.card_hints(g, true) == [["←→", "CAT"], ["↑↓", "COLOR"]], "Pad card hints")
+	pad(2, ui.OKAY)
+	check(roster.card_hints(g, true).is_empty(), "Menu directions belong to the menu owner")
+	pad(2, ui.CANCEL)
 	pad(5, ui.OKAY)
 	key(KEY_1)
 	key(KEY_2)
+	check(roster.card_hints(g, false)[1] == ["WS/↑↓", "COLOR"], "Both keyboard layouts")
 	pad(2, ui.OKAY)
 	pad(2, ui.RIGHT)
 	pad(5, ui.DOWN)
 	key(KEY_S)
 	key(KEY_RIGHT)
 	check(g.devices == [2, 5, -2, -1], "All four inputs have a seat")
+	check(roster.card_hints(g, true)[1] == ["↑↓", "COLOR"], "Other seats can edit colours")
 	check(roster.cursor(g, 0) == "menu" and roster.action == 1, "Seat one steers the menu")
 	check(
 		roster.cursor(g, 1) == "color" and roster.cursor(g, 2) == "color",
@@ -87,6 +93,16 @@ func run():
 	click(Vector2(29, 12))
 	check(ui.page == "Bots", "Left shoulder glyph is clickable")
 	key(KEY_ESCAPE)
+	click(Vector2(150, 126))
+	check(not ui.page, "Gap below player cards is clear")
+	click(Vector2(150, 142))
+	check(ui.page == "Arena", "Lower edge of the arena button responds")
+	key(KEY_ESCAPE)
+	net.role = "client"
+	net.pad = -2
+	check(roster.card_hints(g, false)[1] == ["WS", "COLOR"], "Guest sees only local keys")
+	net.pad = null
+	net.role = "local"
 	ui.open("Rules")
 	# Model a draw pass in headless mode. The arrows at both ends of a
 	# selector appear in the right half of the same button.
@@ -113,6 +129,16 @@ func run():
 		"Feedback persistence"
 	)
 	ui.open("Controller guide")
+	var diagram = ui.guide_art.assignments(g.bindings)
+	check(diagram.RT == "Fire" and diagram.RB == "Fire", "Shared fire triggers in the guide")
+	g.bindings.bind(2, 4, JOY_BUTTON_X)
+	g.bindings.bind(2, 6, JOY_BUTTON_RIGHT_STICK)
+	g.bindings.bind(2, 2, 100)
+	diagram = ui.guide_art.assignments(g.bindings)
+	check(diagram.X == "Jump" and diagram.A == "Grab", "Guide follows swapped buttons")
+	check(diagram.RS == "Fire" and diagram.LT == "Aim up", "Guide shows stick clicks and LT")
+	check(not diagram.has("RT") and not diagram.has("RB"), "Guide drops unbound fire controls")
+	g.bindings.reset(2)
 	key(KEY_RIGHT)
 	check(ui.index == 1, "Horizontal guide follows arrows")
 	pad(2, ui.LEFT)

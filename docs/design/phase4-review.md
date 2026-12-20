@@ -1,10 +1,12 @@
-# Phase 4 · Asset review
+# Phase 4 · Playtest and review archive
 
 [Roadmap](roadmap.md) · [Idea notebook](ideas.md) · [Game controls](../../README.md#default-controls)
 
+**Complete.** All 64 current versions were approved. The selected controller guide is [Controller A](../previews/controller-guide.png). The [revised lobby](../previews/lobby.png) gives cat and colour changes their own prompts. Review history stays on the computer where feedback was saved. A fresh checkout starts with an empty local review record.
+
 ## Batch 4 · Final review
 
-Batch 3 received ten approvals and one request to move Nori’s left eye. The dashboard carries forward 49 approvals and offers 15 items for review. **All assets** lists 64 distinct items. Heavy Lifting keeps one review history across Batches 2, 3 and 4.
+Batch 4 added 15 previews. The initial Batch 4 review returned 13 approvals and two requests. Both revisions were accepted. Cat Select now has separate cat and colour hints and more space below the cards. The controller guide highlights physical buttons and follows remaps. The local and guest captures share the new lobby layout. **All assets** lists 64 distinct items. Heavy Lifting keeps one review history across Batches 2, 3 and 4.
 
 - **Motion** has three clips. Pause Heavy Lifting and step from frame 7 to 8. Both eyes should move one pixel together after the regrip. Check the knockout flash and the slow replay at normal speed. The shooter and the hit should stay in view.
 - **UI** has twelve screens captured in Godot. Click a screenshot to enlarge it. Compare the four local seats using two keyboard layouts and two simulated pads with the staged guest view. Look for each player’s marker on their cat, colour or the shared menu. Bots have no cursor.

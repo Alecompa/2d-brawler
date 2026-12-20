@@ -20,6 +20,7 @@ const ACCENTS = {
 	"Back": 4,
 	"Exit": 0
 }
+const STRIP_Y = 130
 const EXIT_RECT = Rect2(273, 4, 38, 13)
 const BACK_RECT = Rect2(9, 4, 38, 13)
 var title = true
@@ -492,9 +493,25 @@ func button_rect(count, i):
 	if count == 9:
 		# Give the long labels a few more pixels without changing the strip width.
 		var edges = [10, 50, 91, 130, 171, 212, 264, 312]
-		return Rect2(edges[i], 125, edges[i + 1] - edges[i] - 2, 14)
+		return Rect2(edges[i], STRIP_Y, edges[i + 1] - edges[i] - 2, 14)
 	var width = 300 / (count - 2)
-	return Rect2(11 + i * width, 125, width - 2, 14)
+	return Rect2(11 + i * width, STRIP_Y, width - 2, 14)
+
+
+func card_hints(g, pad):
+	var available = [g.net.pad] if g.net.role == "client" else g.devices.duplicate()
+	if focus:
+		available.erase(driver)
+	var arrows = -1 in available
+	var wasd = -2 in available
+	var controller = available.any(func(id): return id != null and id >= 0)
+	if not (wasd or arrows or controller):
+		return []
+	if wasd and not (pad and controller):
+		if arrows:
+			return [["AD/←→", "CAT"], ["WS/↑↓", "COLOR"]]
+		return [["AD", "CAT"], ["WS", "COLOR"]]
+	return [["←→", "CAT"], ["↑↓", "COLOR"]]
 
 
 func draw(g):
@@ -519,7 +536,7 @@ func draw(g):
 		"%s   /   %s   /   %s"
 		% [party.VARIANTS[party.variant], g.sim.goal_label(), rotation_label(g)]
 	)
-	g.label(summary, 160, 143, g.GOLD, 1, true)
+	g.label(summary, 160, STRIP_Y + 19, g.GOLD, 1, true)
 	for i in rows.size():
 		var r = button_rect(rows.size(), i)
 		var row = rows[i]
@@ -533,7 +550,7 @@ func draw(g):
 			var seat = seat_for(g, driver)
 			if seat >= 0:
 				var point_x = roundi(r.get_center().x) - 3
-				var point_y = 18 if i >= rows.size() - 2 else 120
+				var point_y = 18 if i >= rows.size() - 2 else int(r.position.y) - 5
 				g.stamp(
 					["ccccccc", ".ccccc.", "..ccc..", "...c..."],
 					point_x,
@@ -561,7 +578,9 @@ func draw(g):
 			if pad
 			else [["B/-", "BOTS"], ["SPACE", "LAB" if can_explore(g) else "PLAY"]]
 		)
-	g.prompts(tips, 160)
+	# The menu owner steers the strip. Other players can still edit their cards.
+	var hints = card_hints(g, pad)
+	g.prompts(hints + tips, 162)
 	if g.net.editing or g.net.panel:
 		g.box(0, 0, 320, 180, Color(g.INK, 0.9))
 		if g.net.editing:

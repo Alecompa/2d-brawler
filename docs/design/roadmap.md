@@ -6,14 +6,14 @@ Aim for a first round someone can understand in ten seconds, a movement system w
 
 ## Starting point
 
-Phases 1–3 delivered movement and practice tools, weapons and effects, party rules and controller settings. The current game adds ten remastered arenas, bots, an ordered rotation, LAN play, rematches and a podium. Keep the [feature inventory](../roadmap.md) as the record of what is playable. The ranges below are design targets.
+Phases 1–4 delivered movement and practice tools, weapons and effects, party rules, controller settings, music, character reactions and match replays. The current game adds ten remastered arenas, bots, an ordered rotation, LAN play, rematches and a podium. Keep the [feature inventory](../roadmap.md) as the record of what is playable. The ranges below are design targets.
 
 ## Milestones
 
 | Phase | Intended experience | Work and completion check |
 | --- | --- | --- |
-| 4 · Feel and sound | Know what happened with a glance or a sound | New music, distinct effects, expressive cat poses, stronger impacts and finishes. Review clips, then test in a real match with four cats, CRT and audio toggles. Keep input timing and networking stable. |
-| 5 · Weapon playground | Improvise a ridiculous escape or reversal | Prototype 8–10 new weapons in small batches. Try playing dead, perfect catches, stomps and environmental kills after the presentation pass. Every prototype should have a counter and a bot drill. |
+| 4 · Feel and sound · Complete | Know what happened with a glance or a sound | Seven songs, a victory theme, eight cat voices, reactive animation, controller feedback, a live button guide and skippable replays. All 64 review items approved. |
+| [5 · Weapon playground](phase5-plan.md) · Proposed | Improvise a ridiculous escape or reversal | Prototype 8–10 new weapons in small batches. Try playing dead, perfect catches, stomps and environmental kills after the presentation pass. Every prototype should have a counter and a bot drill. |
 | 6 · Wardrobe | Recognise a friend instantly | Layer fur, outfits, faces, tails, voices and celebrations. Save local profiles and unlock cosmetics. Verify four similar cats remain distinct at maximum zoom out. |
 | 7 · World expansion | Read a new arena through one landmark and one rule | Add 6–8 locations first, then variants toward 20–24 locations. Check every spawn, traversal with disabled assists, preview and host snapshot. |
 | 8 · Party | Build a memorable evening from a short ruleset | New modes, modifier cards, teams, saved presets, favourite rotations and weapon pools. Check ties, team scoring and host control. |
@@ -23,15 +23,19 @@ Phases 1–3 delivered movement and practice tools, weapons and effects, party r
 
 ## Phase 4 review cycle
 
-The [Phase 4 review](phase4-review.md) is playable on `codex/phase-4-studio`. Players approved all seven animations, three songs and sixteen sound cues in the first review. No revision notes were recorded.
+The [review guide](phase4-review.md) covers the four batches and three playtest shortcuts. The local dashboard keeps feedback with each version. The first four reviews covered 64 distinct items.
 
-**Final pass ready for review.** Batch 4 shows Nori’s corrected regrip, the final impact and the skippable replay. The post-round hold, camera kick and opt-in rumble leave simulation timing unchanged. Twelve menu captures cover the shared lobby, guest view, match setup, settings, joining and pause. Each human seat now shows its selection.
+| Batch | Delivered | Feedback |
+| --- | --- | --- |
+| 1 | Seven animation and contact clips, three songs and sixteen sound cues | All 26 approved |
+| 2 | Three reactions, two scores, three ambient loops, flybys, fuse warnings and three menu cues | 13 approved. Keep both eye rows clear of the weapon |
+| 3 | Revised regrip, four podium performances, a victory theme and eight voices | 10 approved. Move the left eye with the right after the regrip |
+| 4 | Corrected regrip, knockout and replay clips, twelve UI screenshots | 13 approved. Lower the lobby rows, explain colour selection and compare two controller diagrams |
 
-**Third pass reviewed.** Ten approvals cover four podium reactions in one clip, the victory cue and eight individual cat voices. The remaining request was to shift Nori’s left eye one pixel with the right eye after regripping.
+**Final revisions approved.** The action and match rows moved down five art pixels. The footer shows separate cat and colour controls for the players editing their cards. Controller A, the cat gamepad with live binding lists, was selected after comparing two layouts. The revised local lobby, guest view and controller guide were approved. All 64 current versions passed review.
 
-**Second pass reviewed.** Batch 2 adds three cat reactions, two scores, three ambient loops, a flyby, two fuse warnings and three menu cues. The isolated five-round match pairs each map with its score. Use seven mixer sliders to test a busy fight. Thirteen items were approved. The eye animation was the only revision request.
+**Verification.** Automated coverage includes gameplay, bots, input, menus, replay framing, audio, CRT, native rendering and a host with three loopback guests. Check the mix on real speakers, rumble on physical controllers and host and guest timing across separate machines in the next group playtest.
 
-1. **First playable pass.** Expand the shuffle with original chiptunes, give weapons distinct voices, animate cat reactions and make contact easier to read. Produce GIFs from the actual renderer, full songs and isolated effect samples. Supply a quick local match for context.
-2. **Player review.** Start each asset pending. Record approvals and specific revisions separately. Listen at normal mix levels during a busy fight. Check tiny silhouettes both close up and across the arena. Re-review changed versions.
-3. **Final checks.** Compare automatic and manual replays, try skipping to the podium and verify each lobby cursor across devices. Keep the three universal trick prototypes separate from the presentation review.
-4. **Before merging.** Resolve review notes, repeat gameplay, graphics and LAN checks and compare physical controllers and speakers. Approval of an asset records a preference, it does not merge a branch.
+## Next milestone
+
+The [Phase 5 proposal](phase5-plan.md) opens with the Boomerang Blade and a repeatable counter in Claw Lab. It groups eight weapon candidates into four reviews and reserves a separate pass for universal tricks. Implementation has not started.

@@ -1,10 +1,19 @@
 # Playtesting Fuse Cats
 
+## Quick start
+
+Launch [Review Phase 4.command](../Review%20Phase%204.command) on macOS and open the [local dashboard](http://127.0.0.1:8744/). Choose **Playtest** and select **One round** for a quick finish, **Lobby** for normal joining or **Five rounds** for the soundtrack tour. Press **Space**, **2** or controller **A** at the title. The tour and single round add three bots automatically.
+
+With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- --one-round`. Replace `--one-round` with `--lobby` or omit both trailing arguments for the tour. Use `godot --path .` for standard preferences.
+
+## Phase 4 checks
+
 In [Batch 4](design/phase4-review.md), compare Heavy Lifting frames 7 and 8. Both eyes should move together and remain two pixels tall across the loop.
 
 1. Choose **Playtest → Lobby**. Join with two pads and keys **1** and **2**. Change each cat and colour independently. Open the menu on one pad while the other seats edit their cards. Remove a middle player and check that each marker follows its device.
-2. Try **LB/RB**, **[ / ]** and clicking the tab controls. Compare **B**, **Esc** and right click for back. Open the controller guide, cancel a remap and adjust a mixer slider. Compare the guest view with the host.
-3. Choose **Playtest → One round**. Watch the final hit on Petal Pass and skip the replay with Enter, a click or pad A. Check that the podium plays once, the scores stay fixed and **Replay** still works. Repeat with Final replay and Hit effects off in **Settings → Display**. Turn on Rumble with two pads and verify that only the affected seat vibrates.
+2. Check the bottom row in Cat Select. **W/S** should change the WASD player’s colour and **↑/↓** should change the arrow player’s colour. The card hints should disappear if the only player is steering the menu. Click the lower edge of Arena and check that the gap above it does nothing.
+3. Try **LB/RB**, **[ / ]** and clicking the tab controls. Compare **B**, **Esc** and right click for back. Open the controller guide. Swap Jump and Grab, move Fire to a stick click and check that the old trigger shortcut disappears. Reset the pad, cancel a remap and adjust a mixer slider. Compare the guest view with the host.
+4. Choose **Playtest → One round**. Watch the final hit on Petal Pass and skip the replay with Enter, a click or pad A. Check that the podium plays once, the scores stay fixed and **Replay** still works. Repeat with Final replay and Hit effects off in **Settings → Display**. Turn on Rumble with two pads and verify that only the affected seat vibrates.
 
 Try the eight cat calls and check the Voices slider. Finish a match with four players to see all podium places. Compare a muted finish, a full fanfare and a quick rematch. Check that the normal track returns each time.
 
