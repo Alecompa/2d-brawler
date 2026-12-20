@@ -88,6 +88,8 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 
 ### Arena experiments
 
+The [Phase 7 plan](design/phase7-plan.md) proposes six new arenas and four variants. Review Midnight Express and Neon Concert together, then play the full ten-layout tour. The remaining experiments below stay in the backlog.
+
 - [ ] Bullet Train with low signs, Neon Laundromat launchers and Voltage District warning cables
 - [ ] Skyline Express flying cars, destructible Reactor Core and Data Centre teleporters
 - [ ] Rooftop Ramen with explosive stoves, Gravity Lab zones outside Orbit Nine and Waste Processing conveyors and crushers
