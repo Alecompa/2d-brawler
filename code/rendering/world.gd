@@ -142,7 +142,8 @@ func _draw():
 				hitboxes,
 				sim.movement,
 				danger,
-				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
+				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"],
+				game.collection.looks[p.id]
 			)
 			if p.get("bubble", 0) > 0:
 				HazardArt.shell(self, head - Vector2(0, 6), p)
@@ -160,7 +161,7 @@ func _draw():
 				)
 			if p.get("wind", 0) > 0.06 and p.gun in [sim.Combat.GRAVITY, sim.Combat.BALL]:
 				GearArt.charging(self, sim, p, head)
-			if p.slide <= 0 and game.mode == "play":
+			if p.slide <= 0 and game.mode == "play" and Closet.original(game.collection.looks[p.id]):
 				accessory(face + Vector2(0, -10), sim.party.skins[p.id], c)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)

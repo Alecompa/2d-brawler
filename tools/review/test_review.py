@@ -30,7 +30,19 @@ def check():
         items = request()["items"]
         by_id = {i["id"]: i for i in items}
         assert request()["phase"] == server.PHASE
-        if server.PHASE == 5:
+        if server.PHASE == 7:
+            assert list(by_id) == ["release"]
+            assert set(server.MODES) == {*server.ARENAS, "tour", "lobby"}
+            assert len(server.SHEETS) == 14
+            for key, path in server.SHEETS.items():
+                with urlopen(host + "/frames/" + key) as response:
+                    assert response.read() == path.read_bytes()
+        elif server.PHASE == 6:
+            assert list(by_id) == ["wardrobe"]
+            assert set(server.MODES) == {"studio", "unlock", "cards"}
+            with urlopen(host + "/frames/unlock.wav") as response:
+                assert response.read(4) == b"RIFF"
+        elif server.PHASE == 5:
             assert len(items) == len(by_id) == 56
             assert sum(i["batches"] == [1] for i in items) == 12
             assert sum(i["batches"] == [2] for i in items) == 10
@@ -55,15 +67,16 @@ def check():
             assert by_id["cat-heft"]["batches"] == [2, 3, 4]
             assert sum(4 in i["batches"] for i in items) == 15
             assert sum(i["group"] == "UI" for i in items) == 12
-        for item in items:
-            if item["frames"]:
-                with urlopen(host + "/frames/" + item["id"]) as response:
-                    assert response.read(8) == b"\x89PNG\r\n\x1a\n"
-            if item["group"] == "Ambience":
-                assert by_id[item["song"]]["group"] == "Music"
-        for item in items:
-            with urlopen(host + item["url"]) as response:
-                assert len(response.read()) > 1000
+        if server.PHASE != 7:
+            for item in items:
+                if item["frames"]:
+                    with urlopen(host + "/frames/" + item["id"]) as response:
+                        assert response.read(8) == b"\x89PNG\r\n\x1a\n"
+                if item["group"] == "Ambience":
+                    assert by_id[item["song"]]["group"] == "Music"
+            for item in items:
+                with urlopen(host + item["url"]) as response:
+                    assert len(response.read()) > 1000
         row = dict(items[0], note="Faster ears, please", state="changes")
         request(row, origin="http://example.invalid", expected=403)
         request(dict(row, note=""), expected=400)
@@ -82,7 +95,8 @@ def check():
             for mode, flags in server.MODES.items():
                 request({"mode": mode}, path="/api/play")
                 argv = launch.call_args.args[0]
-                assert argv[4:] == [f"tools/phase{server.PHASE}_match.gd", "--", *flags]
+                script = "tools/phase6_cards.gd" if mode == "cards" else f"tools/phase{server.PHASE}_match.gd"
+                assert argv[4:] == [script, "--", *flags]
                 launch.return_value.poll.return_value = None
                 assert "already running" in request({"mode": mode}, path="/api/play")["message"]
                 app.match = None

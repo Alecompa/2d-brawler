@@ -36,6 +36,8 @@ func run():
 	var guest = view()
 	var id = guest.multiplayer.get_unique_id()
 	host.devices = [-2, host.net.REMOTE - id]
+	host.collection.looks[0] = host.Closet.preset(6)
+	host.collection.looks[1] = [2, 0, 0, 1, 1, 0, 0]
 	host.net.role = "host"
 	guest.net.role = "client"
 	# Route the real compressed wire payload directly to the decoder.
@@ -59,7 +61,7 @@ func run():
 					host.net.clock += 2
 					host.net.publish()
 					guest.net.snapshot(host.net.outbox.pop_front()[2])
-					if inventory(s) != inventory(guest.sim):
+					if inventory(s) != inventory(guest.sim) or host.collection.looks != guest.collection.looks:
 						push_error("Snapshot mismatch %d vs %d at %d" % [left, right, tick])
 						failures += 1
 	print("Weapon snapshots: ", guest.net.received, " received, ", failures, " failures")

@@ -22,6 +22,7 @@ var COLORS = PALETTE.slice(0, 4)
 
 const FONT = preload("res://assets/art/font.gd").FONT
 var letters = {}
+var grey_preview = false
 
 
 func _init():
@@ -36,6 +37,9 @@ func _init():
 
 func box(x, y, w, h, c):
 	if w > 0 and h > 0:
+		if grey_preview:
+			var shade = 0.045 + 0.64 * c.get_luminance()
+			c = Color(shade, shade, shade, c.a)
 		draw_rect(Rect2(round(x), round(y), round(w), round(h)), c)
 
 

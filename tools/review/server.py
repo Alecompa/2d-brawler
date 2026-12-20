@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-PHASE = 7 if "--phase7" in sys.argv else 5 if "--phase5" in sys.argv else 4
+PHASE = next((p for p in (7, 6, 5) if f"--phase{p}" in sys.argv), 4)
 if PHASE == 7:
     ROOT = Path(__file__).resolve().parents[2]
     DIST = ROOT / "dist/phase7"
@@ -23,6 +23,12 @@ if PHASE == 7:
     for key in ARENAS[-4:]:
         SHEETS[key + "-original"] = DIST / f"{key}-original.png"
     ITEMS = {}
+elif PHASE == 6:
+    ROOT = Path(__file__).resolve().parents[2]
+    DIST = ROOT / "dist/phase6"
+    ITEMS = {"wardrobe": (DIST / "atlas.png", "Wardrobe", "Collection", "", "")}
+    MODES = {"unlock": ["--unlock"], "studio": [], "cards": []}
+    FRAMES, PAIRINGS, SHEETS, BATCHES = {}, {}, {"unlock.wav": DIST / "unlock.wav"}, {}
 elif PHASE == 5:
     from phase5_catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
     REPORT = json.loads(Path(__file__).with_name("weapon_report.json").read_text())
@@ -32,13 +38,15 @@ else:
     MODES = {"tour": [], "lobby": ["--lobby"], "quick": ["--one-round"]}
 
 HERE = Path(__file__).resolve().parent
-PORT = 8747 if PHASE == 7 else 8745 if PHASE == 5 else 8744
+PORT = 8740 + PHASE
 FEEDBACK = DIST / "feedback.json"
 STATIC = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js"}
 
 
 if PHASE == 7:
     STATIC = {"/": "world.html", "/world.css": "world.css", "/world.js": "world.js"}
+elif PHASE == 6:
+    STATIC = {"/": "wardrobe.html", "/wardrobe.js": "wardrobe.js", "/wardrobe.css": "wardrobe.css"}
 
 
 def catalog():
@@ -162,9 +170,12 @@ class Review(BaseHTTPRequestHandler):
                 child = self.server.match
                 if child and child.poll() is None:
                     return self.send({"message": "A playtest is already running."})
+                script = "tools/phase6_cards.gd" if mode == "cards" else f"tools/phase{PHASE}_match.gd"
                 self.server.match = subprocess.Popen(
-                    [self.server.godot, "--path", str(ROOT), "--script", f"tools/phase{PHASE}_match.gd", "--", *args],
+                    [self.server.godot, "--path", str(ROOT), "--script", script, "--", *args],
                     cwd=ROOT, start_new_session=True)
+                if mode == "cards":
+                    return self.send({"message": "Lobby open. Up/down changes parts and left/right picks an item. Use WASD on P1 and arrows on P2."})
                 return self.send({"message": "Game launched. Press Space or A to join."})
             return self.send_error(404)
         except (ValueError, KeyError, TypeError, OSError) as exc:

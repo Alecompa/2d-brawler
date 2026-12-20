@@ -72,6 +72,20 @@ const CUES = {
 		["triangle", 10, 119, 1760, 1750, 0.135],
 		["sine", 37, 113, 2349, 2341, 0.11]
 	],
+	# Two quick paw taps, a rising C-major figure and a high bell answer.
+	"ui_unlock": [
+		["triangle", 0, 108, 497, 523, 0.21, 3],
+		["pulse", 0, 62, 1047, 1047, 0.078, 3],
+		["triangle", 82, 124, 649, 659, 0.21, 3],
+		["pulse", 82, 72, 1319, 1319, 0.078, 3],
+		["triangle", 164, 176, 784, 784, 0.20, 4],
+		["sine", 164, 96, 1568, 1568, 0.09, 3],
+		["sine", 292, 510, 1047, 1047, 0.17, 5],
+		["triangle", 292, 340, 523, 523, 0.115, 7],
+		["sine", 296, 260, 2093, 2093, 0.068, 3],
+		["sine", 410, 210, 1568, 1568, 0.078, 4],
+		["sine", 496, 238, 2093, 2093, 0.055, 4]
+	],
 	# Two coils chirp in opposite directions. A separate latch marks a transfer.
 	"magnet":
 	[

@@ -41,6 +41,16 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Add a duel picker, bot results, eight GIFs and one revised cue to Batch 5.
 - [ ] Review Matchups, compare human play with bot results and decide which prototypes enter regular play.
 
+## Phase 6 · Complete
+
+All eight outfits and the independent lobby cards are approved. Big Break and Night Market are available immediately. Each of the six [earned sets](design/phase6-plan.md#collection) requires both active match time and a gameplay goal. The [playtest notes](playtesting.md#phase-6-wardrobe-drills) include a two-player setup and remaining hardware checks.
+
+- [x] Fit Pip’s bomber and Miso’s scarf to the existing poses, then complete six more looks.
+- [x] Add local profiles, try-on, unlocks, voice and podium choices.
+- [x] Verify replay and LAN consistency and prepare one review page.
+- [x] Review all eight looks, grey out locked outfits and play a chime for new unlocks.
+- [x] Mix outfits, voices and celebrations independently in [each lobby card](design/phase6-plan.md#mixing-inside-each-lobby-card) in local and LAN games.
+
 ## Phase 7 · Review 2
 
 - [x] Add Midnight Express and Neon Concert to the rotation, Map Lab and scrolling picker.
@@ -55,6 +65,7 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 | --- | --- |
 | Multiplayer | Two to four seats, shared keyboard, gamepads, mixed local and LAN players, up to three bots with independent attack rates. Host authority, local prediction and reconnect-to-lobby flow. |
 | Lobby | Join by input, eight cats with equal hitboxes, eight colours, individual player cursors, controller tabs, remapping, a live controller diagram and saved preferences. |
+| Wardrobe | Five interchangeable visual layers, four extra voices and four winner poses. Four saved profiles and a temporary Guest. Equipped looks persist through LAN play, highlights and the podium. |
 | Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, skippable final knockout, manual highlight replay, running match wins, point totals and streaks until lobby return. |
 | Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. |
 | Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Sparse dispensers, longer refills and crowned power pickups. |
@@ -118,8 +129,8 @@ The [Phase 7 plan](design/phase7-plan.md) covers six new arenas and four variant
 
 ### Characters, effects and sound
 
-- [ ] Expanded sprites with an oversized jacket for Pip and a flowing scarf for Miso
-- [ ] Translucent tail for Ghost and full industrial armour for Tank
+- [x] Expanded sprites with an oversized jacket for Pip and a flowing scarf for Miso
+- [x] Translucent tail for Ghost and full industrial armour for Tank
 - [ ] Tail leans with horizontal acceleration
 - [ ] Look toward approaching enemies
 - [x] Distinct weapon reports and a round start cue

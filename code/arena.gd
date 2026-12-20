@@ -12,6 +12,8 @@ var series = preload("res://code/gameplay/series.gd").new()
 var brains = []
 var crt = ColorRect.new()
 var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
+var collection = Closet.new()
+var wardrobe = preload("res://code/ui/wardrobe.gd").new()
 var roster = preload("res://code/ui/lobby.gd").new()
 const KEYS = [
 	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X, KEY_Z],
@@ -81,6 +83,9 @@ var muted: bool:
 
 
 func _ready():
+	if "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
+		collection.path = ""
+	collection.restore()
 	bindings.setup(KEYS)
 	camera.dynamic = bindings.dynamic
 	if bindings.fullscreen:
@@ -202,6 +207,8 @@ func bots(delta, level = -1):
 
 
 func remove_seat(i):
+	wardrobe.remove(i)
+	collection.remove(i)
 	devices.remove_at(i)
 	sim.party.bot_levels.remove_at(i)
 	sim.party.bot_levels.append(-1)
@@ -253,6 +260,7 @@ func connection(id, connected):
 	if net.role == "client":
 		if not connected and net.pad == id:
 			net.pad = null
+			wardrobe.clear()
 			roster.focus = false
 			net.say("PAD LOST   A REJOIN OR 1 / 2 KEYS")
 		return
@@ -265,6 +273,7 @@ func connection(id, connected):
 
 
 func lobby():
+	collection.token = ""
 	series.reset()
 	if sim.lab:
 		sim.lab = false
@@ -311,6 +320,7 @@ func open_lab(index):
 	if not sim.lab:
 		camera.dynamic = false
 		sim.lab_weapon = 0
+	wardrobe.clear()
 	sim.lab = true
 	sim.practice = true
 	quick_lab = false
@@ -338,6 +348,7 @@ func train():
 	if sim.lab:
 		sim.lab = false
 		camera.dynamic = bindings.dynamic
+	wardrobe.clear()
 	sim.practice = true
 	sim.start(devices.size(), randi())
 	sim.round_no = 0
@@ -350,6 +361,8 @@ func train():
 func launch():
 	if devices.size() < 2 or missing():
 		return
+	wardrobe.clear()
+	collection.begin()
 	sim.start(devices.size(), randi(), -1, roster.rotation)
 	reset_view()
 	mode = "ready"
@@ -370,6 +383,7 @@ func toggle_device(id):
 		remove_seat(devices.find(id))
 	elif devices.size() < 4:
 		devices.append(id)
+		collection.join(self,devices.size()-1)
 	else:
 		net.say("LOBBY FULL")
 		return
@@ -542,6 +556,7 @@ func step_game(dt):
 			mode = "play"
 			play("round")
 	elif mode == "play":
+		collection.ticks += 1
 		sim.tick(bits, dt)
 		for event in sim.events:
 			if net.role == "host" and not net.links.is_empty():
@@ -556,6 +571,7 @@ func step_game(dt):
 		if timer <= 0:
 			if sim.champion() >= 0:
 				series.record(sim.scores, sim.champion())
+				collection.finish(self)
 				mode = "over"
 			else:
 				sim.next()
@@ -660,7 +676,7 @@ func effect(e):
 	if kind == "fire" and e.size() > 3:
 		play("fire" + str(e[3]))
 	elif kind == "meow":
-		play("meow" + str(sim.party.skins[e[2]]))
+		wardrobe.voice(self,e[2],collection.looks[e[2]][5])
 	elif kind != "shell":
 		play(kind)
 	if kind in ["empty", "dry"]:
@@ -983,7 +999,7 @@ func seats():
 		box(x + 1, 1, 78, 14, NAVY)
 		box(x + 1, 15, 78, 1, c)
 		box(x + 1, 1, 2, 14, c)
-		cat_icon(Vector2(x + 11, 8), sim.party.skins[i], c)
+		cat_icon(Vector2(x + 11, 8), sim.party.skins[i], c, collection.looks[i])
 		label(("B" if devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
 		var p = sim.players[i]
 		if sim.party.rules.Overcharge:
@@ -1074,7 +1090,8 @@ func _draw():
 				continue
 			var pos = camera.offset + camera.zoom * screen_pos(p)
 			var x = clampi(roundi(pos.x), 6, 314)
-			var y = roundi(pos.y - 17 * camera.zoom) - 9
+			var height = 22 if collection.looks[p.id][1] else 17
+			var y = roundi(pos.y - height * camera.zoom) - 9
 			if y < 17 or y > 154:
 				continue
 			box(x - 5, y, 11, 7, INK)

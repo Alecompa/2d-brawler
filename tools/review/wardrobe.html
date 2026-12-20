@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuse Cats · Wardrobe</title><link rel="stylesheet" href="/wardrobe.css">
+<header><strong>FUSE CATS <span>/ 06</span></strong><div><button data-mode="studio">Try all looks</button> <button data-mode="unlock">Play unlock match ↗</button></div></header>
+<main><div class="row" id="proposal">
+<div><small>CAT SELECT</small><h2>Mix outfits side by side</h2></div>
+<button data-mode="cards">Try lobby cards ↗</button>
+<audio id="unlock" src="/frames/unlock.wav" preload="auto"></audio>
+<button id="listen">▶ Unlock chime</button>
+</div>
+<div class="row"><div><small>COLLECTION 01</small><h1>Wardrobe</h1></div><button id="pause">Pause motion</button></div>
+<p>Each outfit sits beside its original cat. Select a card for the native size and unlock goal.</p>
+<section id="cards"></section>
+<div class="row" id="detail"><canvas width="80" height="60"></canvas><div><b id="name"></b><p id="goal"></p></div></div>
+<div class="row"><h2>Four of a kind</h2><small id="time"></small></div>
+<canvas id="track" width="320" height="60" aria-label="Four cats in Foundry armour crossing and firing"></canvas>
+<p>Can you follow P1 through the crossing? Pause and drag to check any frame.</p>
+<input type="range" min="0" max="79" value="0" aria-label="Animation frame">
+<aside><h2>One decision for all eight</h2>
+<p>Optional playtest · Press Space or A to join. The short match unlocks Live Wire. Return to the lobby and press C or click Wardrobe to equip it. Preview progress resets on exit.</p>
+<textarea placeholder="Flag a look or a frame and describe the change…" maxlength="2000" aria-label="Review notes"></textarea>
+<div class="row"><div><button id="approve">Approve all</button> <button id="changes">Request changes</button></div><output></output></div></aside></main>
+<script src="/wardrobe.js"></script></html>

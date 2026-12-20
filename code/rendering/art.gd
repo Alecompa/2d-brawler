@@ -1,5 +1,9 @@
 extends "res://code/rendering/pixels.gd"
 
+const Closet = preload("res://code/ui/collection.gd")
+const Starters = preload("res://assets/art/wardrobe/starters.gd")
+const Tech = preload("res://assets/art/wardrobe/tech.gd")
+const Street = preload("res://assets/art/wardrobe/street.gd")
 const Sprites = preload("res://assets/art/sprites.gd")
 
 const ReturnArt = preload("res://code/rendering/return_art.gd")
@@ -106,7 +110,7 @@ func movement_fx(p, pos, m):
 			box(pos.x + i, pos.y - 21 - abs(i), 1, 7, Color(c, 0.8))
 
 
-func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
+func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = Closet.EMPTY):
 	movement_fx(p, pos, m)
 	var c = COLORS[p.id]
 	var pal = palette(c)
@@ -136,6 +140,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		box(-10, -5, 18, 5, INK)
 		box(-9, -4, 16, 2, c)
 		stamp([".#......#.", "#c######c#", "#c##ww##w#", "#c########", ".##ssss##."], -2, -6, pal)
+		layer(look[3],"slide",0,0,c)
 	else:
 		if p.clinging:
 			box(1, -12, 4, 10, c)
@@ -146,7 +151,9 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			box(-18, -6, 16, 2, c)
 			box(-13, -3, 10, 1, MILK)
 		var wave = round(sin(clock_time * 9 + p.id)) + clampi(roundi(p.v.y / 500), -2, 2)
-		if acting and not celebrate:
+		if look[4]:
+			layer(look[4],"tail",0,bob,c)
+		elif acting and not celebrate:
 			Poses.tail(self, state, c)
 		else:
 			box(-9, -5, 6, 2, INK)
@@ -192,6 +199,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			rows[6] = rows[8]
 			rows[7] = rows[8]
 		stamp(rows, -6, -16 + bob, pal)
+		outfit(look,0,bob,c)
 		if acting:
 			Poses.gesture(self, state, c, p.gun >= 0)
 		elif p.guard > 0:
@@ -319,6 +327,34 @@ func accessory(pos, skin, c):
 				box(x - 4 + 2 * i, y, 2, 2, PINK if (i + int(clock_time * 5)) % 2 else MINT)
 
 
-func cat_icon(pos, skin, c):
+func layer(id, slot, x, y, c):
+	if id:
+		var art = Starters if id <= 2 else Tech if id in [3,5,6] else Street
+		art.draw(self,id,slot,x,y,c,clock_time)
+
+
+func outfit(look,x,y,c,head_only = false):
+	for j in (3 if head_only else 4):
+		layer(look[j],Closet.SLOTS[j],x,y,c)
+
+
+func model_cat(look, skin, c, x, y, scale):
+	draw_set_transform(Vector2(x,y),0,Vector2.ONE*scale)
+	if look[4]:
+		layer(look[4],"tail",0,0,c)
+	else:
+		stamp(["#c#....","#c#....",".#cccc#","..####."],-10,-7,palette(c))
+	stamp([".########.","#cccccccc#","#sswwwwss#",".########.","#cc#..#cc#"],-5,-5,palette(c))
+	stamp(Sprites.HEAD,-6,-16,palette(c))
+	outfit(look,0,0,c)
+	if Closet.original(look):
+		accessory(Vector2(0,-10),skin,c)
+	draw_set_transform(Vector2.ZERO)
+
+
+func cat_icon(pos, skin, c, look = Closet.EMPTY):
 	stamp(Sprites.HEAD, pos.x - 6, pos.y - 6, palette(c))
-	accessory(pos, skin, c)
+	if Closet.original(look):
+		accessory(pos, skin, c)
+	else:
+		outfit(look,pos.x,pos.y+10,c,true)

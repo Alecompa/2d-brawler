@@ -6,6 +6,10 @@
 
 **Phase 7 · Review 2 is ready.** [Play Phase 7.command](Play%20Phase%207.command) starts a ten-round tour of the six new locations and four variants with three bots. Join with **Space** or **A**. For clips, solo drills and one feedback form, run [Review Phase 7.command](Review%20Phase%207.command) and visit the [local dashboard](http://127.0.0.1:8747/). See the [world expansion plan](docs/design/phase7-plan.md).
 
+**Phase 6 · Wardrobe complete.** [Try mixing outfits on two lobby cards](Try%20Lobby%20Cards.command) with temporary profiles. Start [Review Phase 6.command](Review%20Phase%206.command) and open the [collection](http://127.0.0.1:8746/) for all eight looks and a short unlock match. These previews leave real saves untouched.
+
+In Cat Select click **Wardrobe**, press **C** for WASD, **K** for arrows or click the **left stick**. Up/down changes category and left/right picks an item. Clicking LS also advances a category. Equip with C, K or pad A. Cancel with Q, slash or pad B. See the [unlock goals](docs/design/phase6-plan.md#collection) and [playtest guide](docs/playtesting.md#phase-6-wardrobe-drills).
+
 **Phase 5 · Batch 5 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [weapon dashboard](http://127.0.0.1:8745/) for eight matchup clips and the revised bubble pop. Choose **Playtest → Play duel** to face a bot with any pair of starting weapons. [See the balance results](docs/design/weapon-interactions.md). Select an earlier batch to revisit its drills and approvals. [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
 
 **Phase 4 is live.** Five new chiptunes join the shuffle. Each cat has a voice, close calls make ears twitch and the last knockout gets a skippable replay.

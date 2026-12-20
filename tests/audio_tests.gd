@@ -82,7 +82,7 @@ func run():
 	click(left, y + 4 * panel.STEP)
 	check(m.sounds.meow0.volume_db <= -90 and m.sounds.ui_move.volume_db > -90, "Voice isolation")
 	click(left, y + 6 * panel.STEP)
-	check(m.sounds.ui_pick.volume_db <= -90, "Menu volume")
+	check(m.sounds.ui_pick.volume_db <= -90 and m.sounds.ui_unlock.volume_db <= -90, "Menu volume")
 	check(m.beds.size() == 3, "All ambience loops loaded")
 	for id in m.beds:
 		var bed = m.beds[id]

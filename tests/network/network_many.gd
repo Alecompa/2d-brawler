@@ -24,6 +24,7 @@ var saw_train = false
 var saw_concert = false
 var saw_gap = false
 var saw_podium = false
+const MIXED = [2, 0, 0, 1, 1, 0, 0]
 
 
 func _initialize():
@@ -67,6 +68,7 @@ func _process(dt):
 		if (
 			not tested
 			and n.links.size() == 3
+			and a.collection.looks.count(MIXED) == 3
 			and n.links.values().all(func(link): return link.latest >= 12)
 		):
 			tested = true
@@ -141,6 +143,7 @@ func _process(dt):
 			a.sim.scores = [1, 2, 4, 0]
 			a.series.record([0, 2, 5, 0], 2)
 			a.series.record(a.sim.scores, 2)
+			a.collection.finish(a)
 			a.mode = "over"
 		if tested and t - ready_at > 9400:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
@@ -162,6 +165,17 @@ func _process(dt):
 			and a.sim.combat.preview
 		)
 		a.ui.open("")
+		# Each guest mixes Night Market fur into Big Break through their own card.
+		if a.wardrobe.open(a, 0):
+			push_error("Guest opened host wardrobe")
+		for code in [KEY_C, KEY_D, KEY_S, KEY_D, KEY_C]:
+			var event = InputEventKey.new()
+			event.keycode = code
+			event.pressed = true
+			a._input(event)
+		# Leave a different preview open. Its contents must never reach the host.
+		a.wardrobe.open(a, n.own)
+		a.wardrobe.cycle(a, n.own, 1)
 	elif n.own > 0 and a.mode == "play":
 		if a.sim.map == a.sim.LARGE and not a.sim.scenery.intact(0):
 			saw_break = true
@@ -241,7 +255,12 @@ func _process(dt):
 		):
 			ready_at = 1
 	elif n.own > 0 and a.mode == "over":
-		saw_podium = a.series.streak == 2 and a.series.wins[2] == 2 and a.series.points[2] == 9
+		saw_podium = (
+			a.series.streak == 2 and a.series.wins[2] == 2 and a.series.points[2] == 9
+			and a.collection.profiles[0].counts[8] == 1
+			and a.collection.looks[n.own] == MIXED
+			and a.wardrobe.cards.count(null) == 4
+		)
 	elif n.role == "local":
 		print(
 			"CLIENT ",
