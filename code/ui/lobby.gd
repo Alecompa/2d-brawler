@@ -258,6 +258,8 @@ func click(g, pt):
 
 
 func handle(g, e, n, key):
+	if g.wardrobe.handle(g, e, n, key):
+		return true
 	var m = g.ui
 	var guest = g.net.role == "client"
 	if n == m.CANCEL and e is InputEventMouseButton:
@@ -435,6 +437,9 @@ func card(g, i):
 		return
 	var id = g.devices[i]
 	var own = guest and i == g.net.own
+	if g.wardrobe.cards[i] != null:
+		g.wardrobe.draw_card(g, i, x, g.net.pad if own else id)
+		return
 	var marker = cursor(g, i)
 	var editable = own if guest else id > g.net.REMOTE
 	var c = g.COLORS[i]
@@ -592,7 +597,13 @@ func draw(g):
 		)
 	# The menu owner steers the strip. Other players can still edit their cards.
 	var hints = card_hints(g, pad)
-	g.prompts(hints + tips, 162)
+	if not focus and g.wardrobe.cards.any(func(card): return card != null):
+		var mix = [["↑↓", "SLOT"], ["←→", "ITEM"], ["LS", "NEXT"], ["A", "EQUIP"], ["B", "BACK"]]
+		if not g.ui.pad_input:
+			mix = [["WS/↑↓", "SLOT"], ["AD/←→", "ITEM"], ["C/K", "EQUIP"], ["Q OR /", "BACK"]]
+		g.prompts(mix, 162)
+	else:
+		g.prompts(hints + tips, 162)
 	if g.net.editing or g.net.panel:
 		g.box(0, 0, 320, 180, Color(g.INK, 0.9))
 		if g.net.editing:

@@ -35,7 +35,7 @@ func update(g, dt):
 		g.play("ui_unlock")
 
 
-func dancer(g, id, x, y, place, preview = null):
+func dancer(g, id, x, y, place, preview = null, cat = -1):
 	var first = place == 0
 	var beat = elapsed / 0.4
 	var phase = beat * PI + id * 1.7
@@ -50,6 +50,9 @@ func dancer(g, id, x, y, place, preview = null):
 	if pose == 3:
 		jump = -3
 		g.label("Zzz",x+17,y-30-roundi(beat),c)
+	if preview != null:
+		# Keep the entire dancer inside the card's 43-pixel portrait.
+		jump = 0 if look[1] else clampi(jump, 0, 3)
 	var turn = int(beat*4)%8 if pose == 8 else 0
 	var angle = [0,0,1,2,2,2,3,0][turn] * PI/2
 	var pivot = Vector2(0,20)
@@ -78,7 +81,7 @@ func dancer(g, id, x, y, place, preview = null):
 		head[7] = "#Sc##ww###ww#"
 	g.stamp(head, -6, -17, ink)
 	if g.Closet.original(look):
-		g.accessory(Vector2(0, -11), g.sim.party.skins[id], c)
+		g.accessory(Vector2(0, -11), g.sim.party.skins[id] if cat < 0 else cat, c)
 	else:
 		g.outfit(look,0,-1,c)
 	for side in [-1, 1]:
@@ -119,7 +122,7 @@ func dancer(g, id, x, y, place, preview = null):
 				paw = -6 + side*roundi(5*sin(beat*TAU))
 		g.stamp([".##.", "#ww#", "#cc#", ".##."], side * reach - 2, paw - 1, ink)
 	g.draw_set_transform(Vector2.ZERO)
-	if first:
+	if first and preview == null:
 		var top = y - jump - (53 if look[1] or pose == 8 else 46) - roundi(4 * toss)
 		g.stamp(CROWN, x - 8, top, {"g": g.GOLD, "w": g.MILK, "o": g.PALETTE[5]}, 2)
 		for side in [-1, 1]:

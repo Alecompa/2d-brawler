@@ -19,6 +19,10 @@ func key(g,k):
 
 func run():
 	var book = Book.new()
+	for slot in Book.PARTS.size():
+		for id in Book.OPTIONS[slot]:
+			if id:
+				check(Book.PARTS[slot].has(id) and Book.PARTS[slot][id].length() <= 12, "Card part label")
 	book.path = "user://wardrobe-test-%d.cfg" % OS.get_process_id()
 	check(Book.clean([9,1,1,2,-1,5,7]) == [0,0,0,2,0,0,0],"Invalid slot IDs")
 	for id in range(3,9):
@@ -63,63 +67,77 @@ func run():
 	g.roster.title = false
 	g.toggle_device(-2)
 	g.toggle_device(-1)
-	key(g,KEY_C)
-	key(g,KEY_RIGHT)
-	key(g,KEY_ENTER)
-	check(g.collection.looks[0] == Book.preset(1),"Equip starter")
-	key(g,KEY_K)
-	for i in 3:
-		key(g,KEY_RIGHT)
-	key(g,KEY_ENTER)
-	check(g.wardrobe.seat == 1 and g.collection.looks[1] == Book.EMPTY,"Locked draft")
-	key(g,KEY_ESCAPE)
-	g.roster.click(g,Vector2(132,112))
-	check(g.wardrobe.seat == 1,"Pointer open")
-	key(g,KEY_ESCAPE)
-	g.wardrobe = preload("res://tools/phase6_card_picker.gd").new()
+	var cards = g.wardrobe.cards
 	key(g, KEY_C)
-	key(g, KEY_K)
 	key(g, KEY_D)
-	key(g, KEY_LEFT)
-	check(g.wardrobe.browsing == {-2:2, -1:8}, "Independent keyboard cards")
+	key(g, KEY_RIGHT)
+	check(g.sim.party.skins[1] == 2 and cards[0].item() == 1, "Other seat still chooses its cat")
 	key(g, KEY_K)
-	check(g.collection.looks[1] == Book.EMPTY and -1 in g.wardrobe.browsing, "Locked card cannot equip")
+	key(g, KEY_LEFT)
+	key(g, KEY_S)
+	key(g, KEY_D)
+	check(cards[0].parts[0] == 2 and cards[1].locked == 8, "Two independent keyboards")
+	key(g, KEY_K)
+	check(g.collection.looks[1] == Book.EMPTY and cards[1] != null, "Locked draft cannot equip")
+	key(g, KEY_DOWN)
+	key(g, KEY_RIGHT)
+	check(cards[1].parts[0] == 1 and not cards[1].locked, "Leaving locked preview restores draft")
 	key(g, KEY_C)
-	check(g.collection.looks[0] == Book.preset(2) and -1 in g.wardrobe.browsing, "Equip only one seat")
-	key(g, KEY_UP)
-	check(g.wardrobe.seat == 1 and g.wardrobe.locked_item(g.collection) == 8, "Inspect locked preset in editor")
+	var mixed = Book.preset(1)
+	mixed[0] = 2
+	check(g.collection.looks[0] == mixed and cards[1] != null, "Apply only the first mixed outfit")
+	key(g, KEY_SLASH)
+	check(cards[1] == null and g.collection.looks[1] == Book.EMPTY, "Cancel second outfit")
+	# Opening the same free profile on two cards must never bind both seats.
+	for code in [KEY_C, KEY_K, KEY_W, KEY_UP, KEY_D, KEY_RIGHT]:
+		key(g, code)
+	check(cards[0].profile == 2 and cards[1].profile == 3, "Reserve distinct profiles")
+	key(g, KEY_Q)
 	key(g, KEY_ESCAPE)
-	g.roster.click(g,Vector2(132,112))
+	g.roster.click(g, Vector2(132,112))
+	check(cards[1] != null, "Pointer open")
 	var click = InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = Vector2(148,90)
-	g._input(click)
-	click.position = Vector2(122,103)
-	g._input(click)
-	check(g.collection.looks[1] == Book.preset(1), "Pointer card selection")
+	for point in [Vector2(148,90), Vector2(150,33), Vector2(148,90), Vector2(104,111)]:
+		click.position = point
+		g._input(click)
+	check(g.collection.looks[1] == mixed, "Pointer mixes and equips")
+	key(g, KEY_K)
+	key(g, KEY_DOWN)
 	g.remove_seat(0)
-	check(g.collection.seats[0] == 1,"Profile moves with seat")
-	g.pads = [4]
+	check(g.collection.seats[0] == 1 and cards[0].row == 2, "Draft follows shifted seat")
+	g.pads = [4,5]
 	g.toggle_device(4)
+	g.toggle_device(5)
 	var pad = InputEventJoypadButton.new()
-	pad.device = 4
 	pad.pressed = true
-	pad.button_index = JOY_BUTTON_LEFT_STICK
-	g._input(pad)
-	check(4 in g.wardrobe.browsing, "Pad opens own card")
-	pad.button_index = JOY_BUTTON_DPAD_LEFT
-	g._input(pad)
-	pad.button_index = JOY_BUTTON_A
-	g._input(pad)
-	check(g.collection.looks[1] == Book.preset(1), "Pad chooses Big Break from saved Night Market")
-	g.wardrobe = preload("res://code/ui/wardrobe.gd").new()
-	pad.button_index = JOY_BUTTON_LEFT_STICK
-	g._input(pad)
-	check(g.wardrobe.seat == 1,"Pad opens own seat")
+	for device in [4,5]:
+		pad.device = device
+		pad.button_index = JOY_BUTTON_LEFT_STICK
+		g._input(pad)
+		g._input(pad)
+		pad.button_index = JOY_BUTTON_DPAD_RIGHT if device == 5 else JOY_BUTTON_DPAD_LEFT
+		g._input(pad)
+	check(cards[0].row == 2 and cards[1].item() == 1 and cards[2].item() == 1, "LS cycles a single card")
 	pad.button_index = JOY_BUTTON_B
 	g._input(pad)
-	check(g.wardrobe.seat == -1,"Cancel")
+	check(cards[2] == null and cards[1] != null and g.devices.size() == 3, "B cancels without leaving")
+	pad.device = 4
+	pad.button_index = JOY_BUTTON_A
+	g._input(pad)
+	check(g.collection.looks[1] == Book.preset(1) and cards[0] != null, "Pad equips independently")
+	g.remove_seat(2)
+	key(g, KEY_SLASH)
+	g.collection.profiles[1].ticks = 121 * 7200
+	g.collection.profiles[1].counts.fill(100)
+	for code in [KEY_K, KEY_UP, KEY_UP, KEY_RIGHT, KEY_UP, KEY_RIGHT, KEY_K]:
+		key(g, code)
+	check(g.collection.looks[0].slice(5) == [3,3], "Voice and victory remain editable")
+	g.collection.profiles[1].counts.fill(0)
+	g.collection.profiles[1].ticks = 0
+	key(g, KEY_K)
+	key(g, KEY_RIGHT)
 	# The same inputs and seed produce identical outcomes with a mixed outfit.
 	var reference = g.Sim.new()
 	reference.start(2,909,0)
@@ -136,6 +154,7 @@ func run():
 			break
 	check(g.sim.players == reference.players and g.sim.scores == reference.scores and g.sim.rng.state == reference.rng.state,"Cosmetic parity")
 	g.launch()
+	check(cards.count(null) == 4, "Starting closes all drafts")
 	g.collection.ticks = 120
 	g.sim.party.stats[0][0] = 51
 	g.collection.finish(g)

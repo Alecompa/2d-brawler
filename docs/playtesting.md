@@ -10,13 +10,20 @@ With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- -
 
 Run [Review Phase 6.command](../Review%20Phase%206.command) and open [the collection](http://127.0.0.1:8746/). Select a look for its [real unlock goal](design/phase6-plan.md#collection). Pause the loop and drag to a frame. Approve once or list exceptions in the notes. Feedback stays in `dist/phase6/feedback.json`.
 
-Select **Try lobby cards** on the page or run [Try Lobby Cards.command](../Try%20Lobby%20Cards.command). Two independent cards open in a temporary local lobby. Try A/D and C on the first, left/right and K on the second. W or Up opens the full editor. S or Down cancels. For a pad seat press LS, browse with left/right and confirm with A or cancel with B. Click either side of the cat to cycle, then click Equip. Right-click to cancel. Check that the grey Live Wire preview shows six minutes and 38 attacks, stays locked and leaves the other card in colour.
+Select **Try lobby cards** or run [Try Lobby Cards.command](../Try%20Lobby%20Cards.command). Two temporary players start inside their cards. P1 has all items and starts on Tabby fur with the Night Market outfit. P2 previews a locked Live Wire with six minutes and 38 attacks. Switch P1’s fur while P2 browses outfits. Equip P1, then change P1’s cat while P2 keeps mixing. Check that the open card keeps its choices when a different player joins or leaves.
+
+| Input | Open | Change category | Change item | Equip | Cancel |
+| --- | --- | --- | --- | --- | --- |
+| WASD | C | W / S | A / D | C | Q |
+| Arrows | K | Up / Down | Left / Right | K | Slash |
+| Pad | Click LS | Click LS for next or use up / down | Left / Right | A | B |
+| Pointer | Wardrobe | Header arrows | Left or right half of portrait or item row | Equip | Back or right-click card |
+
+Start on Outfit for a complete set. Mix parts without leaving the card. A locked item stays grey and shows progress. Switch category to return to the last owned choice. Voice plays a sample. Victory previews the pose. Use Profile to change local saves. Guest is temporary and each saved profile belongs to one seat at a time.
 
 Press **Unlock chime** for the isolated sound. In the short match listen for one chime as the crown lifts after the replay. Lower the Menus level to zero and check that another unlock stays silent.
 
 Choose **Try all looks** or **Play unlock match**, then join with Space or controller A. Close one preview before starting the other. Both use temporary profiles. For persistence drills use the normal launcher with a separate test profile.
-
-In Cat Select, click Wardrobe or press **C** for WASD, **K** for arrows or **LS** on your own pad. Up/down selects a slot and left/right changes it. Change Voice to hear a sample and Victory to preview the podium. Enter or A applies the draft. Esc or B cancels. Guest is temporary. Each saved profile can occupy one seat.
 
 1. **Track a friend.** Give four seats the same cat and outfit with different colours. Cross at centre, slide, reverse and fire near a crown pickup. At maximum zoom out, identify each seat before and after the crossing. Repeat with follow camera and CRT. Flag the first frame where a player, weapon or warning becomes unclear.
 2. **Try before earning.** Join two local profiles and a temporary Guest. Preview a locked set, back out, then equip a starter. Check keyboard, pointer and controller. Remove the middle seat and confirm the remaining players keep their looks. Restart and check saved choices.

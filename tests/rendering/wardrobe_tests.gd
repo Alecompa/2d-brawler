@@ -31,12 +31,12 @@ func run():
 	await process_frame
 	await capture("lobby")
 	g.wardrobe.open(g,0)
-	g.wardrobe.cycle(g,1)
+	g.wardrobe.cycle(g, 0, 1)
 	await capture("editor")
-	g.wardrobe.row = 8
-	g.wardrobe.draft[6] = 8
+	g.wardrobe.choose(g, 0, g.ui.UP)
+	g.wardrobe.choose(g, 0, g.ui.UP)
+	g.wardrobe.cycle(g, 0, -1)
 	await capture("victory")
-	g.wardrobe.seat = -1
 	g.launch()
 	g.mode = "play"
 	for i in 96:

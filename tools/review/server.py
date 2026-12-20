@@ -143,7 +143,7 @@ class Review(BaseHTTPRequestHandler):
                     [self.server.godot, "--path", str(ROOT), "--script", script, "--", *MODES[mode]],
                     cwd=ROOT, start_new_session=True)
                 if mode == "cards":
-                    return self.send({"message": "Lobby open. Try A/D on P1 and the arrow keys on P2."})
+                    return self.send({"message": "Lobby open. Up/down changes parts and left/right picks an item. Use WASD on P1 and arrows on P2."})
                 return self.send({"message": "Game launched. Press Space or A to join."})
             return self.send_error(404)
         except (ValueError, KeyError, TypeError, OSError) as exc:

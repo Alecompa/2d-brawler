@@ -51,9 +51,9 @@ func check_preview():
 		return
 	game.lobby()
 	game.wardrobe.open(game,0)
-	game.wardrobe.cycle(game,1)
-	game.wardrobe.cycle(game,1)
-	game.wardrobe.apply(game)
+	game.wardrobe.cycle(game, 0, 1)
+	game.wardrobe.cycle(game, 0, 1)
+	game.wardrobe.apply(game, 0)
 	if book.looks[0] != game.Closet.preset(3):
 		push_error("Earned look unavailable")
 		quit(1)

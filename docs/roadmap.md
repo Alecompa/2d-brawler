@@ -44,7 +44,7 @@ The [implementation plan](design/phase6-plan.md) covers two starter outfits and 
 - [x] Add local profiles, try-on, unlocks, voice and podium choices.
 - [x] Verify replay and LAN consistency and prepare one review page.
 - [x] Review all eight looks, grey out locked outfits and play a chime for new unlocks.
-- [x] Prototype independent outfit selection in [lobby cards](design/phase6-plan.md#lobby-card-proposal).
+- [x] Mix outfits, voices and celebrations independently in [each lobby card](design/phase6-plan.md#mixing-inside-each-lobby-card) in local and LAN games.
 
 ## Playable features
 

@@ -10,6 +10,15 @@ const OPTIONS = [
 	[0,1,2,3,4,7], [0,2,4,5,6,8], [0,3,8], [0,1,2,3,4,5,6,7,8],
 	[0,1,3,5,6,7], [0,3,4,6,8], [0,3,4,6,8]
 ]
+# Each part shares its unlock ID with the outfit it came from.
+const PARTS = [
+	{1: "Tabby", 2: "Calico", 3: "Circuit", 4: "Tuxedo", 7: "Tiger"},
+	{2: "Ramen bowl", 4: "Paper helm", 5: "Space visor", 6: "Steel helm", 8: "Box crown"},
+	{3: "Cyber eye", 8: "Glasses"},
+	{1: "Bomber", 2: "Kimono", 3: "Tech suit", 4: "Ronin sash", 5: "Space suit",
+	 6: "Armour", 7: "Hoodie", 8: "Box tunic"},
+	{1: "Fluffy", 3: "Lightning", 5: "Ghost", 6: "Robot", 7: "Flame"}
+]
 const VOICES = ["Original","","","Deep","Tiny","","Robotic","","Dramatic"]
 const POSES = ["Original","","","Nap","Groom","","Flex","","Breakdance"]
 const MINUTES = [0,0,0,10,25,45,60,90,120]

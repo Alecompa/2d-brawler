@@ -135,6 +135,7 @@ func open_session(server):
 	saved_rotation = game.roster.rotation.duplicate()
 	saved_combat = game.sim.combat
 	if not server:
+		game.wardrobe.clear()
 		local_seats = game.collection.seats.duplicate()
 		local_looks = game.collection.looks.duplicate(true)
 		game.collection.seats.fill(-1)
@@ -186,6 +187,7 @@ func leave(reason = "DISCONNECTED"):
 				game.remove_seat(i)
 		saved = game.devices.duplicate()
 	else:
+		game.wardrobe.clear()
 		if own >= 0:
 			var local = saved.find(pad)
 			var profile = game.collection.seats[own]
@@ -575,17 +577,18 @@ func snapshot(data: Array):
 		return
 	game.collection.looks = state[34].map(func(parts): return game.Closet.clean(parts))
 	if old_seat != own:
-		game.wardrobe.seat = -1
 		if old_seat == -1:
 			var local = saved.find(pad)
 			game.collection.bind_seat(game,own,local_seats[local])
 			if local_seats[local] < 0:
 				dress.rpc_id(1,PackedByteArray(local_looks[local]),-1,-1)
 		else:
+			game.wardrobe.cards[own] = game.wardrobe.cards[old_seat]
+			game.wardrobe.cards[old_seat] = null
 			game.collection.seats[own] = game.collection.seats[old_seat]
 			game.collection.seats[old_seat] = -1
 	if state[3] != "lobby":
-		game.wardrobe.seat = -1
+		game.wardrobe.clear()
 	if game.mode == "over" and state[3] != "over":
 		game.collection.notice = ""
 		game.collection.unlock_pending = false

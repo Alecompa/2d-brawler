@@ -4,14 +4,15 @@
 
 Can you follow your cat through a four-way scramble, then recognise it on the podium? The hardest test puts four players in the same costume on the same cat at maximum zoom out. Keep player colour, seat marker, eyes, paws and weapon readable through every pose.
 
-## Lobby card proposal
+## Mixing inside each lobby card
 
-[Try Lobby Cards.command](../../Try%20Lobby%20Cards.command) opens a disposable local lobby with two players browsing. The regular launcher keeps the full wardrobe. This proposal changes only the contents of an active 72 × 93 card. It keeps the other players, team colours, arena selection and Play visible.
+Every human seat has an independent draft in its 72 × 93 card. The regular game, LAN and [Try Lobby Cards.command](../../Try%20Lobby%20Cards.command) use the same editor. The preview starts with two temporary players already editing. Other players can join, change cats, change colour or edit their own outfits while a card is open.
 
-- Open Wardrobe on your card. Its portrait switches to a whole cat and the cat name row becomes an outfit carousel. Left and right cycle Original and the eight presets. Each device owns its draft.
-- Use C, K or pad A to equip a set and return to normal cat and colour controls. Down or pad B cancels. Up opens the full editor for individual parts, profile, voice and victory options. A preset preserves the selected voice and victory.
-- Owned sets show an Equip action. Locked sets show a grey cat, a padlock and two lines of progress. Keep the player border in colour. Only equipped looks enter play. The prototype uses the regular editor for LAN.
-- The full editor also greys locked looks, marks each locked part and disables Apply. A mixed draft must contain only owned parts. Progress remains visible until all requirements are met.
+- Open on Outfit. Left/right picks a whole set. Switch to Fur, Head, Face, Body, Tail, Voice, Victory or Profile with up/down. Clicking LS also advances one category. The header names the category and the row below the cat names the item.
+- Mix pieces in any order. Presets replace five visual layers and preserve voice and victory. The Outfit row shows Custom when the combination differs from all presets. Voice plays a sample and Victory animates inside the card.
+- Locked items show a grey preview, a padlock and progress. Leaving that category restores the last owned choice. The confirmation button cannot equip a locked preview.
+- Equip saves just that seat. Cancel drops its draft. Drafts follow seats when someone leaves. LAN guests can edit only their own seats. Starting a match closes all cards and uses the last equipped selections.
+- See [controls and simultaneous playtests](../playtesting.md#phase-6-wardrobe-drills).
 
 ## Achievement audio
 
@@ -49,11 +50,11 @@ Save additional fur, face props, knockout effects, trophies, personal bests, mas
 ## Player flow and saving
 
 - Keep quick join, cat and colour shortcuts and Play intact. Add **Wardrobe** on the active seat card with a visible keyboard, pad and pointer route. Bind editing to that seat. Other players keep their selections. Close or cancel the draft on seat loss or match start.
-- Start on **Sets** with a live cat, then browse Fur, Head, Face, Body, Tail, Voice and Victory. Put Miso’s scarf and Nori’s sash in Body with their garments. Any visible outfit replaces the original signature accessory. Voice and victory choices alone leave the original intact. Use a compact head-only variant on small HUD icons.
-- Show a locked item's requirement and progress, for example “20/25 min + 2/3 melee KOs”. Allow try-on. Apply only owned parts. Back discards the draft. Original clears the outfit while retaining cat and colour. At the podium show newly earned items briefly without blocking rematch. Never auto-equip.
+- Start on **Outfit** with a live cat, then browse Fur, Head, Face, Body, Tail, Voice and Victory. Put Miso’s scarf and Nori’s sash in Body with their garments. Any visible outfit replaces the original signature accessory. Voice and victory choices alone leave the original intact. Use a compact head-only variant on small HUD icons.
+- Show a locked item's requirement and progress, for example “20/25 min + 2/3 melee KOs”. Allow try-on. Equip only owned parts. Back discards the draft. Original clears the outfit while retaining cat and colour. At the podium show newly earned items briefly without blocking rematch. Never auto-equip.
 - Provide four local profile slots and a temporary Guest. Allow each saved slot on one seat at a time. Remember cat, preferred colour and parts per profile. Resolve colour collisions through existing lobby rules without overwriting a preference on temporary reassignment. Move profile bindings with seats on removal or reorder.
 - Track completions per saved profile. Count one finished standard match, win or lose, with human or bot opponents, including direct rematches and LAN. Skip bots, temporary profiles, abandoned games, labs, drills and replay playback. A round or repeated results screen earns nothing extra. Review matches credit only the disposable save.
-- Store versioned local data under `user://` separately from controls. Save on Apply and completion. Write the count and last credited match token together via a temporary file with backup recovery. Derive ownership from thresholds. Validate each ID independently, preserve valid fields, and keep unreadable or newer saves intact.
+- Store versioned local data under `user://` separately from controls. Save on Equip and completion. Write the count and last credited match token together via a temporary file with backup recovery. Derive ownership from thresholds. Validate each ID independently, preserve valid fields, and keep unreadable or newer saves intact.
 
 ## Implementation order
 
@@ -75,10 +76,10 @@ Keep the ten input bits and 120 Hz simulation unchanged. Compare identical seeds
 
 ## Review build
 
-Launch [Review Phase 6.command](../../Review%20Phase%206.command) and open the [wardrobe page](http://127.0.0.1:8746/). The 80 frames come from the game renderer with scripted poses. The regular launcher keeps real goals and local saves. Both review modes run with disposable profiles.
+Launch [Review Phase 6.command](../../Review%20Phase%206.command) and open the [wardrobe page](http://127.0.0.1:8746/). The 80 frames come from the game renderer with scripted poses. The regular launcher keeps real goals and local saves. All review modes run with disposable profiles.
 
 - [x] Check time and feat boundaries, save round trips, newer save protection, duplicate results, seat changes, replay look retention and same-map seeded simulation parity.
 - [x] Capture static and animated renders, including slides, wall cling, dash, both directions, CRT, camera changes and winner poses.
 - [x] Exercise keyboard, pointer, simulated pad and three loopback guests. Check the unlock launcher with a loss and equip the reward.
 - [x] Review all eight outfit designs together.
-- [ ] Try the optional lobby cards on physical pads. Separate machines and longer-term progression pacing remain hands-on checks.
+- [ ] Try simultaneous editing on physical pads. Separate machines and longer-term progression pacing remain hands-on checks.

@@ -1,207 +1,256 @@
 extends RefCounted
 
 const Book = preload("res://code/ui/collection.gd")
-const ROWS = ["Profile","Set","Fur","Head","Face","Body","Tail","Voice","Victory"]
-var seat = -1
-var profile = -1
-var row = 1
-var draft = []
-var preset = 0
-var device = -1
-var warning = ""
+const ROWS = ["Profile", "Outfit", "Fur", "Head", "Face", "Body", "Tail", "Voice", "Victory"]
+const GREY = Color("acacb4")
+const OPEN = {KEY_C: -2, KEY_K: -1}
+const BACK = {KEY_Q: -2, KEY_SLASH: -1}
+var cards = [null, null, null, null]
 var preview = preload("res://code/ui/podium.gd").new()
 
-func open(g,i):
+
+class Draft:
+	var row = 1
+	var profile
+	var parts
+	var locked = 0
+
+	func _init(slot, look):
+		profile = slot
+		parts = look.duplicate()
+
+	func item():
+		if locked:
+			return locked
+		if row == 0:
+			return profile
+		if row == 1:
+			for id in Book.NAMES.size():
+				if Book.preset(id).slice(0, 5) == parts.slice(0, 5):
+					return id
+			return -1
+		return parts[row - 2]
+
+	func label():
+		var id = item()
+		match row:
+			0: return "Guest" if profile < 0 else "Player %d" % (profile + 1)
+			1: return Book.NAMES[id] if id >= 0 else "Custom"
+			7: return Book.VOICES[id]
+			8: return Book.POSES[id]
+		return Book.PARTS[row - 2][id] if id else "Original"
+
+	func with_item(id):
+		var result = parts.duplicate()
+		if row == 1:
+			var outfit = Book.preset(id)
+			for j in 5:
+				result[j] = outfit[j]
+		else:
+			result[row - 2] = id
+		return result
+
+
+func clear():
+	cards.fill(null)
+
+
+func remove(i):
+	cards.remove_at(i)
+	cards.append(null)
+
+
+func open(g, i):
 	if i < 0 or i >= g.devices.size():
 		return false
-	var guest = g.net.role == "client"
-	if (guest and i != g.net.own) or (not guest and g.devices[i] < -2):
+	if g.net.role == "client":
+		if i != g.net.own or g.net.pad == null:
+			return false
+	elif g.devices[i] < -2:
 		return false
-	seat = i
-	device = g.net.pad if guest else g.devices[i]
-	profile = g.collection.seats[i]
-	row = 1
-	load_draft(g.collection.looks[i])
+	cards[i] = Draft.new(g.collection.seats[i], g.collection.looks[i])
+	if g.roster.seat_for(g, g.roster.driver) == i:
+		g.roster.focus = false
 	return true
 
-func load_draft(look):
-	draft = look.duplicate()
-	warning = ""
-	preset = -1
-	for id in 9:
-		if Book.preset(id).slice(0,5) == draft.slice(0,5):
-			preset = id
-			break
 
-func voice(g,i,id):
+func voice(g, i, id):
 	var index = g.sim.party.skins[i] if not id else 7 + Book.OPTIONS[5].find(id)
 	g.play("meow" + str(index))
 
-func select_set(id):
-	preset = id
-	var parts = Book.preset(id)
-	for j in 5:
-		draft[j] = parts[j]
 
-
-func cycle(g,d):
-	warning = ""
-	if row == 0:
-		for step in 5:
-			profile = posmod(profile+1+d,5)-1
-			if profile < 0 or profile == g.collection.seats[seat] or profile not in g.collection.seats:
-				break
-		load_draft(Book.EMPTY if profile < 0 else g.collection.profiles[profile].look)
-	elif row == 1:
-		select_set(posmod(maxi(preset,0)+d,Book.NAMES.size()))
+func change_profile(g, i, step):
+	var card = cards[i]
+	var slot = card.profile
+	for attempt in 5:
+		slot = posmod(slot + 1 + step, 5) - 1
+		if slot < 0 or slot == g.collection.seats[i]:
+			break
+		if slot not in g.collection.seats and not cards.any(func(d): return d != null and d.profile == slot):
+			break
+	if slot == card.profile:
+		return
+	card.profile = slot
+	if slot == g.collection.seats[i]:
+		card.parts = g.collection.looks[i].duplicate()
 	else:
-		var j = row-2
-		var ids = Book.OPTIONS[j]
-		draft[j] = ids[posmod(ids.find(draft[j])+d,ids.size())]
-		if j == 5:
-			voice(g,seat,draft[j])
-		load_draft(draft)
+		card.parts = Book.EMPTY.duplicate() if slot < 0 else g.collection.profiles[slot].look.duplicate()
 
-func apply(g):
-	for id in draft:
-		if not g.collection.owned(profile,id):
-			warning = Book.NAMES[id] + " locked"
-			return
+
+func cycle(g, i, step):
+	var card = cards[i]
+	if card.row == 0:
+		change_profile(g, i, step)
+		return
+	var current = card.item()
+	var id
+	if card.row == 1:
+		id = posmod(maxi(current, 0) + step, Book.NAMES.size())
+	else:
+		var ids = Book.OPTIONS[card.row - 2]
+		id = ids[posmod(ids.find(current) + step, ids.size())]
+	if card.row == 7:
+		voice(g, i, id)
+	# A locked preview never overwrites the last wearable combination.
+	card.locked = 0 if g.collection.owned(card.profile, id) else id
+	if not card.locked:
+		card.parts = card.with_item(id)
+
+
+func apply(g, i):
+	var card = cards[i]
 	var book = g.collection
-	if profile != book.seats[seat]:
-		book.bind_seat(g,seat,profile)
-	book.looks[seat] = draft.duplicate()
+	if card.locked or not card.parts.all(func(id): return book.owned(card.profile, id)):
+		g.play("ui_back")
+		return
+	if card.profile != book.seats[i]:
+		# A new player may have joined while this card was browsing profiles.
+		if card.profile >= 0 and card.profile in book.seats:
+			open(g, i)
+			g.net.say("PROFILE IN USE")
+			return
+		book.bind_seat(g, i, card.profile)
+	book.looks[i] = card.parts.duplicate()
 	if g.net.role == "client":
-		g.net.dress.rpc_id(1,PackedByteArray(draft),-1,-1)
-		if profile >= 0:
-			book.profiles[profile].look = draft.duplicate()
+		g.net.dress.rpc_id(1, PackedByteArray(card.parts), -1, -1)
+		if card.profile >= 0:
+			book.profiles[card.profile].look = card.parts.duplicate()
 			book.save()
 	else:
-		book.remember(g,seat,false)
-	seat = -1
+		book.remember(g, i, false)
+	cards[i] = null
 	g.play("ui_pick")
 
-func handle(g,e):
-	if g.mode != "lobby" or g.roster.title or g.ui.page or g.net.panel or g.net.editing or g.debug or g.audio_panel.opened:
-		seat = -1
-		return false
-	var pad = e is InputEventJoypadButton or e is InputEventJoypadMotion
-	if seat < 0:
-		var id = -99
-		if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_C,KEY_K]:
-			id = -2 if e.keycode == KEY_C else -1
-		elif e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_LEFT_STICK:
-			id = e.device
-		if id == -99:
+
+func choose(g, i, action):
+	var card = cards[i]
+	match action:
+		g.ui.UP, g.ui.DOWN, JOY_BUTTON_LEFT_STICK:
+			card.locked = 0
+			card.row = posmod(card.row + (-1 if action == g.ui.UP else 1), ROWS.size())
+			g.play("ui_move")
+		g.ui.LEFT, g.ui.RIGHT:
+			cycle(g, i, -1 if action == g.ui.LEFT else 1)
+			g.play("ui_move")
+		g.ui.CANCEL:
+			cards[i] = null
+			g.play("ui_back")
+		g.ui.OKAY:
+			apply(g, i)
+		_:
 			return false
-		if g.net.role == "client":
-			return id == g.net.pad and open(g,g.net.own)
-		return open(g,g.devices.find(id))
-	if pad and e.device != device:
-		return true
-	var n = g.ui.nav(e)
-	if e is InputEventKey and e.pressed:
-		n = g.roster.WASD.get(e.keycode,n)
-	if e is InputEventMouseButton and e.pressed:
-		var pt = g.source_point(e.position)
-		if e.button_index == MOUSE_BUTTON_RIGHT:
-			n = g.ui.CANCEL
-		elif e.button_index == MOUSE_BUTTON_LEFT:
-			if Rect2(147,24,164,117).has_point(pt):
-				row = floori((pt.y-24)/13)
-				cycle(g,-1 if pt.x < 229 else 1)
-			elif Rect2(148,148,75,18).has_point(pt):
-				n = g.ui.CANCEL
-			elif Rect2(231,148,79,18).has_point(pt):
-				n = g.ui.OKAY
-	if n == g.ui.CANCEL:
-		seat = -1
-	elif n == g.ui.OKAY:
-		apply(g)
-	elif n in [g.ui.UP,g.ui.DOWN]:
-		warning = ""
-		row = posmod(row + (1 if n == g.ui.DOWN else -1),ROWS.size())
-	elif n in [g.ui.LEFT,g.ui.RIGHT]:
-		cycle(g,1 if n == g.ui.RIGHT else -1)
 	return true
 
-func value(i):
-	if i == 0:
-		return "Guest" if profile < 0 else "Player %d" % (profile+1)
-	if i == 1:
-		return Book.NAMES[preset] if preset >= 0 else "Custom"
-	return (Book.VOICES if i == 7 else Book.POSES if i == 8 else Book.NAMES)[draft[i-2]]
 
-static func padlock(g, x, y, color):
-	g.stamp([".###.", "#...#", "#...#", "#####", "##.##", "#####"], x, y, {"#": color})
+# Use the lobby's existing navigation sample so the stick dead zone is read once.
+func handle(g, e, n, key):
+	if e is InputEventMouseButton and e.pressed:
+		var pt = g.source_point(e.position)
+		for i in g.devices.size():
+			var x = 46 + 76 * i
+			if cards[i] == null or not Rect2(x-36, 27, 72, 93).has_point(pt):
+				continue
+			if e.button_index == MOUSE_BUTTON_RIGHT:
+				return choose(g, i, g.ui.CANCEL)
+			if e.button_index != MOUSE_BUTTON_LEFT:
+				return false
+			if pt.y < 43:
+				return choose(g, i, g.ui.UP if pt.x < x else g.ui.DOWN)
+			if pt.y < 98:
+				return choose(g, i, g.ui.LEFT if pt.x < x else g.ui.RIGHT)
+			if cards[i].locked:
+				return true
+			return choose(g, i, g.ui.OKAY if pt.x < x else g.ui.CANCEL)
+		return false
+	var device
+	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+		device = e.device
+	elif key in OPEN or key in BACK or key in g.roster.WASD:
+		device = OPEN.get(key, BACK.get(key, -2))
+		n = g.roster.WASD.get(key, g.ui.CANCEL if key in BACK else g.ui.OKAY)
+	elif key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
+		device = -1
+	elif key in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE] and not g.roster.focus:
+		# Shared keys are unambiguous only when one keyboard is editing.
+		for kb in [-2, -1]:
+			var index = g.roster.seat_for(g, kb)
+			if index >= 0 and cards[index] != null:
+				if device != null:
+					return true
+				device = kb
+	if device == null:
+		return false
+	var i = g.roster.seat_for(g, device)
+	if i < 0:
+		return false
+	if cards[i] == null:
+		return (key in OPEN or n == JOY_BUTTON_LEFT_STICK) and open(g, i)
+	return choose(g, i, n)
 
 
-func locked_item(book):
-	for id in draft:
-		if not book.owned(profile, id):
-			return id
-	return 0
-
-
-func draw(g):
-	if seat < 0 or g.mode != "lobby" or seat >= g.devices.size():
-		return
-	var b = g.collection
-	var c = g.COLORS[seat]
-	var cat = g.sim.party.skins[seat]
-	if profile >= 0 and profile != b.seats[seat] and b.profiles[profile].cat >= 0:
-		cat = b.profiles[profile].cat
-	var id = maxi(preset,0) if row < 2 else draft[row-2]
-	var blocked = locked_item(b)
-	if blocked and b.owned(profile, id):
-		id = blocked
-	var grey = Color("acacb4")
-	g.box(0,0,320,180,g.INK)
-	g.label("P%d / WARDROBE" % (seat+1),10,7,c,2)
-	g.label("TRY ON ANY LOOK",308-59,10,g.DIM)
-	g.plate(9,24,130,117,g.VIOLET,g.NAVY)
-	for i in 12:
-		g.box(12+i*10,103,7,1,g.VIOLET)
-	g.grey_preview = blocked != 0
-	if row == 8:
-		preview.elapsed = fmod(g.clock_time,preview.LOOP)
-		preview.dancer(g,seat,74,102,0,draft)
+func draw_card(g, i, x, device):
+	var card = cards[i]
+	var c = g.COLORS[i]
+	var locked = card.locked
+	var look = card.with_item(locked) if locked else card.parts
+	var cat = g.sim.party.skins[i]
+	var p = g.collection.profiles[card.profile] if card.profile >= 0 else null
+	if p != null and card.profile != g.collection.seats[i] and p.cat >= 0:
+		cat = p.cat
+	g.plate(x-36, 27, 72, 93, c, g.INK)
+	g.box(x-34, 29, 68, 13, c)
+	g.label("↑", x-30, 33, g.INK)
+	g.label(ROWS[card.row], x, 33, g.INK, 1, true)
+	g.label("↓", x+28, 33, g.INK)
+	for j in 10:
+		g.box(x-34, 43+j*4, 68, 3, g.NAVY.lerp(c, 0.016*j))
+	g.grey_preview = locked != 0
+	if card.row == 8:
+		preview.elapsed = fmod(g.clock_time, preview.LOOP)
+		preview.dancer(g, i, x, 85, 0, look, cat)
 	else:
-		g.model_cat(draft,cat,c,77,102+roundi(sin(4*g.clock_time)),3)
+		g.model_cat(look, cat, c, x, 85, 2)
 	g.grey_preview = false
-	g.label(g.sim.party.CATS[cat],74,30,c,1,true)
-	if blocked:
-		g.label(Book.NAMES[id],74,110,grey,2,true)
-		padlock(g, 50, 127, g.GOLD)
-		g.label("LOCKED",78,128,g.GOLD,1,true)
-	else:
-		g.label(value(row),74,110,g.MILK,2,true)
-		g.label("OWNED",74,128,g.MINT,1,true)
-	for i in ROWS.size():
-		var y = 24+i*13
-		var item = draft[i-2] if i >= 2 else maxi(preset,0) if i == 1 else 0
-		var locked = not b.owned(profile, item)
-		var selected = row == i
-		var hot = selected and not locked
-		g.box(147,y,164,12,c if selected else g.NAVY)
-		if locked:
-			g.box(148,y+1,162,10,Color("282831") if selected else g.NAVY)
-			padlock(g, 214, y+3, grey)
-		g.label(ROWS[i],153,y+4,g.INK if hot else g.DIM)
-		g.label("<",201,y+4,g.INK if hot else c)
-		g.label(value(i),255,y+4,grey if locked else g.INK if hot else g.MILK,1,true)
-		g.label(">",302,y+4,g.INK if hot else c)
-	var p = Book.fresh() if profile < 0 else b.profiles[profile]
-	var info = "Guest / no saving" if profile < 0 else "%d min played" % (p.ticks/7200)
-	if id >= 3:
-		info = "%d/%d min + %d/%d %s" % [mini(p.ticks/7200,Book.MINUTES[id]),Book.MINUTES[id],mini(p.counts[id],Book.GOALS[id]),Book.GOALS[id],Book.FEATS[id]]
-	g.label(warning if warning else info,74,154,g.PINK if warning else g.GOLD,1,true)
-	g.box(148,148,75,18,g.NAVY)
-	g.box(231,148,79,18,Color("34343f") if blocked else c)
-	g.label("B BACK" if g.ui.pad_input else "ESC BACK",185,154,g.MILK,1,true)
-	if blocked:
-		padlock(g, 249, 153, grey)
-		g.label("LOCKED",274,154,grey,1,true)
-	else:
-		g.label("A APPLY" if g.ui.pad_input else "ENTER APPLY",270,154,g.INK,1,true)
-	g.label("UP/DOWN SLOT   LEFT/RIGHT CHANGE   FINISH MATCHES TO SAVE PROGRESS",160,171,g.DIM,1,true)
+	g.label("P%d" % (i+1), x-31, 46, c)
+	if locked:
+		g.stamp([".###.", "#...#", "#...#", "#####", "##.##", "#####"], x+25, 46, {"#": g.GOLD})
+	g.box(x-34, 86, 68, 11, Color("30303b") if locked else c)
+	g.label("<", x-31, 89, g.MILK if locked else g.INK)
+	g.label(card.label(), x, 89, GREY if locked else g.INK, 1, true)
+	g.label(">", x+29, 89, g.MILK if locked else g.INK)
+	if locked:
+		if p == null:
+			g.label("GUEST", x, 100, g.GOLD, 1, true)
+			g.label("NEEDS PROFILE", x, 110, g.MILK, 1, true)
+			return
+		var minutes = mini(p.ticks/7200, Book.MINUTES[locked])
+		var count = mini(p.counts[locked], Book.GOALS[locked])
+		g.label("%d/%d MIN" % [minutes, Book.MINUTES[locked]], x, 100, g.GOLD, 1, true)
+		g.label("%d/%d %s" % [count, Book.GOALS[locked], Book.FEATS[locked]], x, 110, g.MILK, 1, true)
+		return
+	for j in ROWS.size():
+		g.box(x-29+j*7, 100, 4, 2, c if card.row == j else g.VIOLET)
+	var save = "C" if device == -2 else "K" if device == -1 else "A"
+	var back = "Q" if device == -2 else "/" if device == -1 else "B"
+	g.label(save+" EQUIP", x-17, 109, g.MINT, 1, true)
+	g.label(back+" BACK", x+17, 109, g.MILK, 1, true)

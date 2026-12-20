@@ -207,6 +207,7 @@ func bots(delta, level = -1):
 
 
 func remove_seat(i):
+	wardrobe.remove(i)
 	collection.remove(i)
 	devices.remove_at(i)
 	sim.party.bot_levels.remove_at(i)
@@ -259,7 +260,7 @@ func connection(id, connected):
 	if net.role == "client":
 		if not connected and net.pad == id:
 			net.pad = null
-			wardrobe.seat = -1
+			wardrobe.clear()
 			roster.focus = false
 			net.say("PAD LOST   A REJOIN OR 1 / 2 KEYS")
 		return
@@ -272,7 +273,6 @@ func connection(id, connected):
 
 
 func lobby():
-	wardrobe.seat = -1
 	collection.token = ""
 	series.reset()
 	if sim.lab:
@@ -320,6 +320,7 @@ func open_lab(index):
 	if not sim.lab:
 		camera.dynamic = false
 		sim.lab_weapon = 0
+	wardrobe.clear()
 	sim.lab = true
 	sim.practice = true
 	quick_lab = false
@@ -347,6 +348,7 @@ func train():
 	if sim.lab:
 		sim.lab = false
 		camera.dynamic = bindings.dynamic
+	wardrobe.clear()
 	sim.practice = true
 	sim.start(devices.size(), randi())
 	sim.round_no = 0
@@ -359,6 +361,7 @@ func train():
 func launch():
 	if devices.size() < 2 or missing():
 		return
+	wardrobe.clear()
 	collection.begin()
 	sim.start(devices.size(), randi(), -1, roster.rotation)
 	reset_view()
@@ -425,8 +428,6 @@ func _input(e):
 			quick_lab = false
 			if not devices.is_empty():
 				open_lab(0)
-		return
-	if wardrobe.handle(self,e):
 		return
 	if ui.handle(self, e):
 		return
@@ -1096,4 +1097,3 @@ func _draw():
 	if audio_panel.opened:
 		audio_panel.draw(self)
 	ui.draw(self)
-	wardrobe.draw(self)
