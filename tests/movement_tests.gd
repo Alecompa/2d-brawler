@@ -173,7 +173,7 @@ func run():
 		click(a, 14, 32 + i * 10)
 		click(a, 129, 32 + i * 10)
 		check(m.values.values()[i] == row[2], "Tune " + row[4])
-	click(a, 42, 10)
+	click(a, 42, 165)
 	check(m.values["Dash speed"] == 1350 and m.disabled.is_empty(), "Defaults")
 	key(a, KEY_ESCAPE)
 	pad(a, JOY_BUTTON_BACK)

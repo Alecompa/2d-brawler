@@ -324,7 +324,7 @@ func train():
 func launch():
 	if devices.size() < 2 or missing():
 		return
-	sim.start(devices.size(), randi(), roster.stage)
+	sim.start(devices.size(), randi(), -1, roster.rotation)
 	reset_view()
 	mode = "ready"
 	timer = 1.15
@@ -535,6 +535,7 @@ func step_game(dt):
 
 
 func _process(dt):
+	ui.picker.update(self, ui)
 	highlights.sample(self, dt)
 	if ui.page == "Replay":
 		highlights.time += dt
@@ -705,27 +706,24 @@ func restart_round(index):
 
 
 const MENU_BUTTONS = [
-	[4, 4, 31, "CLOSE"],
-	[37, 4, 31, "PAUSE"],
-	[70, 4, 31, "LOBBY"],
-	[103, 4, 25, "<>"],
+	[4, 159, 31, "CLOSE"],
+	[37, 159, 31, "PAUSE"],
+	[70, 159, 31, "LOBBY"],
+	[103, 159, 25, "<>"],
 	[4, 107, 38, "DEFAULTS"],
 	[44, 107, 41, "HITBOXES"],
 	[87, 107, 41, "RESPAWN"],
 	[4, 119, 35, "RESTART"],
 	[41, 119, 32, "NEXT"],
 	[75, 119, 53, "KIT"],
-	[89, 131, 39, "F3 CAMERA"],
-	[4, 131, 40, "G MOVE"],
-	[46, 131, 41, "V COMBAT"],
-	[4, 144, 124, "DEBUG TEXT"]
+	[4, 131, 124, "DEBUG TEXT"]
 ]
 
 const CAMERA_BUTTONS = [
-	[4, 4, 31, "CLOSE"],
-	[37, 4, 31, "TUNE"],
-	[70, 4, 31, "RESET"],
-	[103, 4, 25, "<>"],
+	[4, 159, 31, "CLOSE"],
+	[37, 159, 31, "TUNE"],
+	[70, 159, 31, "RESET"],
+	[103, 159, 25, "<>"],
 	[4, 83, 60, "DYNAMIC"],
 	[68, 83, 60, "FIXED"],
 	[4, 116, 60, "MEDIUM"],
@@ -776,13 +774,8 @@ func tuning_button(i):
 			restart_round(sim.map)
 		8:
 			restart_round((sim.map + 1) % Sim.TRAINING)
-		11, 12:
-			movement_panel.opened = true
-			movement_panel.combat = i == 12
-		13:
-			ui.show_diagnostics(self)
 		10:
-			camera_page = true
+			ui.show_diagnostics(self)
 		9:
 			cycle_kit()
 
@@ -862,17 +855,12 @@ func menu():
 	var mouse = source_point(get_local_mouse_position()) - Vector2(menu_x, 3)
 	draw_set_transform(Vector2(menu_x, 3))
 	plate(0, 0, 132, 174, MINT, INK)
+	ui.tuning_tabs(self)
 	for i in buttons.size():
 		var b = buttons[i]
 		if not camera_page and hidden_button(i):
 			continue
 		var title = b[3]
-		if i == 10 and ui.pad_active(self):
-			title = "CAMERA"
-		if i == 11 and ui.pad_active(self):
-			title = "Y MOVE"
-		if i == 12 and ui.pad_active(self):
-			title = "COMBAT"
 		if camera_page and net.role == "client":
 			if i == 1:
 				title = "BACK"
@@ -913,15 +901,9 @@ func menu():
 		box(71 + fill, y - 1, 3, 7, GOLD if drag == i else MILK)
 	if camera_page:
 		label("ZOOM %d%%" % roundi(camera.zoom * 100), 66, 100, MINT, 1, true)
-	if net.role != "client" and ui.pad_active(self):
-		prompts(
-			[
-				["LB", "MOVE" if camera_page else "CAMERA"],
-				["RB", "TUNE" if camera_page else "COMBAT"]
-			],
-			160,
-			66
-		)
+	if net.role != "client":
+		var tabkeys = "LB/RB" if ui.pad_active(self) else "[ ]"
+		prompts([[tabkeys, "TABS"]], 145, 66)
 	draw_set_transform(Vector2.ZERO)
 
 

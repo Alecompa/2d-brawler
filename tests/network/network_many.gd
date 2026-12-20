@@ -33,7 +33,9 @@ func run():
 		a.sim.party.fixed_rounds = true
 		a.sim.tune.Wins = 7
 		a.sim.party.pool = [1]
-		a.roster.stage = a.sim.LARGE
+		a.roster.rotation = [a.sim.LARGE, 3]
+	else:
+		a.roster.rotation = [7, 0]
 	n.open_session(server)
 	n.panel = false
 
@@ -57,14 +59,13 @@ func _process(dt):
 			a.sim.practice = true
 			a.sim.starter = 3
 			a.launch()
-			a.sim.next(a.sim.LARGE)
 			a.reset_view()
 			a.camera.dynamic = false
 			ready_at = t
 		if tested and a.sim.map == a.sim.LARGE and t - ready_at > 500 and a.sim.scenery.intact(0):
 			a.sim.scenery.smash(a.sim, 0, 0)
 		if tested and t - ready_at > 1950 and a.sim.map == a.sim.LARGE:
-			a.sim.next(3)
+			a.sim.next()
 			a.reset_view()
 		if tested and a.sim.map == 3 and t - ready_at > 2400 and not a.sim.machines.missing(7):
 			a.sim.scenery.blast(a.sim, Vector2(44, 190), 0)
@@ -80,6 +81,8 @@ func _process(dt):
 			n.leave()
 			quit(0 if ok else 1)
 	elif n.own > 0 and a.mode == "lobby" and not saw_rules:
+		a.ui.open("Arena")
+		a.ui.act(a, "All arenas", 1, -2)
 		a.ui.open("Rules")
 		a.ui.act(a, "Mode", 1, -2)
 		a.ui.act(a, "Target", 1, -2)
@@ -87,7 +90,7 @@ func _process(dt):
 			a.sim.party.variant == a.sim.party.Variant.CHAOS
 			and a.sim.party.fixed_rounds
 			and a.sim.tune.Wins == 7
-			and a.roster.stage == a.sim.LARGE
+			and a.roster.rotation == [a.sim.LARGE, 3]
 			and a.sim.party.pool == [1]
 		)
 		a.ui.open("")
@@ -153,7 +156,7 @@ func _process(dt):
 					and a.devices == [-2]
 					and a.sim.tune.Wins == 5
 					and not a.sim.party.fixed_rounds
-					and a.roster.stage == -1
+					and a.roster.rotation == [7, 0]
 					and a.sim.starter == -1
 					and a.sim.scenery.broken == 0
 				)

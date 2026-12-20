@@ -16,7 +16,146 @@ func _initialize():
 	run.call_deferred()
 
 
+func check_tactics():
+	var sim = Sim.new()
+	for stage in Sim.TRAINING:
+		sim.start(2, 34, stage)
+		var bot = Brain.new(27 + stage)
+		bot.level = 0
+		var p = sim.players[1]
+		var closest = p.pos.x
+		for i in 240:
+			sim.tick([0, bot.controls(sim, p, DT)], DT)
+			closest = minf(closest, p.pos.x)
+		check(
+			closest >= p.home.x - 4 and p.gun >= 0 and sim.shots.is_empty(),
+			"Chill takes local gear without rushing on %d" % stage
+		)
+		p.gun = Sim.Combat.BLADE
+		p.ammo = 8
+		bot.age = 3
+		check(bot.decide(sim, p) & Sim.LEFT, "Chill closes in with melee after opening")
+	sim.start(2, 17, 0)
+	var guard = sim.players[1]
+	var rival = sim.players[0]
+	rival.gun = 0
+	guard.gun = Sim.Combat.BAT
+	guard.ammo = 8
+	var bullet = sim.combat.projectile(sim, rival, Vector2(1150, 0), 1.0)
+	bullet.pos = guard.pos - Vector2(124, 22)
+	var fierce = Brain.new(22)
+	fierce.delay = 0
+	for tick in 9:
+		sim.tick([0, fierce.controls(sim, guard, DT)], DT)
+	check(bullet.owner == guard.id and bullet.v.x < 0, "Fierce times a bat return")
+	sim.start(2, 18, 0)
+	guard = sim.players[1]
+	rival = sim.players[0]
+	rival.gun = 2
+	var bomb = sim.combat.projectile(sim, rival, Vector2.ZERO, 0.34)
+	bomb.pos = guard.pos - Vector2(64, 22)
+	check(Brain.new(28).decide(sim, guard) == (Sim.JUMP | Sim.RIGHT), "Fierce clears a live bomb")
+	sim.shots.clear()
+	guard.gun = 3
+	guard.ammo = 4
+	fierce = Brain.new(42)
+	fierce.age = 1.5
+	check(not fierce.decide(sim, guard) & Sim.FIRE, "Save short-range ammo at long range")
+	guard.gun = 0
+	guard.pos = Vector2(1050, 506)
+	rival.pos = Vector2(850, 506)
+	check(fierce.decide(sim, guard) & Sim.FIRE, "Ranged attack")
+	check(fierce.decide(sim, guard) & Sim.RIGHT, "Step away during cooldown")
+	guard.pos.x = 1200
+	rival.pos.x = 1000
+	check(not fierce.decide(sim, guard) & Sim.RIGHT, "Do not retreat off the edge")
+
+
+func check_dodges():
+	var sim = Sim.new()
+	for level in 3:
+		sim.start(2, 42, 0)
+		var bot = Brain.new(8)
+		bot.level = level
+		bot.delay = 0
+		var p = sim.players[1]
+		var shooter = sim.players[0]
+		shooter.gun = 0
+		var bullet = sim.combat.projectile(sim, shooter, Vector2(-1100, 0), 1.0)
+		bullet.pos = p.pos - Vector2(110, 22)
+		check(bot.defend(sim, p) == 0, "Ignore departing shots")
+		bullet.v.x = 1100
+		bullet.pos.y -= 55
+		check(bot.defend(sim, p) == 0, "Ignore overhead shots")
+		bullet.pos.y += 55
+		var first = bot.controls(sim, p, DT)
+		check(first == Sim.JUMP and bot.defend(sim, p) == 0, "Dodge once per cooldown")
+		sim.tick([0, first], DT)
+		for frame in 20:
+			sim.tick([0, bot.controls(sim, p, DT)], DT)
+		check(p.alive and bullet.pos.x > p.pos.x, "Clear the incoming bullet at level %d" % level)
+	sim.start(2, 43, 0)
+	var guard = sim.players[0]
+	guard.pos = Vector2(740, 622)
+	guard.v.x = -470
+	var bank = sim.combat.projectile(sim, guard, Vector2(1100, 0), 1.0)
+	bank.gun = Sim.Combat.RICO
+	bank.pos = guard.pos - Vector2(150, 22)
+	var fierce = Brain.new(15)
+	check(fierce.defend(sim, guard) == 0, "Own outbound shot is harmless")
+	bank.banks = 1
+	check(fierce.decide(sim, guard) == (Sim.LEFT | Sim.DOWN), "Slide under an incoming bank shot")
+
+
+func check_landings():
+	var sim = Sim.new()
+	for level in 3:
+		sim.start(2, 44, 1)
+		var bot = Brain.new(77)
+		bot.level = level
+		bot.age = 4
+		bot.delay = 0
+		var p = sim.players[0]
+		p.gun = Sim.Combat.BAT
+		p.ammo = 5
+		p.pos = Vector2(551, 622)
+		sim.players[1].pos = Vector2(1020, 622)
+		# Remove the landing on the far side. A fighter at the lip should brake.
+		sim.machines.timers[8] = 2.0
+		sim.machines.timers[3] = 2.0
+		sim.machines.rebuild(sim)
+		check(not bot.decide(sim, p) & (Sim.RIGHT | Sim.JUMP), "Avoid an unsupported gap")
+		sim.machines.timers.clear()
+		sim.machines.rebuild(sim)
+		check(bot.decide(sim, p) & Sim.JUMP, "Jump to a reachable floor")
+		var crossed = false
+		for frame in 150:
+			sim.tick([bot.controls(sim, p, DT), 0], DT)
+			if p.ground and p.pos.x > 696:
+				crossed = true
+				break
+		check(crossed and p.alive, "Cross Split Summit at level %d" % level)
+	sim.start(2, 45, 1)
+	var falling = sim.players[0]
+	falling.pos = Vector2(640, 606)
+	falling.v = Vector2(0, 510)
+	falling.ground = false
+	var rescuer = Brain.new(86)
+	rescuer.delay = 0
+	var save = rescuer.controls(sim, falling, DT)
+	check(save & Sim.DASH, "Use a remaining dash when steering alone cannot reach land")
+	sim.tick([save, 0], DT)
+	for i in 40:
+		sim.tick([rescuer.controls(sim, falling, DT), 0], DT)
+		if falling.ground:
+			break
+	check(falling.ground and falling.alive, "Recovery dash lands")
+
+
 func run():
+	check_tactics()
+	check_dodges()
+	check_landings()
 	var a = load("res://scenes/arena.tscn").instantiate()
 	a.bindings.path = "user://bots-%d.cfg" % OS.get_process_id()
 	root.add_child(a)

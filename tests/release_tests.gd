@@ -54,7 +54,36 @@ func run():
 		"Remove one bot and keep levels with seats"
 	)
 	pad(rb)
-	check(m.page == "First arena", "Shoulder to arenas")
+	check(m.page == "Arena", "Shoulder to arenas")
+	for stage in s.TRAINING:
+		m.index = stage + 1
+		pad(m.OKAY)
+		check(
+			m.page == "Arena" and g.roster.rotation == range(stage + 1), "Append arena %d" % stage
+		)
+	m.index = 4
+	pad(m.OKAY)
+	pad(m.OKAY)
+	check(g.roster.rotation == [0, 1, 2, 4, 5, 6, 7, 8, 9, 3], "Remove and append to reorder")
+	m.index = 0
+	pad(m.CANCEL)
+	check(g.roster.rotation.size() == 10, "Browsing does not change order")
+	g.roster.activate(g, "Arena", 1)
+	check(m.index == 1, "Restore first selection")
+	pad(m.UP)
+	pad(m.OKAY)
+	check(g.roster.rotation.is_empty(), "Restore shuffle")
+	var shortcut = InputEventKey.new()
+	shortcut.pressed = true
+	shortcut.keycode = KEY_BRACKETRIGHT
+	g._input(shortcut)
+	check(m.page == "Rules", "Next keyboard sheet")
+	var click = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(110, 13)
+	g._input(click)
+	check(m.page == "Arena", "Click arena sheet")
 	pad(rb)
 	check(m.page == "Rules", "Shoulder to rules")
 	pad(lb)
@@ -77,7 +106,8 @@ func run():
 	pad(rb)
 	check(g.debug and not g.camera_page and not g.movement_panel.opened, "Tuning tab")
 	check(not g.diagnostics.flags.values().has(true), "Debug text off by default")
-	pad(m.UP)
+	for i in 5:
+		pad(m.UP)
 	pad(m.OKAY)
 	check(m.page == "Debug text", "Selectable diagnostics")
 	pad(m.OKAY)

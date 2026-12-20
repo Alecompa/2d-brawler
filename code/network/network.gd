@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 10
+const VERSION = 11
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -60,7 +60,7 @@ var addresses = []
 var saved = []
 var saved_tune = {}
 var saved_starter
-var saved_stage
+var saved_rotation
 var saved_party
 var saved_combat
 var saved_movement
@@ -129,7 +129,7 @@ func open_session(server):
 	saved_movement = game.sim.movement
 	saved_party = game.sim.party
 	saved_starter = game.sim.starter
-	saved_stage = game.roster.stage
+	saved_rotation = game.roster.rotation.duplicate()
 	saved_combat = game.sim.combat
 	if not server:
 		game.sim.party = preload("res://code/gameplay/party.gd").new()
@@ -181,7 +181,7 @@ func leave(reason = "DISCONNECTED"):
 	else:
 		game.sim.tune = saved_tune
 		game.sim.starter = saved_starter
-		game.roster.stage = saved_stage
+		game.roster.rotation = saved_rotation
 	role = "local"
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -451,7 +451,13 @@ func publish():
 		s.party.toy_ready,
 		s.party.stats if game.mode == "over" else [],
 		s.party.colors,
-		[s.party.variant, s.party.fixed_rounds, s.starter, game.roster.stage, s.party.pool],
+		[
+			s.party.variant,
+			s.party.fixed_rounds,
+			s.starter,
+			PackedByteArray(game.roster.rotation),
+			s.party.pool
+		],
 		s.scenery.broken,
 		s.machines.snapshot(),
 		s.party.bot_levels.map(func(v): return game.bindings.bot_level if v < 0 else v),
@@ -530,7 +536,7 @@ func snapshot(data: Array):
 	s.party.variant = state[27][0]
 	s.party.fixed_rounds = state[27][1]
 	s.starter = state[27][2]
-	game.roster.stage = state[27][3]
+	game.roster.rotation = Array(state[27][3])
 	s.party.pool = state[27][4]
 	s.scenery.broken = state[28]
 	game.sync_colors()

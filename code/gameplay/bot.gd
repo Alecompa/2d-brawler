@@ -1,9 +1,12 @@
 extends RefCounted
+const Navigation = preload("res://code/gameplay/bot_navigation.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 
 # Decisions are spaced apart. Between them the bot holds ordinary player controls.
 const LEVELS = ["Chill", "Normal", "Fierce"]
-# Keep traversal responsive even on Chill. Gate only offensive decisions.
+# Attack timing is independent of route choice and defensive reactions.
+const LOOKAHEAD = [0.105, 0.145, 0.19]
+const EVADE_COOLDOWN = [1.65, 1.1, 0.75]
 const OPENING = [1.65, 0.96, 0.46]
 const RECOVERY = [3.4, 1.85, 1.0]
 const COMMIT = [0.26, 0.53, 1.0]
@@ -14,22 +17,32 @@ var rng = RandomNumberGenerator.new()
 var cooldown = 0.0
 var dodge = 0.0
 var age = 0.0
+var hold_until = 0.0
+var reaction = 0.0
+var retreat = 0.0
+var via = null
 
 
 func _init(seed_value):
 	rng.seed = seed_value
 	delay = rng.randf_range(0.1, 0.32)
 	dodge = rng.randf_range(0.55, 1.65)
+	hold_until = rng.randf_range(2.15, 2.85)
 
 
 func controls(sim, p, dt):
 	if not p.alive:
 		held = 0
+		via = null
 		age = 0
+		retreat = 0
+		reaction = 0
 		return 0
 	delay -= dt
 	age += dt
 	cooldown -= dt
+	reaction -= dt
+	retreat -= dt
 	dodge -= dt
 	if delay <= 0:
 		delay = rng.randf_range(0.065, 0.115)
@@ -45,7 +58,105 @@ func platform_below(sim, x, y):
 	return floor_y
 
 
+# Only backpedal when there is room on this ledge for a step and braking.
+func room_behind(sim, p, dir):
+	var x = p.pos.x - dir * (sim.tune.Speed * 0.16 + 18)
+	for floor in sim.machines.surfaces:
+		if (
+			abs(floor[1] - p.pos.y) < 3
+			and minf(x, p.pos.x) >= floor[0] + 8
+			and maxf(x, p.pos.x) <= floor[2] - 8
+		):
+			return true
+	return false
+
+
+# Read a short stretch of a visible projectile's flight, then commit to one
+# response. All counters use player actions, including their ordinary cooldowns.
+func defend(sim, p):
+	if reaction > 0 or p.hook > 0:
+		return 0
+	var center = p.pos - Vector2(0, 22)
+	var threat = null
+	var eta = LOOKAHEAD[level]
+	for shot in sim.shots:
+		if not shot.thrown and shot.gun in [2, Sim.Combat.STICKY]:
+			if (
+				level == 2
+				and shot.life < 0.44
+				and p.ground
+				and shot.stuck != p.id
+				and center.distance_to(shot.pos) < sim.tune["Blast radius"] + 30
+			):
+				reaction = 0.65
+				return Sim.JUMP | (Sim.LEFT if center.x < shot.pos.x else Sim.RIGHT)
+			continue
+		if shot.owner == p.id and shot.get("banks", 0) == 0:
+			continue
+		# Closest approach in the cat's frame, including diagonal shots.
+		var gap = center - shot.pos
+		var relative = shot.v - p.v
+		if relative.length_squared() < 1:
+			continue
+		var t = gap.dot(relative) / relative.length_squared()
+		if t <= 0 or t > eta or t >= shot.life:
+			continue
+		var miss = relative * t - gap
+		var gravity = 930 if shot.thrown else 550 if shot.gun == 1 else 0
+		miss.y += 0.5 * gravity * sim.machines.gravity(sim, shot.pos.x) * t * t
+		if absf(miss.x) <= 18 and absf(miss.y) <= 23:
+			eta = t
+			threat = shot
+	if not threat:
+		return 0
+	var face = Sim.LEFT if center.x > threat.pos.x else Sim.RIGHT
+	if level == 2:
+		if (
+			p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE]
+			and p.cd <= 0
+			and center.distance_to(threat.pos) < 175
+			and not (p.gun == Sim.Combat.BLADE and threat.thrown)
+		):
+			reaction = 0.55
+			return face | Sim.FIRE
+		if threat.thrown and sim.combat.enabled("Catch") and eta < 0.12 and not held & Sim.GRAB:
+			reaction = 0.55
+			return Sim.GRAB
+	if not p.ground or p.slide > 0 or eta < 0.045:
+		return 0
+	var response = Sim.JUMP
+	if absf(threat.v.y) > absf(threat.v.x):
+		response = Sim.RIGHT if face == Sim.LEFT else Sim.LEFT
+	elif (
+		level > 0
+		and absf(p.v.x) > sim.tune.Speed * 0.35
+		and sim.movement.enabled("Slide")
+		and not held & Sim.DOWN
+		and threat.pos.y + threat.v.y * eta < p.pos.y - 20
+	):
+		var dir = signf(p.v.x)
+		var motion = sim.movement.values
+		var distance = motion["Slide speed"] * motion["Slide ms"] * 0.001
+		for f in sim.machines.surfaces:
+			if absf(f[1] - p.pos.y) > 2 or p.pos.x < f[0] or p.pos.x > f[2]:
+				continue
+			var end = p.pos.x + dir * (distance + 60)
+			if end > f[0] and end < f[2]:
+				response = Sim.DOWN | (Sim.RIGHT if dir > 0 else Sim.LEFT)
+				break
+	if response == Sim.JUMP and held & Sim.JUMP:
+		return 0
+	reaction = EVADE_COOLDOWN[level]
+	dodge = 1.1
+	return response
+
+
 func decide(sim, p):
+	var counter = defend(sim, p)
+	return Navigation.guide(sim, p, counter if counter else plan(sim, p))
+
+
+func plan(sim, p):
 	var enemy = null
 	var best = INF
 	for other in sim.players:
@@ -59,23 +170,58 @@ func decide(sim, p):
 		return 0
 	var goal = enemy.pos
 	var keys = 0
+	var cautious = level == 0 and age < hold_until and p.ground
+	if level == 2:
+		# Intercept a runner with close weapons instead of following their last step.
+		if p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE, 3, Sim.Combat.DOUBLE] and best > 120:
+			goal.x = clampf(goal.x + enemy.v.x * 0.16, 16, sim.bounds.x - 16)
 	if p.gun < 0:
 		best = INF
 		for item in sim.loot:
 			if item.wait > 0:
 				continue
 			var dist = item.pos.distance_to(p.pos - Vector2(0, 18))
+			if cautious and dist >= 78:
+				continue
+			if level == 2 and item.get("gold", false) and dist < 360 and dist >= 78:
+				# Prefer a nearby crown over a longer detour, never skip a free grab.
+				dist = maxf(79, dist * 0.68)
 			if dist < best:
 				goal = item.pos + Vector2(0, 16)
 				best = dist
 		if best < 78 and not held & Sim.GRAB:
 			keys |= Sim.GRAB
+		if cautious:
+			return keys
 
+	# Keep steering toward the intermediate ledge until touchdown. Turning
+	# back to a high pickup mid-jump can strand two unarmed bots below it.
+	if p.ground or p.gun >= 0 or via not in sim.machines.surfaces:
+		via = null
+	elif via != null and best >= 78:
+		goal = Vector2(clampf(p.pos.x, via[0] + 36, via[2] - 36), via[1])
 	var dx = goal.x - p.pos.x
 	var dy = goal.y - p.pos.y
 	var dir = signf(dx) if abs(dx) > 14 else 0.0
 	var below = platform_below(sim, p.pos.x, p.pos.y + 2)
 	var edge = platform_below(sim, p.pos.x + dir * 65, p.pos.y)
+	# Chill waits with its local pickup and gives approaching players space.
+	# Fierce fires and shifts back from retaliation before pressing in again.
+	var ranged = p.gun in [0, 1, 2, Sim.Combat.RICO, Sim.Combat.STICKY]
+	var spacing = (
+		p.ground
+		and ranged
+		and abs(dy) < 56
+		and abs(dx) > 14
+		and ((level == 0 and abs(dx) < 345) or (level == 2 and retreat > 0 and abs(dx) < 310))
+	)
+	if spacing:
+		dir = -dir if abs(dx) < 245 and room_behind(sim, p, dir) else 0
+		edge = platform_below(sim, p.pos.x + dir * 65, p.pos.y)
+	if cautious:
+		# The starter is within grab range. Do not spend the opening chasing a
+		# second pickup or closing for a melee hit, even on a tiny platform.
+		return (Sim.LEFT if dir < 0 else Sim.RIGHT) if spacing and dir else 0
 	var jump = false
 	var drop = false
 	# Move toward a reachable intermediate ledge for targets above jump height.
@@ -90,6 +236,8 @@ func decide(sim, p):
 			if score < cost:
 				cost = score
 				dir = signf(x - p.pos.x)
+				if p.gun < 0:
+					via = f
 	if p.ground:
 		drop = dy > 65 and below < sim.bounds.y and abs(dx) < 148
 		jump = not drop and (dy < -52 or edge > sim.bounds.y or (p.gun >= 0 and dodge <= 0))
@@ -97,15 +245,6 @@ func decide(sim, p):
 			dodge = rng.randf_range(0.7, 1.8)
 	elif p.v.y < 0:
 		jump = true
-	elif p.pos.y > sim.bounds.y * 0.6 and platform_below(sim, p.pos.x, p.pos.y) > sim.bounds.y:
-		var nearest = INF
-		for f in sim.machines.surfaces:
-			if f[1] < p.pos.y:
-				continue
-			var delta = clampf(p.pos.x, f[0] + 20, f[2] - 20) - p.pos.x
-			if abs(delta) < nearest:
-				nearest = abs(delta)
-				dir = signf(delta)
 
 	if (
 		p.gun >= 0
@@ -115,6 +254,9 @@ func decide(sim, p):
 	):
 		var distance = abs(dx)
 		var offset = dy
+		if level == 2 and p.gun in [0, 1, Sim.Combat.RICO] and not enemy.ground:
+			var flight = minf(0.22, distance / sim.tune["Shot speed"])
+			offset += enemy.v.y * flight + sim.tune.Gravity * flight * flight * 0.5
 		if p.gun == 1:
 			offset -= 275.0 * pow(distance / (sim.tune["Shot speed"] * 0.84), 2)
 		var horizontal = abs(offset) < (52 if p.gun == 3 else 24)
@@ -134,12 +276,21 @@ func decide(sim, p):
 			horizontal = distance < 680 and dy > -110
 			diagonal = false
 			vertical = false
+		if (
+			level == 2
+			and p.gun in [3, Sim.Combat.DOUBLE]
+			and distance > sim.tune["Shot speed"] * 0.28
+		):
+			horizontal = false
+			diagonal = false
 		if horizontal or diagonal or vertical:
 			dir = 0.0 if vertical else signf(dx)
 			if diagonal or vertical:
 				keys |= Sim.UP
 			keys |= Sim.FIRE
 			cooldown = rng.randf_range(0.25, 0.48) * RECOVERY[level]
+			if level == 2 and ranged:
+				retreat = rng.randf_range(0.21, 0.35)
 			if p.ground and edge < sim.bounds.y:
 				jump = false
 	# Cross long gaps at the apex and dive onto lower targets.
@@ -149,7 +300,7 @@ func decide(sim, p):
 	elif (
 		not p.ground
 		and not p.spent
-		and abs(dx) > 260
+		and abs(dx) > (525 if level == 0 else 260)
 		and abs(p.v.y) < 320
 		and dir
 		and not keys & Sim.FIRE
@@ -157,17 +308,6 @@ func decide(sim, p):
 		keys |= Sim.DASH
 	elif not p.ground and dy > 90 and abs(dx) < 78 and p.v.y >= 0 and below < sim.bounds.y:
 		keys |= Sim.DOWN
-	elif p.ground and not jump and not drop and dir and abs(p.v.x) > 200 and not keys & Sim.FIRE:
-		for shot in sim.shots:
-			var gap = shot.pos.x - p.pos.x
-			if (
-				shot.owner != p.id
-				and abs(gap) < 220
-				and gap * shot.v.x < 0
-				and abs(shot.pos.y - p.pos.y + 22) < 12
-			):
-				keys |= Sim.DOWN
-				break
 	if p.hook > 0:
 		keys |= Sim.FIRE
 	if not held & Sim.GRAB:

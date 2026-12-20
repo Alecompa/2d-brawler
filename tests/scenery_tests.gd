@@ -138,7 +138,7 @@ func run():
 		not s.lab and not s.practice and g.camera.dynamic == g.bindings.dynamic,
 		"Lab settings restored"
 	)
-	g.roster.stage = s.Arenas.SHRINE
+	g.roster.rotation = [s.Arenas.SHRINE]
 	key(KEY_SPACE)
 	check(s.map == s.Arenas.SHRINE and s.lab, "Lab follows lobby arena choice")
 	p = s.players[0]

@@ -87,15 +87,9 @@ func run():
 		if i in range(16, 23):
 			a.set_debug(false)
 			a.ui.open(
-				[
-					"Settings",
-					"Controller guide",
-					"Button mapping",
-					"Display",
-					"Party",
-					"First arena",
-					""
-				][i - 16]
+				["Settings", "Controller guide", "Button mapping", "Display", "Party", "Arena", ""][
+					i - 16
+				]
 			)
 			if i == 22:
 				a.sim.players[0].boost = 1.5
@@ -123,10 +117,11 @@ func run():
 			a.bots(1)
 			a.sim.party.skins = [4, 5, 7, 3]
 			a.change_color(1, 1)
-			a.roster.stage = a.sim.Arenas.SHRINE
+			a.roster.rotation = [a.sim.Arenas.SHRINE]
 		if i == 30:
-			a.ui.open("First arena")
-			a.ui.index = a.roster.stage + 1
+			a.ui.open("Arena")
+			a.roster.rotation.append_array([3, 9])
+		a.ui.index = a.roster.arena_index()
 		if i == 31:
 			a.ui.open("Rules")
 			a.sim.party.variant = a.sim.party.Variant.ARMS_RACE
@@ -136,7 +131,7 @@ func run():
 			a.ui.open("Exit game?")
 		if i == 33:
 			a.ui.open("")
-			a.roster.stage = 9
+			a.roster.rotation = [9]
 			a.launch()
 			a.mode = "play"
 		if i == 34:
@@ -147,7 +142,7 @@ func run():
 		if i == 35:
 			a.ui.open("")
 			a.bots(1, 2)
-			a.roster.stage = 0
+			a.roster.rotation = [0]
 			a.launch()
 			a.mode = "play"
 			for j in 4:
@@ -185,7 +180,40 @@ func run():
 		check(frame.save_png("user://preview-%d.png" % i) == OK, "save preview")
 		await process_frame
 	a.set_debug(false)
-	a.ui.open("")
+	a.lobby()
+	a.ui.sync(a)
+	a.ui.open("Arena")
+	var original_map = a.sim.map
+	var original_seed = a.sim.rng.state
+	var thumbnails = []
+	for id in a.sim.TRAINING:
+		a.ui.index = id + 1
+		a._process(0.0)
+		await RenderingServer.frame_post_draw
+		var picker = a.ui.picker
+		var preview = picker.view.get_texture().get_image()
+		check(preview.get_size() == Vector2i(160, 90), "Native arena preview")
+		check(
+			picker.scene.sample.map == id and picker.scene.sample.machines.base == a.sim.MAPS[id],
+			"Preview geometry"
+		)
+		check(
+			a.sim.map == original_map and a.sim.rng.state == original_seed,
+			"Browsing leaves simulation alone"
+		)
+		var fingerprint = hash(preview.get_data())
+		check(fingerprint not in thumbnails, "Different stages have distinct artwork")
+		thumbnails.append(fingerprint)
+		preview.save_png("user://mini-%d.png" % id)
+	var click = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	for row in [0, 8, 2, 8]:
+		click.position = a.ui.pointer[row].get_center()
+		a._input(click)
+	click.position = a.ui.picker.DONE.get_center()
+	a._input(click)
+	check(a.ui.page == "" and a.roster.rotation == [1], "Click to build and finish a rotation")
 	a.devices = [-2, -1, a.BOT, a.BOT]
 	a.lobby()
 	a.connection(0, false)

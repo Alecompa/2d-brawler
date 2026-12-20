@@ -9,11 +9,11 @@
 1. Open [project.godot](project.godot) in **Godot 4.7.2** and press **F5**, or run `godot --path .` from this folder. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) uses Godot in Applications.
 2. Join with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. Each friend joins on their own input. Left/right changes cat, up/down changes colour. Click a seat header to change input. Press **B** on the controller from a card to leave.
 3. For bots, press **Y** or choose **Bots**. Pick **Chill**, **Normal** or **Fierce** with left/right and confirm **Add bot**. You can mix up to three, edit each one or remove it. Keyboard **B** adds a bot using the saved default and **-** removes the last one.
-4. Choose **Arena** for an opener or leave it on shuffle. **Rules** sets the mode and win condition. **Start / Space** plays. With just one human and no bots, Play opens Map Lab.
+4. Open **Arena** to [preview the maps](docs/playtesting.md#arena-picker). Use **A / Enter** or click to add maps in play order. Select again to remove. **B / Esc** finishes the list. One pick loops that map. **All arenas** restores shuffle. **Rules** sets the mode and win condition. **Start / Space** plays. With just one human and no bots, Play opens Map Lab.
 
 ![Four seat lobby with individual controls and coloured button prompts](docs/previews/lobby.png)
 
-In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc** goes back and **LB / RB** changes tabs. In Cat Select press **A / Enter** to focus the menu. **Settings** includes remapping, a live controller guide, audio, CRT, camera and the default bot level.
+In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc** goes back and **LB / RB** or the bracket keys change tabs. In Cat Select press **A / Enter** to focus the menu. **Settings** includes remapping, a live controller guide, audio, CRT, camera and the default bot level.
 
 ## Default controls
 

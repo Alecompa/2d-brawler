@@ -6,13 +6,21 @@
 | --- | --- |
 | Multiplayer | Two to four seats, shared keyboard, gamepads, mixed local and LAN players, up to three bots with independent attack rates. Host authority, local prediction and reconnect-to-lobby flow. |
 | Lobby | Join by input, eight cats with equal hitboxes, eight colours, controller tabs, remapping, button guide and saved preferences. |
-| Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, shuffled stages, animated podium, awards, highlight replay, running match wins, point totals and streaks until lobby return. |
+| Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, highlight replay, running match wins, point totals and streaks until lobby return. |
 | Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. |
 | Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Sparse dispensers, longer refills and crowned power pickups. |
 | Arenas | Ten [remastered arenas](playtesting.md#map-lab) with functional lifts, moving gear, portals, springs, fans, destructible sections, spills, collapsing stalls, vents, gravity zones and breakable props. Arena toys can be disabled. |
 | Party rules | Overcharge rewards tricks with three seconds of boosted movement and handling. Ghost cats fly, follow, emote and optionally nudge pickups. Six glitches include Moon Cats, Infinite Ammo, Sword Night, One Shot, Hyperdrive and Random Kit. |
 | Presentation | Twelve-pose run cycle, ear and tail reactions, grooming, ghost trails, muzzle flashes, spinning weapons, blinking fuses, shell casings, debris, slow-motion finishes and victory dances. Adaptive chiptunes, eight meow pitches and adjustable audio. |
 | Playtesting | Solo Map Lab, multiplayer Claw Lab, tuning controls, input and performance overlays, network diagnostics, full-map or dynamic camera, parallax, integer scaling and optional CRT. |
+
+## Bots and arena selection
+
+- [x] Chill holds its starting ledge. Fierce intercepts moving targets, retreats during cooldowns and reacts to projectiles and bombs.
+- [x] All three levels track incoming shots with different reaction windows and cooldowns. Moving bots can slide on long ledges. Bots check live landing surfaces, brake near gaps, steer in the air and use jumps or a remaining dash to recover.
+- [x] Pick one or more maps in play order. Numbered picks loop until the match ends. Guests see the host’s list, and disconnecting restores their local selections.
+- [x] Raised tabs show the active menu. The arena browser renders a 160 × 90 preview from the stage artwork and platform geometry.
+- [x] Test bot decisions, arena selection, controller navigation, preview rendering and network play.
 
 ## Next playtests
 
@@ -66,7 +74,6 @@
 - [ ] Contact flashes on catches and katana cuts, directional sparks on ricochets
 - [ ] Reduced-effects mode that preserves hazard warnings, tags, trails and weapon visibility
 - [ ] Material-specific landing dust, blasts disturbing petals, embers and orbital dust
-- [ ] Pixel previews in the arena picker
 
 ### Modes and awards
 

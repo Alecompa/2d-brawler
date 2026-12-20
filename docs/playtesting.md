@@ -1,5 +1,17 @@
 # Playtesting Fuse Cats
 
+## Arena picker
+
+Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a click. Highlight a row with up/down or the pointer. The preview shows the arena at the start of the round, with light platform edges and gold moving ledges. **Arena toys** changes the preview too. Previewing a map leaves the rotation unchanged.
+
+1. Press **A / Enter** or click Petal Pass, Switchyard and Orbit Nine. The numbers show the play order. Remove Switchyard and add it again to move it to the end.
+2. Press **B / Esc** or click **Done**. Start a match and play four rounds. Expect Petal Pass, Orbit Nine, Switchyard, then Petal Pass again. Rematches restart the list at the first pick. Network guests can review the host’s list.
+3. Keep one map selected to repeat it. Choose **All arenas** or remove the last pick to shuffle all ten maps without repeats until the bag is empty.
+
+Solo Map Lab opens on the first pick or a random map under **All arenas**. The pause menu changes the lab map directly and leaves the match rotation intact.
+
+![Three numbered picks and the Petal Pass preview](previews/arena-picker.png)
+
 ## Map Lab
 
 Launch [Play Map Lab.command](../Play%20Map%20Lab.command) on macOS and choose a keyboard or pad. In the regular game, join alone, leave bots out, choose **Arena** and press **Start / Space**. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
@@ -23,9 +35,14 @@ Broken sections lose collision immediately and return after four simulation seco
 
 [See all ten arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
 
+## Bot drills
+
+- Set a Blaster starting kit and fire along a long platform. Try one shot, a follow-up and a shot above the cat. Chill reacts later and needs more time between dodges. Normal and Fierce can slide when running with room to stop. Fierce can also return shots with a bat. Try a ricochet that comes back at its owner.
+- Loop Split Summit, Switchyard and Orbit Nine with respawns enabled. Lure a bot across a gap, then break a platform or wait for the shuttle to move. Watch for braking, steering toward a surviving ledge and a recovery dash if one remains. Repeat with dash disabled. A knockback or a collapsing floor can still send a bot over the edge.
+
 ## Quick multiplayer pass
 
-1. Join with a pad and press **Y**. Set **Add bot** to Chill, confirm, then repeat with Normal and Fierce. Change a bot by highlighting its row and pressing left/right. Try removing the middle bot. The others should keep their levels. Chill takes longer to attack and skips steals. Fierce attacks most often.
+1. Join with a pad and press **Y**. Set **Add bot** to Chill, confirm, then repeat with Normal and Fierce. Change a bot by highlighting its row and pressing left/right. Try removing the middle bot. The others should keep their levels. Chill picks up its starter and holds the ledge for roughly 2–3 seconds. Try approaching it on a long platform with room to back away. Normal pursues right away. Against Fierce, try firing a level shot into a bat, throwing a weapon or leaving a bomb at its feet. Watch for returns, catches and jumps. With a ranged weapon it can step back between attacks.
 2. Use **LB / RB** to move from Bots to Arena, Rules, Settings and Network. Confirm the other pad can still edit its own card after you return. In **Settings → Button mapping**, assign an occupied button and verify the swapped action in **Controller guide**.
 3. Pick Split Summit or Switchyard and race for the crown on the moving platform. Each arena has four spawn pickups and one to four additional stations. Ordinary pickups return after **8** simulation seconds, crowned pickups after **12**, vending stock after **10**. Drops keep their remaining ammo. Claw Lab keeps its full rack and **4** second refill.
 4. Check the themed pools on Petal Pass (Bow and Katana), Cinder Pit (Bomb and Sticky) and Orbit Nine (Ricochet and Grapple). One Shot clears floor gear. Sword Night replaces the normal rotation with blades.
@@ -61,7 +78,7 @@ Start with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. F
 
 ### Movement editor
 
-Open **G** or **Tab → Movement**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
+Open **G** or **Tab → Move**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
 
 On a controller, press **Back → Y**, select rows with up/down, adjust with left/right, toggle with **A** and close with **B**. Only the controller operating the editor is reserved. Other local players, bots and guests can keep moving. Button prompts follow the latest input.
 
@@ -96,7 +113,7 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 
 ## Camera and larger arenas
 
-Press **F3** to open or close the camera panel. The host and local players can also select **Tab → F3 Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
+Press **F3** to open or close the camera panel. The host and local players can also select **Tab → Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
 
 **Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. The eight standard arenas fill the screen at 100%. Sky Market and Neon Canyon fit at 67% and 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, enter Map Lab and use the pause menu to switch cameras.
 

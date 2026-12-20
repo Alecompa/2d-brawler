@@ -59,6 +59,7 @@ var done = false
 var elapsed = 0.0
 var starter = -1
 var bag = []
+var rotation = []
 var practice = false
 var lab = false
 var lab_weapon = 0
@@ -66,7 +67,8 @@ var machines = preload("res://code/gameplay/mechanisms.gd").new()
 var scenery = preload("res://code/gameplay/scenery.gd").new()
 
 
-func start(count, seed_value, first = -1):
+func start(count, seed_value, first = -1, stages = []):
+	rotation = stages.duplicate()
 	rng.seed = seed_value
 	party.start(count)
 	scores.resize(count)
@@ -96,6 +98,9 @@ func goal_label():
 
 
 func next(chosen = -1):
+	# A restart reuses the same round number. Only completed rounds advance the list.
+	if chosen < 0 and not rotation.is_empty():
+		chosen = rotation[round_no % rotation.size()]
 	if chosen < 0:
 		if bag.is_empty():
 			bag = range(TRAINING)

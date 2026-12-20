@@ -1,0 +1,152 @@
+extends RefCounted
+
+const Maps = preload("res://assets/maps/arenas.gd")
+const DONE = Rect2(25, 154, 94, 12)
+const SIZE = Vector2i(160, 90)
+const FEATURES = [
+	"Lifts",
+	"Cable car",
+	"Fans",
+	"Freight shuttle",
+	"Ramen spills",
+	"Falling stalls",
+	"Twin lifts",
+	"Breakable gate",
+	"Lava jets",
+	"Low gravity"
+]
+
+
+# A separate scene renders one still at the preview's native pixel size.
+# No fighters, particles, camera changes or writes to the live match.
+class Diorama:
+	extends "res://code/rendering/art.gd"
+	var game
+	var sample = preload("res://code/gameplay/match.gd").new()
+	var sky = preload("res://code/rendering/skyline.gd").new()
+	var city = preload("res://code/rendering/districts.gd").new()
+	var machines = preload("res://code/rendering/mechanisms.gd").new()
+	var props = preload("res://code/rendering/props.gd").new()
+
+	func _ready():
+		clock_time = 3.2
+		sky.show_behind_parent = true
+		add_child(sky)
+
+	func prepare(id, toys):
+		sample.party.rules["Arena toys"] = toys
+		sample.start(0, 42, id)
+		scale = Vector2.ONE * (640.0 / sample.bounds.x)
+		sky.scale = Vector2.ONE * 0.5 / scale
+		sky.index = id
+		sky.queue_redraw()
+		sky.traffic.queue_redraw()
+		queue_redraw()
+
+	func _draw():
+		if sample.map < 0:
+			return
+		if sample.map >= sample.Arenas.SHRINE:
+			sky.locations.stage(self, sample)
+		else:
+			city.paint(self, sample)
+		machines.paint(self, sample)
+		props.paint(self, sample, false)
+
+
+var view
+var scene
+
+
+func update(g, ui):
+	if ui.page not in ["Arena", "Lab arena"]:
+		return
+	var id = ui.index - int(ui.page == "Arena")
+	if id < 0:
+		id = int(g.clock_time * 0.55) % Maps.TRAINING
+	if id >= Maps.TRAINING:
+		return
+	var toys = g.sim.party.rules["Arena toys"]
+	if not view:
+		view = SubViewport.new()
+		view.size = SIZE
+		view.disable_3d = true
+		view.gui_disable_input = true
+		g.add_child(view)
+		scene = Diorama.new()
+		scene.game = g
+		view.add_child(scene)
+	if id != scene.sample.map or toys != scene.sample.machines.enabled:
+		scene.prepare(id, toys)
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func draw(g, ui, rows):
+	var lab = ui.page == "Lab arena"
+	var guest = g.net.role == "client"
+	var rotation = g.roster.rotation
+	var id = ui.index - int(not lab)
+	var selected = g.GOLD
+	for i in rows.size():
+		var rect = Rect2(25, 30 + i * 11, 94, 10)
+		ui.pointer.append(rect)
+		var focus = i == ui.index
+		var stage = i - int(not lab)
+		var y = rect.position.y
+		var ink = g.INK if focus else g.MILK
+		g.plate(25, y, 94, 10, selected if focus else g.VIOLET, selected if focus else g.NAVY)
+		var order = rotation.find(stage) + 1
+		if lab:
+			g.label("%02d" % (stage + 1), 30, y + 2, g.INK if focus else g.DIM)
+		elif stage < 0:
+			g.label("?", 33, y + 2, ink)
+		elif order:
+			g.box(28, y + 1, 13, 8, g.INK if focus else g.MINT)
+			g.label(str(order), 35, y + 2, g.GOLD if focus else g.INK, 1, true)
+		else:
+			g.box(31, y + 2, 6, 6, g.INK if focus else g.DIM)
+			g.box(32, y + 3, 4, 4, selected if focus else g.NAVY)
+		g.label(rows[i], 45, y + 2, ink)
+		if (lab and g.sim.map == stage) or (stage < 0 and rotation.is_empty()):
+			g.stamp(
+				["....x", "...x.", "x.x..", ".x..."], 108, y + 3, {"x": g.INK if focus else g.MINT}
+			)
+
+	g.label(rows[ui.index], 210, 29, g.MILK, 2, true)
+	g.plate(128, 43, 164, 94, g.MINT)
+	if view and (id < 0 or id == scene.sample.map):
+		g.draw_texture(view.get_texture(), Vector2(130, 45))
+		# Reinforce thin ledges after scaling, including the two larger maps.
+		var sample = scene.sample
+		var factor = 160.0 / sample.bounds.x
+		for i in sample.floors.size():
+			var f = sample.floors[i]
+			var x = roundi(f[0] * factor)
+			var w = roundi(f[2] * factor) - x
+			var y = roundi(f[1] * factor)
+			var color = g.GOLD if i in sample.machines.movers else g.MILK
+			g.box(130 + x, 45 + y, w, 1, Color(color, 0.82))
+			g.box(130 + x, 46 + y, w, 1, Color(g.INK, 0.68))
+	var caption = "Shuffle all arenas"
+	if id >= 0:
+		var feature = FEATURES[id] if g.sim.party.rules["Arena toys"] else "Static"
+		caption = feature + "  /  " + Maps.THEMES.get(id, "Mixed")
+	g.label(caption, 210, 143, g.MINT, 1, true)
+	var pad = ui.pad_active(g)
+	if lab:
+		g.label("MAP LAB", 72, 155, g.DIM, 1, true)
+		g.prompts([["A" if pad else "Enter", "Pick"], ["B" if pad else "Esc", "Back"]], 157, 210)
+		return
+	g.plate(DONE.position.x, DONE.position.y, DONE.size.x, DONE.size.y, g.VIOLET, g.NAVY)
+	g.prompts([["B" if pad else "Esc", "Done"]], 155, 72)
+	var status = (
+		"All shuffled"
+		if rotation.is_empty()
+		else "Rotation %d/%d" % [rotation.size(), Maps.TRAINING]
+	)
+	if guest:
+		g.label("Host  /  " + status, 210, 158, g.GOLD, 1, true)
+	else:
+		g.label(status, 130, 158, g.GOLD)
+		var action = "Shuffle" if id < 0 else "Remove" if id in rotation else "Add"
+		g.prompts([["A" if pad else "Enter", action]], 156, 258)

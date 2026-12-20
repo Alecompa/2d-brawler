@@ -31,6 +31,8 @@ var return_settings = false
 var layout_page = ""
 var pointer = []
 var pad_input = null
+const Sheets = preload("res://code/ui/sheets.gd")
+var picker = preload("res://code/ui/arena_picker.gd").new()
 var podium = preload("res://code/ui/podium.gd").new()
 var next_bot = 1
 var return_debug = false
@@ -69,11 +71,10 @@ func tabs(g):
 	if (
 		g.mode == "lobby"
 		and not g.roster.title
-		and page in ["Bots", "First arena", "Rules", "Settings", "Network"]
+		and page in ["Bots", "Arena", "Rules", "Settings", "Network"]
 	):
 		return (
-			(["Bots", "First arena"] if g.net.role != "client" else [])
-			+ ["Rules", "Settings", "Network"]
+			(["Bots"] if g.net.role != "client" else []) + ["Arena", "Rules", "Settings", "Network"]
 		)
 	if page in ["Display", "Button mapping", "Controller guide", "Party"]:
 		return (
@@ -83,13 +84,25 @@ func tabs(g):
 	return []
 
 
+func tuning_index(g):
+	if g.camera_page:
+		return 3
+	if g.movement_panel.opened:
+		return 1 if g.movement_panel.combat else 2
+	return 0
+
+
+func tuning_tabs(g):
+	if g.net.role != "client":
+		Sheets.draw(g, Sheets.TUNING, tuning_index(g), pad_active(g), true)
+
+
 func switch_tab(g, d, device):
 	if g.debug:
 		if g.net.role == "client":
 			return
 		var m = g.movement_panel
-		var i = 3 if g.camera_page else (1 if m.combat else 2) if m.opened else 0
-		i = posmod(i + d, 4)
+		var i = posmod(tuning_index(g) + d, Sheets.TUNING.size())
 		g.set_debug(true)
 		g.camera_page = i == 3
 		m.opened = i in [1, 2]
@@ -106,8 +119,8 @@ func switch_tab(g, d, device):
 		open_bots(g)
 	else:
 		open(tab)
-	if tab == "First arena":
-		index = g.roster.stage + 1
+	if tab == "Arena":
+		index = g.roster.arena_index()
 
 
 func open(name):
@@ -139,7 +152,7 @@ func sync(g):
 		if (
 			page
 			in [
-				"First arena",
+				"Arena",
 				"Bots",
 				"Lab arena",
 				"Replay",
@@ -181,8 +194,8 @@ func choices(g, screen):
 			)
 		"Lab arena":
 			return g.sim.NAMES.slice(0, g.sim.TRAINING)
-		"First arena":
-			return ["Shuffle"] + g.sim.NAMES.slice(0, g.sim.TRAINING)
+		"Arena":
+			return ["All arenas"] + g.sim.NAMES.slice(0, g.sim.TRAINING)
 		"Pause":
 			if g.sim.lab:
 				return [
@@ -266,9 +279,6 @@ func value(g, row):
 		"Glitch pool":
 			return "%d / 6" % party.pool.size()
 
-	if page in ["First arena", "Lab arena"]:
-		var id = g.sim.NAMES.find(row)
-		return g.sim.Arenas.THEMES.get(id, "MIXED" if id >= 0 else "RANDOM ORDER")
 	match row:
 		"Layout":
 			return "< " + PROFILES[profile] + " >"
@@ -312,7 +322,7 @@ func back(g):
 			return_debug = false
 			open("")
 			g.set_debug(true)
-			debug_index = g.sim.tune.size() + debug_rows(g).find(13)
+			debug_index = g.sim.tune.size() + debug_rows(g).find(10)
 		else:
 			open("Display")
 			index = choices(g, page).find("Debug text")
@@ -333,9 +343,9 @@ func back(g):
 		elif (
 			parent == "Lobby"
 			and pad_active(g)
-			and prev in ["Bots", "First arena", "Rules", "Network", "Settings"]
+			and prev in ["Bots", "Arena", "Rules", "Network", "Settings"]
 		):
-			g.roster.action = g.roster.actions(g).find("Arena" if prev == "First arena" else prev)
+			g.roster.action = g.roster.actions(g).find(prev)
 			g.roster.focus = g.roster.action >= 0
 			if g.roster.driver not in g.pads and g.has_pad():
 				g.roster.driver = g.pads[0]
@@ -346,6 +356,17 @@ func act(g, row, d, device):
 	var s = g.sim
 	var party = s.party
 	var r = party.rules
+	if page == "Arena":
+		if g.net.role != "client" and g.mode == "lobby":
+			var rotation = g.roster.rotation
+			var id = s.NAMES.find(row)
+			if row == "All arenas":
+				rotation.clear()
+			elif id in rotation:
+				rotation.erase(id)
+			elif id >= 0 and id < s.TRAINING:
+				rotation.append(id)
+		return
 	if page == "Debug text" and row in g.diagnostics.flags:
 		g.diagnostics.flags[row] = not g.diagnostics.flags[row]
 		return
@@ -421,7 +442,7 @@ func act(g, row, d, device):
 		"Replay":
 			g.highlights.time = 0
 			open(row)
-		"Settings", "Display", "Controller guide", "First arena", "Network", "Button mapping", "Party":
+		"Settings", "Display", "Controller guide", "Arena", "Network", "Button mapping", "Party":
 			if row == "Button mapping":
 				mapping_parent = page
 			open(row)
@@ -487,9 +508,6 @@ func act(g, row, d, device):
 			elif page == "Lab arena":
 				open("")
 				g.open_lab(s.NAMES.find(row))
-			elif page == "First arena":
-				g.roster.stage = g.sim.NAMES.find(row)
-				open("")
 
 
 func capture(g, e):
@@ -537,6 +555,32 @@ func nav(e):
 	return -1
 
 
+func tab_input(g, e, n, key):
+	var pages = Sheets.TUNING if g.debug else tabs(g)
+	if pages.is_empty() or (g.debug and g.net.role == "client"):
+		return false
+	var device = e.device if e is InputEventJoypadButton else -1
+	if (
+		n in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]
+		or key in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]
+	):
+		switch_tab(
+			g, 1 if n == JOY_BUTTON_RIGHT_SHOULDER or key == KEY_BRACKETRIGHT else -1, device
+		)
+		return true
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		var pt = g.source_point(e.position)
+		if g.debug:
+			pt -= Vector2(g.menu_x, 3)
+		var current = tuning_index(g) if g.debug else pages.find(page)
+		for i in pages.size():
+			if Sheets.rect(i, pages.size(), g.debug).has_point(pt):
+				if current != i:
+					switch_tab(g, i - current, device)
+				return true
+	return false
+
+
 func handle(g, e):
 	sync(g)
 	if capturing:
@@ -578,11 +622,7 @@ func handle(g, e):
 	):
 		# Another player's dash or fire must not change the live editor tab.
 		return true
-	if (
-		n in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]
-		and (g.debug or not tabs(g).is_empty())
-	):
-		switch_tab(g, 1 if n == JOY_BUTTON_RIGHT_SHOULDER else -1, e.device)
+	if tab_input(g, e, n, key):
 		return true
 	if g.debug:
 		if g.movement_panel.opened:
@@ -599,7 +639,7 @@ func handle(g, e):
 				g.movement_panel.handle(g, j)
 				return true
 			return false
-		return debug_nav(g, n, e)
+		return debug_nav(g, n)
 	if n == JOY_BUTTON_START and g.net.role == "client" and g.mode != "lobby":
 		open("Settings" if page == "" else "")
 		return true
@@ -614,6 +654,8 @@ func handle(g, e):
 	if screen == "Replay":
 		if n in [OKAY, CANCEL]:
 			back(g)
+		return true
+	if screen == "Arena" and n == OKAY and e is InputEventKey and e.echo:
 		return true
 	var rows = choices(g, screen)
 	if rows.is_empty():
@@ -630,6 +672,9 @@ func handle(g, e):
 		and layout_page == screen
 	):
 		var pt = g.source_point(e.position)
+		if screen == "Arena" and picker.DONE.has_point(pt):
+			back(g)
+			return true
 		for i in mini(pointer.size(), rows.size()):
 			if pointer[i].has_point(pt):
 				index = i
@@ -660,7 +705,7 @@ func handle(g, e):
 		n == OKAY
 		or (
 			n in [LEFT, RIGHT]
-			and screen not in ["First arena", "Lab arena"]
+			and screen not in ["Arena", "Lab arena"]
 			and not value(g, rows[index]).is_empty()
 			and rows[index] not in g.bindings.ACTIONS
 			and rows[index] not in ["Lab arena", "Glitch pool"]
@@ -675,7 +720,9 @@ func handle(g, e):
 func debug_rows(g):
 	var buttons = g.CAMERA_BUTTONS if g.camera_page else g.MENU_BUTTONS
 	var out = []
-	for i in buttons.size():
+	# The first four button IDs belong to the bottom toolbar.
+	for slot in buttons.size():
+		var i = (slot + 4) % buttons.size()
 		if g.camera_page:
 			if g.net.role == "client" and i >= 6:
 				continue
@@ -685,7 +732,7 @@ func debug_rows(g):
 	return out
 
 
-func debug_nav(g, n, e):
+func debug_nav(g, n):
 	if n == CANCEL:
 		g.set_debug(false)
 		return true
@@ -709,8 +756,6 @@ func debug_nav(g, n, e):
 			g.camera_button(i)
 		else:
 			g.tuning_button(i)
-			if g.movement_panel.opened and e is InputEventJoypadButton:
-				g.movement_panel.controller = e.device
 		if camera_before != g.camera_page:
 			debug_index = 0
 	else:
@@ -849,18 +894,26 @@ func draw(g):
 	if screen == "Awards":
 		podium.draw(g, self, rows)
 		return
+	var pages = tabs(g)
+	var selecting = screen in ["Arena", "Lab arena"]
 	var mapping = screen == "Button mapping"
-	var height = (
-		10 if mapping or screen == "Rules" else 11 if screen in ["First arena", "Lab arena"] else 15
-	)
+	var height = 10 if mapping or screen == "Rules" else 15
 	var width = 202
-	var center_y = 87 if screen == "Rules" else 91
+	var center_y = 91
 	var top = center_y - rows.size() * height / 2
 	if guide or mapping:
 		top = 145 if guide else 28
-	g.box(0, 0, 320, 180, Color(g.INK, 0.78))
-	g.plate(29, 6, 262, 168, g.MINT, g.INK)
-	g.label(screen, 160, 12, g.MINT, 2, true)
+	g.box(0, 0, 320, 180, Color(g.INK, 0.82))
+	if not pages.is_empty():
+		g.box(0, 0, 320, 21, g.INK)
+		g.plate(17, 21, 286, 153, g.MINT, g.INK)
+		Sheets.draw(g, pages, pages.find(page), pad_active(g))
+	else:
+		g.plate(17 if selecting else 29, 6, 286 if selecting else 262, 168, g.MINT, g.INK)
+		g.label("Arena" if selecting else screen, 160, 12, g.MINT, 2, true)
+	if selecting:
+		picker.draw(g, self, rows)
+		return
 	if guide:
 		draw_guide(g)
 	for i in rows.size():
@@ -952,8 +1005,6 @@ func draw(g):
 			if pad_active(g)
 			else [["ENTER", "SELECT"], ["ESC", "BACK"]]
 		)
-		if pad_active(g) and not tabs(g).is_empty():
-			tips.push_front(["LB/RB", "TABS"])
 		if screen == "Bots" and rows[index] == "Add bot":
 			tips.push_front(["<>", "LEVEL"])
 			tips[-2][1] = "ADD"

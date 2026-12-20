@@ -85,7 +85,7 @@ func handle(game, e):
 				return true
 			for i in BUTTONS.size():
 				var b = BUTTONS[i]
-				if Rect2(b[0], 4, b[1], 10).has_point(pt):
+				if Rect2(b[0], 159, b[1], 10).has_point(pt):
 					action(game, m, i)
 					return true
 		if Rect2(4, 26, 124, 130).has_point(pt):
@@ -109,10 +109,11 @@ func draw(game):
 	var m = game.sim.combat if combat else game.sim.movement
 	game.draw_set_transform(Vector2(game.menu_x, 3))
 	game.plate(0, 0, 132, 174, game.MINT, game.INK)
+	game.ui.tuning_tabs(game)
 	for b in BUTTONS:
 		game.box(
 			b[0],
-			4,
+			159,
 			b[1],
 			10,
 			game.GOLD if selected == m.ROWS.size() and b == BUTTONS[toolbar] else game.VIOLET
@@ -120,18 +121,18 @@ func draw(game):
 		game.label(
 			b[2],
 			b[0] + b[1] * 0.5,
-			6,
+			161,
 			game.INK if selected == m.ROWS.size() and b == BUTTONS[toolbar] else game.MILK,
 			1,
 			true
 		)
 	if combat:
 		var kit = "EMPTY" if game.sim.starter < 0 else game.sim.GUNS[game.sim.starter]
-		game.label("COMBAT", 6, 18, game.MINT)
+		game.label("LB/RB" if controller >= 0 else "[ ]", 6, 18, game.MINT)
 		game.box(34, 16, 61, 9, game.VIOLET)
 		game.label(("Y" if controller >= 0 else "K") + " KIT " + kit, 36, 18, game.GOLD)
 	else:
-		game.label("MOVEMENT", 6, 18, game.MINT)
+		game.label("LB/RB TABS" if controller >= 0 else "[ ] TABS", 6, 18, game.MINT)
 	game.label(
 		"B CLOSE" if controller >= 0 else "V CLOSE" if combat else "G CLOSE", 99, 18, game.DIM
 	)
@@ -155,16 +156,4 @@ func draw(game):
 		game.box(77, y + 1, 50, 3, game.VIOLET)
 		game.box(77, y + 1, fill, 3, accent)
 		game.box(76 + fill, y - 1, 3, 7, game.GOLD if selected == i else game.MILK)
-	if game.ui.pad_active(game):
-		game.prompts(
-			[
-				["LB", "TUNE" if combat else "COMBAT"],
-				["A", "TOGGLE"],
-				["RB", "MOVE" if combat else "CAM"]
-			],
-			160,
-			66
-		)
-	else:
-		game.label("CLICK TO TOGGLE / DRAG", 66, 162, game.DIM, 1, true)
 	game.draw_set_transform(Vector2.ZERO)

@@ -23,7 +23,7 @@ const ACCENTS = {
 const EXIT_RECT = Rect2(273, 4, 38, 13)
 const BACK_RECT = Rect2(9, 4, 38, 13)
 var title = true
-var stage = -1
+var rotation = []
 var focus = false
 var driver = -2
 var action = 0
@@ -72,9 +72,19 @@ func can_explore(g):
 	return g.net.role == "local" and g.devices.size() == 1 and g.devices[0] != g.BOT
 
 
+func arena_index():
+	return 0 if rotation.is_empty() else rotation.front() + 1
+
+
+func rotation_label(g):
+	if rotation.is_empty():
+		return "Shuffle"
+	return g.sim.NAMES[rotation.front()] if rotation.size() == 1 else "%d arenas" % rotation.size()
+
+
 func actions(g):
 	return (
-		["Rules", "Settings", "Network", "Back", "Exit"]
+		["Arena", "Rules", "Settings", "Network", "Back", "Exit"]
 		if g.net.role == "client"
 		else ["Play", "Train", "Bots", "Arena", "Rules", "Settings", "Network", "Back", "Exit"]
 	)
@@ -92,7 +102,9 @@ func activate(g, row, d):
 	elif row == "Rules":
 		g.ui.open("Rules")
 	elif row == "Play" and can_explore(g):
-		g.open_lab(maxi(0, stage))
+		g.open_lab(
+			rotation.front() if not rotation.is_empty() else randi_range(0, g.sim.TRAINING - 1)
+		)
 	elif row == "Play" and g.devices.size() < 2:
 		g.net.say("JOIN OR ADD A BOT FIRST")
 	elif row == "Train":
@@ -101,8 +113,8 @@ func activate(g, row, d):
 		else:
 			g.train()
 	elif row == "Arena":
-		g.ui.open("First arena")
-		g.ui.index = stage + 1
+		g.ui.open("Arena")
+		g.ui.index = arena_index()
 	else:
 		g.ui.act(g, row, d, driver)
 
@@ -381,7 +393,8 @@ func button_rect(count, i):
 		# Give the long labels a few more pixels without changing the strip width.
 		var edges = [10, 50, 91, 130, 171, 212, 264, 312]
 		return Rect2(edges[i], 125, edges[i + 1] - edges[i] - 2, 14)
-	return Rect2(11 + i * 100, 125, 98, 14)
+	var width = 300 / (count - 2)
+	return Rect2(11 + i * width, 125, width - 2, 14)
 
 
 func draw(g):
@@ -404,11 +417,7 @@ func draw(g):
 	var party = g.sim.party
 	var summary = (
 		"%s   /   %s   /   %s"
-		% [
-			party.VARIANTS[party.variant],
-			g.sim.goal_label(),
-			"Shuffle" if stage < 0 else g.sim.NAMES[stage]
-		]
+		% [party.VARIANTS[party.variant], g.sim.goal_label(), rotation_label(g)]
 	)
 	g.label(summary, 160, 143, g.GOLD, 1, true)
 	for i in rows.size():

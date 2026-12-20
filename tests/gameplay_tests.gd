@@ -17,6 +17,12 @@ func _initialize():
 
 
 func run():
+	var stages = [7, 2, 9]
+	sim.start(4, 43, -1, stages)
+	stages.clear()
+	for i in 10:
+		check(sim.map == [7, 2, 9][i % 3], "Loop only selected arenas")
+		sim.next()
 	sim.start(4, 43)
 	for cycle in 6:
 		var seen = []
