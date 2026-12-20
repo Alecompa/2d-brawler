@@ -30,9 +30,89 @@ var last_base = "Lobby"
 var return_settings = false
 var layout_page = ""
 var pointer = []
+var pad_input = null
+var podium = preload("res://code/ui/podium.gd").new()
+var next_bot = 1
+var return_debug = false
+var settings_row = "Audio"
+var mapping_parent = "Settings"
+
+
+func pad_active(g):
+	return g.has_pad() if pad_input == null else pad_input and g.has_pad()
+
+
+func open_bots(g):
+	if g.net.role != "client":
+		next_bot = g.bindings.bot_level
+		open("Bots")
+
+
+func change_bot(g, i, d):
+	if g.net.role != "client" and i < g.devices.size() and g.devices[i] == g.BOT:
+		g.sim.party.bot_levels[i] = posmod(g.bot_level(i) + d, g.Brain.LEVELS.size())
+
+
+func show_diagnostics(g):
+	return_debug = true
+	g.set_debug(false)
+	open("Debug text")
+
+
+func restore_settings(g):
+	return_settings = false
+	open("Settings")
+	index = maxi(0, choices(g, page).find(settings_row))
+
+
+func tabs(g):
+	if (
+		g.mode == "lobby"
+		and not g.roster.title
+		and page in ["Bots", "First arena", "Rules", "Settings", "Network"]
+	):
+		return (
+			(["Bots", "First arena"] if g.net.role != "client" else [])
+			+ ["Rules", "Settings", "Network"]
+		)
+	if page in ["Display", "Button mapping", "Controller guide", "Party"]:
+		return (
+			["Display", "Button mapping", "Controller guide"]
+			+ ([] if g.net.role == "client" else ["Party"])
+		)
+	return []
+
+
+func switch_tab(g, d, device):
+	if g.debug:
+		if g.net.role == "client":
+			return
+		var m = g.movement_panel
+		var i = 3 if g.camera_page else (1 if m.combat else 2) if m.opened else 0
+		i = posmod(i + d, 4)
+		g.set_debug(true)
+		g.camera_page = i == 3
+		m.opened = i in [1, 2]
+		m.controller = device if m.opened else -1
+		m.combat = i == 1
+		m.selected = 0
+		return
+	var pages = tabs(g)
+	if pages.is_empty():
+		return
+	var tab = pages[posmod(pages.find(page) + d, pages.size())]
+	mapping_parent = "Settings"
+	if tab == "Bots":
+		open_bots(g)
+	else:
+		open(tab)
+	if tab == "First arena":
+		index = g.roster.stage + 1
 
 
 func open(name):
+	if page == "Debug text" and name != page:
+		return_debug = false
 	page = name
 	index = 0
 	capturing = false
@@ -60,6 +140,7 @@ func sync(g):
 			page
 			in [
 				"First arena",
+				"Bots",
 				"Lab arena",
 				"Replay",
 				"Network",
@@ -76,6 +157,16 @@ func sync(g):
 func choices(g, screen):
 	var guest = g.net.role == "client"
 	match screen:
+		"Debug text":
+			return g.diagnostics.flags.keys() + ["Back"]
+		"Bots":
+			var rows = []
+			if not guest and g.devices.size() < 4 and g.devices.count(g.BOT) < 3:
+				rows.append("Add bot")
+			for i in g.devices.size():
+				if g.devices[i] == g.BOT:
+					rows += ["Bot %d" % (i + 1), "Remove %d" % (i + 1)]
+			return rows + ["Back"]
 		"Exit game?":
 			return ["Cancel", "Exit game"]
 		"Return to title?":
@@ -119,7 +210,7 @@ func choices(g, screen):
 			items += ["Camera"] + ([] if guest else ["Bot level"]) + ["Back"]
 			return items
 		"Display":
-			return ["CRT", "Fullscreen", "Dynamic camera", "Back"]
+			return ["CRT", "Fullscreen", "Dynamic camera", "Debug text", "Back"]
 		"Network":
 			return (
 				["Host", "Join", "Diagnostics", "Back"]
@@ -144,6 +235,11 @@ func choices(g, screen):
 func value(g, row):
 	var s = g.sim
 	var party = s.party
+	if page == "Debug text" and row in g.diagnostics.flags:
+		return flag(g.diagnostics.flags[row])
+	if page == "Bots" and row != "Back" and not row.begins_with("Remove"):
+		var level = next_bot if row == "Add bot" else g.bot_level(row.right(1).to_int() - 1)
+		return "< " + g.Brain.LEVELS[level] + " >"
 	match row:
 		"Bot level":
 			return "< " + g.Brain.LEVELS[g.bindings.bot_level] + " >"
@@ -172,7 +268,7 @@ func value(g, row):
 
 	if page in ["First arena", "Lab arena"]:
 		var id = g.sim.NAMES.find(row)
-		return g.sim.Arenas.THEMES.get(id, "ALL WEAPONS" if id >= 0 else "RANDOM ORDER")
+		return g.sim.Arenas.THEMES.get(id, "MIXED" if id >= 0 else "RANDOM ORDER")
 	match row:
 		"Layout":
 			return "< " + PROFILES[profile] + " >"
@@ -211,12 +307,38 @@ func back(g):
 		elif g.mode == "over" and g.net.role != "client":
 			g.lobby()
 
+	elif page == "Debug text":
+		if return_debug:
+			return_debug = false
+			open("")
+			g.set_debug(true)
+			debug_index = g.sim.tune.size() + debug_rows(g).find(13)
+		else:
+			open("Display")
+			index = choices(g, page).find("Debug text")
 	elif page == "Glitch pool":
 		open(pool_parent)
+		index = choices(g, page).find("Glitch pool")
+	elif page == "Button mapping" and mapping_parent == "Controller guide":
+		open(mapping_parent)
 	elif page in ["Button mapping", "Controller guide", "Party", "Display"]:
-		open("Settings")
+		settings_row = page
+		restore_settings(g)
 	else:
+		var parent = base(g)
+		var prev = page
 		open("")
+		if parent in ["Pause", "Awards"]:
+			index = maxi(0, choices(g, parent).find(prev))
+		elif (
+			parent == "Lobby"
+			and pad_active(g)
+			and prev in ["Bots", "First arena", "Rules", "Network", "Settings"]
+		):
+			g.roster.action = g.roster.actions(g).find("Arena" if prev == "First arena" else prev)
+			g.roster.focus = g.roster.action >= 0
+			if g.roster.driver not in g.pads and g.has_pad():
+				g.roster.driver = g.pads[0]
 
 
 func act(g, row, d, device):
@@ -224,6 +346,24 @@ func act(g, row, d, device):
 	var s = g.sim
 	var party = s.party
 	var r = party.rules
+	if page == "Debug text" and row in g.diagnostics.flags:
+		g.diagnostics.flags[row] = not g.diagnostics.flags[row]
+		return
+	if page == "Bots" and row != "Back":
+		if g.net.role == "client" or g.mode != "lobby":
+			return
+		var i = row.right(1).to_int() - 1
+		if row == "Add bot":
+			g.bots(1, next_bot)
+		elif row.begins_with("Remove"):
+			if i >= 0 and i < g.devices.size() and g.devices[i] == g.BOT:
+				g.remove_seat(i)
+				g.lobby()
+		else:
+			change_bot(g, i, d)
+		index = mini(index, choices(g, page).size() - 1)
+		pointer.clear()
+		return
 	if (
 		page in ["Rules", "Glitch pool", "Party"]
 		and g.net.role == "client"
@@ -272,13 +412,18 @@ func act(g, row, d, device):
 		"Lobby":
 			g.lobby()
 		"Bots":
-			g.bots(d)
+			open_bots(g)
+		"Debug text":
+			return_debug = false
+			open(row)
 		"Back":
 			back(g)
 		"Replay":
 			g.highlights.time = 0
 			open(row)
 		"Settings", "Display", "Controller guide", "First arena", "Network", "Button mapping", "Party":
+			if row == "Button mapping":
+				mapping_parent = page
 			open(row)
 		"Layout":
 			profile = posmod(profile + d, 3)
@@ -301,6 +446,7 @@ func act(g, row, d, device):
 				return
 			r.Glitches = [0, 4, 5][posmod([0, 4, 5].find(r.Glitches) + d, 3)]
 		"Audio", "Tuning", "Camera", "Diagnostics":
+			settings_row = row
 			return_settings = page == "Settings"
 			open("")
 			if row == "Audio":
@@ -398,9 +544,8 @@ func handle(g, e):
 		return true
 	var n = nav(e)
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
-	if return_settings and not (g.audio_panel.opened or g.debug or g.net.panel):
-		return_settings = false
-		open("Settings")
+	if return_settings and not (g.audio_panel.opened or g.debug or g.net.panel or return_debug):
+		restore_settings(g)
 	if g.net.editing and e is InputEventKey and key in [KEY_ENTER, KEY_KP_ENTER]:
 		return false
 	if g.net.editing or g.net.panel:
@@ -424,8 +569,26 @@ func handle(g, e):
 				g.audio_panel.handle(g, k)
 			return true
 		return false
+	if (
+		g.debug
+		and g.movement_panel.opened
+		and g.movement_panel.controller >= 0
+		and (e is InputEventJoypadButton or e is InputEventJoypadMotion)
+		and e.device != g.movement_panel.controller
+	):
+		# Another player's dash or fire must not change the live editor tab.
+		return true
+	if (
+		n in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]
+		and (g.debug or not tabs(g).is_empty())
+	):
+		switch_tab(g, 1 if n == JOY_BUTTON_RIGHT_SHOULDER else -1, e.device)
+		return true
 	if g.debug:
 		if g.movement_panel.opened:
+			if n == CANCEL:
+				g.set_debug(false)
+				return true
 			if e is InputEventJoypadButton and g.movement_panel.controller < 0 and n >= 0:
 				g.movement_panel.controller = e.device
 			if n in [UP, DOWN, LEFT, RIGHT, OKAY] and not e is InputEventJoypadButton:
@@ -450,7 +613,7 @@ func handle(g, e):
 		return g.roster.handle(g, e, n, key)
 	if screen == "Replay":
 		if n in [OKAY, CANCEL]:
-			open("")
+			back(g)
 		return true
 	var rows = choices(g, screen)
 	if rows.is_empty():
@@ -470,34 +633,25 @@ func handle(g, e):
 		for i in mini(pointer.size(), rows.size()):
 			if pointer[i].has_point(pt):
 				index = i
-				act(
-					g,
-					rows[i],
-					(
-						-1
-						if (
-							pt.x < pointer[i].get_center().x
-							and (
-								rows[i]
-								in [
-									"Bots",
-									"Layout",
-									"Lab weapon",
-									"Bot level",
-									"Mode",
-									"Victory",
-									"Target",
-									"Starting kit",
-									"Glitches"
-								]
-							)
-						)
-						else 1
-					),
-					e.device
-				)
+				var row = rows[i]
+				var dx = pt.x - pointer[i].get_center().x
+				if screen == "Bots" and row != "Back" and not row.begins_with("Remove") and dx > 41:
+					var direction = -1 if dx < 72 else 1
+					if row == "Add bot":
+						next_bot = posmod(next_bot + direction, 3)
+					else:
+						change_bot(g, row.right(1).to_int() - 1, direction)
+				else:
+					act(g, row, -1 if dx < 0 else 1, e.device)
 				return true
-	if n in [UP, DOWN]:
+	if (
+		screen == "Awards"
+		and n in [LEFT, RIGHT, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]
+	):
+		index = posmod(index + (1 if n in [RIGHT, JOY_BUTTON_RIGHT_SHOULDER] else -1), rows.size())
+	elif rows[index] == "Add bot" and n in [LEFT, RIGHT]:
+		next_bot = posmod(next_bot + (1 if n == RIGHT else -1), 3)
+	elif n in [UP, DOWN]:
 		index = posmod(index + (1 if n == DOWN else -1), rows.size())
 		message = ""
 	elif n == CANCEL:
@@ -508,7 +662,8 @@ func handle(g, e):
 			n in [LEFT, RIGHT]
 			and screen not in ["First arena", "Lab arena"]
 			and not value(g, rows[index]).is_empty()
-			and not rows[index] in g.bindings.ACTIONS
+			and rows[index] not in g.bindings.ACTIONS
+			and rows[index] not in ["Lab arena", "Glitch pool"]
 		)
 	):
 		act(g, rows[index], -1 if n == LEFT else 1, e.device)
@@ -549,18 +704,15 @@ func debug_nav(g, n, e):
 		settings[k] = clampi(settings[k] + r[2] * (-1 if n == LEFT else 1), r[0], r[1])
 	elif n == OKAY:
 		var i = ids[debug_index - settings.size()]
+		var camera_before = g.camera_page
 		if g.camera_page:
 			g.camera_button(i)
 		else:
-			var b = g.MENU_BUTTONS[i]
-			var click = InputEventMouseButton.new()
-			click.position = Vector2(g.menu_x + b[0] + b[2] * 0.5, b[1] + 8)
-			click.button_index = MOUSE_BUTTON_LEFT
-			click.pressed = true
-			g.menu_input(click)
+			g.tuning_button(i)
 			if g.movement_panel.opened and e is InputEventJoypadButton:
 				g.movement_panel.controller = e.device
-		debug_index = 0
+		if camera_before != g.camera_page:
+			debug_index = 0
 	else:
 		debug_index = (
 			settings.size()
@@ -586,8 +738,10 @@ func network(g, n):
 		else:
 			return false
 	elif net.panel:
-		if n in [UP, DOWN]:
-			net_index = posmod(net_index + (1 if n == DOWN else -1), 4)
+		if n == CANCEL:
+			net.panel = false
+		elif n in [UP, DOWN, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+			net_index = posmod(net_index + (1 if n in [DOWN, JOY_BUTTON_RIGHT_SHOULDER] else -1), 4)
 		elif n in [LEFT, RIGHT, OKAY]:
 			var d = 1 if n != LEFT else -1
 			match net_index:
@@ -660,31 +814,27 @@ func draw(g):
 				1,
 				true
 			)
-		g.label("D-PAD   A TYPE   X DELETE   B BACK", 160, 158, g.MILK, 1, true)
+		if pad_active(g):
+			g.prompts([["A", "TYPE"], ["X", "DELETE"], ["B", "BACK"]], 157)
+		else:
+			g.prompts([["ENTER", "JOIN"], ["ESC", "BACK"]], 157)
 		return
 	if g.net.panel:
-		g.box(47, 145, 226, 14, g.NAVY)
-		(
-			g
-			. label(
-				(
-					"< "
-					+ ["DELAY", "LOSS", "RESET", "CLOSE" if g.net.role == "local" else "DISCONNECT"][net_index]
-					+ " >"
-				),
-				160,
-				149,
-				g.GOLD,
-				1,
-				true
-			)
-		)
+		var actions = ["DELAY", "LOSS", "RESET", "CLOSE" if g.net.role == "local" else "DISCONNECT"]
+		for i in actions.size():
+			var x = 49 + 56 * i
+			var hot = net_index == i
+			g.plate(x, 135, 54, 12, g.GOLD if hot else g.VIOLET, g.GOLD if hot else g.NAVY)
+			g.label(actions[i], x + 27, 138, g.INK if hot else g.MILK, 1, true)
+		if pad_active(g):
+			g.prompts([["LB/RB", "TABS"], ["<>", "ADJUST"], ["A", "SELECT"], ["B", "BACK"]], 149)
+		else:
+			g.prompts([["<>", "ADJUST"], ["ENTER", "SELECT"], ["ESC", "BACK"]], 149)
 		return
 	if g.debug or g.audio_panel.opened:
 		return
-	if return_settings:
-		open("Settings")
-		return_settings = false
+	if return_settings and not return_debug:
+		restore_settings(g)
 	var screen = page if page else base(g)
 	if not screen or screen == "Lobby":
 		return
@@ -696,45 +846,23 @@ func draw(g):
 	var rows = choices(g, screen)
 	index = posmod(index, rows.size())
 	var guide = screen == "Controller guide"
-	var awards = screen == "Awards"
+	if screen == "Awards":
+		podium.draw(g, self, rows)
+		return
 	var mapping = screen == "Button mapping"
 	var height = (
-		10
-		if mapping or screen == "Rules"
-		else 11 if screen in ["First arena", "Lab arena"] else 13 if awards else 15
+		10 if mapping or screen == "Rules" else 11 if screen in ["First arena", "Lab arena"] else 15
 	)
 	var width = 202
 	var center_y = 87 if screen == "Rules" else 91
 	var top = center_y - rows.size() * height / 2
-	if guide or awards or mapping:
-		top = 145 if guide else 101 if awards else 28
+	if guide or mapping:
+		top = 145 if guide else 28
 	g.box(0, 0, 320, 180, Color(g.INK, 0.78))
 	g.plate(29, 6, 262, 168, g.MINT, g.INK)
 	g.label(screen, 160, 12, g.MINT, 2, true)
 	if guide:
 		draw_guide(g)
-	if awards:
-		g.label("P%d WINS" % (g.sim.champion() + 1), 104, 35, g.GOLD, 1, true)
-		var order = range(g.devices.size())
-		order.sort_custom(func(a, b): return g.sim.scores[a] > g.sim.scores[b])
-		for place in mini(3, order.size()):
-			var winner = order[place]
-			var x = [188, 161, 215][place]
-			var y = [39, 44, 47][place]
-			g.box(x - 12, y, 25, 54 - y, g.COLORS[winner])
-			g.label(str(place + 1), x, y + 1, g.INK, 1, true)
-			g.cat_icon(Vector2(x, y - 8), g.sim.party.skins[winner], g.COLORS[winner])
-		for i in order.size():
-			var id = order[i]
-			var y = 58 + i * 10
-			g.label(
-				"%d  P%d  %s" % [i + 1, id + 1, g.sim.party.CATS[g.sim.party.skins[id]]],
-				57,
-				y,
-				g.COLORS[id]
-			)
-			g.label(g.sim.party.award(id), 124, y, g.MILK)
-			g.label(str(g.sim.scores[id]), 248, y, g.GOLD)
 	for i in rows.size():
 		var row = rows[i]
 		var rect = Rect2(160 - width / 2, top + height * i, width, height - 1)
@@ -763,16 +891,42 @@ func draw(g):
 			g.GOLD if focus else g.NAVY
 		)
 		var baseline = y + floori((rect.size.y - 5) / 2)
-		if text == "":
+		if screen == "Bots" and row != "Back":
+			if row == "Add bot":
+				g.icon("Bots", x + 8, baseline, g.INK if focus else g.MINT)
+				g.label("+ ADD BOT", x + 22, baseline, c)
+			else:
+				var seat = row.right(1).to_int() - 1
+				var tint = g.COLORS[seat]
+				if row.begins_with("Remove"):
+					g.label(
+						"- REMOVE B%d" % (seat + 1),
+						rect.get_center().x,
+						baseline,
+						g.INK if focus else g.DIM,
+						1,
+						true
+					)
+					continue
+				g.cat_icon(Vector2(x + 12, y + 8), g.sim.party.skins[seat], tint)
+				g.label(
+					"B%d  %s" % [seat + 1, g.sim.party.CATS[g.sim.party.skins[seat]]],
+					x + 24,
+					baseline,
+					g.INK if focus else tint
+				)
+			g.label(text, x + 173, baseline, g.INK if focus else g.MINT, 1, true)
+		elif text == "":
 			g.label(row, rect.get_center().x, baseline, c, 1, true)
 		else:
-			g.label(row, x + 8, baseline, c)
+			g.label("Bot default" if row == "Bot level" else row, x + 8, baseline, c)
 			g.label(
-				text, x + rect.size.x - 8 - 4 * text.length(), baseline, g.INK if focus else g.MINT
+				text,
+				x + rect.size.x - 8 - 4 * text.length(),
+				baseline,
+				g.INK if focus else g.DIM if text == "OFF" else g.MINT
 			)
-	var hint = (
-		"D-PAD MOVE   A SELECT   B BACK" if g.has_pad() else "ARROWS MOVE   ENTER SELECT   ESC BACK"
-	)
+	var hint = ""
 	if mapping and message:
 		hint = message
 	if screen in ["Exit game?", "Return to title?"]:
@@ -784,45 +938,23 @@ func draw(g):
 				else "DISCONNECTS YOU FROM THE HOST"
 			)
 		g.label(warning, 160, 56, g.PINK, 1, true)
-	if screen in ["Party", "Rules"]:
-		var party = g.sim.party
-		var help = {
-			"Mode":
-			[
-				"LAST CAT STANDING SCORES ONE WIN",
-				"EACH WIN ADVANCES YOUR STARTING WEAPON",
-				"A RANDOM GLITCH EVERY ROUND"
-			][party.variant],
-			"Victory":
-			(
-				"HIGHEST SCORE AT LIMIT / TIES GO TO OVERTIME"
-				if party.fixed_rounds
-				else "REACH THE WIN TARGET TO TAKE THE MATCH"
-			),
-			"Target": "DRAWS COUNT AS ROUNDS" if party.fixed_rounds else "DRAWS SCORE NO POINTS",
-			"Starting kit":
-			(
-				"ARMS RACE USES YOUR SCORE"
-				if party.variant == party.Variant.ARMS_RACE
-				else "EQUIP EVERY CAT AT SPAWN"
-			),
-			"Bot level": "CHANGES ATTACK FREQUENCY FOR ALL BOTS",
-			"Back": "CHANGES APPLY TO THE NEXT MATCH",
-			"Overcharge": "TRICKS CHARGE A THREE SECOND BOOST",
-			"Arena toys": "MOVING FLOORS  /  PROPS  /  HAZARDS",
-			"Ghost cats": "FLY AFTER A KO   GRAB TO FOLLOW",
-			"Ghost nudges": "GHOST EMOTES CAN BUMP DROPPED GEAR",
-			"Glitches": "OFF OR EVERY FOUR OR FIVE ROUNDS",
-			"Glitch pool": "PICK THE MODIFIERS IN ROTATION"
-		}
-		if party.variant != party.Variant.CLASSIC:
-			help.Glitches = "CONTROLLED BY MODE"
-		if g.net.role == "client":
-			hint = "HOST RULES   /   READ ONLY"
-			help.Back = "RETURN TO THE LOBBY"
-		g.label(help.get(rows[index], ""), 160, 149, g.GOLD, 1, true)
+	if screen in ["Party", "Rules"] and g.net.role == "client":
+		g.label("HOST RULES", 160, 149, g.DIM, 1, true)
 	if screen == "Glitch pool" and g.sim.party.pool.is_empty():
 		g.label("EMPTY POOL  /  CLASSIC ONLY", 160, 149, g.GOLD, 1, true)
 	if screen == "Pause" and g.missing():
 		hint = "PAD LOST   RECONNECT OR RETURN TO LOBBY"
-	g.label(hint, 160, 162, g.PINK if capturing else g.DIM, 1, true)
+	if hint:
+		g.label(hint, 160, 162, g.PINK if capturing else g.DIM, 1, true)
+	else:
+		var tips = (
+			[["A", "SELECT"], ["B", "BACK"]]
+			if pad_active(g)
+			else [["ENTER", "SELECT"], ["ESC", "BACK"]]
+		)
+		if pad_active(g) and not tabs(g).is_empty():
+			tips.push_front(["LB/RB", "TABS"])
+		if screen == "Bots" and rows[index] == "Add bot":
+			tips.push_front(["<>", "LEVEL"])
+			tips[-2][1] = "ADD"
+		g.prompts(tips, 160)

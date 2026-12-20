@@ -95,7 +95,7 @@ func take(sim, p, item):
 	p.gun = item.gun
 	p.ammo = item.ammo
 	if item.fixed:
-		item.wait = 4.0
+		item.wait = sim.refill_delay(item)
 	else:
 		sim.loot.erase(item)
 	sim.emit("grab", p.pos, p.id)
@@ -296,7 +296,7 @@ func grapple(sim, p, origin, predict):
 			# Pull the pickup to the cat, preserving the hook for the next shot.
 			if item.fixed:
 				transfer_sticky(sim, item, p)
-				item.wait = 4.0
+				item.wait = sim.refill_delay(item)
 				loose(sim, p.pos - Vector2(0, 16), item.gun, item.ammo)
 			else:
 				item.pos = p.pos - Vector2(0, 16)

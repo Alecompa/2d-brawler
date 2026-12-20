@@ -89,7 +89,7 @@ func draw(game):
 		var name = m.levels.keys()[i]
 		var v = m.levels[name]
 		var y = 37 + i * 16
-		var color = [game.MILK, game.PINK, game.MINT][i]
+		var color = game.GOLD if selected == i else game.DIM
 		game.label(("> " if selected == i else "  ") + name, 8, y, color)
 		var filled = roundi(WIDTH * v / 100.0)
 		game.box(TRACK_X, y, WIDTH, 5, game.NAVY)
@@ -118,16 +118,8 @@ func draw(game):
 			1,
 			true
 		)
-	game.label(
-		(
-			"PAD LEVEL  A SKIP  X MUTE  B BACK"
-			if game.has_pad()
-			else "ARROWS LEVEL   ENTER SKIP   ESC BACK"
-		),
-		93,
-		106,
-		game.DIM,
-		1,
-		true
-	)
+	if game.ui.pad_active(game):
+		game.prompts([["A", "SKIP"], ["X", "MUTE"], ["Y", "ADAPT"], ["B", "BACK"]], 104, 93)
+	else:
+		game.prompts([["ENTER", "SKIP"], ["M", "MUTE"], ["ESC", "BACK"]], 104, 93)
 	game.draw_set_transform(Vector2.ZERO)

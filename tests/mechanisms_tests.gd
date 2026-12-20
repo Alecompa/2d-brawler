@@ -60,7 +60,7 @@ func _initialize():
 		check(dx > 100 and abs(p.pos.x - 640 - dx) < 0.05 and p.ground, "Moving deck carries rider")
 		check(
 			(
-				abs(s.loot[6].pos.x - p.pos.x) < 0.05
+				abs(s.stations[6].pos.x - p.pos.x) < 0.05
 				and abs(s.loot.back().pos.x - p.pos.x - 20) < 0.05
 			),
 			"Fixed and loose gear follow deck"
@@ -85,7 +85,7 @@ func _initialize():
 	p = stage(3, Vector2(135, 210))
 	s.scenery.blast(s, Vector2(44, 190), 0)
 	step(12)
-	check(m.missing(7) and p.pos.y > 210 and s.loot[7].wait > 0, "Blast drops cargo and rider")
+	check(m.missing(7) and p.pos.y > 210 and s.stations[7].wait > 0, "Blast drops cargo and rider")
 	p = stage(4, Vector2(98, 544))
 	s.scenery.smash(s, 0, 0)
 	step(2, s.LEFT)
@@ -122,7 +122,7 @@ func _initialize():
 	)
 	step(490)
 	check(
-		not m.missing(7) and s.scenery.intact(s.scenery.props.size() - 1) and s.loot[7].wait <= 0,
+		not m.missing(7) and s.scenery.intact(s.scenery.props.size() - 1) and s.stations[7].wait <= 0,
 		"Seal and gun regenerate"
 	)
 	p = stage(8, Vector2(344, 530))

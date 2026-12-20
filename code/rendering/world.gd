@@ -65,8 +65,9 @@ func _draw():
 		if item.wait > 0:
 			continue
 		var correction = Vector2.ZERO
-		if i < sim.fixed_count and i in sim.machines.movers:
-			correction = sim.machines.displacement(sim, i) * (1.0 - game.render_fraction())
+		var ledge = item.get("ledge", -1)
+		if ledge in sim.machines.movers:
+			correction = sim.machines.displacement(sim, ledge) * (1.0 - game.render_fraction())
 		var pos = ((item.pos - correction) * 0.25).round()
 		var lift = round(lifts[i]) if i < lifts.size() else 3
 		var center = pos + Vector2(0, -lift + round(sin(clock_time * 4 + i * 1.7)))
@@ -75,6 +76,13 @@ func _draw():
 		if lift > 3:
 			box(pos.x - 2, center.y + 4, 5, 9, Color(GOLD, 0.15))
 		box(center.x - 6, center.y - 4, 13, 8, Color(GOLD, 0.15))
+		if item.get("gold", false):
+			var shine = roundi(2 * sin(clock_time * 4))
+			box(pos.x - 8, pos.y + 3, 17, 1, GOLD)
+			stamp(["g..g..g", "ggggggg", ".ggggg."], center.x - 3, center.y - 9, {"g": GOLD})
+			for side in [-1, 1]:
+				box(center.x + side * 8, center.y + shine * side, 1, 2, GOLD)
+				box(center.x + side * 8 - 1, center.y + shine * side, 3, 1, MILK)
 		weapon(center, item.gun)
 		if hitboxes:
 			draw_circle(pos, 20, MINT, false, -1)

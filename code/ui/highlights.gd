@@ -54,7 +54,7 @@ func sample(g, dt):
 	var debris = []
 	for spark in g.sparks.slice(-32):
 		debris.append([spark.p, spark.c])
-	recent.append([cats, shots, debris])
+	recent.append([cats, shots, debris, s.machines.surfaces.duplicate(true)])
 	if post > 0:
 		best.append(recent.back())
 		post -= 1
@@ -76,7 +76,7 @@ func draw(g):
 	var frame = best[int(time * 18) % best.size()]
 	var scale = 320.0 / g.sim.Arenas.SIZES[stage].x
 	g.box(0, 0, 320, 180, g.INK)
-	for f in g.sim.MAPS[stage]:
+	for f in frame[3]:
 		g.box(f[0] * scale, f[1] * scale, (f[2] - f[0]) * scale, 4, g.VIOLET)
 		g.box(f[0] * scale, f[1] * scale, (f[2] - f[0]) * scale, 1, g.MINT)
 	for actor in frame[0]:
@@ -90,6 +90,6 @@ func draw(g):
 	for spark in frame[2]:
 		var pixel = spark[0] * scale
 		g.box(pixel.x, pixel.y, 1, 1, spark[1])
-	g.label("REPLAY  /  " + g.sim.NAMES[stage], 10, 7, g.PINK)
+	g.label("REPLAY", 10, 7, g.PINK)
 	g.label("B BACK" if g.has_pad() else "ESC BACK", 270, 7, g.MILK)
 	g.box(0, 178, 320 * (int(time * 18) % best.size() + 1) / float(best.size()), 2, g.GOLD)

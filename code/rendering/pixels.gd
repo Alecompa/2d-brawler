@@ -66,3 +66,43 @@ func stamp(rows, x, y, palette, z = 1):
 			if row[i] != ".":
 				box(x + i * z, y + j * z, (end - i) * z, z, palette[row[i]])
 			i = end
+
+
+# Shared, pixel-sized prompts. Keep keyboard keys neutral and face buttons distinct.
+func prompts(items, y, center = 160):
+	var width = -9
+	for pair in items:
+		width += 17 + 4 * (pair[0].length() + pair[1].length())
+	var x = roundi(center - width * 0.5)
+	var colors = {
+		"A": MINT,
+		"B": PALETTE[0],
+		"Y": GOLD,
+		"X": PALETTE[1],
+		"LB": PALETTE[4],
+		"RB": PALETTE[4],
+		"LB/RB": PALETTE[4]
+	}
+	for pair in items:
+		var w = pair[0].length() * 4 + 5
+		plate(x, y, w, 9, INK, colors.get(pair[0], MILK))
+		label(pair[0], x + 3, y + 2, INK)
+		label(pair[1], x + w + 3, y + 2, MILK)
+		x += w + 12 + pair[1].length() * 4
+
+
+const ICONS = {
+	"Play": ["x....", "xxx..", "xxxxx", "xxx..", "x...."],
+	"Train": ["..x..", ".xxx.", "xx.xx", ".xxx.", "..x.."],
+	"Bots": ["..x..", "xxxxx", "x.x.x", "xxxxx", ".x.x."],
+	"Arena": [".xxx.", "x...x", "x.x.x", "x...x", "xxxxx"],
+	"Rules": ["x.x.x", "xxxxx", ".xxx.", "..x..", ".xxx."],
+	"Settings": [".x.x.", "xxxxx", "xx.xx", "xxxxx", ".x.x."],
+	"Network": [".xxx.", "x...x", "..x..", ".x.x.", "xx.xx"],
+	"Back": ["..x..", ".x...", "xxxxx", ".x..x", "..x.x"],
+	"Exit": ["x...x", ".x.x.", "..x..", ".x.x.", "x...x"]
+}
+
+
+func icon(key, x, y, c):
+	stamp(ICONS[key], x, y, {"x": c})

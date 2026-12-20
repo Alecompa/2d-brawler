@@ -21,6 +21,7 @@ const AWARDS = [
 	"Pacifist"
 ]
 var colors = [0, 1, 2, 3]
+var bot_levels = [-1, -1, -1, -1]
 var skins = [0, 1, 2, 3]
 var rules = {
 	"Overcharge": true, "Arena toys": true, "Ghost cats": true, "Ghost nudges": false, "Glitches": 0
@@ -189,7 +190,7 @@ func cabinet(sim, point, owner):
 	):
 		return false
 	toy_ready = false
-	refill = 6.0
+	refill = 10.0
 	var g = sim.combat.cycle(sim.rng.randi_range(0, sim.GUNS.size() - 1))
 	sim.combat.loose(sim, Vector2(640, 560), g, sim.LOAD[g])
 	sim.loot.back().vy = -390

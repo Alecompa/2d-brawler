@@ -11,6 +11,7 @@ var saw_rules = false
 var saw_break = false
 var saw_motion = false
 var saw_gap = false
+var saw_podium = false
 
 
 func _initialize():
@@ -67,6 +68,12 @@ func _process(dt):
 			a.reset_view()
 		if tested and a.sim.map == 3 and t - ready_at > 2400 and not a.sim.machines.missing(7):
 			a.sim.scenery.blast(a.sim, Vector2(44, 190), 0)
+		if tested and t - ready_at > 3200 and a.mode != "over":
+			a.sim.practice = false
+			a.sim.scores = [1, 2, 4, 0]
+			a.series.record([0, 2, 5, 0], 2)
+			a.series.record(a.sim.scores, 2)
+			a.mode = "over"
 		if tested and t - ready_at > 3900:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
 			var ok = n.links.size() == 3 and n.peak > 0 and n.peak <= 1320
@@ -89,7 +96,7 @@ func _process(dt):
 			saw_break = true
 		if a.sim.map == 3:
 			var deck = a.sim.floors[6]
-			if deck[0] > 600 and abs(a.sim.loot[6].pos.x - deck[0] - 120) < 1:
+			if deck[0] > 600 and abs(a.sim.stations[6].pos.x - deck[0] - 120) < 1:
 				saw_motion = true
 			if (
 				a.sim.machines.missing(7)
@@ -114,6 +121,8 @@ func _process(dt):
 			and saw_rules
 		):
 			ready_at = 1
+	elif n.own > 0 and a.mode == "over":
+		saw_podium = a.series.streak == 2 and a.series.wins[2] == 2 and a.series.points[2] == 9
 	elif n.role == "local":
 		print(
 			"CLIENT ",
@@ -139,6 +148,7 @@ func _process(dt):
 					and saw_break
 					and saw_motion
 					and saw_gap
+					and saw_podium
 					and a.sim.machines.timers.is_empty()
 					and a.devices == [-2]
 					and a.sim.tune.Wins == 5

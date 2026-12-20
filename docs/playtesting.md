@@ -2,11 +2,54 @@
 
 ## Map Lab
 
-For the ten match arenas, follow the [single-player route and destruction drills](arena-remasters.md).
+Launch [Play Map Lab.command](../Play%20Map%20Lab.command) on macOS and choose a keyboard or pad. In the regular game, join alone, leave bots out, choose **Arena** and press **Start / Space**. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
+
+Turn **Rules → Arena toys** off to compare fixed routes without props, hazards or special traversal. The switch is shared with the host's **Settings → Party** page. Claw Lab stays a separate movement course.
+
+| Arena | What to try | How to counter it |
+| --- | --- | --- |
+| Sunset Relay | Stand on the glowing lift arrows by the outer doors. A car rises from street level, pauses at each hallway and carries you onto the roof. | Jump out early or drop through. The car retracts empty. The spring still works. |
+| Split Summit | Ride the centre cable car across the gap. Its drone and dispenser move with it. | Wait for the return trip or use the lower portals. |
+| High Voltage | Jump from the marked fan grates for 34% more takeoff speed. | Break the cell on the same ledge. The fan stops and its arrows go dark. |
+| Switchyard | Ride the freight shuttle. Hit the red bolt on either upper corner container with a weapon, dash or explosion. | Jump to another route before the deck drops. |
+| Twin Peaks | Break a ramen bowl. Running through the spill forces a short skid in your travel direction. | Jump across or use the extra speed to reach the next ledge. |
+| Sky Market | Land on either striped stall beside the central street. A flashing bar counts down 0.65 seconds. | Jump before it falls, or bait a pursuer onto the weakened stall. |
+| Neon Canyon | Stand on one central lift to lower it and raise the opposite lift. | Occupy both to bring them back to level. Use Follow camera for a close view. |
+| Petal Pass | Hit the red and gold seal to break the middle of the lower crossbeam. | The upper lintel and the two side approaches remain walkable. |
+| Cinder Pit | Watch for a flashing warning. Cross above a jet during its burst to launch upward. The sides alternate. | Break the upper cell on that side to leave a smoking vent. |
+| Orbit Nine | Jump through the beacons. Gravity in the blue zone falls to 43% for cats, arrows, explosives and thrown weapons. | Fast-fall to shorten the arc or aim from outside the zone. |
+
+Broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.
+
+[See all ten arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
+
+## Quick multiplayer pass
+
+1. Join with a pad and press **Y**. Set **Add bot** to Chill, confirm, then repeat with Normal and Fierce. Change a bot by highlighting its row and pressing left/right. Try removing the middle bot. The others should keep their levels. Chill takes longer to attack and skips steals. Fierce attacks most often.
+2. Use **LB / RB** to move from Bots to Arena, Rules, Settings and Network. Confirm the other pad can still edit its own card after you return. In **Settings → Button mapping**, assign an occupied button and verify the swapped action in **Controller guide**.
+3. Pick Split Summit or Switchyard and race for the crown on the moving platform. Each arena has four spawn pickups and one to four additional stations. Ordinary pickups return after **8** simulation seconds, crowned pickups after **12**, vending stock after **10**. Drops keep their remaining ammo. Claw Lab keeps its full rack and **4** second refill.
+4. Check the themed pools on Petal Pass (Bow and Katana), Cinder Pit (Bomb and Sticky) and Orbit Nine (Ricochet and Grapple). One Shot clears floor gear. Sword Night replaces the normal rotation with blades.
+5. Set **First to 1**. Win twice with one cat, then once with another. The podium should show three matches, a streak of one for the new champion and two wins for the first cat. Return to the lobby and start a fresh series.
+6. Repeat with a [network guest](network.md). Compare the host and guest scores, missing platforms and moving gear. The final replay is recorded locally.
+
+![Choose a difficulty for the next bot or adjust a seated bot](previews/bots.png)
+
+## Debug text
+
+Open **Tuning → Debug text** or **Settings → Display → Debug text**. These local switches start off. Toggle any combination and close the menu to inspect the match.
+
+| Switch | What to check |
+| --- | --- |
+| Frame rate | Rendered FPS and configured physics rate. The game simulates at 120 Hz. |
+| Network stats | Connection role and round-trip time in ms. Hosts see the highest guest ping, guest count and peak compressed packet size. Guests see incoming bytes per second and gaps. |
+| Simulation | Elapsed round time, zoom percentage, active shots and sparks. |
+| Inputs | Per-seat action bits in order of left, right, up, down, jump, grab, fire, dash, throw and meow. A dot means released. |
+
+Press controller **Back** to open tuning, then use **LB / RB** to cycle Tuning, Combat, Movement and Camera. Up/down selects a row, left/right adjusts it and **A** activates a button or toggles a feature in the movement and combat panels. **B** closes the panel. Pause first to freeze play.
 
 ## Claw Lab
 
-Start with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. For solo practice press **T** or controller **X** immediately. For more fighters, join additional inputs, add bots or invite guests. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Press **Esc → L** or **Start → B** to leave.
+Start with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. For solo practice press **T** or controller **X** immediately. For more fighters, join additional inputs, add bots or invite guests. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Pause and select **Lobby** to leave.
 
 | Drill | What to try |
 | --- | --- |
@@ -20,13 +63,13 @@ Start with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. F
 
 Open **G** or **Tab → Movement**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
 
-On a controller, press **Back → Y**, select rows with up/down, adjust with left/right, toggle with **A** and close with **B**. Only the controller operating the editor is reserved. Other local players, bots and guests can keep moving. Prompts follow connected controllers and the lobby shows input guides for active keyboard seats.
+On a controller, press **Back → Y**, select rows with up/down, adjust with left/right, toggle with **A** and close with **B**. Only the controller operating the editor is reserved. Other local players, bots and guests can keep moving. Button prompts follow the latest input.
 
 Speeds use simulation units per second and durations use milliseconds. **Carry** reduces air braking above run speed while steering forward. **Recoil** scales gun kick. **Echoes**, **Dust** and **Squash** control dash silhouettes, landing particles and the landing pose. Use the main tuning page for run speed, jump, gravity, air acceleration, coyote time and input buffering. Changes last for the session.
 
 ## Combat
 
-Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or **LB** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **G** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
+Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or controller **Y** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **G** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
 
 | Weapon | Try this |
 | --- | --- |
@@ -46,15 +89,16 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 ## Match controls
 
 - **F1**, **Tab** or controller Back opens the tuning menu. Play continues while it is open. Use the mouse to adjust sliders and the ↔ button to move the panel. Settings last for the session.
-- Try **Respawns** for continuous practice. **Kit** cycles the starting weapon. Both restart the round. **F8** while the panel is open restarts the current arena. Use **Next map** to test each layout.
-- Use **Hitboxes** to check damage areas and pickup range. The panel lists each player's active actions. If simultaneous keyboard inputs disappear, try controllers to avoid keyboard rollover limits.
+- Try **Respawn** for continuous practice. **Kit** cycles the starting weapon. Both restart the round. Use **Restart** to reset the current arena. Use **Next** to test each layout.
+- Use **Hitboxes** to check damage areas and pickup range. Turn on **Debug text → Inputs** to check actions.
+- With **Ghost cats** on, fly after a knockout. Grab toggles spectating, Jump changes the followed player and Fire sends a heart. Enable **Ghost nudges** to bump loose gear with the emote. If simultaneous keyboard inputs disappear, try controllers to avoid keyboard rollover limits.
 - **Esc** closes the menu or pauses. **Start** toggles pause during play. **L** returns to the lobby while paused, tuning or after a match. **F4** opens the audio mixer. Use arrows to adjust levels or **Enter** to skip tracks. **M** toggles sound. **F11** toggles fullscreen.
 
 ## Camera and larger arenas
 
 Press **F3** to open or close the camera panel. The host and local players can also select **Tab → F3 Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
 
-**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. The eight standard arenas fill the screen at 100%. Sky Market and Neon Canyon fit at 67% and 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, press B in the lobby, enable **Respawn** in the tuning menu and select a map on the camera page.
+**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. The eight standard arenas fill the screen at 100%. Sky Market and Neon Canyon fit at 67% and 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, enter Map Lab and use the pause menu to switch cameras.
 
 | Arena | Size in art pixels | Layout |
 | --- | --- | --- |

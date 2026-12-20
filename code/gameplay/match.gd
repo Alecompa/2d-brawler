@@ -45,6 +45,7 @@ var tune = {
 var rng = RandomNumberGenerator.new()
 var players = []
 var loot = []
+var stations = {}
 var fixed_count = 0
 var shots = []
 var shot_serial = 0
@@ -121,6 +122,7 @@ func next(chosen = -1):
 	players.clear()
 	shots.clear()
 	loot.clear()
+	stations.clear()
 	for i in scores.size():
 		var f = floors[i]
 		var pos = Vector2((f[0] + f[2]) * 0.5, f[1])
@@ -175,6 +177,8 @@ func next(chosen = -1):
 		p.aim.x = p.face
 		players.append(p)
 	for i in MAPS[map].size():
+		if map != TRAINING and i >= 4 and i not in Arenas.EXTRA[map]:
+			continue
 		var f = floors[i]
 		var x = (f[0] + f[2]) * 0.5
 		if i < 4:
@@ -184,10 +188,20 @@ func next(chosen = -1):
 			x -= 92
 		elif map == Arenas.SHRINE and i == 7:
 			x += 112
-		var g = dispenser(round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12])
-		loot.append(
-			{pos = Vector2(x, f[1] - 16), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
-		)
+		var gold = map != TRAINING and i == Arenas.EXTRA[map][0] and party.glitch != 3
+		var seed_index = round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12]
+		var g = prize() if gold else dispenser(seed_index)
+		var item = {
+			pos = Vector2(x, f[1] - 16),
+			gun = g,
+			ammo = LOAD[g],
+			wait = 0.0,
+			fixed = true,
+			ledge = i,
+			gold = gold
+		}
+		loot.append(item)
+		stations[i] = item
 
 	if map == TRAINING:
 		for pair in [[120, 2], [320, 8], [900, 9], [1160, 3]]:
@@ -198,15 +212,31 @@ func next(chosen = -1):
 	fixed_count = loot.size()
 	if party.glitch == 4:
 		loot.clear()
+		stations.clear()
 		fixed_count = 0
+
+
+func prize():
+	var pool = Arenas.PRIZES[map]
+	for n in pool.size():
+		var gun = pool[(round_no - 1 + n) % pool.size()]
+		if combat.available(gun):
+			return gun
+	return dispenser(0)
+
+
+func refill_delay(item):
+	if map == TRAINING:
+		return 4.0
+	return Arenas.GOLD_REFILL if item.get("gold", false) else Arenas.REFILL
 
 
 func dispenser(index, previous = -1):
 	if party.glitch == 3 and combat.available(Combat.BLADE):
 		return Combat.BLADE
-	if not Arenas.POOLS.has(map):
+	if map == TRAINING:
 		return combat.cycle(previous + 1 if previous >= 0 else index)
-	var pool = Arenas.POOLS[map]
+	var pool = Arenas.POOLS.get(map, [0, 1, 2, 7])
 	if previous >= 0:
 		index = pool.find(previous) + 1
 	for n in pool.size():
@@ -230,7 +260,7 @@ func toggle_combat(feature):
 		starter = -1
 	for item in loot:
 		if not combat.available(item.gun):
-			item.gun = dispenser(0, item.gun)
+			item.gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
 			item.ammo = LOAD[item.gun]
 	for p in players:
 		if not combat.available(p.gun):
@@ -391,7 +421,7 @@ func tick(inputs, dt):
 		if item.wait > 0:
 			item.wait -= dt
 			if item.wait <= 0:
-				item.gun = dispenser(0, item.gun)
+				item.gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
 				item.ammo = LOAD[item.gun]
 	for p in players:
 		move_player(p, inputs[p.id], dt)

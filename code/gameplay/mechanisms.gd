@@ -135,8 +135,8 @@ func collapse(s, i):
 	timers[i] = Spec.RESTORE
 	rebuild(s)
 	var f = s.floors[i]
-	if i < s.fixed_count:
-		s.loot[i].wait = maxf(s.loot[i].wait, Spec.RESTORE)
+	if s.stations.has(i):
+		s.stations[i].wait = maxf(s.stations[i].wait, Spec.RESTORE)
 	for p in s.players:
 		if p.pulling and on_floor(p.anchor, f):
 			p.hook = 0.0
@@ -183,10 +183,10 @@ func advance(s, dt, predict = false):
 	if enabled != (s.party.rules["Arena toys"] and s.map != s.TRAINING):
 		reset(s)
 		s.scenery.reset(s)
-		for i in mini(s.fixed_count, base.size()):
+		for i in s.stations:
 			if s.map in [1, 3, Maps.LARGE] and i in [6, 11, 12]:
 				var f = base[i]
-				s.loot[i].pos = Vector2((f[0] + f[2]) * 0.5, f[1] - 16)
+				s.stations[i].pos = Vector2((f[0] + f[2]) * 0.5, f[1] - 16)
 	if not enabled:
 		return
 	time += dt
@@ -225,9 +225,9 @@ func advance(s, dt, predict = false):
 			# Only carry players on the overlay lifts. Street and hallway
 			# equipment stays attached to the permanent floor underneath.
 			continue
-		if i < s.fixed_count:
+		if s.stations.has(i):
 			var f = s.floors[i]
-			s.loot[i].pos = Vector2((f[0] + f[2]) * 0.5, f[1] - 16)
+			s.stations[i].pos = Vector2((f[0] + f[2]) * 0.5, f[1] - 16)
 		if predict:
 			continue
 		for item in s.loot:

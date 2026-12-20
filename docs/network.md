@@ -8,11 +8,13 @@ Use the same project version on all computers. Unzip it, import `project.godot` 
 4. The host chooses **Rules** for the game mode, victory condition, target, starting gear and party switches. Guests can review these settings in their lobby. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then **L** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
 5. Press **N**, then **X** to leave or stop hosting. Closing the host ends the session for everyone.
 
-The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
+The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. In Diagnostics, LB/RB or up/down selects the control and left/right adjusts its value. B closes the panel. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
 
 ## Training together
 
-Use the same lobby build on every computer. The interactive arena branch uses protocol 9 with ten input bits and Zstandard-compressed snapshots. After everyone joins, the host presses **T** or controller **X** for Claw Lab. The host can open **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and the round-ending slow motion. Guests receive the same switches, values and movement state. Every snapshot includes the host’s broken scenery, elevator times, counterweight position, moving platform clock and section repair timers. Use the same branch on all machines. The first remaster on main uses protocol 8. If a packet is lost, the next snapshot restores the correct prop state. Sounds and fragment bursts are transient. Solo Map Lab is available after leaving the network session. Their local settings return after disconnecting. Camera and audio remain local.
+Use the same build on all machines. This release uses **protocol 10**. After everyone joins, the host presses **T** or controller **X** for Claw Lab. Use **G** for movement or **V** for combat. Guests can throw, catch and steal weapons. The host resolves impacts, attached grenades, weapon transfers and slow motion. Solo Map Lab is available after disconnecting.
+
+The host configures individual bots in **Bots**. Guests receive the roster, bot levels, weapon stations, broken scenery, elevator times, counterweights, moving platforms and repair timers. The next snapshot repairs missed state. Sounds, debris and the replay are local. At match end all guests receive the series score and streak. Camera and audio stay local.
 
 ## Playing from different homes
 
@@ -22,7 +24,7 @@ The game has no password and listens on all interfaces while hosting. Use a trus
 
 ## Network diagnostics
 
-**N** or **F2** toggles the live panel without pausing. The host sees per-seat round-trip times. Clients see the echoed round-trip time, pending inputs and movement correction in art pixels. RX is approximate application data per second, excluding transport headers. Gaps count missed or out-of-order updates. **[** and **]** change outgoing delay by 25 ms, **-** and **+** change outgoing loss by 5 points, and **0** clears both. Apply 50 ms on both ends to simulate about 100 ms extra round-trip time. Only real-time input and snapshot packets are affected. Close the panel before using bot or match hotkeys.
+For a compact overlay, enable **Settings → Display → Debug text → Network stats**. **N** or **F2** toggles the live panel without pausing. The host sees per-seat round-trip times. Clients see the echoed round-trip time, pending inputs and movement correction in art pixels. RX is approximate application data per second, excluding transport headers. Gaps count missed or out-of-order updates. **[** and **]** change outgoing delay by 25 ms, **-** and **+** change outgoing loss by 5 points, and **0** clears both. Apply 50 ms on both ends to simulate about 100 ms extra round-trip time. Only real-time input and snapshot packets are affected. Close the panel before using bot or match hotkeys.
 
 ## How synchronization works
 

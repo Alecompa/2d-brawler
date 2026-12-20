@@ -9,6 +9,17 @@ const WASD = {
 	KEY_S: JOY_BUTTON_DPAD_DOWN
 }
 const TINTS = ["Rose", "Ice", "Gold", "Lime", "Lilac", "Peach", "Mint", "Snow"]
+const ACCENTS = {
+	"Play": 6,
+	"Train": 1,
+	"Bots": 4,
+	"Arena": 5,
+	"Rules": 2,
+	"Settings": 7,
+	"Network": 3,
+	"Back": 4,
+	"Exit": 0
+}
 const EXIT_RECT = Rect2(273, 4, 38, 13)
 const BACK_RECT = Rect2(9, 4, 38, 13)
 var title = true
@@ -156,9 +167,11 @@ func click(g, pt):
 					if id not in g.devices:
 						g.toggle_device(id)
 						return
-				g.bots(1)
+				g.ui.open_bots(g)
 			return
-		if pt.y < 44:
+		if pt.y < 44 and g.devices[i] == g.BOT and g.net.role != "client":
+			g.ui.change_bot(g, i, d)
+		elif pt.y < 44:
 			switch_input(g, i, d)
 		else:
 			var swatch = floori((pt.x - x + 28) / 7) if pt.y >= 101 and abs(pt.x - x) < 28 else -1
@@ -175,6 +188,17 @@ func handle(g, e, n, key):
 		return true
 	var pad = e is InputEventJoypadButton or e is InputEventJoypadMotion
 	var id = e.device if pad else -2 if key in WASD else -1
+	if n in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		if focus and driver != id:
+			return true
+		driver = id
+		var tabs = actions(g).size() - 2
+		var step = 1 if n == JOY_BUTTON_RIGHT_SHOULDER else -1
+		action = posmod(
+			action + step if focus else (0 if guest else 2) if step > 0 else tabs - 1, tabs
+		)
+		focus = true
+		return true
 	if key == KEY_ESCAPE and not focus:
 		activate(g, "Back", 1)
 		return true
@@ -231,9 +255,13 @@ func handle(g, e, n, key):
 		activate(g, "Play", 1)
 	elif key == KEY_T or n == JOY_BUTTON_X:
 		activate(g, "Train", 1)
-	elif key in [KEY_B, KEY_EQUAL, KEY_PLUS, KEY_KP_ADD] or n == JOY_BUTTON_RIGHT_SHOULDER:
+	elif n == JOY_BUTTON_Y:
+		driver = id
+		focus = false
+		g.ui.open_bots(g)
+	elif key in [KEY_B, KEY_EQUAL, KEY_PLUS, KEY_KP_ADD]:
 		g.bots(1)
-	elif key in [KEY_MINUS, KEY_KP_SUBTRACT] or n == JOY_BUTTON_LEFT_SHOULDER:
+	elif key in [KEY_MINUS, KEY_KP_SUBTRACT]:
 		g.bots(-1)
 	else:
 		return false
@@ -269,7 +297,7 @@ func title_art(g):
 	if g.quick_lab:
 		caption = "MAP LAB / " + ("A" if g.has_pad() else "SPACE")
 	g.label(caption, 160, 142, g.MILK, 2, true)
-	g.label("1  WASD    2  ARROWS    CLICK  LOBBY", 160, 158, g.MINT, 1, true)
+	g.prompts([["1", "WASD"], ["2", "ARROWS"]], 155)
 
 
 func card(g, i):
@@ -280,7 +308,7 @@ func card(g, i):
 		g.label("P%d" % (i + 1), x, 34, g.DIM, 1, true)
 		g.box(x - 1, 57, 3, 15, g.VIOLET)
 		g.box(x - 7, 63, 15, 3, g.VIOLET)
-		g.label("OPEN", x, 83, g.DIM, 1, true)
+
 		if i == g.devices.size() and not guest:
 			var msg = (
 				"1 WASD"
@@ -299,14 +327,22 @@ func card(g, i):
 	g.plate(x - 36, 27, 72, 93, c, g.INK)
 	g.box(x - 34, 29, 68, 13, c)
 	g.label(
-		("YOU" if own else "P%d" % (i + 1)) + "  " + input_name(g, g.net.pad if own else id),
+		(
+			("YOU" if own else ("B%d" if id == g.BOT else "P%d") % (i + 1))
+			+ "  "
+			+ (
+				g.Brain.LEVELS[g.bot_level(i)]
+				if id == g.BOT
+				else input_name(g, g.net.pad if own else id)
+			)
+		),
 		x,
 		33,
 		g.INK,
 		1,
 		true
 	)
-	if editable and (own or id != g.BOT):
+	if editable:
 		g.label("<", x - 31, 33, g.INK)
 		g.label(">", x + 29, 33, g.INK)
 	for j in 10:
@@ -341,8 +377,11 @@ func button_rect(count, i):
 		return BACK_RECT
 	if i == count - 1:
 		return EXIT_RECT
-	var w = 43 if count == 9 else 100
-	return Rect2(161 - (count - 2) * w / 2 + i * w, 125, w - 2, 14)
+	if count == 9:
+		# Give the long labels a few more pixels without changing the strip width.
+		var edges = [10, 50, 91, 130, 171, 212, 264, 312]
+		return Rect2(edges[i], 125, edges[i + 1] - edges[i] - 2, 14)
+	return Rect2(11 + i * 100, 125, 98, 14)
 
 
 func draw(g):
@@ -356,8 +395,8 @@ func draw(g):
 	var status = "ONLINE" if guest else "HOST" if g.net.role == "host" else "LOCAL"
 	if guest and g.net.own < 0:
 		status = "CONNECTING"
-	g.label(status, 82, 8, g.DIM, 1, true)
-	g.label("%d / 4" % g.devices.size(), 239, 8, g.MILK, 1, true)
+	if status != "LOCAL":
+		g.label(status, 82, 8, g.DIM, 1, true)
 	for i in 4:
 		card(g, i)
 	var rows = actions(g)
@@ -381,51 +420,25 @@ func draw(g):
 			color = g.PINK
 		var lit = hot or (row == "Play" and (g.devices.size() >= 2 or can_explore(g)))
 		g.plate(r.position.x, r.position.y, r.size.x, r.size.y, color, color if lit else g.NAVY)
-		var caption = "-BOT %d+" % g.devices.count(g.BOT) if row == "Bots" else row
-		if row == "Play" and g.devices.size() < 2:
-			caption = "MAP LAB" if can_explore(g) else "NEED 2"
-		g.label(
-			caption,
-			r.get_center().x,
-			floori(r.get_center().y - 2.5),
-			g.INK if lit else g.MILK,
-			1,
-			true
-		)
-	var hint = (
-		"A MENU   B LEAVE   LB/RB BOTS   START PLAY"
-		if g.devices.any(func(d): return d >= 0)
-		else "ENTER MENU    B / - BOTS    SPACE PLAY"
-	)
-	if can_explore(g):
-		hint = (
-			"START MAP LAB   RB ADD BOT   A MENU"
-			if g.devices[0] >= 0
-			else "SPACE MAP LAB   B ADD BOT   ENTER MENU"
-		)
-	if guest:
-		hint = "1 / 2 INPUT    ENTER MENU" + ("    A PAD / MENU" if g.has_pad() else "")
+		var caption = row
+		if row == "Play" and can_explore(g):
+			caption = "Lab"
+		var left = roundi(r.get_center().x - (caption.length() * 4 + 7) * 0.5)
+		var y = roundi(r.get_center().y - 3)
+		g.icon(row, left, y, g.INK if lit else g.PALETTE[ACCENTS[row]])
+		g.label(caption, left + 8, y, g.INK if lit else g.MILK)
+	var pad = g.ui.pad_active(g)
+	var tips = [["A", "MENU"], ["LB/RB", "TABS"]] if pad else [["ENTER", "MENU"]]
 	if focus:
-		hint = (
-			"D-PAD MOVE   A SELECT   B BACK"
-			if driver >= 0
-			else "ARROWS MOVE   ENTER SELECT   ESC BACK"
+		tips = (
+			[["LB/RB", "TABS"], ["A", "SELECT"], ["B", "BACK"]]
+			if pad
+			else [["ENTER", "SELECT"], ["ESC", "BACK"]]
 		)
-	g.label(hint, 160, 155, g.MINT, 1, true)
-	var joins = (
-		"1 WASD   2 ARROWS"
-		+ (
-			"   A JOIN"
-			if g.devices.size() < 4 and g.pads.any(func(p): return p not in g.devices)
-			else ""
+	elif not guest:
+		tips += (
+			[["Y", "BOTS"], ["START", "LAB" if can_explore(g) else "PLAY"]]
+			if pad
+			else [["B/-", "BOTS"], ["SPACE", "LAB" if can_explore(g) else "PLAY"]]
 		)
-	)
-	var how = "LEFT/RIGHT CAT   UP/DOWN COLOR"
-	var wasd = g.net.pad == -2 if guest else -2 in g.devices
-	if wasd:
-		how = "A/D CAT   W/S COLOR"
-		if not guest and g.devices.any(func(id): return id >= -1):
-			how += "    L/R CAT   UP/DOWN COLOR"
-	if not guest and g.devices.size() < 4 and not focus:
-		how += "    " + joins
-	g.label(how, 160, 168, g.MILK, 1, true)
+	g.prompts(tips, 160)

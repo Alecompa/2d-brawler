@@ -186,3 +186,10 @@ const MAPS = [
 		[0, 632, 1280]
 	]
 ]
+
+# Four spawn weapons plus the following extra ledges per arena.
+# The first extra ledge is the gold station. Preserve the full Claw Lab rack.
+const EXTRA = [[5], [6], [6], [6, 7, 8], [6], [8, 9, 10], [13, 11, 12, 24], [4, 7], [6], [6]]
+const PRIZES = [[4, 6], [5, 4], [8, 5], [4, 8], [6, 3], [3, 4], [9, 5], [6], [8], [5]]
+const REFILL = 8.0
+const GOLD_REFILL = 12.0

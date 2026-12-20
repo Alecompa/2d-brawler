@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 9
+const VERSION = 10
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -407,7 +407,9 @@ func publish():
 		players.append(row)
 	var items = []
 	for item in s.loot:
-		items.append([item.pos, item.gun, item.wait > 0])
+		items.append(
+			[item.pos, item.gun, item.wait > 0, item.get("ledge", -1), item.get("gold", false)]
+		)
 	var shots = []
 	for shot in s.shots:
 		shots.append(
@@ -451,7 +453,10 @@ func publish():
 		s.party.colors,
 		[s.party.variant, s.party.fixed_rounds, s.starter, game.roster.stage, s.party.pool],
 		s.scenery.broken,
-		s.machines.snapshot()
+		s.machines.snapshot(),
+		s.party.bot_levels.map(func(v): return game.bindings.bot_level if v < 0 else v),
+		game.series.snapshot() if game.mode == "over" else [],
+		s.elapsed
 	]
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
@@ -470,7 +475,7 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 30 or state[0] != VERSION:
+	if not state is Array or state.size() != 33 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
 	if state[2] <= last_frame:
@@ -514,6 +519,12 @@ func snapshot(data: Array):
 		s.combat.values[s.combat.values.keys()[i]] = state[18][i]
 	s.combat.disabled = state[19]
 	s.slow = state[20]
+	s.elapsed = state[32]
+	s.party.bot_levels = state[30]
+	if not state[31].is_empty():
+		game.series.restore(state[31])
+	elif game.mode == "lobby":
+		game.series.reset()
 	s.party.skins = state[21]
 	s.party.colors = state[26]
 	s.party.variant = state[27][0]
@@ -542,12 +553,24 @@ func snapshot(data: Array):
 		for i in PLAYER_FIELDS.size():
 			p[PLAYER_FIELDS[i]] = row[i]
 		p.last_pos = p.pos
+		game.bits[p.id] = p.prev
 		s.players.append(p)
 		if smooth and p.id != own and p.alive and old_players[p.id].alive:
 			interpolate(p, old_players[p.id], gap)
+	s.stations.clear()
 	for row in state[13]:
-		s.loot.append({pos = row[0], gun = row[1], wait = 1 if row[2] else 0})
-	s.fixed_count = 0 if s.party.glitch == 4 else mini(s.MAPS[s.map].size(), s.loot.size())
+		var item = {
+			pos = row[0],
+			gun = row[1],
+			wait = 1 if row[2] else 0,
+			ledge = row[3],
+			gold = row[4],
+			fixed = row[3] >= 0
+		}
+		s.loot.append(item)
+		if item.fixed:
+			s.stations[item.ledge] = item
+	s.fixed_count = s.stations.size()
 	var previous = {}
 	for shot in old_shots:
 		previous[shot.uid] = shot
@@ -652,8 +675,6 @@ func handle(e):
 func overlay():
 	if editing:
 		game.banner("JOIN BY IPV4", address + "-", game.MINT)
-		game.plate(79, 108, 162, 11, game.INK)
-		game.label("IP ADDRESS   ENTER JOIN   ESC BACK", 160, 111, game.MINT, 1, true)
 	if panel:
 		game.plate(45, 19, 230, 142, game.MINT)
 		var lines = ["NETWORK   /   " + role.to_upper() + "   /   UDP " + str(PORT)]
@@ -667,13 +688,11 @@ func overlay():
 		elif role == "client":
 			lines.append("HOST " + address + "   RTT %d MS" % rtt)
 			lines.append("REPLAY %d   CORRECTION %.2f PX" % [pending.size(), error_px])
-			lines.append("1 WASD  2 ARROWS" + ("  PAD A IN LOBBY" if game.has_pad() else ""))
-		else:
-			lines.append("CLOSE PANEL THEN H HOST OR J JOIN")
+
 		lines.append("RX %d B/S   FRAMES %d   GAPS %d" % [rate, received, skipped])
-		lines.append("[ ] DELAY %d MS    - + LOSS %d%%" % [lag, loss])
-		lines.append("OUTBOUND ONLY   DROPPED %d   0 RESET" % drops)
-		lines.append("N CLOSE" + ("    X DISCONNECT" if role != "local" else ""))
+		lines.append("DELAY %d MS    LOSS %d%%    DROPPED %d" % [lag, loss, drops])
+		if not game.ui.pad_active(game):
+			lines.append("N CLOSE" + ("    X DISCONNECT" if role != "local" else ""))
 		for i in lines.size():
 			game.label(lines[i], 54, 26 + i * 11, game.GOLD if i == 0 else game.MILK)
 	if now() < expires:

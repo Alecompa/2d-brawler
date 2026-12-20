@@ -7,6 +7,7 @@ const Brain = preload("res://code/gameplay/bot.gd")
 var ui = preload("res://code/ui/menu.gd").new()
 var bindings = preload("res://code/ui/bindings.gd").new()
 var highlights = preload("res://code/ui/highlights.gd").new()
+var series = preload("res://code/gameplay/series.gd").new()
 var brains = []
 var crt = ColorRect.new()
 var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
@@ -47,6 +48,7 @@ var picture = TextureRect.new()
 var world = preload("res://code/rendering/world.gd").new()
 var camera = preload("res://code/rendering/framing.gd").new()
 var camera_page = false
+var diagnostics = preload("res://code/ui/diagnostics.gd").new()
 var movement_panel = preload("res://code/gameplay/movement_panel.gd").new()
 
 var pads = Input.get_connected_joypads()
@@ -164,8 +166,14 @@ func update_view(dt):
 		)
 
 
-func bots(delta):
+func bot_level(i):
+	var level = sim.party.bot_levels[i]
+	return bindings.bot_level if level < 0 else level
+
+
+func bots(delta, level = -1):
 	if delta > 0 and devices.size() < 4 and devices.count(BOT) < 3:
+		sim.party.bot_levels[devices.size()] = level
 		devices.append(BOT)
 		lobby()
 	elif delta < 0 and devices.has(BOT):
@@ -175,6 +183,8 @@ func bots(delta):
 
 func remove_seat(i):
 	devices.remove_at(i)
+	sim.party.bot_levels.remove_at(i)
+	sim.party.bot_levels.append(-1)
 	for choices in [sim.party.skins, sim.party.colors]:
 		choices.append(choices.pop_at(i))
 
@@ -211,9 +221,12 @@ func has_pad():
 func connection(id, connected):
 	if connected:
 		if not pads.has(id):
+			ui.pad_input = true
 			pads.append(id)
 	else:
 		pads.erase(id)
+		if roster.driver == id:
+			roster.focus = false
 		if movement_panel.controller == id:
 			set_debug(false)
 	if net.role == "client":
@@ -231,6 +244,7 @@ func connection(id, connected):
 
 
 func lobby():
+	series.reset()
 	if sim.lab:
 		sim.lab = false
 		camera.dynamic = bindings.dynamic
@@ -295,6 +309,9 @@ func train():
 	if net.role == "client" or devices.is_empty() or missing():
 		return
 	set_debug(false)
+	if sim.lab:
+		sim.lab = false
+		camera.dynamic = bindings.dynamic
 	sim.practice = true
 	sim.start(devices.size(), randi())
 	sim.round_no = 0
@@ -352,6 +369,13 @@ func source_point(point):
 
 
 func _input(e):
+	if (
+		e is InputEventJoypadButton and e.pressed
+		or e is InputEventJoypadMotion and abs(e.axis_value) > 0.65
+	):
+		ui.pad_input = true
+	elif e is InputEventKey and e.pressed or e is InputEventMouseButton and e.pressed:
+		ui.pad_input = false
 	if roster.title and ui.page == "":
 		roster.start_input(self, e)
 		if quick_lab and not roster.title:
@@ -373,14 +397,14 @@ func _input(e):
 					debug
 					and e is InputEventJoypadButton
 					and e.pressed
-					and e.button_index in [JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER]
+					and e.button_index == JOY_BUTTON_Y
 				)
 			):
 				set_debug(true)
 				movement_panel.opened = true
 				if e is InputEventJoypadButton:
 					movement_panel.controller = e.device
-					movement_panel.combat = e.button_index == JOY_BUTTON_RIGHT_SHOULDER
+					movement_panel.combat = false
 				else:
 					movement_panel.combat = e.keycode == KEY_V
 				return
@@ -470,7 +494,7 @@ func _physics_process(dt):
 func step_game(dt):
 	for i in devices.size():
 		if devices[i] == BOT:
-			brains[i].level = bindings.bot_level
+			brains[i].level = bot_level(i)
 			bits[i] = (
 				brains[i].controls(sim, sim.players[i], dt) if mode == "play" and not paused else 0
 			)
@@ -499,6 +523,7 @@ func step_game(dt):
 		timer -= dt
 		if timer <= 0:
 			if sim.champion() >= 0:
+				series.record(sim.scores, sim.champion())
 				mode = "over"
 			else:
 				sim.next()
@@ -692,7 +717,8 @@ const MENU_BUTTONS = [
 	[75, 119, 53, "KIT"],
 	[89, 131, 39, "F3 CAMERA"],
 	[4, 131, 40, "G MOVE"],
-	[46, 131, 41, "V COMBAT"]
+	[46, 131, 41, "V COMBAT"],
+	[4, 144, 124, "DEBUG TEXT"]
 ]
 
 const CAMERA_BUTTONS = [
@@ -729,6 +755,38 @@ func camera_button(i):
 				restart_round(Sim.MEDIUM if i == 6 else Sim.LARGE)
 
 
+func tuning_button(i):
+	match i:
+		0:
+			set_debug(false)
+		1:
+			paused = not paused
+		2:
+			lobby()
+		3:
+			menu_x = 185 if menu_x == 3 else 3
+		4:
+			sim.tune = defaults.duplicate()
+		5:
+			hitboxes = not hitboxes
+		6:
+			sim.practice = not sim.practice
+			restart_round(sim.map)
+		7:
+			restart_round(sim.map)
+		8:
+			restart_round((sim.map + 1) % Sim.TRAINING)
+		11, 12:
+			movement_panel.opened = true
+			movement_panel.combat = i == 12
+		13:
+			ui.show_diagnostics(self)
+		10:
+			camera_page = true
+		9:
+			cycle_kit()
+
+
 func menu_input(e):
 	var settings = camera.tuning if camera_page else sim.tune
 	var ranges = camera.RANGES if camera_page else LIMITS
@@ -761,33 +819,7 @@ func menu_input(e):
 				if camera_page:
 					camera_button(i)
 					return
-				match i:
-					0:
-						set_debug(false)
-					1:
-						paused = not paused
-					2:
-						lobby()
-					3:
-						menu_x = 185 if menu_x == 3 else 3
-					4:
-						sim.tune = defaults.duplicate()
-					5:
-						hitboxes = not hitboxes
-					6:
-						sim.practice = not sim.practice
-						restart_round(sim.map)
-					7:
-						restart_round(sim.map)
-					8:
-						restart_round((sim.map + 1) % Sim.TRAINING)
-					11, 12:
-						movement_panel.opened = true
-						movement_panel.combat = i == 12
-					10:
-						camera_page = true
-					9:
-						cycle_kit()
+				tuning_button(i)
 				return
 		if Rect2(70, 16, 60, settings.size() * 9).has_point(pt):
 			drag = int((pt.y - 16) / 9)
@@ -835,10 +867,12 @@ func menu():
 		if not camera_page and hidden_button(i):
 			continue
 		var title = b[3]
-		if i == 11 and has_pad():
+		if i == 10 and ui.pad_active(self):
+			title = "CAMERA"
+		if i == 11 and ui.pad_active(self):
 			title = "Y MOVE"
-		if i == 12 and has_pad():
-			title = "RB COMBAT"
+		if i == 12 and ui.pad_active(self):
+			title = "COMBAT"
 		if camera_page and net.role == "client":
 			if i == 1:
 				title = "BACK"
@@ -850,14 +884,14 @@ func menu():
 			var kit = sim.lab_weapon if sim.lab else sim.starter
 			title = "KIT " + ("EMPTY" if kit < 0 else Sim.GUNS[kit])
 		var hot = (
-			Rect2(b[0], b[1], b[2], 10).has_point(mouse)
+			(not ui.pad_active(self) and Rect2(b[0], b[1], b[2], 10).has_point(mouse))
 			or ui.debug_index == settings.size() + ui.debug_rows(self).find(i)
 		)
 		var active = (i == 5 and hitboxes) or (i == 6 and sim.practice)
 		if camera_page:
 			active = (i == 4 and camera.dynamic) or (i == 5 and not camera.dynamic)
-		box(b[0], b[1], b[2], 10, MINT if hot else PINK if active else VIOLET)
-		label(title, b[0] + b[2] * 0.5, b[1] + 2, INK if hot else MILK, 1, true)
+		box(b[0], b[1], b[2], 10, GOLD if hot else MINT if active else VIOLET)
+		label(title, b[0] + b[2] * 0.5, b[1] + 2, INK if hot or active else MILK, 1, true)
 	for i in settings.size():
 		var y = 18 + i * 9
 		var key = settings.keys()[i]
@@ -866,54 +900,33 @@ func menu():
 		var fill = round(54.0 * (value - limits[0]) / (limits[1] - limits[0]))
 		if i == ui.debug_index:
 			box(3, y - 2, 126, 9, VIOLET)
+			box(2, y - 2, 2, 9, GOLD)
 		label(
 			"Rounds" if key == "Wins" and sim.party.fixed_rounds else key,
 			5,
 			y,
-			MILK if i == ui.debug_index else DIM
+			GOLD if i == ui.debug_index else DIM
 		)
 		label(str(value), 68 - str(value).length() * 4, y, MILK)
 		box(72, y + 1, 55, 3, NAVY)
 		box(72, y + 1, fill, 3, MINT)
 		box(71 + fill, y - 1, 3, 7, GOLD if drag == i else MILK)
 	if camera_page:
-		label("ZOOM %d%%   %s" % [roundi(camera.zoom * 100), Sim.NAMES[sim.map]], 5, 98, MINT)
-		label("LOCAL VIEW ONLY" if net.role == "client" else "START MAP / RESET ROUND", 5, 108, DIM)
-		label("F3   CLOSE CAMERA", 5, 135, GOLD)
-		label("SCROLL OR DRAG TO ADJUST", 5, 146, DIM)
-		label("FIXED SHOWS THE FULL ARENA", 5, 157, DIM)
-		draw_set_transform(Vector2.ZERO)
-		return
-	if mode == "lobby":
-		label("X TRAIN" if has_pad() else "T TRAIN", 44, 6, GOLD)
-	for i in devices.size():
-		var line = ("B%d " if devices[i] == BOT else "P%d ") % (i + 1)
-		for k in 9:
-			if bits[i] & (1 << k):
-				line += ["L ", "R ", "UP ", "DN ", "JUMP ", "PICK ", "FIRE ", "DASH ", "TOSS"][k]
-		label(line, 5, 141 + i * 8, COLORS[i])
+		label("ZOOM %d%%" % roundi(camera.zoom * 100), 66, 100, MINT, 1, true)
+	if net.role != "client" and ui.pad_active(self):
+		prompts(
+			[
+				["LB", "MOVE" if camera_page else "CAMERA"],
+				["RB", "TUNE" if camera_page else "COMBAT"]
+			],
+			160,
+			66
+		)
 	draw_set_transform(Vector2.ZERO)
 
 
 func seats():
 	box(0, 0, 320, 17, INK)
-	if sim.lab:
-		var props = sim.scenery
-		var count = 0
-		for i in props.props.size():
-			count += int(not props.intact(i))
-		label("MAP LAB  /  %02d" % (sim.map + 1), 90, 6, MINT)
-		label(
-			(
-				"BREAK %d/%d" % [count, props.props.size()]
-				if sim.party.rules["Arena toys"]
-				else "TOYS OFF"
-			),
-			180,
-			6,
-			GOLD
-		)
-		label("FREE AMMO", 272, 6, DIM)
 	for i in 4:
 		var x = i * 80
 		if i >= devices.size():
@@ -933,15 +946,10 @@ func seats():
 				1,
 				GOLD if p.boost > 0 else MINT
 			)
-		if sim.map == Sim.TRAINING:
-			label(
-				"DASH" if sim.movement.enabled("Dash") else "LAB", x + 34, 5, DIM if p.spent else c
-			)
-		else:
-			if sim.lab:
-				label("LAB", x + 34, 5, c)
-			else:
-				label("%02d" % sim.scores[i], x + 34, 3, c, 2)
+		if not sim.practice:
+			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
+		elif sim.movement.enabled("Dash"):
+			label("DASH", x + 34, 5, DIM if p.spent else c)
 		if not p.alive:
 			label("OUT", x + 56, 5, PINK)
 		elif p.gun >= 0:
@@ -959,28 +967,7 @@ func banner(title, subtitle, c):
 
 
 func hud():
-	box(0, 164, 320, 16, INK)
-	box(0, 164, 320, 1, VIOLET)
-	if sim.lab:
-		label(Sim.NAMES[sim.map], 5, 166, MILK)
-		var hint = sim.machines.Spec.HINTS[sim.map] if sim.machines.enabled else "ARENA TOYS OFF"
-		label(hint, 5, 174, GOLD)
-		var lab_hint = (
-			"START  LAB MENU" if devices[0] >= 0 else "F6/7 MAP   F8 RESET   F9 KIT   ESC MENU"
-		)
-		label(lab_hint, 315 - lab_hint.length() * 4, 166, MINT)
-		return
-	if sim.map != Sim.TRAINING:
-		label("R%02d" % sim.round_no, 5, 170, MINT)
-	label(Sim.NAMES[sim.map], 5 if sim.map == Sim.TRAINING else 24, 170)
-	if sim.map == Sim.TRAINING:
-		var hint = (
-			"INSTANT RESPAWN"
-			if net.role == "client"
-			else ("BACK  Y MOVE / RB COMBAT" if has_pad() else "G MOVE    V COMBAT")
-		)
-		label(hint, 160, 170, GOLD, 1, true)
-	else:
+	if not sim.practice and mode in ["ready", "play"]:
 		var goal = sim.goal_label()
 		if sim.party.fixed_rounds:
 			goal = (
@@ -988,22 +975,9 @@ func hud():
 				if sim.round_no > sim.tune.Wins
 				else "ROUND %d/%d" % [sim.round_no, sim.tune.Wins]
 			)
-		var variant = (
-			sim.party.MODES[sim.party.glitch]
-			if sim.party.glitch
-			else sim.party.VARIANTS[sim.party.variant]
-		)
-		var summary = variant + "  /  " + goal
-		if mode == "ready" and Sim.Arenas.THEMES.has(sim.map) and not sim.party.glitch:
-			summary = Sim.Arenas.THEMES[sim.map]
-		label("PRACTICE" if sim.practice else summary, 160, 170, GOLD, 1, true)
-	if mode == "play" and not paused and not debug and not audio_panel.opened and not net.panel:
-		var action = (
-			("START MENU" if has_pad() else "F10 MENU")
-			if net.role == "client"
-			else ("START PAUSE" if has_pad() else "ESC PAUSE")
-		)
-		label(action, 267, 170, DIM)
+		var w = 10 + goal.length() * 4
+		plate(160 - w / 2, 168, w, 10, VIOLET)
+		label(goal, 160, 171, GOLD, 1, true)
 	if mode == "ready" and sim.party.glitch:
 		for i in 8:
 			box(
@@ -1042,7 +1016,7 @@ func _draw():
 	else:
 		# Labels stay readable at every zoom level.
 		for p in sim.players:
-			if not p.alive:
+			if not p.alive or devices.size() == 1:
 				continue
 			var pos = camera.offset + camera.zoom * screen_pos(p)
 			var x = clampi(roundi(pos.x), 6, 314)
@@ -1056,6 +1030,7 @@ func _draw():
 			box(x - 1, y + 7, 3, 1, COLORS[p.id])
 		hud()
 		seats()
+		diagnostics.draw(self)
 	if paused and net.role == "client":
 		banner("HOST PAUSED", "F10 SETTINGS", GOLD)
 	if debug:

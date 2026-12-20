@@ -58,9 +58,10 @@ func run():
 	var party = s.party
 	g.connection(5, true)
 	pad(JOY_BUTTON_A)
-	pad(JOY_BUTTON_RIGHT_SHOULDER)
+	pad(JOY_BUTTON_Y)
 	pad(JOY_BUTTON_A)
-	for i in 4:
+	pad(JOY_BUTTON_B)
+	for i in 2:
 		pad(JOY_BUTTON_DPAD_RIGHT)
 	pad(JOY_BUTTON_A)
 	check(g.ui.page == "Rules" and s.goal_label() == "FIRST TO 5", "Open default rules")

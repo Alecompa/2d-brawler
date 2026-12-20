@@ -18,7 +18,7 @@ func run():
 	root.add_child(a)
 	a.set_physics_process(false)
 	a.muted = true
-	for i in 34:
+	for i in 38:
 		if i == 1:
 			a.roster.title = false
 			a.devices = [-2, -1, 2, 3]
@@ -35,9 +35,17 @@ func run():
 		if i == 9:
 			a.set_debug(false)
 			a.mode = "over"
+			a.highlights.best = [[[], [], [], a.sim.machines.surfaces.duplicate(true)]]
 			a.sim.winner = 2
-			a.sim.scores[2] = a.sim.tune.Wins
+			a.sim.scores = [3, 4, a.sim.tune.Wins, 1]
+			a.series.record([5, 1, 3, 2], 0)
+			a.series.record([3, 4, 5, 0], 2)
+			a.series.record(a.sim.scores, 2)
+			a.sim.party.stats[2][4] = 4
+			a.sim.party.stats[1][5] = 9
+			a.sim.party.stats[0][1] = 7
 		if i == 10:
+			a.highlights.reset()
 			a.devices = [-2, -1, a.BOT, a.BOT]
 			a.train()
 			check(a.sim.map == a.sim.TRAINING and a.mode == "play", "Claw Lab rendered")
@@ -131,6 +139,35 @@ func run():
 			a.roster.stage = 9
 			a.launch()
 			a.mode = "play"
+		if i == 34:
+			a.lobby()
+			a.sim.party.bot_levels[2] = 0
+			a.ui.sync(a)
+			a.ui.open_bots(a)
+		if i == 35:
+			a.ui.open("")
+			a.bots(1, 2)
+			a.roster.stage = 0
+			a.launch()
+			a.mode = "play"
+			for j in 4:
+				var p = a.sim.players[j]
+				p.gun = [0, 4, 6, 9][j]
+				p.ammo = 3
+				p.aim = Vector2(p.face, 0)
+				a.sim.combat.fire(a.sim, p)
+			for tick in 32:
+				a.sim.tick(
+					[a.sim.RIGHT | a.sim.JUMP, a.sim.LEFT, a.sim.RIGHT, a.sim.LEFT | a.sim.JUMP],
+					1.0 / 120
+				)
+				for event in a.sim.events:
+					a.effect(event)
+		if i == 36:
+			for k in a.diagnostics.flags:
+				a.diagnostics.flags[k] = true
+		if i == 37:
+			a.ui.open("Debug text")
 		if i == 12:
 			a.set_debug(false)
 			a.paused = true

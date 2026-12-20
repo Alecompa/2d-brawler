@@ -66,7 +66,7 @@ func handle(game, e):
 			adjust(m, selected, 1 if btn == JOY_BUTTON_DPAD_RIGHT else -1)
 		if btn == JOY_BUTTON_A:
 			toggle_row(game, m)
-	if combat and (btn == JOY_BUTTON_LEFT_SHOULDER or (key == KEY_K and not e.echo)):
+	if combat and (btn == JOY_BUTTON_Y or (key == KEY_K and not e.echo)):
 		game.cycle_kit()
 		return true
 	if btn == JOY_BUTTON_X:
@@ -115,14 +115,21 @@ func draw(game):
 			4,
 			b[1],
 			10,
-			game.PINK if selected == m.ROWS.size() and b == BUTTONS[toolbar] else game.VIOLET
+			game.GOLD if selected == m.ROWS.size() and b == BUTTONS[toolbar] else game.VIOLET
 		)
-		game.label(b[2], b[0] + b[1] * 0.5, 6, game.MILK, 1, true)
+		game.label(
+			b[2],
+			b[0] + b[1] * 0.5,
+			6,
+			game.INK if selected == m.ROWS.size() and b == BUTTONS[toolbar] else game.MILK,
+			1,
+			true
+		)
 	if combat:
 		var kit = "EMPTY" if game.sim.starter < 0 else game.sim.GUNS[game.sim.starter]
 		game.label("COMBAT", 6, 18, game.MINT)
 		game.box(34, 16, 61, 9, game.VIOLET)
-		game.label(("LB" if controller >= 0 else "K") + " KIT " + kit, 36, 18, game.GOLD)
+		game.label(("Y" if controller >= 0 else "K") + " KIT " + kit, 36, 18, game.GOLD)
 	else:
 		game.label("MOVEMENT", 6, 18, game.MINT)
 	game.label(
@@ -136,23 +143,28 @@ func draw(game):
 		var active = m.enabled(r[4])
 		var accent = game.MINT if active else game.PINK
 		if selected == i:
-			game.box(3, y - 2, 126, 9, game.NAVY)
+			game.box(3, y - 2, 126, 9, game.VIOLET)
+			game.box(2, y - 2, 2, 9, game.GOLD)
 		game.box(6, y, 5, 5, accent)
 		if not active:
 			game.box(7, y + 1, 3, 3, game.INK)
-		game.label(name, 14, y, game.MILK if active else game.DIM)
+		game.label(name, 14, y, game.GOLD if selected == i else game.MILK if active else game.DIM)
 		var value = str(v) if active else "OFF"
 		game.label(value, 74 - 4 * value.length(), y, accent)
 		var fill = roundi(49.0 * (v - r[1]) / (r[2] - r[1]))
 		game.box(77, y + 1, 50, 3, game.VIOLET)
 		game.box(77, y + 1, fill, 3, accent)
 		game.box(76 + fill, y - 1, 3, 7, game.GOLD if selected == i else game.MILK)
-	game.label(
-		"D-PAD EDIT   A TOGGLE   B EXIT" if controller >= 0 else "CLICK NAME TO TOGGLE / DRAG",
-		66,
-		162,
-		game.GOLD,
-		1,
-		true
-	)
+	if game.ui.pad_active(game):
+		game.prompts(
+			[
+				["LB", "TUNE" if combat else "COMBAT"],
+				["A", "TOGGLE"],
+				["RB", "MOVE" if combat else "CAM"]
+			],
+			160,
+			66
+		)
+	else:
+		game.label("CLICK TO TOGGLE / DRAG", 66, 162, game.DIM, 1, true)
 	game.draw_set_transform(Vector2.ZERO)

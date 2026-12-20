@@ -50,7 +50,7 @@ func start():
 		key(KEY_ENTER)
 	if server:
 		a.toggle_device(-1)
-		a.bots(1)
+		a.bots(1, 0)
 	key(KEY_N)
 	key(KEY_BRACKETRIGHT)
 	key(KEY_BRACKETRIGHT)
@@ -147,7 +147,12 @@ func _process(_dt):
 			key(KEY_S)
 			picked_cat = true
 		if phase == 0 and net.own == 3 and a.mode == "play":
-			if a.sim.map != a.sim.MEDIUM or a.sim.bounds.x != 1920 or a.COLORS[3] != a.PALETTE[4]:
+			if (
+				a.bot_level(2) != 0
+				or a.sim.map != a.sim.MEDIUM
+				or a.sim.bounds.x != 1920
+				or a.COLORS[3] != a.PALETTE[4]
+			):
 				push_error("Remote medium map mismatch")
 				quit(1)
 				return false
