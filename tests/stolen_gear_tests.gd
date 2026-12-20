@@ -68,6 +68,7 @@ func magnet():
 	var s = arena(C.MAGNET)
 	var a = s.players[0]
 	var b = s.players[1]
+	b.pos.x = 385
 	b.ammo = 4
 	s.tick([Sim.FIRE, 0], DT)
 	check(
@@ -97,9 +98,45 @@ func magnet():
 	)
 	s = arena(C.MAGNET)
 	b = s.players[1]
+	b.pos.x = 380
 	b.guard = 0.1
 	s.tick([Sim.FIRE, 0], DT)
 	check(b.gun == 0 and s.players[0].ammo == 2, "Guard prevents theft")
+	s = arena(C.MAGNET)
+	b = s.players[1]
+	s.tick([Sim.FIRE, 0], DT)
+	check(b.gun == 0, "No long range theft")
+	b.pos.x = 86
+	for gun in [C.BAT, 1, C.TUNA]:
+		b.gun = gun
+		C.Gear.magnet(s, s.players[0])
+		check(b.gun == gun, "Nonmetal gear stays in hand")
+	b.gun = 0
+	C.Gear.magnet(s, s.players[0])
+	check(b.gun == -1, "Close theft behind shooter")
+	s = arena(C.MAGNET)
+	a = s.players[0]
+	b = s.players[1]
+	b.pos.x = 370
+	b.gun = 2
+	var tossed = s.combat.projectile(s, b, Vector2.RIGHT * 750, 1.25)
+	tossed.thrown = true
+	tossed.ammo = 2
+	tossed.pos.x = 62
+	b.gun = C.STICKY
+	var sticky = s.combat.projectile(s, b, Vector2.RIGHT * 400, 0.7)
+	var attached = s.combat.projectile(s, b, Vector2.ZERO, 0.4)
+	attached.stuck = 1
+	C.Gear.magnet(s, a)
+	check(
+		tossed.has("reel") and tossed.v.x > 0 and tossed.ammo == 2 and tossed.thrown,
+		"Thrown bomb drawn from behind"
+	)
+	check(
+		sticky.has("reel") and sticky.v.x < 0 and sticky.owner == 1 and not attached.has("reel"),
+		"Free sticky drawn, attached sticky stays"
+	)
+	check(b.gun == C.STICKY and a.gun == C.MAGNET, "Nearby bombs prevent theft")
 	s = arena(C.MAGNET)
 	s.move_player(s.players[0], Sim.FIRE, DT, true)
 	check(s.players[1].gun == 0 and s.loot.is_empty(), "Prediction cannot disarm another seat")
@@ -133,7 +170,7 @@ func gravity():
 		s.shots.size() == 2 and s.shots[1].thrown and s.shots[1].ammo == 2 and s.loot.size() == 1,
 		"Throw gear once"
 	)
-	check(a.ammo == 3 and a.wind == 0, "One charge spent")
+	check(a.ammo == 0 and a.wind == 0, "One charge spent")
 	s = arena(C.GRAVITY)
 	bullet = s.combat.projectile(s, s.players[1], Vector2.LEFT * 800, 1)
 	bullet.pos.x = 380

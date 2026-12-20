@@ -58,6 +58,12 @@ static func contact(g, ring, t):
 			var pos = (start + dir * (14 + t * 40)).round()
 			g.box(pos.x, pos.y, 2, 2, FIELD if i % 3 else g.MILK)
 		return
+	for i in 36:
+		var ray = Vector2.RIGHT.rotated(i * TAU / 36 + t * 0.25)
+		var pulse = start + (ray * ring.radius * 0.25 * (1 - t)).round()
+		g.box(pulse.x, pulse.y, 2, 1, PULSE if i % 2 else g.MINT)
+	if ring.end == ring.p:
+		return
 	var end = (ring.end * 0.25).round()
 	var along = start.direction_to(end)
 	var normal = along.orthogonal()

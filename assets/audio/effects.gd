@@ -23,6 +23,46 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	# Three stepped pulses over a rising, grainy electrical hum.
+	"sizzle":
+	[
+		["triangle", 0, 710, 112, 376, 0.18, 30],
+		["noise", 0, 725, 650, 10300, 0.12, 45],
+		["pulse", 0, 180, 392, 440, 0.108],
+		["pulse", 278, 146, 587, 623, 0.12],
+		["pulse", 501, 110, 784, 880, 0.13],
+		["pulse", 654, 92, 1175, 1244, 0.145]
+	],
+	"shock":
+	[
+		["noise", 0, 164, 20300, 2120, 0.26],
+		["pulse", 0, 113, 1790, 121, 0.15],
+		["sine", 6, 216, 190, 43, 0.26],
+		["noise", 64, 152, 15600, 4300, 0.17],
+		["triangle", 81, 164, 834, 82, 0.16]
+	],
+	# A wet launch, an inflating two-note glissando and a short glassy pop.
+	"bubble":
+	[
+		["sine", 0, 115, 192, 985, 0.29],
+		["noise", 0, 52, 8000, 1600, 0.12],
+		["triangle", 54, 101, 371, 1175, 0.15],
+		["sine", 112, 81, 640, 1568, 0.14]
+	],
+	"trap":
+	[
+		["triangle", 0, 255, 190, 750, 0.16, 12],
+		["sine", 0, 208, 265, 787, 0.23],
+		["sine", 94, 253, 350, 1050, 0.18, 20],
+		["sine", 190, 165, 784, 1175, 0.12]
+	],
+	"plink":
+	[
+		["noise", 0, 40, 19800, 6300, 0.22],
+		["sine", 0, 80, 1400, 265, 0.26],
+		["triangle", 10, 119, 1760, 1750, 0.135],
+		["sine", 37, 113, 2349, 2341, 0.11]
+	],
 	# Two coils chirp in opposite directions. A separate latch marks a transfer.
 	"magnet":
 	[

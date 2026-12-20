@@ -7,7 +7,9 @@ const DRILLS = {
 	"--rocket": Sim.Combat.ROCKET,
 	"--ball": Sim.Combat.BALL,
 	"--magnet": Sim.Combat.MAGNET,
-	"--gravity": Sim.Combat.GRAVITY
+	"--gravity": Sim.Combat.GRAVITY,
+	"--tuna": Sim.Combat.TUNA,
+	"--bubble": Sim.Combat.BUBBLE
 }
 var game
 var options = OS.get_cmdline_user_args()
@@ -29,7 +31,13 @@ class Partner:
 
 	func controls(sim, p, dt):
 		var player = sim.players[0]
-		if not player.alive and weapon in [Sim.Combat.MAGNET, Sim.Combat.GRAVITY]:
+		if (
+			not player.alive
+			and (
+				weapon
+				in [Sim.Combat.MAGNET, Sim.Combat.GRAVITY, Sim.Combat.TUNA, Sim.Combat.BUBBLE]
+			)
+		):
 			# Put the drill weapon back in hand on respawn, before the next volley.
 			refill = 2.0
 			clock = 1.4
@@ -49,6 +57,33 @@ class Partner:
 				player.gun = weapon
 				player.ammo = Sim.LOAD[weapon]
 				refill = 0
+		if weapon == Sim.Combat.TUNA:
+			for shot in sim.shots:
+				if shot.gun != weapon or shot.thrown or shot.banks == 0:
+					continue
+				if last_id != shot.uid:
+					last_id = shot.uid
+					counter = not counter
+				if counter and p.ground and shot.life < 0.24:
+					return Sim.JUMP
+			return 0
+		if weapon == Sim.Combat.BUBBLE:
+			if p.bubble > 0:
+				if last_id != sim.shot_serial:
+					last_id = sim.shot_serial
+					clock = 0.36
+				clock -= dt
+				if clock <= 0:
+					clock = 0.26
+					return Sim.JUMP
+				return 0
+			clock -= dt
+			if clock <= 0 and p.alive and p.ground and sim.combat.available(weapon):
+				clock = 2.8
+				p.gun = weapon
+				p.ammo = Sim.LOAD[weapon]
+				return Sim.FIRE
+			return 0
 		if weapon == Sim.Combat.MAGNET:
 			if p.alive and player.gun == weapon:
 				if p.gun == -1:
@@ -132,8 +167,10 @@ func drill(gun):
 	s.fixed_count = 0
 	for p in s.players:
 		p.home = Vector2(486 + p.id * 308, 632)
-		if gun == Sim.Combat.MAGNET:
-			p.home.x = 420 + p.id * 420
+		if gun == Sim.Combat.TUNA:
+			p.home.x = 420 + p.id * 400
+		elif gun == Sim.Combat.MAGNET:
+			p.home.x = 530 + p.id * 180
 		elif gun == Sim.Combat.GRAVITY:
 			p.home.x = 368 + p.id * 482
 		elif gun == Sim.Combat.ROCKET:

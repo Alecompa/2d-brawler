@@ -11,6 +11,8 @@ var saw_rules = false
 var saw_break = false
 var saw_motion = false
 var saw_return = false
+var saw_tuna = false
+var saw_trap = false
 var saw_field = false
 var saw_ball = false
 var saw_rocket = false
@@ -80,7 +82,12 @@ func _process(dt):
 			a.sim.combat.ReturnFire.cast(a.sim, blade)
 			var shooter = a.sim.players[0]
 			shooter.gun = a.sim.Combat.GRAVITY
-			shooter.ammo = 2
+			shooter.ammo = 1
+			a.sim.Combat.Hazards.trap(a.sim, a.sim.players[3])
+			a.sim.players[3].wiggles = 1
+			thrower.pos = Vector2(642, 436)
+			thrower.gun = a.sim.Combat.TUNA
+			a.sim.combat.projectile(a.sim, thrower, Vector2.DOWN * 200, 2.0)
 			var key = InputEventKey.new()
 			key.physical_keycode = KEY_F
 			key.pressed = true
@@ -126,7 +133,11 @@ func _process(dt):
 		if a.sim.map == 3:
 			if a.sim.players[0].gun == a.sim.Combat.GRAVITY and a.sim.players[0].wind > 0.1:
 				saw_field = true
+			if a.sim.players[3].bubble > 0 and a.sim.players[3].wiggles == 1:
+				saw_trap = true
 			for shot in a.sim.shots:
+				if shot.gun == a.sim.Combat.TUNA and shot.banks == 7 and shot.life > 0:
+					saw_tuna = true
 				if shot.gun == a.sim.Combat.BOOMERANG and shot.banks == 1:
 					saw_return = true
 				if (
@@ -199,6 +210,8 @@ func _process(dt):
 					and saw_podium
 					and saw_return
 					and saw_field
+					and saw_tuna
+					and saw_trap
 					and saw_rocket
 					and saw_ball
 					and not a.sim.combat.preview

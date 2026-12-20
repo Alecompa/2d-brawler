@@ -669,7 +669,16 @@ func effect(e):
 		sparks.append({kind = kind, p = e[1], v = Vector2(0, -280), life = 0.46, c = PINK})
 		return
 	if kind == "magnet":
-		rings.append({kind = kind, p = e[1], end = e[3], gun = e[4], life = Contacts.LIFE})
+		rings.append(
+			{
+				kind = kind,
+				p = e[1],
+				end = e[3],
+				gun = e[4],
+				radius = sim.combat.values["Magnet dist"],
+				life = Contacts.LIFE
+			}
+		)
 	if kind == "burst":
 		rings.append({kind = kind, p = e[1], outgoing = e[3], life = Contacts.LIFE})
 	if kind == "swap":
@@ -693,6 +702,10 @@ func effect(e):
 		)
 		return
 	var tint = GOLD if e[2] < 0 else COLORS[e[2]]
+	if kind in ["plink", "bubble", "trap"]:
+		tint = Color("7bfaff")
+	if kind in ["shock", "sizzle"]:
+		tint = GOLD
 	if kind == "ko":
 		sparks.append({p = e[1], v = Vector2(0, -95), kind = "ghost", life = 0.68, c = tint})
 	var big = kind in ["ko", "boom", "detonate", "bonk"]

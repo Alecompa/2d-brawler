@@ -10,7 +10,14 @@ With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- -
 
 On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.command) and open [the weapon dashboard](http://127.0.0.1:8745/). The first run needs Godot 4 and Python 3 with Pillow to make the GIFs. Use `./"Review Phase 5.command" --rebuild` after art or sound changes. The server stores decisions by revision in `dist/phase5/feedback.json`, separately from Phase 4.
 
-Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. The six drills use Claw Lab with seed 73 and automatically replace lost gear.
+Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. The eight drills use Claw Lab with seed 73 and automatically replace lost gear.
+
+**Batch 4 · Arena hazards**
+
+- **Tuna practice** — Fire along the floor with **F** or **RT**. Hold **W** or controller **A** when the warning bar turns pink. The partner tries to jump on alternate charges. Stay grounded once to check the self-KO.
+- **Bubble practice** — Shoot the partner and watch the three dots. Wait for the return shot and tap **W** or **A** three times to get out early. Hold the button instead to see the full lift. In a three-player game, fire a blaster through another cat’s bubble to free it.
+- **Revisions** — Pulse with your back to the partner in Magnet practice. In Gravity practice the drill replaces the empty cannon. In **Three bots**, look for the single charge on top of Petal Pass in round two.
+- Open combat tuning with **V**. Change **Shock ms** or **Float ms** and compare the warning and escape windows. [Track interactions](design/weapon-interactions.md) separately from clip approvals.
 
 **Batch 3 · Stolen gear**
 
@@ -31,7 +38,7 @@ Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **
 
 **All batches**
 
-- **Three bots** — Play first to three against Chill, Normal and Fierce. Test all six prototypes on Sunset Relay, Petal Pass and Neon Canyon. Press **V** to adjust blade speed, reach, turn time or lid speed.
+- **Three bots** — Play first to three against Chill, Normal and Fierce. Test all eight prototypes on Sunset Relay, Petal Pass and Neon Canyon. Press **V** to adjust blade speed, reach, turn time or lid speed.
 - **Lobby** — Join friends locally or on LAN with this same branch on every device. The host enables preview pickups. Compare the marker and charge meter on both screens. Check who holds the stolen weapon and who gets credit after a redirected shot.
 
 Pause any clip and use the frame slider to pinpoint a missed catch. Check **Sound FX** with headphones and compare the last round and empty trigger cues. Approve an item or request changes with a timing or mix note.

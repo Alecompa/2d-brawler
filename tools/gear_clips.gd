@@ -33,8 +33,8 @@ static func stage(s, name):
 	s.fixed_count = 0
 	s.scenery.broken = 65535
 	var xs = {
-		"magnet-action": [410, 806],
-		"magnet-counter": [410, 806],
+		"magnet-action": [522, 684],
+		"magnet-counter": [490, 689],
 		"magnet-risk": [410, 840],
 		"gravity-action": [368, 850],
 		"gravity-counter": [520, 766],
@@ -66,16 +66,16 @@ static func controls(name, t):
 			if t in [64, 176]:
 				a = Sim.FIRE
 		"magnet-counter":
-			if t == 54:
+			if t == 69:
 				a = Sim.FIRE
-			if t in [33, 34]:
+			if t >= 33 and t < 75:
 				b = Sim.JUMP
-			if t == 108:
+			if t == 138:
 				b = Sim.FIRE
 		"magnet-risk":
 			if t == 24:
 				b = Sim.FIRE
-			if t == 63:
+			if t == 74:
 				a = Sim.FIRE
 		"gravity-action":
 			if t >= 50 and t < 142:

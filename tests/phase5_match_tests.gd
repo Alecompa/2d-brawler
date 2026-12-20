@@ -55,6 +55,13 @@ func run():
 				action = Sim.FIRE
 			elif gun == Sim.Combat.GRAVITY and i >= 82 and i < 177:
 				action = Sim.FIRE
+			elif gun == Sim.Combat.TUNA:
+				if i == 20:
+					action = Sim.FIRE
+				if i == 144:
+					action = Sim.JUMP
+			elif gun == Sim.Combat.BUBBLE and i == 20:
+				action = Sim.FIRE
 			elif gun == Sim.Combat.LID and i == 190:
 				action = Sim.FIRE
 			s.tick([action, bits], 1.0 / 120)
@@ -63,6 +70,8 @@ func run():
 		var checks = {
 			Sim.Combat.BOOMERANG: "catch" in seen and seen.count("return") == 2,
 			Sim.Combat.LID: "block" in seen,
+			Sim.Combat.TUNA: "shock" in seen and "ko" in seen and a.alive,
+			Sim.Combat.BUBBLE: seen.count("trap") >= 2 and "plink" in seen,
 			Sim.Combat.ROCKET: "bonk" in seen and "detonate" in seen,
 			Sim.Combat.MAGNET: "snatch" in seen and "fire" in seen,
 			Sim.Combat.GRAVITY: "burst" in seen and "ko" in seen,
@@ -72,7 +81,10 @@ func run():
 		check(
 			(
 				(a.gun == gun and a.ammo > 0)
-				if gun in [Sim.Combat.MAGNET, Sim.Combat.GRAVITY]
+				if (
+					gun
+					in [Sim.Combat.MAGNET, Sim.Combat.GRAVITY, Sim.Combat.BUBBLE, Sim.Combat.TUNA]
+				)
 				else (a.gun == gun and a.ammo == Sim.LOAD[gun] and s.loot.is_empty())
 			),
 			"Drill rearm %d, got %d x %d. Events %s" % [gun, a.gun, a.ammo, str(seen)]

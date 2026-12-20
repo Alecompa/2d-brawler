@@ -39,6 +39,12 @@ func row_count(m):
 	return m.ROWS.size() if not combat or m.preview else m.ROWS.keys().find("Blade speed")
 
 
+# Fit the full preview rack on the native grid. Keep the pointer hit
+# rectangles aligned with the same six-pixel rows used by the labels.
+func rows_area(count):
+	return Rect2(4, 25, 124, 138) if count > 21 else Rect2(4, 26, 124, 130)
+
+
 func handle(game, e):
 	var m = game.sim.combat if combat else game.sim.movement
 	var key = e.keycode if e is InputEventKey and e.pressed else 0
@@ -82,6 +88,7 @@ func handle(game, e):
 		game.train()
 	if not e is InputEventMouse:
 		return e is InputEventJoypadButton
+	var area = rows_area(count)
 	var pt = game.source_point(e.position) - Vector2(game.menu_x, 3)
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
@@ -94,11 +101,11 @@ func handle(game, e):
 				return true
 			for i in BUTTONS.size():
 				var b = BUTTONS[i]
-				if Rect2(b[0], 159, b[1], 10).has_point(pt):
+				if Rect2(b[0], maxf(159, area.end.y), b[1], 10).has_point(pt):
 					action(game, m, i)
 					return true
-		if Rect2(4, 26, 124, 130).has_point(pt):
-			selected = int((pt.y - 26) * count / 130.0)
+		if area.has_point(pt):
+			selected = int((pt.y - area.position.y) * count / area.size.y)
 			if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 				adjust(m, selected, 1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 			elif e.button_index == MOUSE_BUTTON_LEFT:
@@ -117,13 +124,15 @@ func handle(game, e):
 func draw(game):
 	var m = game.sim.combat if combat else game.sim.movement
 	var count = row_count(m)
+	var area = rows_area(count)
+	var bottom = maxf(159, area.end.y)
 	game.draw_set_transform(Vector2(game.menu_x, 3))
 	game.plate(0, 0, 132, 174, game.MINT, game.INK)
 	game.ui.tuning_tabs(game)
 	for b in BUTTONS:
 		game.box(
 			b[0],
-			159,
+			bottom,
 			b[1],
 			10,
 			game.GOLD if selected == count and b == BUTTONS[toolbar] else game.VIOLET
@@ -131,7 +140,7 @@ func draw(game):
 		game.label(
 			b[2],
 			b[0] + b[1] * 0.5,
-			161,
+			bottom + 2,
 			game.INK if selected == count and b == BUTTONS[toolbar] else game.MILK,
 			1,
 			true
@@ -150,12 +159,14 @@ func draw(game):
 		var name = m.ROWS.keys()[i]
 		var r = m.ROWS[name]
 		var v = m.values[name]
-		var y = 28 + ceili(i * 130.0 / count)
+		var top = area.position.y + ceili(i * area.size.y / count)
+		var y = top + (0 if count > 21 else 2)
+		var height = mini(9, int(area.size.y / count))
 		var active = m.enabled(r[4])
 		var accent = game.MINT if active else game.PINK
 		if selected == i:
-			game.box(3, y - 2, 126, mini(9, 130 / count), game.VIOLET)
-			game.box(2, y - 2, 2, mini(9, 130 / count), game.GOLD)
+			game.box(3, top, 126, height, game.VIOLET)
+			game.box(2, top, 2, height, game.GOLD)
 		game.box(6, y, 5, 5, accent)
 		if not active:
 			game.box(7, y + 1, 3, 3, game.INK)
@@ -165,5 +176,11 @@ func draw(game):
 		var fill = roundi(49.0 * (v - r[1]) / (r[2] - r[1]))
 		game.box(77, y + 1, 50, 3, game.VIOLET)
 		game.box(77, y + 1, fill, 3, accent)
-		game.box(76 + fill, y - 1, 3, 7, game.GOLD if selected == i else game.MILK)
+		game.box(
+			76 + fill,
+			y if count > 21 else y - 1,
+			3,
+			5 if count > 21 else 7,
+			game.GOLD if selected == i else game.MILK
+		)
 	game.draw_set_transform(Vector2.ZERO)

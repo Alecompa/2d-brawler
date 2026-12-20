@@ -19,6 +19,8 @@ const TICKS = {
 }
 const Escapes = preload("res://tools/escape_clips.gd")
 const Gear = preload("res://tools/gear_clips.gd")
+const Hazards = preload("res://tools/hazard_clips.gd")
+var batch4_only = "--batch4" in OS.get_cmdline_user_args()
 var batch3_only = "--batch3" in OS.get_cmdline_user_args()
 var batch2_only = "--batch2" in OS.get_cmdline_user_args()
 var g
@@ -38,11 +40,13 @@ func export_cues():
 		):
 			return false
 	var cues = []
-	if not batch2_only:
-		cues.append_array(["magnet", "snatch", "well", "burst"])
-	if not batch3_only:
-		cues.append_array(["rocket", "detonate", "orb", "swap"])
 	if not batch2_only and not batch3_only:
+		cues.append_array(["sizzle", "shock", "bubble", "trap", "plink"])
+	if not batch2_only and not batch4_only:
+		cues.append_array(["magnet", "snatch", "well", "burst"])
+	if not batch3_only and not batch4_only:
+		cues.append_array(["rocket", "detonate", "orb", "swap"])
+	if not batch2_only and not batch3_only and not batch4_only:
 		cues.append_array(["blade", "return", "block", "lid", "empty", "dry"])
 	for key in cues:
 		var path = ProjectSettings.globalize_path(DIR.path_join("media/%s.wav" % key))
@@ -139,7 +143,11 @@ func expected(name, seen, winner):
 
 
 func record(s, name):
-	var batch = Gear if name in Gear.TICKS else Escapes if name in Escapes.TICKS else null
+	var batch = (
+		Hazards
+		if name in Hazards.TICKS
+		else Gear if name in Gear.TICKS else Escapes if name in Escapes.TICKS else null
+	)
 	if batch:
 		batch.stage(s, name)
 	else:
@@ -153,8 +161,8 @@ func record(s, name):
 	var view = Rect2i(79, 18, 160, 64) if name.begins_with("blade") else Rect2i(5, 55, 120, 54)
 	if batch == Escapes:
 		view = Escapes.VIEWS[name]
-	elif batch == Gear:
-		view = Gear.view(name)
+	elif batch in [Gear, Hazards]:
+		view = batch.view(name)
 	for i in FRAMES:
 		# A staging window losing focus should not put the Pause panel in the clip.
 		if g:
@@ -207,11 +215,13 @@ func run():
 		g.mode = "play"
 		s = g.sim
 	var failures = 0
-	var clips = TICKS.keys() + Escapes.TICKS.keys() + Gear.TICKS.keys()
+	var clips = TICKS.keys() + Escapes.TICKS.keys() + Gear.TICKS.keys() + Hazards.TICKS.keys()
 	if batch2_only:
 		clips = Escapes.TICKS.keys()
 	if batch3_only:
 		clips = Gear.TICKS.keys()
+	if batch4_only:
+		clips = Hazards.TICKS.keys()
 	for name in clips:
 		if not await record(s, name):
 			push_error("Unexpected outcome or write failure for " + name)

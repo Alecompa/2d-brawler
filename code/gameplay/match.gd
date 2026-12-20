@@ -152,6 +152,8 @@ func next(chosen = -1):
 			ammo = 1 if party.glitch == 4 else LOAD[kit] if kit >= 0 else 0,
 			charge = 0,
 			wind = 0.0,
+			bubble = 0.0,
+			wiggles = 0,
 			boost = 0.0,
 			warp = 0.0,
 			voice = 0.0,
@@ -199,6 +201,15 @@ func next(chosen = -1):
 		var g = prize() if gold else dispenser(seed_index)
 		if combat.preview and i < 4 and party.glitch != 3:
 			g = preview_gun(i + round_no - 1, g)
+		# A single high crown on eligible review rounds. Refills use the normal prize pool.
+		if (
+			gold
+			and combat.preview
+			and round_no % 3 == 2
+			and f[1] <= bounds.y * 0.36
+			and combat.available(Combat.GRAVITY)
+		):
+			g = Combat.GRAVITY
 		var item = {
 			pos = Vector2(x, f[1] - 16),
 			gun = g,
@@ -218,8 +229,8 @@ func next(chosen = -1):
 				[
 					[220, 0],
 					[1060, 1],
-					[425, 6],
-					[795, 7],
+					[425, Combat.BALL],
+					[795, Combat.GRAVITY],
 					[530, Combat.BOOMERANG],
 					[690, Combat.LID]
 				]
@@ -236,10 +247,15 @@ func next(chosen = -1):
 		fixed_count = 0
 
 
-# Only review matches replace seat dispensers. Leave the contested
-# weapon and the remaining map-specific loot alone.
+# Gravity is reserved for occasional high crowns, never a spawn dispenser.
 const PREVIEW_PICKUPS = [
-	Combat.MAGNET, Combat.GRAVITY, Combat.ROCKET, Combat.BALL, Combat.BOOMERANG, Combat.LID
+	Combat.TUNA,
+	Combat.BUBBLE,
+	Combat.MAGNET,
+	Combat.ROCKET,
+	Combat.BALL,
+	Combat.BOOMERANG,
+	Combat.LID
 ]
 
 
@@ -302,12 +318,15 @@ func toggle_combat(feature):
 		return
 	if not combat.available(starter):
 		starter = -1
-	if feature in ["Boomerang", "Lid", "Rocket", "Ball", "Magnet", "Gravity"]:
+	if feature in GUNS.slice(Combat.BOOMERANG):
 		shots = shots.filter(func(shot): return shot.gun != GUNS.find(feature))
 	for item in loot:
 		if not combat.available(item.gun):
 			refill(item)
 	for p in players:
+		if feature == "Bubble":
+			p.bubble = 0.0
+			p.wiggles = 0
 		if not combat.available(p.gun):
 			combat.clear_action(p)
 			p.gun = -1
@@ -330,6 +349,8 @@ func kill(p, source = -1, kind = ""):
 			party.stats[source][3] += 1
 	p.alive = false
 	p.wind = 0.0
+	p.bubble = 0.0
+	p.wiggles = 0
 	for shot in shots:
 		if shot.gun == Combat.BALL and shot.owner == p.id:
 			shot.cancelled = true
@@ -378,6 +399,9 @@ func move_player(p, keys, dt, prediction = false):
 			p.v = Vector2.ZERO
 			p.gun = party.kit(self, p.id)
 			p.ammo = 1 if party.glitch == 4 else LOAD[p.gun] if p.gun >= 0 else 0
+		return
+	if p.bubble > 0:
+		Combat.Hazards.float_cat(self, p, press, dt, prediction)
 		return
 	machines.carry(self, p)
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))

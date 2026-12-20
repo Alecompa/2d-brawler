@@ -1,18 +1,31 @@
 # Phase 5 · Weapon playground
 
-**Batch 3 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+**Batch 4 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
 
-## Stolen gear · Batch 3 in review
+## Arena hazards · Batch 4 in review
 
-The [dashboard](http://127.0.0.1:8745/) opens on **Stolen gear**. Seven clips and four cues cover the two new weapons and a longer Teleport Ball throw. Try each [practice drill](../playtesting.md#phase-5-weapon-tests) before taking the six prototypes into a four-cat match.
+The [dashboard](http://127.0.0.1:8745/) has six new weapon GIFs, three revision clips and five isolated cues. Compare the [practice drills](../playtesting.md#phase-5-weapon-tests) with a four-cat match. The regular launcher still uses the original ten weapons.
+
+| Weapon | Counter and risk | Defaults |
+| --- | --- | --- |
+| Electric Tuna | A thrown fish slaps a rival and charges the metal it lands on. Jump or move off the lit decks before discharge. A grounded thrower can be knocked out too. | Two fish, 850 ms warning, 1.15 s recovery |
+| Bubble Gun | A hit lifts a cat and locks its attacks. Tap Jump three times, wait for the shell to expire or have another cat pop it with a shot. The cat keeps its weapon. | Four shots, 1.6 s maximum lift, 650 ms recovery |
+
+Switchyard, High Voltage, Neon Canyon and Orbit Nine have linked decks. Other metal conducts locally. The wooden gate and walkway on Petal Pass and selected Sky Market stalls insulate. A missing section drops out of the circuit. Losing the anchor cancels the shock.
+
+Review the floor warning at wide zoom and the bubble dots with sound muted. Check whether a rescue shot feels intentional in a crowded fight. Track unresolved pairings in the [weapon interaction checklist](weapon-interactions.md).
+
+## Stolen gear · Batch 3 revisions
+
+Eight approvals and three change requests were saved. The original queue keeps those decisions. Batch 4 shows the revisions in **Over the shoulder**, **Wood stays put** and **One shot at the crown**.
 
 | Weapon | What to look for | Defaults |
 | --- | --- | --- |
-| Magnet Gun | The nearest armed rival in line loses their weapon and remaining rounds. The magnet drops where the shooter stood. A nearer live bomb can intercept the pulse and keep its fuse and owner. | Three pulses, range 480, recovery 420 ms |
-| Gravity Cannon | Hold Fire to pull rivals and loose gear toward the muzzle and suspend up to six bullets, arrows or pellets. Release to launch the bundle and push nearby rivals. A rear attack or a live bomb gets through. | Four charges, maximum range 420, automatic release after 850 ms |
+| Magnet Gun | A circular pulse takes the closest eligible weapon and its remaining rounds. Bats, bows and tuna stay put. Nearby free bombs and stickies take priority, including thrown gear. Ownership and live fuses stay intact. | Three pulses, radius 200, recovery 420 ms |
+| Gravity Cannon | Hold Fire to pull rivals and loose gear toward the muzzle and suspend up to six bullets, arrows or pellets. Release to launch the bundle and push nearby rivals. A rear attack or a live bomb gets through. | One charge, maximum range 420, automatic release after 850 ms |
 | Teleport Ball revision | Hold Fire or Throw to extend the marker. Release to commit. A tap keeps the original distance. | Range 360–720, full charge in 700 ms |
 
-Check that the magnetic latch is audible over a miss, the cannon’s open side is easy to read and the violet marker predicts the destination. The cannon leaves fixed dispensers, teleport balls and returning blades in place. Captured fire changes ownership on release. Losing the cannon restores the original shots. Batches 4 and 5 remain proposals.
+Check that the magnetic latch is audible over a miss, the cannon’s open side is easy to read and the violet marker predicts the destination. The cannon leaves fixed dispensers, teleport balls and returning blades in place. Captured fire changes ownership on release. Losing the cannon restores the original shots. In preview matches the cannon can appear on rounds 2, 5, 8 and so on, only at a crown in the upper 36% of the map. The next refill restores the arena prize. Explicit kits, special modes and training remain available for testing.
 
 ## Escapes · Batch 2 approved
 
@@ -42,7 +55,7 @@ Can a player turn an incoming attack against its owner after seeing it once? Sta
 
 Build this first test around the existing Fire, Grab and Throw inputs. Keep the ten current weapons available for comparison. Add prototypes to normal match rotations only after testing them in isolation.
 
-## Proposed batches
+## Review sequence
 
 | Batch | What to try | What the reviewer should see |
 | --- | --- | --- |

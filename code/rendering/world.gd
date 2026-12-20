@@ -1,5 +1,6 @@
 extends "res://code/rendering/art.gd"
 
+const HazardArt = preload("res://code/rendering/hazard_art.gd")
 const GearArt = preload("res://code/rendering/gear_art.gd")
 const EscapeArt = preload("res://code/rendering/escape_art.gd")
 var game
@@ -143,6 +144,8 @@ func _draw():
 				danger,
 				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
 			)
+			if p.get("bubble", 0) > 0:
+				HazardArt.shell(self, head - Vector2(0, 6), p)
 			if p.get("wind", 0) > 0.06 and p.gun in [sim.Combat.GRAVITY, sim.Combat.BALL]:
 				GearArt.charging(self, sim, p, head)
 			if p.slide <= 0 and game.mode == "play":
@@ -155,6 +158,10 @@ func _draw():
 			ReturnArt.disc(self, s, pos)
 		elif s.thrown:
 			weapon(pos, s.gun, Vector2.RIGHT.rotated(round(clock_time * 22) * PI / 4))
+		elif s.gun == sim.Combat.TUNA:
+			HazardArt.fish(self, sim, s, pos)
+		elif s.gun == sim.Combat.BUBBLE:
+			HazardArt.bead(self, pos, s)
 		elif s.gun == sim.Combat.ROCKET:
 			EscapeArt.missile(self, s, pos)
 		elif s.gun == sim.Combat.BALL:

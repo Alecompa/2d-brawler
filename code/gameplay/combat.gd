@@ -13,6 +13,9 @@ const ROCKET = 12
 const BALL = 13
 const MAGNET = 14
 const GRAVITY = 15
+const TUNA = 16
+const BUBBLE = 17
+const Hazards = preload("res://code/gameplay/hazards.gd")
 const Gear = preload("res://code/gameplay/stolen_gear.gd")
 const Escapes = preload("res://code/gameplay/escapes.gd")
 const ReturnFire = preload("res://code/gameplay/return_fire.gd")
@@ -32,13 +35,32 @@ const NAMES = [
 	"Rocket",
 	"Ball",
 	"Magnet",
-	"Gravity"
+	"Gravity",
+	"Tuna",
+	"Bubble"
 ]
-const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1, 3, 1, 3, 4]
+const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1, 3, 1, 3, 1, 2, 4]
 const DELAY = [
-	0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5, 0.16, 0.16, 0.78, 0.24, 0.42, 0.52
+	0.16,
+	0.29,
+	0.52,
+	0.48,
+	0.21,
+	0.32,
+	0.38,
+	0.45,
+	0.55,
+	0.5,
+	0.16,
+	0.16,
+	0.78,
+	0.24,
+	0.42,
+	0.52,
+	1.15,
+	0.65
 ]
-const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 const ROWS = {
 	"Throw speed": [1200, 600, 2000, 50, "Throw"],
 	"Steal reach": [55, 20, 90, 5, "Steal"],
@@ -59,8 +81,10 @@ const ROWS = {
 	"Lid speed": [1200, 600, 2000, 50, "Lid"],
 	"Missile spd": [940, 480, 1500, 20, "Rocket"],
 	"Swap ms": [400, 180, 900, 20, "Ball"],
-	"Magnet dist": [480, 200, 820, 20, "Magnet"],
-	"Field dist": [420, 200, 620, 20, "Gravity"]
+	"Magnet dist": [200, 80, 320, 10, "Magnet"],
+	"Field dist": [420, 200, 620, 20, "Gravity"],
+	"Shock ms": [850, 400, 1600, 50, "Tuna"],
+	"Float ms": [1600, 750, 2500, 50, "Bubble"]
 }
 
 var preview = false
@@ -296,7 +320,10 @@ func fire(sim, p, predict = false):
 	if g in [BOOMERANG, LID]:
 		ReturnFire.release(sim, p, predict)
 		return
-	if g == HOOK:
+	if g in [TUNA, BUBBLE]:
+		if not predict:
+			Hazards.fire(sim, p, origin)
+	elif g == HOOK:
 		if not grapple(sim, p, origin, predict):
 			p.cd = 0.14
 			return
@@ -423,7 +450,9 @@ func melee(sim, p):
 		if not in_arc(p, q.pos - Vector2(0, 22), 92 if blade else 82):
 			continue
 		p.struck |= 1 << q.id
-		if blade:
+		if q.bubble > 0:
+			Hazards.pop(sim, q)
+		elif blade:
 			sim.kill(q, p.id, "melee")
 		else:
 			launch(q, Vector2(p.face, -0.26) * values["Bat launch"], 0.24)
@@ -470,6 +499,8 @@ func advance_shot(sim, s, dt):
 			s.v = Vector2.ZERO
 		elif s.life > 0:
 			return false
+	if not s.get("thrown", false) and s.gun in [TUNA, BUBBLE]:
+		return Hazards.step(sim, s, dt)
 	if s.gun == BALL:
 		s.lock = maxf(0, s.get("lock", 0.0) - dt)
 		return Escapes.ball_step(sim, s, dt)
@@ -561,6 +592,11 @@ func advance_shot(sim, s, dt):
 				and sim.hurtbox(q).grow(24).has_point(dest)
 			):
 				catch_weapon(sim, q, s)
+				return true
+			if q.bubble > 0 and Hazards.touches(q, s.pos, dest):
+				Hazards.pop(sim, q)
+				if thrown:
+					loose(sim, dest, s.gun, s.ammo)
 				return true
 			if q.gun == LID and ReturnFire.blocked(sim, q, s, dest):
 				return true

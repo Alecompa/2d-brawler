@@ -50,6 +50,25 @@ CUES += [
     ("well", "Gravity wind-up", "Gravity Cannon", "A low hum and a rising pulse build toward full charge. Listen for the warning before release."),
     ("burst", "Gravity discharge", "Gravity Cannon", "A sharp crack drops into a low thump when the field releases its contents."),
 ]
+STOLEN_GEAR = {key for key, *_ in CLIPS + CUES} - RETURN_FIRE - ESCAPES
+CLIPS += [
+    ("tuna-action", "Electric Tuna", "Full speed", "Follow the spark across the gap in Switchyard. Both decks light up. Rose jumps before the last pulse and Cyan stays grounded."),
+    ("tuna-counter", "Break contact", "Slow motion", "Both cats leave the metal before the countdown runs out. Is the warning clear enough with sound off?"),
+    ("tuna-risk", "Short circuit", "Slow motion", "Cyan jumps. Rose stays on the charged floor and takes the hit from their own fish."),
+    ("bubble-action", "Bubble Gun", "Full speed", "Cyan floats until the shell bursts on its own. Watch how long the trap takes and where Cyan lands."),
+    ("bubble-counter", "Three taps", "Slow motion", "Cyan taps Jump three times. Watch the dots above the shrinking bubble and compare the escape height with the full ride."),
+    ("bubble-risk", "Friendly fire", "Slow motion", "A third cat shoots the bubble and frees Cyan. The first shot breaks the shell and leaves the cat unharmed."),
+    ("magnet-radius", "Over the shoulder", "Magnet Gun revision", "Rose faces away and still takes the blaster. The pulse now checks a short radius in every direction."),
+    ("magnet-wood", "Wood stays put", "Magnet Gun revision", "The first pulse leaves the bat in Cyan’s paws. The second pulls in a live bomb from behind Rose. Its fuse keeps ticking."),
+    ("gravity-crown", "One shot at the crown", "Gravity Cannon revision", "Rose takes the cannon from the top of Petal Pass. One discharge empties it. The next refill brings back the usual prize."),
+]
+CUES += [
+    ("sizzle", "Live wire", "Electric Tuna", "A rising buzz and quickening pulses warn you to jump before the floor fires."),
+    ("shock", "Discharge", "Electric Tuna", "Listen for the crack and low thud when the countdown ends."),
+    ("bubble", "Bubble launch", "Bubble Gun", "A pair of rising droplets marks the shot leaving the barrel."),
+    ("trap", "Lift off", "Bubble Gun", "Two sliding notes play when the shell closes around a cat."),
+    ("plink", "Bubble pop", "Bubble Gun", "The glassy pop signals that the cat can move and fire again."),
+]
 ITEMS = {
     key: (MEDIA / f"{key}.gif", "Motion", title, speed, note)
     for key, title, speed, note in CLIPS
@@ -58,7 +77,8 @@ ITEMS.update({
     key: (MEDIA / f"{key}.wav", "Sound FX", title, sub, note)
     for key, title, sub, note in CUES
 })
-BATCHES = {1: RETURN_FIRE, 2: ESCAPES, 3: ITEMS.keys() - RETURN_FIRE - ESCAPES}
+BATCHES = {1: RETURN_FIRE, 2: ESCAPES, 3: STOLEN_GEAR,
+           4: ITEMS.keys() - RETURN_FIRE - ESCAPES - STOLEN_GEAR}
 FRAMES = {key: 64 for key, *_ in CLIPS}
 SHEETS = {key: MEDIA / f"{key}-frames.png" for key in FRAMES}
 PAIRINGS = {}

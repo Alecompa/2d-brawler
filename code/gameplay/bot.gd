@@ -44,6 +44,11 @@ func controls(sim, p, dt):
 	reaction -= dt
 	retreat -= dt
 	dodge -= dt
+	if p.bubble > 0:
+		if delay <= 0:
+			delay = [0.49, 0.31, 0.19][level]
+			return Sim.JUMP
+		return 0
 	if delay <= 0:
 		delay = rng.randf_range(0.065, 0.115)
 		held = decide(sim, p)
@@ -80,6 +85,13 @@ func defend(sim, p):
 	var threat = null
 	var eta = LOOKAHEAD[level]
 	for shot in sim.shots:
+		if not shot.thrown and shot.gun == Sim.Combat.TUNA and shot.banks > 0:
+			if (
+				shot.life < 0.26
+				and Sim.Combat.Hazards.grounded(sim, p, Sim.Combat.Hazards.circuit(sim, shot))
+			):
+				return Sim.JUMP
+			continue
 		if not shot.thrown and shot.gun in [2, Sim.Combat.STICKY]:
 			if (
 				level == 2
@@ -289,12 +301,16 @@ func plan(sim, p):
 			diagonal = false
 			vertical = false
 		if p.gun == Sim.Combat.MAGNET:
-			if enemy.gun < 0 and distance < 420:
+			var metal = Sim.Combat.Gear.magnetic(sim.combat, enemy.gun)
+			if not metal and distance < 420:
 				keys |= Sim.THROW
-			if enemy.gun < 0 or best > sim.combat.values["Magnet dist"]:
-				horizontal = false
-				diagonal = false
-				vertical = false
+			horizontal = metal and p.pos.distance_to(enemy.pos) <= sim.combat.values["Magnet dist"]
+			diagonal = false
+			vertical = false
+		if p.gun == Sim.Combat.TUNA:
+			horizontal = distance < 530 and dy >= -30 and dy < 200
+			diagonal = false
+			vertical = false
 		if p.gun == Sim.Combat.GRAVITY:
 			horizontal = distance < sim.combat.values["Field dist"] and abs(offset) < 70
 		if p.gun == Sim.Combat.ROCKET:

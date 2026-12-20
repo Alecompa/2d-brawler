@@ -13,35 +13,37 @@ static func lined_up(delta, aim, reach, width):
 	return along >= 0 and along <= reach and absf(delta.cross(aim)) <= width
 
 
-# Resolve the nearest target before transferring anything. A live bomb
-# keeps its original owner and countdown even when reeled towards the gun.
+static func magnetic(c, gun):
+	return gun >= 0 and gun not in [1, c.BAT, c.TUNA]
+
+
+# A pulse draws every nearby free bomb, even behind the shooter. Live
+# fuses take precedence over a disarm and never change owner or deadline.
 static func magnet(sim, p):
 	var c = sim.combat
 	var start = center(p)
 	var reach = c.values["Magnet dist"]
-	var target = null
-	var bomb = null
-	for q in sim.players:
-		if p.id == q.id or not q.alive or q.gun < 0 or q.guard > 0:
-			continue
-		var delta = center(q) - start
-		if lined_up(delta, p.aim, reach, 34):
-			reach = delta.dot(p.aim)
-			target = q
+	var pulled = false
 	for shot in sim.shots:
-		if shot.thrown or shot.gun not in [2, c.STICKY] or shot.stuck >= 0:
+		if shot.gun not in [2, c.STICKY] or shot.stuck >= 0 or start.distance_to(shot.pos) > reach:
 			continue
-		var delta = shot.pos - start
-		if lined_up(delta, p.aim, reach, 62):
-			reach = delta.dot(p.aim)
-			bomb = shot
-	var end = start + p.aim * reach
+		pulled = true
+		shot.reel = start
+		shot.v = shot.pos.direction_to(start) * 1450
+	if pulled:
+		sim.events.append(["magnet", start, p.id, start, -1])
+		return
+	var target = null
+	for q in sim.players:
+		if p.id == q.id or not q.alive or not magnetic(c, q.gun) or q.guard > 0:
+			continue
+		var distance = start.distance_to(center(q))
+		if distance <= reach:
+			reach = distance
+			target = q
+	var end = start
 	var gun = -1
-	if bomb:
-		end = bomb.pos
-		bomb.reel = start
-		bomb.v = bomb.pos.direction_to(start) * 1450
-	elif target:
+	if target:
 		gun = target.gun
 		end = center(target)
 		c.loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)

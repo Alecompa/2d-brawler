@@ -70,7 +70,9 @@ func weapon(pos, g, aim = Vector2.RIGHT):
 				Color("ff692f"),
 				Color("bc76ff"),
 				Color("ff508c"),
-				Color("85ff77")
+				Color("85ff77"),
+				Color("ffdb42"),
+				Color("72eaff")
 			][g]
 		)
 	)
