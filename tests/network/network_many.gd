@@ -178,8 +178,15 @@ func _process(dt):
 		):
 			ready_at = 1
 	elif n.own > 0 and a.mode == "over":
+		# Switching inputs must not change which local seat receives the equipped look on return.
+		if n.pad == -2:
+			var change = InputEventKey.new()
+			change.keycode = KEY_2
+			change.pressed = true
+			n.handle(change)
 		saw_podium = (
-			a.series.streak == 2 and a.series.wins[2] == 2 and a.series.points[2] == 9
+			n.pad == -1
+			and a.series.streak == 2 and a.series.wins[2] == 2 and a.series.points[2] == 9
 			and a.collection.profiles[0].counts[8] == 1
 			and a.collection.looks[n.own] == MIXED
 			and a.wardrobe.cards.count(null) == 4
@@ -223,6 +230,7 @@ func _process(dt):
 					and not a.sim.combat.preview
 					and a.sim.machines.timers.is_empty()
 					and a.devices == [-2]
+					and a.collection.looks[0] == MIXED
 					and a.sim.tune.Wins == 5
 					and not a.sim.party.fixed_rounds
 					and a.roster.rotation == [7, 0]
