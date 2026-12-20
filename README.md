@@ -59,6 +59,10 @@ The podium shows each cat's round points, match award, match wins and total poin
 
 ![Four animated podium places with scores after three matches](docs/previews/podium.png)
 
+## Development roadmap
+
+[![Fuse Cats roadmap showing the playable game and the proposed weapons, wardrobe, arenas, party modes, solo challenges, arcade and online release](docs/previews/fuse-cats-roadmap.png)](docs/previews/fuse-cats-roadmap.png)
+
 ## Guides
 
 - [Phase 4 tour](docs/design/phase4-review.md) lists the five arena and music pairings, review clips and local dashboard controls.
