@@ -78,7 +78,7 @@ For every batch provide a playable entry through the standard menu, a short capt
 - **Room definitions** in `assets/challenges/` hold a stable ID, revision, seed, base arena, spawn, loadout, enabled mechanics, geometry overrides, triggers, objective, time cap and medal thresholds. Validate unique IDs, ordered gates, bounds and thresholds before loading. Keep the 21 competitive IDs and Claw Lab index unchanged.
 - **Attempt state** in `code/gameplay/challenges/` owns the timer, objective progress, scripted opponents and verdict. Reuse the normal fixed tick, movement and combat. A single runner must bypass last-survivor scoring. Reset actors, RNG, props, platforms, projectiles, timers, camera, trails and input edges on retry. Never write into shared arena definitions.
 - **Presentation and storage** belong in `code/ui/challenges/` and `code/rendering/challenges/`. Route the Solo selection through [home.gd](../../code/ui/home.gd) while the screen can still borrow the right seat. Keep profile files separate from [wardrobe data](../../code/ui/collection.gd). Use the existing mixer and volume settings for new cues.
-- **Parallel work** follows the [shared-file agreement](../roadmap.md#parallel-development). No Party Night dependency, protocol change or new network packet is needed for Solo.
+- **Parallel work** follows the [shared-file agreement](../roadmap.md#parallel-development). Keep the Arcade entry independent for [Phase 10](phase10-plan.md). Coordinate any shared Solo navigation changes with that worktree. No Party Night dependency, protocol change or new network packet is needed for Solo.
 
 ## Release checks
 

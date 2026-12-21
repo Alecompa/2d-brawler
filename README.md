@@ -118,6 +118,8 @@ Choose **Solo → Claw Lab** to practise alone. For up to four players, join **V
 
 **Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 27.
 
-Two playtests are in planning. [Phase 8 · Party nights](docs/design/phase8-plan.md) starts with Hot Potato, a chase where tagging another cat passes a ticking bomb. [Phase 9 · Solo challenges](docs/design/phase9-plan.md) starts with Sunset Sprint, a timed rooftop race with instant retries. See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
+Four playtests are in planning. [Party Night](docs/design/phase8-plan.md) starts with Hot Potato, [Solo challenges](docs/design/phase9-plan.md) with a rooftop time trial and [Arcade](docs/design/phase10-plan.md) with a rival duel on Midnight Express. The [builds and online play plan](docs/design/phase11-plan.md) brings standalone desktop packages and Steam invitations forward. The current build supports [local and LAN play](docs/network.md).
+
+See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 
 [![Fuse Cats development phases from movement through online play](docs/previews/fuse-cats-roadmap.png)](docs/previews/fuse-cats-roadmap.png)

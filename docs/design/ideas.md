@@ -71,8 +71,8 @@ Also try a 30-second Crown Chase, a team friendly-fire award, grenade starts and
 
 The [Phase 9 plan](phase9-plan.md) covers all eight pilot rooms, starting with Sunset Sprint. Test whether players choose to retry them before considering a larger library of 50–100 rooms.
 
-Reuse those systems for daily seeds, time trials, weapon mastery, escalating survival waves and boss rush. A 20–30 minute arcade run introduces rivals, special conditions and mini-bosses every few rooms, ending against a giant corporate robot cat atop a collapsing skyscraper. Record time, score and rank. Design two-player cooperative versions around shared rescues and complementary routes.
+The [Phase 10 plan](phase10-plan.md) starts with a three-stop Arcade run and builds toward the rooftop boss. Later experiments include daily seeds, weapon mastery, survival waves, boss rush and two-player cooperative routes built around shared rescues.
 
 ## 11 · Release checks
 
-Instant rematch, favourites and presets, inactive-seat handling, controller reconnect without losing a seat, redundant player symbols, colour accessibility, effect and shake sliders, reliable online play and independent macOS, Windows and Linux launches. Test a new player’s first minute, a full couch session, separate network hosts and a clean install.
+The [Phase 11 plan](phase11-plan.md) covers automatic desktop builds, [Steam invitations](steam-playtest.md), reconnects, accessibility and release checks. Consider favourites, inactive-seat handling and instant rematches after the first group playtest.

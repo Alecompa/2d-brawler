@@ -17,7 +17,7 @@ Work on Party Night independently of [Solo](phase9-plan.md). Start each batch af
 | 3 · Teams | Four seats, two sides, team scoring and a paired podium | Can players recognise teammates and understand a draw? |
 | 4 · Presets | Save and restore a host setup, then regression-test all four batches | Can another group start a favourite setup without inheriting someone’s identity? |
 
-Keep new rules and presentation in Party Night modules. Limit shared edits to the entry points in the [parallel development plan](../roadmap.md#parallel-development). Only the Party Night branch changes host snapshots or the protocol.
+Keep new rules and presentation in Party Night modules. Limit shared edits to the entry points in the [parallel development plan](../roadmap.md#parallel-development). Party Night owns the gameplay fields in snapshots and replays. Coordinate incompatible protocol changes with [Phase 11](phase11-plan.md), which owns Steam and LAN transport. Start with ENet and repeat the chase through Steam when the adapter lands.
 
 ## 1 · Hot Potato
 

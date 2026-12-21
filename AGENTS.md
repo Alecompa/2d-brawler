@@ -1,6 +1,6 @@
 # Fuse Cats contributor guide
 
-Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls and [the roadmap](docs/roadmap.md) for planned work. Check the current branch and working tree before changing anything. Follow the [parallel development plan](docs/roadmap.md#parallel-development) when working on [Phase 8](docs/design/phase8-plan.md) or [Phase 9](docs/design/phase9-plan.md). Keep the relevant plan, [field guide](docs/field-guide.md) and playtest notes current as mechanics change.
+Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls and [the roadmap](docs/roadmap.md) for planned work. Check the current branch and working tree before changing anything. Follow the [parallel development plan](docs/roadmap.md#parallel-development) when working on [Party Night](docs/design/phase8-plan.md), [Solo challenges](docs/design/phase9-plan.md), [Arcade](docs/design/phase10-plan.md) or [builds and online play](docs/design/phase11-plan.md). Keep the relevant plan, [field guide](docs/field-guide.md) and playtest notes current as mechanics change.
 
 ## Where a change belongs
 
@@ -16,7 +16,7 @@ Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls
 
 Players and bots send the same ten input bits. The host runs bot AI. Keep visual time, preferences and audio out of simulation math. Use the seeded simulation RNG for gameplay and separate cosmetic randomness. The game defaults to Expanded. Bare simulations must set `sim.combat.preview = true` for its eight additional weapons and four tricks.
 
-Keep the encoder, decoder, version, disconnect cleanup, [snapshot checks](tests/weapon_snapshots_tests.gd) and [network guide](docs/network.md) consistent. A missed effects packet must never leave gameplay state stale.
+Phase 8 owns Party Night snapshot fields. Phase 11 owns Steam integration, session transport and builds. Coordinate version changes across both branches. Keep the encoder, decoder, version, disconnect cleanup, [snapshot checks](tests/weapon_snapshots_tests.gd) and [network guide](docs/network.md) consistent. A missed effects packet must never leave gameplay state stale.
 
 ### Arenas and rendering
 

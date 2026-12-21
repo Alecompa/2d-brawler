@@ -24,43 +24,63 @@ The home screen opens Versus, Party Night and Solo. Versus and both labs are pla
 | --- | --- | --- |
 | [8 · Party nights](design/phase8-plan.md) | Planning | A Hot Potato round with one clear carrier, a visible fuse, bots and multiplayer. Follow with modifier choices, teams and saved party presets. |
 | [9 · Solo challenges](design/phase9-plan.md) | Planning | Sunset Sprint with instant retries and medals, followed by a personal-best ghost. Test eight rooms across five batches before scaling up. |
-| 10 · Arcade | Proposed | A seeded run with a rival encounter, a mini-boss and a rooftop finale. Aim for 20–30 minutes. |
-| 11 · Release | Proposed | Reconnects, online play, accessibility checks and clean-install tests on macOS, Windows and Linux. |
+| [10 · Arcade](design/phase10-plan.md) | Planning | A three-stop run with a route choice and a rival. Expand toward a 20–30 minute city run with a mini-boss and a rooftop finale. |
+| [11 · Friend playtests and release](design/phase11-plan.md) | Planning | Bring cross-platform builds and Steam invitations forward. Follow with reconnects, Steam Playtest distribution, accessibility and clean installs. |
 
 Keep the 320 × 180 art grid, shared screen and equal competitive hitboxes. Each new mechanic needs a readable warning, a counter and a solo drill. Update this page at the end of each reviewed batch.
 
 ## Parallel development
 
-Use two chats in separate Git worktrees based on the same planning commit. Keep the primary checkout on `main` for integration. The phases can ship in either order. The first playtest in each branch must work without the other branch.
+Use one chat per linked Git worktree. Keep the primary checkout on `main` for approved changes. Start each chat with the matching message below. All four initial batches can run from the same planning commit.
 
-| Chat | Branch | Owns | First review |
-| --- | --- | --- | --- |
-| [Phase 8 · Party nights](design/phase8-plan.md) | `codex/phase-8-party-nights` | Party Night menus, competitive rules, bot chase behaviour, host authority, snapshots and round replays | Hot Potato with two and four seats, a last-second pass, sound cues and LAN verification |
-| [Phase 9 · Solo challenges](design/phase9-plan.md) | `codex/phase-9-solo-challenges` | Solo → Challenges, room assets, objectives, retry flow, local records and personal ghosts | Sunset Sprint, one clear and one recovery, instant retry and restored couch seats |
+| Phase and plan | Local branch | First independent review |
+| --- | --- | --- |
+| [8 · Party Night](design/phase8-plan.md) | `codex/phase-8-party-nights` | Hot Potato with two and four seats, timed handoffs, bots and ENet LAN |
+| [9 · Solo challenges](design/phase9-plan.md) | `codex/phase-9-solo-challenges` | Sunset Sprint, gate sequence, timing, instant retry and restored seats |
+| [10 · Arcade](design/phase10-plan.md) | `codex/phase-10-arcade` | Switchyard, a choice of two routes and a rival duel on Midnight Express |
+| [11 · Friend playtests and release](design/phase11-plan.md) | `codex/phase-11-online-builds` | Standalone Linux, macOS and Windows packages and a GodotSteam compatibility check |
+
+### What to bring forward
+
+1. **Start Phase 11 Batch 1 alongside the three game modes.** Review portable exports and CI as a small standalone change. Once approved, land it on the default branch and bring it into every worktree so each branch can automatically build its own commit. Check the Steam dependency separately. No mode blocks on Steam.
+2. **Prove invitations in Classic first.** Phase 11 Batch 2 tests [two friends using Spacewar 480](design/steam-playtest.md). Keep ENet as the baseline. Once that path works, integrate the approved transport once and test Party Night with it. Both Solo modes remain playable offline.
+3. **Choose a candidate for each evening.** For one feature, share that branch’s reviewed build set. To combine several unfinished features, use a temporary integration branch from current `main` and merge only the agreed commits there. Build and test that exact revision. Record the included commits. Keep temporary integration changes out of the four development branches. Give every friend the same commit and flavour for their OS.
+4. **Promote stable work independently.** Bring each reviewed merge into the remaining worktrees before their next integration test. Start the Steam Playtest account and app setup when useful. Final release checks follow the combined build.
 
 ### Shared files
 
-- Keep mode logic in dedicated `party_night/` and `challenges/` folders under the relevant gameplay, UI and rendering directories. Keep `party.gd` compatible with existing Versus rules. Solo uses its own local session and never sets a Party Night variant.
-- In `home.gd` and `home_art.gd`, edit only the relevant menu path. Phase 8 handles Party Night and its lobby preview. Phase 9 handles Challenges and the Solo return path. Preserve the Arcade preview, both labs and the default Versus flow.
-- Keep edits in `arena.gd` and `match.gd` small. Dispatch to the active mode, keep the ordinary tick path intact and give each mode its own finish condition. If both branches need the same helper, land it once on the shared base and bring it into both worktrees. Neither branch should import the other’s unmerged modules.
-- Use distinct test files and selection rules in `tests/plan.py`. Each chat updates its own plan and keeps temporary GIFs, audio and builds in its own ignored `dist/`. Use separate test profiles. Run graphics checks one at a time and reserve UDP 28741 for one network suite at a time.
+| Area | Who changes what |
+| --- | --- |
+| Home, lobby and menus | Phase 8 owns Party Night and its preview. Phase 9 replaces only Challenges. Phase 10 replaces only Arcade. Phase 11 owns Network menus and diagnostics. Keep changes in `home.gd`, `home_art.gd` and `menu.gd` to small route-specific edits. |
+| Simulation and presentation | Use separate `party_night/`, `challenges/` and `arcade/` folders where relevant. Keep `arena.gd` and `match.gd` focused on dispatch. Modes own their finish conditions. Keep Versus defaults and competitive map IDs stable. |
+| Solo | Both modes use the current seat borrowing and restoration path. Keep challenge records and Arcade saves separate. Phase 9 coordinates changes to shared Solo navigation and profiles. A common helper lands once on the shared base after review. Neither mode imports the other’s unfinished code. |
+| Networking | Phase 8 owns Party Night state, replay fields and their snapshot round trip. Phase 11 owns peer creation, Steam identity, invitations, connection lifecycle and build checks. Agree on any incompatible RPC or schema change together. Use a single version assignment per agreed change and test mismatched clients. Never independently claim the same next protocol number. |
+| Builds, tests and docs | Phase 11 owns export presets, native dependencies and CI. Each branch adds distinct suites and selectors in `tests/plan.py`, updates its own plan and keeps temporary review media inside its own ignored `dist/`. Update the shared release tables and player guides at integration. |
 
 ### Review and integration
 
-1. Review one batch at a time in each chat. Bring a playable menu path, captures, any new audio and test results. Record what was accepted and what needs revision in that phase’s plan.
-2. Run `./tests/run.sh` during edits and `./tests/run.sh affected --list` followed by `./tests/run.sh affected` before review. Include focused room or mode tests. Run `./tests/run.sh all` before a merge. Use `soak` for balance and major releases.
-3. Merge the first approved branch, then bring the updated `main` into the remaining worktree. Check both menu paths, test registrations and shared tick hooks together. Repeat the full suite on the combined build. Update the roadmap and player documentation for what actually shipped.
-4. On the combined build, seat two humans and two bots. Play Hot Potato, retry a Solo challenge, visit both labs, then launch Classic. Check seats, profiles, rotation, loadouts, replays and scoring. Verify a fresh LAN session still starts.
+- **Each batch** · Use the normal menu entry, provide a playable candidate, captures and new audio where relevant, list tests and outstanding decisions, then wait for feedback before expanding. Record the approved changes in the phase plan.
+- **Each worktree** · Import once. Run `./tests/run.sh` during edits, then `./tests/run.sh affected --list` and `./tests/run.sh affected`. Use isolated test homes. On one computer serialize graphics runs and network suites using UDP 28741. Separate folders do not isolate Godot’s normal user profile. Use disposable profiles for manual save tests.
+- **Before merge** · Run `./tests/run.sh all` on the combined candidate. Use `soak` for major or balance changes. Review shared menu focus, snapshot versions, test selection and export contents. A green build does not verify physical pads or Steam invitations.
+- **Combined session** · Seat two humans and two bots, play Hot Potato, retry a challenge, exit Arcade mid-run, visit both labs and launch Classic. Check seats, profiles, loadouts, replays, rotation and scoring. From a fresh install test LAN, a Steam invite across two networks, a rematch, a guest reconnect and offline fallback.
 
-### Starter messages for the two chats
+### Starter messages for the four chats
 
-**Party Night**
+**8 · Party Night**
 
-> Work in `codex/phase-8-party-nights`. Read AGENTS.md, the parallel development section of docs/roadmap.md and docs/design/phase8-plan.md. Implement only Batch 1, Hot Potato. Keep Solo untouched. Test bots, local play and LAN. Bring a playable build, GIFs, audio cues and results for review before Batch 2 or merging.
+> Work in `codex/phase-8-party-nights`. Read AGENTS.md, docs/roadmap.md and docs/design/phase8-plan.md. Implement only Batch 1, Hot Potato. Use existing ENet, coordinate snapshot changes with Phase 11 and leave the Steam transport untouched. Test bots, local play and LAN. Bring a playable build, GIFs, audio cues and results for review before Batch 2 or merging.
 
-**Solo challenges**
+**9 · Solo challenges**
 
-> Work in `codex/phase-9-solo-challenges`. Read AGENTS.md, the parallel development section of docs/roadmap.md and docs/design/phase9-plan.md. Implement only Batch 1, Sunset Sprint. Keep Party Night and networking untouched. Test retries, timing, controls and restored seats. Bring a playable build, GIFs, audio cues and results for review before Batch 2 or merging.
+> Work in `codex/phase-9-solo-challenges`. Read AGENTS.md, docs/roadmap.md and docs/design/phase9-plan.md. Implement only Batch 1, Sunset Sprint. Preserve the Arcade path and both labs. Test retries, timing, controls and restored seats. Bring a playable build, GIFs, audio cues and results for review before Batch 2 or merging.
+
+**10 · Arcade**
+
+> Work in `codex/phase-10-arcade`. Read AGENTS.md, docs/roadmap.md and docs/design/phase10-plan.md. Implement only Batch 1, the three-stop Arcade run with a route choice and rival. Use existing arenas and bots. Leave Challenges and networking untouched. Test both routes and exits. Bring a playable build, captures, sounds and results for review before Batch 2 or merging.
+
+**11 · Friend playtests and release**
+
+> Work in `codex/phase-11-online-builds`. Read AGENTS.md, docs/roadmap.md, docs/design/phase11-plan.md and docs/design/steam-playtest.md. Implement only Batch 1. Prepare portable Linux, macOS and Windows exports and the branch build workflow as a separately reviewable commit. Check GodotSteam and peer compatibility in isolation. Report actual packages, tests, missing credentials or platform blockers and the next two-account test. Leave invites, publishing and merges for review.
 
 ## Next playtests
 
