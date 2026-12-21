@@ -57,10 +57,10 @@ func home_paths():
 	click(200, 89)
 	check(home.screen == "games" and g.devices == [-1], "Party keyboard choice")
 	key(KEY_DOWN)
+	key(KEY_DOWN)
 	key(KEY_ENTER)
-	key(KEY_SPACE)
-	check(home.screen == "preview" and g.mode == "lobby", "Future games stay in preview")
-	for i in 3:
+	check(home.screen == "lobby" and g.roster.teams(g), "Teams is playable")
+	for i in 2:
 		key(KEY_ESCAPE)
 	check(home.screen == "home" and home.cursor_index == 1, "Restore Home focus")
 	key(KEY_LEFT)

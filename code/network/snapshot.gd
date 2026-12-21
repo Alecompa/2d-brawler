@@ -3,6 +3,10 @@ extends RefCounted
 # Both ends of a session use these field positions. Keep the order stable.
 # Bump VERSION for any incompatible wire change.
 const VERSION = 28
+const Arenas = preload("res://assets/maps/arenas.gd")
+const Teams = preload("res://code/party_night/teams.gd")
+const Pick = preload("res://code/party_night/losers_pick.gd")
+const Potato = preload("res://code/party_night/hot_potato.gd")
 enum {
 	PROTOCOL, GENERATION, CLOCK, MODE, PAUSED, MAP, ROUND, SCORES, WINNER, PRACTICE,
 	TUNE, DEVICES, PLAYERS, ITEMS, SHOTS, EVENTS, MOVEMENT, MOVEMENT_OFF, COMBAT,
@@ -148,7 +152,37 @@ static func pack(game, generation, clock, events):
 	# Only the lobby sends the colours reserved by other seats.
 	if game.mode == "lobby":
 		state[PARTY].append(game.roster.color_mask(game.devices))
+	# Keep the entire Classic wire unchanged. An older reader rejects
+	# the extra slot on length before it enters a Party Night session.
+	if s.potato.active or (game.mode == "lobby" and game.roster.hot(game)):
+		state.append([Potato.TAG, s.potato.snapshot()])
+	elif s.pick.active or (game.mode == "lobby" and game.roster.picking(game)):
+		state.append([Pick.TAG, s.pick.snapshot()])
+	elif s.teams.active:
+		state.append([Teams.TAG, s.teams.snapshot()])
+	elif game.mode == "lobby" and game.roster.teams(game):
+		state.append([Teams.TAG, game.roster.setup(game).snapshot()])
 	return state
+
+
+static func compatible(state):
+	if not state is Array or state.size() not in [COUNT, COUNT + 1] or state[PROTOCOL] != VERSION:
+		return false
+	if state.size() == COUNT:
+		return state[MODE] != "pick"
+	var tail = state[COUNT]
+	if not tail is Array or tail.size() != 2 or not state[DEVICES] is Array:
+		return false
+	if state[MAP] == Arenas.TRAINING or state[PRACTICE]:
+		return false
+	var count = state[DEVICES].size()
+	if tail[0] == Teams.TAG:
+		return Teams.valid(tail[1], state[DEVICES], state[MODE], state[SCORES])
+	if tail[0] == Pick.TAG:
+		return Pick.valid(tail[1], count, state[MODE])
+	return tail[0] == Potato.TAG and state[MODE] != "pick" and Potato.valid(
+		tail[1], count, state[MODE] == "lobby"
+	)
 
 
 # Match the host's values() order without creating a keys array per setting.
@@ -161,6 +195,13 @@ static func restore_values(target, values):
 
 static func restore_round(game, state):
 	var s = game.sim
+	var teams = state[COUNT][1] if state.size() > COUNT and state[COUNT][0] == Teams.TAG else []
+	game.roster.remote_lineup.restore(teams)
+	s.teams.restore(teams if state[MODE] != "lobby" else [])
+	game.roster.remote_hot = state.size() > COUNT and state[COUNT][0] == Potato.TAG
+	game.roster.remote_pick = state.size() > COUNT and state[COUNT][0] == Pick.TAG
+	s.pick.restore(state[COUNT][1] if game.roster.remote_pick else [])
+	s.potato.restore(state[COUNT][1] if game.roster.remote_hot else [])
 	s.scores = state[SCORES]
 	s.winner = state[WINNER]
 	s.practice = state[PRACTICE]

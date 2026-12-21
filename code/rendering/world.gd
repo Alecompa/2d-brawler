@@ -163,7 +163,7 @@ func _draw():
 				hitboxes,
 				sim.movement,
 				danger,
-				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"],
+				(sim.winner == p.id or sim.teams.allies(p.id, sim.winner)) and sim.slow <= 0 and game.mode in ["result", "over"],
 				game.collection.looks[p.id],
 				sim.combat.preview
 			)

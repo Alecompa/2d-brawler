@@ -1,10 +1,42 @@
 # Fuse Cats field guide
 
-[Controls](../README.md#default-controls) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
+[Controls](../README.md#default-controls) · [Party Night](#party-night) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
 
 In Cat Select, an input without a seat can press **Up** for **Back**, then **Right** for **Exit**. Once seated, Up and Down change colour. Press **A** on the controller or **Enter** on the keyboard to focus the menu first.
 
-Choose **Rules → Game set** before a match. **Expanded** adds eight weapons and four tricks to the original ten weapons. The host chooses the game set for all players. Distance and speed values below use simulation units. Four units equal one art pixel.
+Choose **Rules → Game set** in Versus, Loser’s Pick or Teams. **Expanded** adds eight weapons and four tricks to the original ten weapons. The host chooses the game set for all players. Distance and speed values below use simulation units. Four units equal one art pixel.
+
+## Party Night
+
+Choose **Home → Party Night** and pick a game, then set **Victory** and **Target** in **Rules**. In **Arena**, pick stages in play order or leave the list empty for shuffle. A single pick repeats. Returning Home restores the previous Versus settings and rotation.
+
+### Hot Potato
+
+Find the glowing bomb during Ready. The opening carrier rotates each round. At Go you have seven seconds to touch another cat. A dash through a runner counts. The timer keeps running after a pass and turns pink with two seconds left. The same pair must separate and wait at least 0.4 seconds between tags.
+
+At zero, only the carrier bursts. Whenever the carrier goes out and several cats remain, the next survivor in seat order gets a fresh fuse. The last cat standing wins. Weapons, combat tricks and ghost nudges sit out the chase. Watch for moving floors and arena hazards.
+
+### Loser’s Pick
+
+Play a Classic opener. The first cat out gets five seconds to pick one card for the next round. Move left or right and press **Jump / Enter**. On a pad, use the stick, D-pad or shoulders and confirm with **A**. You can also click a card on the picker’s screen. A bot picks automatically. A timeout, disconnected picker or empty pool leaves the next round on Classic. The match ends without a final deal.
+
+The default first hand offers **Moon Cats** (half gravity), **One Shot** (one bullet each) and **Hyperdrive** (30% faster). Later hands draw up to three cards from **Rules → Glitch pool**, which also includes Infinite Ammo, Sword Night and Random Kit. Disabling Katana removes Sword Night. In One Shot, throw the empty gun for a last chance. If several cats survive after all shots and possible throws are spent, **No shots** means a scoreless draw.
+
+### Teams
+
+Look for the gold sun and turquoise crescent. Seats 1 and 3 start together against 2 and 4. In Cat Select the host can use **Sides**, **T** or controller **X** to cycle the six lineups. **Play** fills open seats with bots. With **Rules → Friendly fire** off, shots pass through a partner. You can still catch their throw or shoot them free of a bubble. Your own explosives and arena hazards remain dangerous.
+
+Your pair earns one point whether one or both of you survive. A simultaneous wipe gives neither side a point. Both winners get profile credit, including an eliminated partner. **Rematch** keeps the sides. Losing a seat during play returns everyone to Cat Select.
+
+### Save a party
+
+In Loser’s Pick and Teams, **Rules → Weapon pool** lets the host toggle optional weapons. Blaster, Bow, Bomb and Scatter stay available. Disabling your starting weapon clears the kit.
+
+1. In Party Night Cat Select, choose **Presets**, press **P** or click the right stick. Move up or down for a slot, left or right for an action.
+2. Choose **Save here** and type a name up to 12 characters. Press **Enter** to save. With a pad, use **A** to type, **X** to delete and **Start** to finish. Replacing a slot requires a separate confirmation. **Esc / B** cancels.
+3. Preview any saved party with the bracket keys, **LB / RB** or the arrow buttons. Gold shows changes on the detail pages. **Apply** returns to Cat Select with the saved game, rules, arena order and any weapon, card or team choices.
+
+The three slots live on the host’s computer. Team assignments follow seat positions. Players keep their own profiles, progress, outfits, controls and network settings. LAN guests receive the applied rules. [Try a party with friends](playtesting.md#party-night).
 
 ## Claw Lab
 

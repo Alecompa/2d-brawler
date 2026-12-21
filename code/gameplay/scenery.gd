@@ -208,7 +208,7 @@ func smash(sim, i, owner):
 	sim.events.append(["break", point, owner, prop.kind])
 	if prop.kind == BOLT:
 		sim.machines.collapse(sim, prop.ledge)
-	elif prop.kind == CRATE and sim.party.glitch != 4:
+	elif prop.kind == CRATE and not sim.potato.active and sim.party.glitch != 4:
 		var gun = sim.dispenser(i + sim.round_no)
 		sim.combat.loose(sim, point, gun, sim.LOAD[gun])
 		sim.loot.back().vy = -480

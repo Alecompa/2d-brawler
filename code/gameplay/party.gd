@@ -43,7 +43,10 @@ func next_round(sim):
 	toy_ready = true
 	refill = 0
 	glitch = 0
-	if sim.lab or variant == Variant.ARMS_RACE:
+	if sim.pick.active:
+		glitch = sim.pick.take(sim)
+		return
+	if sim.teams.active or sim.potato.active or sim.lab or variant == Variant.ARMS_RACE:
 		return
 	var interval = 1 if variant == Variant.CHAOS else rules.Glitches
 	if interval > 0 and sim.map != sim.TRAINING and sim.round_no % interval == 0:
@@ -59,7 +62,7 @@ func kit(sim, seat):
 		return 0
 	if sim.lab:
 		return sim.combat.cycle(sim.lab_weapon)
-	if variant == Variant.ARMS_RACE and sim.map != sim.TRAINING:
+	if not sim.teams.active and not sim.pick.active and variant == Variant.ARMS_RACE and sim.map != sim.TRAINING:
 		var ladder = range(sim.combat.gun_count()).filter(
 			func(gun): return sim.combat.available(gun)
 		)
@@ -96,7 +99,7 @@ func award(id):
 
 
 func reward(sim, p, amount):
-	if not rules.Overcharge or p.boost > 0 or not p.alive:
+	if sim.potato.active or not rules.Overcharge or p.boost > 0 or not p.alive:
 		return
 	p.charge += amount
 	if p.charge >= 100:
@@ -140,7 +143,7 @@ func before(sim, p, keys, press, dt, prediction):
 	)
 	if press & sim.FIRE:
 		sim.emit("heart", p.pos, p.id)
-		if rules["Ghost nudges"]:
+		if not sim.potato.active and rules["Ghost nudges"]:
 			for item in sim.loot:
 				if not item.fixed and item.pos.distance_to(p.pos) < 72:
 					item.vy = -250
@@ -149,7 +152,7 @@ func before(sim, p, keys, press, dt, prediction):
 
 # Mechanics sit on existing ledges and never move the spawn points.
 func toys(sim):
-	if not rules["Arena toys"] or (sim.map == 2 and glitch in [3, 4]):
+	if not rules["Arena toys"] or (sim.map == 2 and (sim.potato.active or glitch in [3, 4])):
 		return []
 	match sim.map:
 		0:

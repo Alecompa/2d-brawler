@@ -97,6 +97,7 @@ static func rocket_step(sim, shot, dt):
 		if (
 			q.alive
 			and q.id != shot.owner
+			and not sim.teams.protected_from(shot.owner, q.id)
 			and sim.scenery.crosses(sim.hurtbox(q).grow(4), shot.pos, dest)
 		):
 			hit = true

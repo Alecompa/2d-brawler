@@ -105,6 +105,8 @@ static func step(sim, s, dt):
 		if q.bubble > 0 and touches(q, s.pos, dest):
 			pop(sim, q)
 			return true
+		if sim.teams.protected_from(s.owner, q.id):
+			continue
 		if q.gun == c.LID and c.ReturnFire.blocked(sim, q, s, dest):
 			return true
 		if not sim.scenery.crosses(sim.hurtbox(q).grow(6), s.pos, dest):

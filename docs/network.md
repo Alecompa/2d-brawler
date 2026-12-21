@@ -6,23 +6,35 @@ Choose matching **Steam** packages from the same [GitHub release](https://github
 
 ## LAN
 
-Use the same [portable build](../README.md#play-a-match) on all computers or open the same source revision in Godot 4.7.2 and press **F5**. Choose **Versus** on the home screen and join with **A / Start** on a pad or **1 / 2** for a keyboard. Use the game window for all shortcuts. Playing on one computer still works without a network session.
+Use the same [portable build](../README.md#play-a-match) on all computers or open the same source revision in Godot 4.7.2 and press **F5**. Choose **Versus** or a **Party Night** game on the home screen and join with **A / Start** on a pad or **1 / 2** for a keyboard. Use the game window for all shortcuts. Playing on one computer still works without a network session.
 
 1. On the host computer, press **H** in the lobby. The network panel shows local IPv4 addresses. Choose the host's Wi-Fi or Ethernet address for a shared LAN. Press **N** to close the panel.
 2. On each other computer, press **J** in the lobby. Type or paste the host IPv4 address without a port, then press **Enter**. Wait for the **YOU** seat. Each guest has one fighter and can press **1** for WASD, **2** for arrows, or **A** on a controller in the lobby.
 3. Hosting preserves all explicitly joined seats. A guest starts with the first local human input they joined with. Host controllers and bots still work. Each guest needs an open seat out of four. Remove bots with **-** if necessary.
-4. The host sets the map order in **Arena** and chooses **Rules** for the game mode, victory condition, target, game set, starting gear and party switches. Guests can review these settings in their lobby. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then choose **Lobby** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
+4. The host sets the map order in **Arena** and chooses **Rules** for the game mode, victory condition, target, game set, starting gear and party switches. Guests can review these settings in their lobby. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then choose **Lobby** on the host to return everyone to the lobby for new arrivals. In Versus, a bot replaces a guest who leaves mid-match. Remove that bot to reopen the seat. See [Party Night](#party-night) for its departure rules.
 5. Press **N**, then **X** to leave or stop hosting. Closing the host ends the session for everyone.
 
 The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. In Diagnostics, LB/RB or up/down selects the control and left/right adjusts its value. B closes the panel. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
 
-Use **protocol 28** on every computer. Earlier builds lack the per-seat connection metrics. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
+Use the same revision on every computer. **Protocol 28** carries per-seat connection metrics. Some earlier protocol 28 builds support only the original modes. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
+
+## Party Night
+
+On the host, choose **Party Night → a game → Network → Host LAN**. Each guest chooses **Join LAN** from Cat Select. The host can press **P** or click the right stick to apply a saved party while guests are seated. Guests see the resolved game, arena order, kits, rules and sides. Preset names and files stay on the host. [Controls and scoring](field-guide.md#party-night)
+
+| Game | What stays in sync | If a guest leaves |
+| --- | --- | --- |
+| Hot Potato | Carrier, remaining fuse, return locks, passes and eliminations | The seat goes out on the next play tick. A lost carrier gives the next survivor a fresh fuse if at least two cats remain. A bot plays next round. |
+| Loser’s Pick | First cat out, cards, cursor, selection and time left | A bot takes the seat. A departing picker loses the deal and the next round uses Classic. The host must receive a choice within five seconds. |
+| Teams | All four side assignments, friendly fire and the score shared by each pair | Play stops and everyone returns to Cat Select. The vacant side is available to a new guest or a bot. |
+
+The host fills empty Teams seats with bots on Play. Invite guests before starting. On a guest machine, leaving the session restores its local seats and rules.
 
 ## Profiles and training
 
 Each player can [edit their outfit](playtesting.md#wardrobe) while friends choose theirs. The host sees equipped pieces. Drafts stay local. Each computer credits its own saved profiles once per completed match. A guest who disconnects before the finish receives no credit. The replacement bot clears that outfit.
 
-After everyone joins, the host presses **T** or controller **X** for [Claw Lab](playtesting.md#claw-lab). All seats can take weapons from the racks. The host sends plate cooldowns, hit credit, hit totals and the machinery clock in every snapshot. Lost effects cannot erase points or keep a target down. Use **F5** for movement or **V** for combat. Try throwing, catching and stealing weapons with a guest. Disconnect for solo Map Lab.
+In Versus, after everyone joins, the host presses **T** or controller **X** for [Claw Lab](playtesting.md#claw-lab). All seats can take weapons from the racks. The host sends plate cooldowns, hit credit, hit totals and the machinery clock in every snapshot. Lost effects cannot erase points or keep a target down. Use **F5** for movement or **V** for combat. Try throwing, catching and stealing weapons with a guest. Disconnect for solo Map Lab.
 
 ## Playing from different homes with the LAN build
 
@@ -47,6 +59,12 @@ The game has no password and listens on all interfaces while hosting. Use a trus
 ## How synchronization works
 
 The host runs the match at 120 Hz and sends compressed snapshots at 60 Hz. Each guest sends recent input masks at 60 Hz and predicts local movement. After each host update, the guest replays unacknowledged inputs and interpolates remote fighters and shots. The host resolves pickups, hits, deaths and scoring. Closing the host ends the match. There is no host migration, rollback or matchmaking.
+
+### Snapshot compatibility
+
+Versus and the labs keep the original 37 fields of protocol 28. Party Night appends a single pair containing a mode tag and its state. The tags are `hot-potato/1`, `losers-pick/1` and `teams/1`. The first two send empty state in Cat Select. Teams sends the four positions and friendly fire setting there too. Gameplay state travels with each snapshot even if an effects packet is lost. During the deal, the picker sends an absolute slot and confirmation through the ordinary input channel. A fresh input generation separates combat from selection.
+
+Older readers reject the extra field with **GAME VERSION MISMATCH**. The new reader also rejects unknown tags and malformed mode samples. Update every computer to the same revision before rejoining. Steam still requires matching build IDs. Live Party Night invitations await the Phase 11 friend test.
 
 The [friend test guide](design/steam-playtest.md) covers invite-only desktop sessions and the differences between App ID 480 and Steam Playtest.
 

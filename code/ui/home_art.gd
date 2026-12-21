@@ -2,8 +2,8 @@ extends RefCounted
 
 # Every interactive region is shared by pointer handling and rendering.
 const DESCRIPTIONS = [
-	["Tag a rival before the fuse", "runs out. Last cat wins."],
-	["First cat out picks a twist", "for the next round."],
+	["Touch a cat to pass the bomb.", "7 seconds. Last cat wins."],
+	["First cat out picks a card.", "Change the next round!"],
 	["Two cats on each side.", "Last team standing wins."]
 ]
 const PRACTICE = [
@@ -25,7 +25,7 @@ func rects(screen):
 			return [Rect2(13,40,126,21), Rect2(13,64,126,21),
 				Rect2(13,102,126,21), Rect2(13,126,126,21)]
 		"games":
-			return [Rect2(13,49,126,24), Rect2(13,77,126,24), Rect2(13,105,126,24)]
+			return [Rect2(13,40,126,26), Rect2(13,70,126,26), Rect2(13,100,126,26)]
 	return [Rect2(105,139,110,15)]
 
 
@@ -82,7 +82,8 @@ func scene(g, cx, cy, index, active = true):
 		g.stamp(["....xx","...xx.","..xx..",".xxxxx","...xx.","..xx..",".xx...","xx...."],cx-6,cy-10,{"x":g.GOLD},2)
 	elif index == 4:
 		for side in 2:
-			var c = g.MINT if side else g.PINK
+			var c = g.TeamArt.tint(g, side)
+			g.TeamArt.emblem(g, side, cx-22+44*side, cy-14)
 			var x = cx-22+44*side
 			g.ledge(x-19,cy+12,38,c)
 			cat(g,x+8,cy+12,c,1-2*side)
@@ -162,7 +163,7 @@ func picker(g, m):
 	var c = g.GOLD if solo else g.PINK
 	g.box(0,0,320,180,Color(g.INK,0.82))
 	g.label("SOLO" if solo else "PARTY NIGHT",160,7,c,2,true)
-	g.label("PRACTICE" if solo else "COMING SOON",14,30,g.MINT)
+	g.label("PRACTICE" if solo else "PLAY NOW",14,30,g.MINT)
 	if solo:
 		g.label("SOLO MODES",14,92,g.DIM)
 	for row in bounds.size():
@@ -175,7 +176,7 @@ func picker(g, m):
 	var desc = PRACTICE[i].slice(1) if solo else DESCRIPTIONS[i]
 	for j in 2:
 		g.label(desc[j],228,109+9*j,g.MILK,1,true)
-	var info = "4 PLAYERS" if i==2 else "2-4 PLAYERS"
+	var info = "2 VS 2   /   BOTS FILL IN" if i==2 else "2-4 PLAYERS"
 	if solo:
 		info = ["FREE PRACTICE","21 ARENAS","TIME TRIAL","COMING SOON"][i]
 	g.label(info,228,134,g.DIM,1,true)

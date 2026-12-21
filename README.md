@@ -4,7 +4,7 @@
 
 **One life. Four cats. Twenty-one arenas.** Catch a weapon at the last instant, play dead under a bullet or ride the speaker above a burst of flame. Fight on a shared screen or a LAN, mix in three levels of bots, or practise solo.
 
-[Illustrated rulebook](docs/manual/Fuse-Cats.pdf) · [Play with friends](docs/network.md) · [Arena guide](docs/playtesting.md#map-lab) · [Wardrobe unlocks](docs/field-guide.md#collection) · [Roadmap](docs/roadmap.md)
+[Illustrated rulebook](docs/manual/Fuse-Cats.pdf) · [Play with friends](docs/network.md) · [Party Night](#party-night) · [Arena guide](docs/playtesting.md#map-lab) · [Wardrobe unlocks](docs/field-guide.md#collection) · [Roadmap](docs/roadmap.md)
 
 ![Four cats duel above the floor jets at Neon Concert](docs/previews/concert.png)
 
@@ -26,13 +26,25 @@ Before joining Cat Select, press **↑ / W** or push the **left stick up** to hi
 
 ![Home menu with Versus, Party Night and Solo](docs/previews/home.png)
 
-**Solo** opens [Claw Lab](#claw-lab) for training or [Map Lab](docs/playtesting.md#map-lab) to explore a stage. Returning from a lab restores the local seats. Challenges and Arcade show previews. **Party Night** lets you browse Hot Potato, Loser's Pick and Teams, choose cats and preview the setup.
+**Solo** opens [Claw Lab](#claw-lab) for training or [Map Lab](docs/playtesting.md#map-lab) to explore a stage. Returning from a lab restores the local seats. Challenges and Arcade show previews.
 
 ![Cat Select with a controller, WASD, a bot and an open seat](docs/previews/lobby.png)
 
 In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc** goes back and **LB / RB** or the bracket keys change tabs. In Cat Select press **A / Enter** to focus the menu. Open **Settings → Controller guide** to see your current bindings. Press a button to light it up. Choose **Button mapping** to swap controls.
 
 **F4** opens the mixer. Adjust the music, weapons, effects, voices, ambience and menus separately. **Settings → Display** controls CRT, the camera, final replays, hit effects and controller rumble. Rumble starts off.
+
+### Party Night
+
+Choose **Party Night** on the home screen and pick a game. In Cat Select, join friends on the same screen or open **Network** for [LAN play](docs/network.md). Playing solo? Press **Space / Start** to jump in with bots.
+
+| Game | How to play |
+| --- | --- |
+| **Hot Potato** | Touch another cat to pass the bomb. The seven-second fuse keeps burning. Last cat standing wins. |
+| **Loser's Pick** | The first cat out has five seconds to change the next round. Move left or right and press Jump, or click a card. |
+| **Teams** | Fight two against two, Sun against Moon. Press **T** or controller **X** to change sides. Play fills empty seats with bots. Friendly fire starts off. |
+
+To save a favourite setup, press **P** or click the **right stick** in Party Night Cat Select. Choose one of three local slots and **Save here**. Next time, preview the rules and arena order, then choose **Apply**. Everyone keeps their own cat and controls. [Party rules and preset controls](docs/field-guide.md#party-night)
 
 ### Pick your rules
 
@@ -92,7 +104,7 @@ Choose a race to **1–15 wins** or the highest score after **1–15 rounds**. T
 
 The final knockout plays once in slow motion. Skip with a click, **Enter**, **Space**, **Esc** or controller **A**, **B** or **Start**. Open **Replay** on the podium for one highlight per round, including direct rematches. Hold **← / →**, **LB / RB** or the on-screen buttons for 0.45 seconds to switch clips. Release before stepping again. The latest 64 clips stay on this device until you return to the lobby.
 
-The podium shows each cat's round points, match award, match wins and total points. The streak counts consecutive match victories by the champion. **Rematch** keeps the series going. **Lobby** clears the series.
+The podium shows each cat's round points, match award, match wins and total points. In Teams the winning pair shares a single match win and both cats wear crowns. The streak counts consecutive match victories by the champion. **Rematch** keeps the series going. **Lobby** clears the series.
 
 ![Four animated podium places with scores after three matches](docs/previews/podium.png)
 
@@ -121,7 +133,7 @@ Choose **Solo → Claw Lab** to practise alone. For up to four players, join **V
 
 [![Fuse Cats booklet cover and sample pages](docs/manual/preview.png)](docs/manual/Fuse-Cats.pdf)
 
-[Read or print the eight-page PDF](docs/manual/Fuse-Cats.pdf) · [Illustrations, sources and printing notes](docs/manual/README.md)
+[Read or print the twelve-page PDF](docs/manual/Fuse-Cats.pdf) · [Illustrations, sources and printing notes](docs/manual/README.md)
 
 ## Connection check
 
@@ -129,9 +141,9 @@ In a Steam or LAN match, tap **Select / View / Back** or **Tab** to toggle the p
 
 ## Development roadmap
 
-**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 28.
+**Phase 8 adds [Party Night](docs/design/phase8-plan.md)** with Hot Potato, Loser’s Pick, Teams and three saved setups. Use the same game revision on all LAN computers. Older protocol 28 builds lack the Party Night modes.
 
-Three modes can now develop in parallel with Steam playtesting. [Party Night](docs/design/phase8-plan.md) starts with Hot Potato, [Solo challenges](docs/design/phase9-plan.md) with a rooftop time trial and [Arcade](docs/design/phase10-plan.md) with a rival duel on Midnight Express. [Phase 11](docs/design/phase11-plan.md) adds private Steam invitation tests alongside [local and LAN play](docs/network.md).
+[Solo challenges](docs/design/phase9-plan.md) and [Arcade](docs/design/phase10-plan.md) are in development. [Phase 11](docs/design/phase11-plan.md) adds private Steam invitation tests alongside [local and LAN play](docs/network.md).
 
 See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 

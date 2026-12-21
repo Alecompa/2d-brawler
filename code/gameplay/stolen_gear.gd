@@ -52,6 +52,8 @@ static func magnet(sim, p, dt = 1.0 / 120):
 	var target = null
 	if not pulled:
 		for q in sim.players:
+			if sim.teams.protected_from(p.id, q.id):
+				continue
 			if p.id == q.id or not q.alive or q.guard > 0 or q.ammo <= 0 or not magnetic(c, q.gun):
 				continue
 			var distance = start.distance_to(center(q))
@@ -127,6 +129,7 @@ static func attract(sim, p, dt):
 	for q in sim.players:
 		if (
 			q.id == p.id
+			or sim.teams.protected_from(p.id, q.id)
 			or not q.alive
 			or q.bubble > 0
 			or q.dash > 0
@@ -195,6 +198,8 @@ static func release(sim, p):
 		sim.loot.erase(item)
 		count += 1
 	for q in sim.players:
+		if sim.teams.protected_from(p.id, q.id):
+			continue
 		if p.id != q.id and q.alive and inside(p, center(q), 140 + p.wind * 130):
 			if q.bubble > 0:
 				c.Hazards.pop(sim, q)

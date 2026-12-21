@@ -24,7 +24,7 @@ PDF = HERE / "Fuse-Cats.pdf"
 c = Canvas(str(PDF), pagesize=(W, H), pageCompression=1, invariant=True)
 c.setTitle("Fuse Cats  /  Instruction Booklet")
 c.setAuthor("Fuse Cats")
-c.setSubject("1-4 players  /  Controls, Claw Lab, moves and scorecard")
+c.setSubject("1-4 players  /  Controls, Claw Lab, Party Night and scorecard")
 
 
 def ink(fill, line=None, weight=1):
@@ -304,8 +304,66 @@ def hazard():
     c.showPage()
 
 
+def party_tip(title, text):
+    box(22,398,364,49,INK)
+    type_at(31,428,title,20,"title",SKY,limit=66)
+    lines(105,417,272,text,12.2,14,2,PAPER)
+
+
+def potato():
+    inside(8,"PARTY NIGHT    /    2-4 CATS","Hot Potato")
+    lines(22,99,364,"Find the bomb. If it’s yours, tag a cat before it bursts! Pick Party Night on the home screen. Start or Space adds a bot if you’re alone.",13.1,15,3)
+    shot("hot-ready",23,144,174)
+    shot("hot-pass",211,144,174)
+    type_at(110,260,"1    FIND THE TAG CARD",11,"bold",TEAL,"center")
+    type_at(298,260,"2    WATCH THE PASS",11,"bold",RED,"center")
+    label(22,290,"Seven seconds")
+    lines(22,307,364,"The opening carrier changes each round. When you see GO, run or dash into a rival. The bomb changes paws but the fuse keeps burning. Pink means two seconds left.",12.8,14,3)
+    label(22,361,"Last cat standing",TEAL)
+    lines(22,377,364,"Only the carrier bursts. If two or more cats remain, the next survivor in seat order gets a fresh fuse. The last cat scores.",12.2,13,2)
+    party_tip("ESCAPE","After a pass, separate. The same two cats have to wait at least 0.4 seconds to tag each other again.")
+    c.showPage()
+
+
+def pick():
+    inside(9,"PARTY NIGHT    /    2-4 CATS","Loser’s Pick")
+    lines(22,99,364,"Start with a Classic round. The first cat out has five seconds to pick a twist for the next round. A bot makes its own choice.",13.1,15,2)
+    shot("pick-opening",60,128,288)
+    type_at(204,310,"LEFT OR RIGHT TO CHOOSE    /    JUMP TO LOCK IN",12,"bold",TEAL,"center",362)
+    label(22,338,"One round only")
+    lines(22,355,364,"Float higher in Moon Cats, fire a single bullet in One Shot or race at 130% speed in Hyperdrive. Let time run out to keep Classic. The host can change the deck in Rules / Glitch pool.",12.8,14,3)
+    party_tip("ONE SHOT","Out of ammo? Throw the pistol! If nobody can fire or throw and no shot is in flight, it’s a draw.")
+    c.showPage()
+
+
+def teams():
+    inside(10,"PARTY NIGHT    /    2 AGAINST 2","Sun vs Moon")
+    lines(22,99,364,"Look for the gold sun or turquoise moon beside your cat. In Teams, the host can press T or controller X to change the pairs. Play fills open seats with bots.",13.1,15,3)
+    shot("teams-pairs",23,150,174)
+    shot("teams-podium",211,150,174)
+    type_at(110,266,"FIND YOUR PARTNER",11,"bold",TEAL,"center")
+    type_at(298,266,"SHARE THE CROWNS",11,"bold",RED,"center")
+    label(22,295,"Two cats, one point")
+    lines(22,312,364,"Your side scores once if either of you survives. Both partners share the win, even if one went out early. A simultaneous wipe gives neither side a point.",12.8,14,3)
+    label(22,365,"Run it back",TEAL)
+    lines(22,382,364,"Rematch keeps the teams. If a seat leaves, regroup in Cat Select.",12,13,1)
+    party_tip("RESCUE","Friendly fire starts off. Shoot your partner out of a bubble or catch a weapon they throw to you.")
+    c.showPage()
+
+
+def presets():
+    inside(11,"PARTY NIGHT    /    HOST CONTROLS","Save a party")
+    lines(22,99,364,"Set rules and arena order. In Cat Select press P or click the right stick. Pick a slot and choose Save here.",13.1,15,2)
+    shot("presets-preview",60,128,288)
+    type_at(204,310,"UP AND DOWN FOR SLOTS    /    LEFT AND RIGHT FOR ACTIONS",11,"bold",TEAL,"center",362)
+    label(22,338,"Give it a name")
+    lines(22,355,364,"Type a name and press Enter. On a pad, A types, X deletes and Start saves. To use a saved party, check the details with LB and RB or the bracket keys. Choose Apply, then Start or Space to play.",12.8,14,3)
+    party_tip("NEW CREW","The host saves the setup, including team positions. Everyone keeps their own cat, outfit and controls.")
+    c.showPage()
+
+
 def back():
-    open_page(8,"Scorecard")
+    open_page(12,"Scorecard")
     box(0,0,W,105,INK)
     box(0,105,W,5,PINK)
     type_at(22,28,"FUSE CATS    /    MATCH RECORD",11,"bold",SKY)
@@ -339,11 +397,15 @@ if __name__ == "__main__":
     weapons()
     delivery()
     hazard()
+    potato()
+    pick()
+    teams()
+    presets()
     back()
     c.save()
     doc = PdfReader(str(PDF))
-    assert len(doc.pages) == 8
-    for page, term in zip(doc.pages, ("FUSE", "seat", "Move", "Perfect", "Boomerang", "Grab", "Orbit", "Replay")):
+    assert len(doc.pages) == 12
+    for page, term in zip(doc.pages, ("FUSE", "seat", "Move", "Perfect", "Boomerang", "Grab", "Orbit", "Hot Potato", "Pick", "Sun vs Moon", "Save a party", "Replay")):
         assert term in page.extract_text()
     controls_text = " ".join(doc.pages[2].extract_text().split())
     lab_text = " ".join(doc.pages[3].extract_text().split())
@@ -351,12 +413,12 @@ if __name__ == "__main__":
     delivery_text = " ".join(doc.pages[5].extract_text().split())
     assert "Fire X or RT H Apostrophe" in controls_text and "Throw RB F O" in controls_text
     assert "Y on the pad or G" in delivery_text and "RB on the pad or F" in delivery_text
-    print("All eight pages have extractable text. Controls and prize box bindings checked.")
+    print("All twelve pages have extractable text. Controls and prize box bindings checked.")
 
     # A proof strip for the repository, rendered directly from the final PDF.
     with pdfium.PdfDocument(PDF) as proof:
         strip = Image.new("RGB", ((W * 2 + 10) * 3 - 10, H * 2), INK)
-        for i, index in enumerate((0, 3, 5)):
+        for i, index in enumerate((0, 3, 9)):
             page = proof[index]
             strip.paste(page.render(scale=2).to_pil(), (i * (W * 2 + 10), 0))
         strip.save(HERE / "preview.png", optimize=True)

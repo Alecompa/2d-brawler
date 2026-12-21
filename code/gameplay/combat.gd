@@ -185,7 +185,7 @@ func grab(sim, p):
 				return
 	if enabled("Steal") and p.guard <= 0:
 		for target in sim.players:
-			if target == p or not target.alive or target.gun < 0 or target.guard > 0:
+			if sim.teams.protected_from(p.id, target.id) or target == p or not target.alive or target.gun < 0 or target.guard > 0:
 				continue
 			if p.pos.distance_to(target.pos) > values["Steal reach"]:
 				continue
@@ -455,7 +455,7 @@ func melee(sim, p):
 		return
 	var blade = p.attack == BLADE
 	for q in sim.players:
-		if q == p or not q.alive or p.struck & (1 << q.id):
+		if sim.teams.protected_from(p.id, q.id) or q == p or not q.alive or p.struck & (1 << q.id):
 			continue
 		if not in_arc(p, q.pos - Vector2(0, 22), (72 if preview else 92) if blade else 82):
 			continue
@@ -553,6 +553,8 @@ func advance_shot(sim, s, dt):
 					s.stuck = SURFACE
 		elif s.gun == STICKY:
 			for q in sim.players:
+				if sim.teams.protected_from(s.owner, q.id):
+					continue
 				if q.alive and q.id != s.owner and sim.hurtbox(q).grow(6).has_point(dest):
 					s.stuck = q.id
 					break
@@ -624,6 +626,10 @@ func advance_shot(sim, s, dt):
 				if thrown:
 					loose(sim, dest, s.gun, s.ammo)
 				return true
+			# A teammate can catch a deliberate pass or have a bubble popped.
+			# Otherwise the shot continues to the first vulnerable target.
+			if sim.teams.protected_from(s.owner, q.id):
+				continue
 			if q.gun == LID and ReturnFire.blocked(sim, q, s, dest):
 				return true
 			if (
