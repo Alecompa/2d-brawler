@@ -27,8 +27,7 @@ func run():
 	game = load("res://scenes/arena.tscn").instantiate()
 	game.bindings.path = "user://lab-render-%d.cfg" % OS.get_process_id()
 	root.add_child(game)
-	game.set_process(false)
-	game.set_physics_process(false)
+	Capture.manual_frames(game)
 	game.muted = true
 	game.roster.title = false
 	game.toggle_device(-2)

@@ -1,9 +1,8 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Alerts = preload("res://code/audio/alerts.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Poses = preload("res://code/rendering/cat_poses.gd")
-var failures = 0
 var sim = Sim.new()
 var clock_time = 1.0
 var world = {poses = Poses.new()}
@@ -12,12 +11,6 @@ var cues = []
 
 func play(cue):
 	cues.append(cue)
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func run():

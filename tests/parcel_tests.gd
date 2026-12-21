@@ -1,16 +1,8 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
 const C = Sim.Combat
-const DT = 1.0 / 120
-var failures = 0
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func game():

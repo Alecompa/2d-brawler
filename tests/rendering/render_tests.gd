@@ -20,7 +20,7 @@ func run():
 	a.bindings.path = "user://render_tests-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	check(a.letters.size() == a.FONT.size() and a.letters.has("A"), "Menu font loaded")
-	a.set_physics_process(false)
+	Capture.manual_frames(a)
 	a.muted = true
 	for i in 38:
 		if i == 1:
@@ -290,5 +290,11 @@ func run():
 		)
 		last_x = pos.x
 	check(last_x > 85, "fighter moved")
+	# Normal previews advance 250 ms, longer than the contact flash lasts.
+	a.effect(["bank", fighter.pos, 0, Vector2.LEFT])
+	a._process(0.01)
+	a.world.queue_redraw()
+	await RenderingServer.frame_post_draw
+	check(a.world.is_visible_in_tree() and not a.rings.is_empty(), "Live contact drawn")
 	print("Render checks finished with ", failures, " failures")
 	quit(failures)

@@ -87,7 +87,7 @@ func tuning_panels():
 			model.reset()
 		else:
 			var settings = g.camera.tuning if kind else g.sim.tune
-			var limits = g.camera.RANGES if kind else g.LIMITS
+			var limits = g.camera.RANGES if kind else ui.tuning.LIMITS
 			for i in settings.size():
 				var name = settings.keys()[i]
 				click(Vector2(g.menu_x + 126, 21 + i * 9))
@@ -95,10 +95,7 @@ func tuning_panels():
 				key(KEY_LEFT)
 				check(settings[name] == limits[i][1] - limits[i][2], "Keyboard slider " + name)
 				pad(2, ui.DOWN)
-			if kind:
-				g.camera_button(2)
-			else:
-				g.tuning_button(4)
+			ui.tuning.activate(g, 2 if kind else 4)
 		key(KEY_BRACKETRIGHT)
 	click(Vector2(g.menu_x + 50, 11))
 	stick(5, JOY_AXIS_LEFT_Y, 0.9)

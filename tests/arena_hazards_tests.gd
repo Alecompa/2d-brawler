@@ -1,16 +1,8 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
 const Clips = preload("res://tests/fixtures/hazard_clips.gd")
-const DT = 1.0 / 120
-var failures = 0
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func clips():

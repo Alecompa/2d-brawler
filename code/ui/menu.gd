@@ -24,7 +24,7 @@ var profile = 2
 var capturing = false
 var message = ""
 var axes = {}
-var debug_index = 0
+var tuning = preload("res://code/ui/tuning.gd").new()
 var net_index = 0
 var digit = 0
 var network_parent = ""
@@ -349,7 +349,7 @@ func back(g):
 			return_debug = false
 			open("")
 			g.set_debug(true)
-			debug_index = g.sim.tune.size() + debug_rows(g).find(10)
+			tuning.index = g.sim.tune.size() + tuning.visible_buttons(g).find(10)
 		else:
 			open("Display")
 			index = choices(g, page).find("Debug text")
@@ -530,7 +530,6 @@ func act(g, row, d, device):
 			else:
 				g.set_debug(true)
 				g.camera_page = row == "Camera"
-				debug_index = 0
 		"Host":
 			open("")
 			g.net.open_session(true)
@@ -720,7 +719,7 @@ func handle(g, e):
 				g.movement_panel.handle(g, j)
 				return true
 			return false
-		return debug_nav(g, n)
+		return tuning.navigate(g, n)
 	if n == JOY_BUTTON_START and g.net.role == "client" and g.mode != "lobby":
 		open("Settings" if page == "" else "")
 		return true
@@ -816,55 +815,6 @@ func handle(g, e):
 		act(g, rows[index], -1 if n == LEFT else 1, e.device)
 	else:
 		return page != ""
-	return true
-
-
-func debug_rows(g):
-	var buttons = g.CAMERA_BUTTONS if g.camera_page else g.MENU_BUTTONS
-	var out = []
-	# The first four button IDs belong to the bottom toolbar.
-	for slot in buttons.size():
-		var i = (slot + 4) % buttons.size()
-		if g.camera_page:
-			if g.net.role == "client" and i >= 6:
-				continue
-		elif g.hidden_button(i):
-			continue
-		out.append(i)
-	return out
-
-
-func debug_nav(g, n):
-	if n == CANCEL:
-		g.set_debug(false)
-		return true
-	if not n in [UP, DOWN, LEFT, RIGHT, OKAY]:
-		return false
-	var settings = g.camera.tuning if g.camera_page else g.sim.tune
-	var ranges = g.camera.RANGES if g.camera_page else g.LIMITS
-	var ids = debug_rows(g)
-	var count = settings.size() + ids.size()
-	debug_index = posmod(debug_index, count)
-	if n in [UP, DOWN]:
-		debug_index = posmod(debug_index + (1 if n == DOWN else -1), count)
-	elif debug_index < settings.size():
-		var k = settings.keys()[debug_index]
-		var r = ranges[debug_index]
-		settings[k] = clampi(settings[k] + r[2] * (-1 if n == LEFT else 1), r[0], r[1])
-	elif n == OKAY:
-		var i = ids[debug_index - settings.size()]
-		var camera_before = g.camera_page
-		if g.camera_page:
-			g.camera_button(i)
-		else:
-			g.tuning_button(i)
-		if camera_before != g.camera_page:
-			debug_index = 0
-	else:
-		debug_index = (
-			settings.size()
-			+ posmod(debug_index - settings.size() + (1 if n == RIGHT else -1), ids.size())
-		)
 	return true
 
 

@@ -97,8 +97,9 @@ func draw(game):
 	game.box(8, 21, 198, 10, game.NAVY)
 	game.label("NOW PLAYING", 12, 23, game.DIM)
 	game.label(m.title, 64, 23, game.GOLD)
-	for i in m.levels.size():
-		var name = m.levels.keys()[i]
+	var names = m.levels.keys()
+	for i in names.size():
+		var name = names[i]
 		var v = m.levels[name]
 		var y = TOP + 4 + i * STEP
 		var color = game.GOLD if selected == i else game.DIM

@@ -1,18 +1,10 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const Orbit = preload("res://code/gameplay/dark_orbit.gd")
 const Clip = preload("res://tests/fixtures/dark_clip.gd")
-const DT = 1.0 / 120
 var s = Sim.new()
-var failures = 0
-
-
-func check(ok, label):
-	if not ok:
-		failures += 1
-		push_error(label)
 
 
 func place(side, time):

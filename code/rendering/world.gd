@@ -1,5 +1,6 @@
 extends "res://code/rendering/art.gd"
 
+const Contacts = preload("res://code/rendering/contacts.gd")
 const HazardArt = preload("res://code/rendering/hazard_art.gd")
 const GearArt = preload("res://code/rendering/gear_art.gd")
 const EscapeArt = preload("res://code/rendering/escape_art.gd")
@@ -251,7 +252,7 @@ func _draw():
 		game.sky.locations.NewDistricts.foreground(self, sim)
 	for s in game.rings:
 		if s.has("kind"):
-			game.Contacts.draw(self, s)
+			Contacts.draw(self, s)
 			continue
 		var radius = round(s.get("radius", sim.tune["Blast radius"]) * 0.25)
 		draw_circle((s.p * 0.25).round(), radius, Color(1, 0.35, 0.16, s.life * 2))

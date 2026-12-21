@@ -1,66 +1,11 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 27
+const Wire = preload("res://code/network/snapshot.gd")
 var local_seats = []
 var local_looks = []
 const STEP = 1.0 / 120
 const REMOTE = -10
-const PLAYER_FIELDS = [
-	"id",
-	"home",
-	"pos",
-	"v",
-	"face",
-	"alive",
-	"ground",
-	"coyote",
-	"buffer",
-	"drop",
-	"cd",
-	"gun",
-	"ammo",
-	"prev",
-	"aim",
-	"respawn",
-	"kick",
-	"land",
-	"land_pos",
-	"stride",
-	"dash",
-	"dash_start",
-	"spent",
-	"slide",
-	"lock",
-	"cling",
-	"clinging",
-	"diving",
-	"guard",
-	"catch_time",
-	"slam",
-	"swing",
-	"swing_dir",
-	"attack",
-	"hook",
-	"anchor",
-	"pulling",
-	"charge",
-	"boost",
-	"warp",
-	"submerged",
-	"voice",
-	"watch",
-	"launch_time",
-	"wind",
-	"bubble",
-	"wiggles",
-	"magnet_target",
-	"perfect",
-	"stun",
-	"stomp_guard",
-	"flop",
-	"rise"
-]
 var game
 var role = "local"
 var address = ""
@@ -327,12 +272,14 @@ func begin_tick():
 func client_tick():
 	if own < 0:
 		return
-	for b in blends:
+	for i in range(blends.size() - 1, -1, -1):
+		var b = blends[i]
 		var body = b[0]
 		body.last_pos = body.pos
 		body.pos = body.pos.lerp(b[1], 1.0 / b[2])
 		b[2] -= 1
-	blends = blends.filter(func(b): return b[2] > 0)
+		if b[2] <= 0:
+			blends.remove_at(i)
 	var keys = 0 if pad == null else game.controls(pad)
 	if game.paused or game.mode != "play":
 		keys = 0
@@ -466,95 +413,7 @@ func credit(key: String, ticks: int, gains: Array):
 func publish():
 	if role != "host" or links.is_empty() or clock % 2 != 0:
 		return
-	var s = game.sim
-	var players = []
-	for p in s.players:
-		var row = []
-		for k in PLAYER_FIELDS:
-			row.append(p[k])
-		players.append(row)
-	var items = []
-	for item in s.loot:
-		(
-			items
-			. append(
-				[
-					item.pos,
-					item.gun,
-					item.wait > 0,
-					# Claw Lab racks (-2) are fixed but have no ledge. Loose gear uses -1.
-					item.get("ledge", -2 if item.fixed else -1),
-					item.get("gold", false),
-					item.ammo
-				]
-			)
-		)
-	var shots = []
-	for shot in s.shots:
-		shots.append(
-			[
-				shot.uid,
-				shot.pos,
-				shot.v,
-				shot.gun,
-				shot.owner,
-				shot.thrown,
-				(
-					roundi(shot.life * 100)
-					if shot.gun in [2, 8, s.Combat.BALL, s.Combat.ROCKET, s.Combat.TUNA]
-					else 0
-				),
-				shot.target if shot.gun == s.Combat.BALL else shot.banks,
-				shot.get("field", -1)
-			]
-		)
-	var state = [
-		VERSION,
-		generation,
-		clock,
-		game.mode,
-		game.paused,
-		s.map,
-		s.round_no,
-		s.scores,
-		s.winner,
-		s.practice,
-		s.tune.values(),
-		game.devices,
-		players,
-		items,
-		shots,
-		events,
-		s.movement.values.values(),
-		s.movement.disabled,
-		s.combat.values.values(),
-		s.combat.disabled,
-		s.slow,
-		s.party.skins,
-		s.party.rules.values(),
-		s.party.glitch,
-		s.party.toy_ready,
-		s.party.stats if game.mode == "over" else [],
-		s.party.colors,
-		[
-			s.party.variant,
-			s.party.fixed_rounds,
-			s.starter,
-			PackedByteArray(game.roster.rotation),
-			s.party.pool
-		],
-		s.scenery.broken,
-		s.machines.snapshot(),
-		s.party.bot_levels.map(func(v): return game.bindings.bot_level if v < 0 else v),
-		game.series.snapshot() if game.mode == "over" else [],
-		s.elapsed,
-		s.combat.preview,
-		game.collection.looks.map(func(parts): return PackedByteArray(parts)),
-		s.dojo.snapshot()
-	]
-	# Protocol 11 permits extra lobby metadata after the party settings.
-	if game.mode == "lobby":
-		state[27].append(game.roster.color_mask(game.devices))
+	var state = Wire.pack(game, generation, clock, events)
 	# Serialize once so queued frames never alias live simulation dictionaries.
 	var raw = var_to_bytes(state)
 	var packet = raw.compress(FileAccess.COMPRESSION_ZSTD)
@@ -572,38 +431,38 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 36 or state[0] != VERSION:
+	if not state is Array or state.size() != Wire.COUNT or state[Wire.PROTOCOL] != Wire.VERSION:
 		leave("GAME VERSION MISMATCH")
 		return
-	if not game.sim.dojo.valid_snapshot(state[35], state[5] == game.sim.TRAINING):
+	if not game.sim.dojo.valid_snapshot(state[Wire.DOJO], state[Wire.MAP] == game.sim.TRAINING):
 		leave("INVALID TRAINING STATE")
 		return
-	if state[2] <= last_frame:
+	if state[Wire.CLOCK] <= last_frame:
 		return
-	var gap = 2 if last_frame < 0 else state[2] - last_frame
+	var gap = 2 if last_frame < 0 else state[Wire.CLOCK] - last_frame
 	skipped += maxi(0, int(gap / 2.0) - 1)
 	received += 1
 	bytes += data[2].size()
 	last_receive = now()
 	if data[1] > 0:
 		rtt = maxi(0, last_receive - data[1])
-	last_frame = state[2]
-	var training = not state[35].is_empty()
-	var changed = generation != state[1] or game.sim.dojo.active != training
-	generation = state[1]
+	last_frame = state[Wire.CLOCK]
+	var training = not state[Wire.DOJO].is_empty()
+	var changed = generation != state[Wire.GENERATION] or game.sim.dojo.active != training
+	generation = state[Wire.GENERATION]
 	var s = game.sim
 	var old_players = s.players
 	var old_shots = s.shots
-	game.devices = state[11]
+	game.devices = state[Wire.DEVICES]
 	var old_seat = own
 	own = game.devices.find(REMOTE - multiplayer.get_unique_id())
 	if own < 0:
 		leave("SEAT LOST")
 		return
-	if not state[34] is Array or state[34].size() != 4:
+	if not state[Wire.LOOKS] is Array or state[Wire.LOOKS].size() != 4:
 		leave("INVALID WARDROBE")
 		return
-	game.collection.looks = state[34].map(func(parts): return game.Closet.clean(parts))
+	game.collection.looks = state[Wire.LOOKS].map(func(parts): return game.Closet.clean(parts))
 	# A controller can change while connecting. Only a joined local seat has a profile to submit.
 	if old_seat == -1 and joined_seat >= 0:
 		var profile = local_seats[joined_seat]
@@ -615,118 +474,44 @@ func snapshot(data: Array):
 		game.wardrobe.cards[old_seat] = null
 		game.collection.seats[own] = game.collection.seats[old_seat]
 		game.collection.seats[old_seat] = -1
-	if state[3] != "lobby":
+	if state[Wire.MODE] != "lobby":
 		game.wardrobe.clear()
-	if game.mode == "over" and state[3] != "over":
+	if game.mode == "over" and state[Wire.MODE] != "over":
 		game.collection.notice = ""
 		game.collection.unlock_pending = false
-	s.round_no = state[6]
-	s.combat.preview = state[33]
+	s.round_no = state[Wire.ROUND]
+	s.combat.preview = state[Wire.EXPANDED]
 	if changed:
 		pending.clear()
 		serial = 0
 		outbox.clear()
-		s.map = state[5]
+		s.map = state[Wire.MAP]
 		s.dojo.active = training
 		s.dojo.partner = 0
 		s.dojo.reset(training)
 		s.machines.reset(s)
 		s.scenery.reset(s)
 		game.reset_view()
-	if game.mode == "ready" and state[3] == "play":
+	if game.mode == "ready" and state[Wire.MODE] == "play":
 		game.play("round")
-	game.mode = state[3]
-	game.paused = state[4]
-	s.scores = state[7]
-	s.winner = state[8]
-	s.practice = state[9]
-	for i in state[16].size():
-		s.movement.values[s.movement.values.keys()[i]] = state[16][i]
-	s.movement.disabled = state[17]
-	for i in state[18].size():
-		s.combat.values[s.combat.values.keys()[i]] = state[18][i]
-	s.combat.disabled = state[19]
-	s.slow = state[20]
-	s.elapsed = state[32]
-	s.party.bot_levels = state[30]
-	if not state[31].is_empty():
-		game.series.restore(state[31])
-	elif game.mode == "lobby":
-		game.series.reset()
-	s.party.skins = state[21]
-	s.party.colors = state[26]
-	s.party.variant = state[27][0]
-	s.party.fixed_rounds = state[27][1]
-	s.starter = state[27][2]
-	game.roster.rotation = Array(state[27][3])
-	s.party.pool = state[27][4]
-	game.roster.remote_colors = state[27][5] if state[27].size() > 5 else 0
-	s.scenery.broken = state[28]
-	game.sync_colors()
-	for i in state[22].size():
-		s.party.rules[s.party.rules.keys()[i]] = state[22][i]
-	s.machines.restore(s, state[29])
-	s.dojo.restore(state[35], s.machines.time)
-	s.party.glitch = state[23]
-	s.party.toy_ready = state[24]
-	if not state[25].is_empty():
-		s.party.stats = state[25]
-	for i in state[10].size():
-		s.tune[s.tune.keys()[i]] = state[10][i]
-	s.players = []
-	s.shots = []
-	s.loot = []
+	game.mode = state[Wire.MODE]
+	game.paused = state[Wire.PAUSED]
+	Wire.restore_round(game, state)
 	blends.clear()
+	Wire.restore_bodies(game, state)
 	var smooth = not changed and game.mode == "play" and not game.paused
-	for row in state[12]:
-		var p = {}
-		for i in PLAYER_FIELDS.size():
-			p[PLAYER_FIELDS[i]] = row[i]
-		p.last_pos = p.pos
-		game.bits[p.id] = p.prev
-		s.players.append(p)
-		if smooth and p.id != own and p.alive and old_players[p.id].alive:
-			interpolate(p, old_players[p.id], gap)
-	s.stations.clear()
-	s.fixed_count = 0
-	for row in state[13]:
-		var item = {
-			pos = row[0],
-			gun = row[1],
-			wait = 1 if row[2] else 0,
-			ledge = row[3],
-			gold = row[4],
-			ammo = row[5],
-			fixed = row[3] != -1
-		}
-		s.loot.append(item)
-		if item.fixed:
-			s.fixed_count += 1
-		if item.ledge >= 0:
-			s.stations[item.ledge] = item
-	var previous = {}
-	for shot in old_shots:
-		previous[shot.uid] = shot
-	for row in state[14]:
-		var shot = {
-			uid = row[0],
-			pos = row[1],
-			last_pos = row[1],
-			v = row[2],
-			gun = row[3],
-			owner = row[4],
-			thrown = row[5],
-			life = row[6] * 0.01,
-			banks = 0 if row[3] == s.Combat.BALL else row[7]
-		}
-		if row[8] >= 0:
-			shot.field = row[8]
-		if shot.gun == s.Combat.BALL:
-			shot.target = row[7]
-		s.shots.append(shot)
-		if smooth and previous.has(shot.uid):
-			interpolate(shot, previous[shot.uid], gap)
-	for e in state[15]:
+	if smooth:
+		for p in s.players:
+			if p.id != own and p.alive and old_players[p.id].alive:
+				interpolate(p, old_players[p.id], gap)
+		if not old_shots.is_empty() and not s.shots.is_empty():
+			var previous = {}
+			for shot in old_shots:
+				previous[shot.uid] = shot
+			for shot in s.shots:
+				if previous.has(shot.uid):
+					interpolate(shot, previous[shot.uid], gap)
+	for e in state[Wire.EVENTS]:
 		game.effect(e)
 	for n in pending.keys():
 		if n <= data[0] or not smooth:

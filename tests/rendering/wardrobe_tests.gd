@@ -11,7 +11,7 @@ func _initialize():
 func capture(key):
 	# A focus change during a graphics run must not cover the test scene.
 	g.paused = false
-	g.queue_redraw()
+	g._process(0.0)
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
 	image.resize(960,540,Image.INTERPOLATE_NEAREST)
@@ -49,7 +49,7 @@ func run():
 	g.bindings.path = "user://wardrobe-render-%d.cfg" % OS.get_process_id()
 	g.mixer.settings_path = g.bindings.path
 	root.add_child(g)
-	g.set_physics_process(false)
+	Capture.manual_frames(g)
 	g.muted = true
 	g.roster.title = false
 	g.toggle_device(-2)

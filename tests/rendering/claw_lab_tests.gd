@@ -26,8 +26,7 @@ func run():
 	game.bindings.path = "user://claw-view-%d.cfg" % OS.get_process_id()
 	root.add_child(game)
 	game.muted = true
-	game.set_process(false)
-	game.set_physics_process(false)
+	Capture.manual_frames(game)
 	game.roster.title = false
 	game.toggle_device(-2)
 	game.train()

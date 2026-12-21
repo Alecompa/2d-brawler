@@ -30,6 +30,11 @@ class SelectionTests(unittest.TestCase):
             "code/gameplay/combat.gd": {"bot", "rendering/weapon_art", "arena_hazards"},
             "assets/maps/claw_lab.gd": {"network", "rendering/claw_lab", "claw_lab"},
             "code/ui/collection.gd": {"unlock_match", "rendering/wardrobe", "network"},
+            "code/ui/tuning.gd": {"release", "camera", "rendering/zoom"},
+            "code/ui/movement_panel.gd": {"bot", "rendering/render"},
+            "code/network/snapshot.gd": {"network", "expansion_replay"},
+            "code/gameplay/feature_settings.gd": {"camera", "arena_hazards", "network"},
+            "code/rendering/effects.gd": {"rendering/weapon_art", "cat_pose", "audio_match", "foley"},
             "code/ui/menu.gd": {"release", "rendering/render"},
             "code/network/network.gd": {"network", "expansion_replay"},
             "code/gameplay/movement.gd": {"camera", "bot", "rendering/zoom"},
@@ -59,6 +64,8 @@ class SelectionTests(unittest.TestCase):
     def test_batch_and_isolation(self):
         jobs = dict(runner.jobs(set(self.suites), self.suites, "godot"))
         self.assertIn(self.suites["tricks"], jobs["batch"])
+        self.assertIn(self.suites["mechanisms"], jobs["batch"])
+        self.assertIn("arena_soak", jobs)
         self.assertIn("ui_flow", jobs)
         self.assertNotIn("--headless", jobs["rendering/zoom"])
         for path in self.suites.values():

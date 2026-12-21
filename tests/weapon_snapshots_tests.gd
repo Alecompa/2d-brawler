@@ -46,6 +46,39 @@ func inventory(s):
 	return rows
 
 
+# Exercise the positional settings lists with non-default values. A round
+# trip with two freshly created matches cannot catch an omitted assignment.
+func check_settings(host, guest):
+	var s = host.sim
+	s.tune["Wins"] = 11
+	s.tune["Speed"] = 630
+	s.movement.values["Crush width"] = 56
+	s.movement.values["Dash speed"] = 1800
+	s.combat.values["Throw speed"] = 1450
+	s.combat.values["Float ms"] = 2300
+	s.party.rules["Glitches"] = 3
+	s.party.rules["Overcharge"] = false
+	host.net.clock += 2
+	host.net.publish()
+	var packet = host.net.outbox.pop_front()[2]
+	var raw = bytes_to_var(packet[2].decompress(packet[3], FileAccess.COMPRESSION_ZSTD))
+	if (
+		raw.size() != 36 or raw[0] != 27 or raw[10] != s.tune.values()
+		or raw[16] != s.movement.values.values() or raw[18] != s.combat.values.values()
+		or raw[22] != s.party.rules.values()
+	):
+		push_error("Protocol 27 settings layout changed")
+		failures += 1
+	guest.net.snapshot(packet)
+	var remote = guest.sim
+	if (
+		s.tune != remote.tune or s.movement.values != remote.movement.values
+		or s.combat.values != remote.combat.values or s.party.rules != remote.party.rules
+	):
+		push_error("Live settings did not survive snapshot")
+		failures += 1
+
+
 func run():
 	var host = view()
 	var guest = view()
@@ -120,6 +153,7 @@ func run():
 	if not saw_field:
 		push_error("Missing field on guest")
 		failures += 1
+	check_settings(host, guest)
 	print("Weapon snapshots: ", guest.net.received, " received, ", failures, " failures")
 	host.net.role = "local"
 	guest.net.role = "local"

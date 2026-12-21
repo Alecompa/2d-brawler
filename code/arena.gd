@@ -1,5 +1,5 @@
 extends "res://code/rendering/art.gd"
-const Contacts = preload("res://code/rendering/contacts.gd")
+const Effects = preload("res://code/rendering/effects.gd")
 const Mixer = preload("res://code/audio/mixer.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Skyline = preload("res://code/rendering/skyline.gd")
@@ -22,18 +22,6 @@ const KEYS = [
 	[KEY_A, KEY_D, KEY_W, KEY_S, KEY_SPACE, KEY_G, KEY_H, KEY_SHIFT, KEY_F, KEY_E],
 	[KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_CTRL, KEY_SEMICOLON, KEY_APOSTROPHE, KEY_L, KEY_O, KEY_P]
 ]
-const LIMITS = [
-	[200, 820, 10],
-	[550, 1400, 10],
-	[1200, 4000, 50],
-	[900, 9000, 100],
-	[0, 200, 5],
-	[0, 250, 5],
-	[500, 1900, 50],
-	[50, 260, 2],
-	[400, 2400, 50],
-	[1, 15, 1]
-]
 var sim = Sim.new()
 var net = preload("res://code/network/network.gd").new()
 var sky = Skyline.new()
@@ -44,7 +32,7 @@ var world = preload("res://code/rendering/world.gd").new()
 var camera = preload("res://code/rendering/framing.gd").new()
 var camera_page = false
 var diagnostics = preload("res://code/ui/diagnostics.gd").new()
-var movement_panel = preload("res://code/gameplay/movement_panel.gd").new()
+var movement_panel = preload("res://code/ui/movement_panel.gd").new()
 
 var pads = Input.get_connected_joypads()
 var devices = []
@@ -55,8 +43,6 @@ var paused = false
 var debug = false
 var hitboxes = false
 var menu_x = 3
-var drag = -1
-var defaults = sim.tune.duplicate()
 var bits = [0, 0, 0, 0]
 var sparks = []
 var lifts = []
@@ -465,7 +451,7 @@ func _input(e):
 			return
 		if debug and camera_page:
 			if e is InputEventMouse:
-				menu_input(e)
+				ui.tuning.pointer(self, e)
 				return
 			if e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE, KEY_TAB, KEY_F1]:
 				set_debug(false)
@@ -473,7 +459,7 @@ func _input(e):
 	if net.handle(e):
 		return
 	if debug and e is InputEventMouse:
-		menu_input(e)
+		ui.tuning.pointer(self, e)
 		return
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
 	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
@@ -599,169 +585,50 @@ func _process(dt):
 	if mode == "play" and not paused:
 		alerts.update(self)
 	ui.picker.update(self, ui)
-	var intense = (
-		mode == "play"
-		and not paused
-		and (
-			sim.party.glitch != 0
-			or sim.players.any(func(p): return p.boost > 0)
-			or (sim.players.size() > 2 and sim.players.filter(func(p): return p.alive).size() <= 2)
-		)
-	)
-	var pitch = 1.0
-	if bindings.adaptive:
-		if mode == "ready" and sim.party.glitch:
-			pitch = 0.70 if int(clock_time * 9) % 2 else 1.24
-		elif sim.slow > 0:
-			pitch = 0.76
-		elif intense:
-			pitch = 1.08
-		elif mode == "lobby":
-			pitch = 0.96
-	mixer.music.pitch_scale = move_toward(mixer.music.pitch_scale, pitch, dt * 0.6)
+	mixer.update_music(sim, mode, paused, bindings.adaptive, clock_time, dt)
 	update_view(dt)
 	if not paused:
 		if sim.slow > 0:
 			dt *= sim.combat.values["Time %"] * 0.01
 		clock_time += dt
-		# Ease crowded pickups apart without moving the grab radius.
-		lifts.resize(sim.loot.size())
-		for i in sim.loot.size():
-			var item = sim.loot[i]
-			var target = 3.0
-			for player in sim.players:
-				if (
-					player.alive
-					and player.gun >= 0
-					and abs(player.pos.x - item.pos.x) < 86
-					and abs(player.pos.y - item.pos.y - 16) < 30
-				):
-					target = 11.0
-			lifts[i] = move_toward(lifts[i], target, dt * 80) if lifts[i] != null else target
-		for s in sparks:
-			var dest = s.p + s.v * dt
-			if s.kind != "ghost":
-				var y = sim.land_y(s.p, dest)
-				if y < 10000 and s.v.y > 0:
-					dest.y = y - 1
-					s.v *= Vector2(0.65, -0.45)
-				s.v.y += 1050 * dt
-			s.p = dest
-			s.life -= dt
-		sparks = sparks.filter(func(s): return s.life > 0)
-		for s in rings:
-			s.life -= dt
-		rings = rings.filter(func(s): return s.life > 0)
+		update_lifts(dt)
+		Effects.update(self, dt)
 	queue_redraw()
+
+
+func update_lifts(dt):
+	# Ease crowded pickups apart without moving the grab radius.
+	lifts.resize(sim.loot.size())
+	for i in sim.loot.size():
+		var item = sim.loot[i]
+		var target = 3.0
+		for player in sim.players:
+			if (
+				player.alive
+				and player.gun >= 0
+				and abs(player.pos.x - item.pos.x) < 86
+				and abs(player.pos.y - item.pos.y - 16) < 30
+			):
+				target = 11.0
+				break
+		lifts[i] = move_toward(lifts[i], target, dt * 80) if lifts[i] != null else target
 
 
 func effect(e):
 	impact.react(self, e)
 	var kind = e[0]
 	if kind in ["break", "collapse"]:
-		var collapse = kind == "collapse"
-		var material = sim.scenery.CRATE if collapse else e[3]
+		var material = sim.scenery.CRATE if kind == "collapse" else e[3]
 		play(sim.scenery.SOUNDS[material])
-		if sim.combat.enabled("Sparks"):
-			var count = 36 if collapse else 16
-			for i in roundi(count * sim.combat.values["Sparks %"] * 0.01):
-				var offset = randf_range(-0.5, 0.5) * e[3] if collapse else 0.0
-				var v = Vector2(randf_range(-310, 310), randf_range(-470, -80))
-				var c = MILK if i % 4 == 0 else sim.scenery.COLORS[material]
-				sparks.append(
-					{
-						p = e[1] + Vector2(offset, 0),
-						v = v,
-						c = c,
-						life = randf_range(0.35, 0.82),
-						kind = "debris",
-						material = material
-					}
-				)
-			if sparks.size() > 320:
-				sparks = sparks.slice(-320)
-		return
-	if kind == "fire" and e.size() > 3:
+	elif kind == "fire" and e.size() > 3:
 		play("fire" + str(e[3]))
 	elif kind == "meow":
-		wardrobe.voice(self,e[2],collection.looks[e[2]][5])
+		wardrobe.voice(self, e[2], collection.looks[e[2]][5])
 	elif kind != "shell":
 		play(kind)
-	if kind in ["empty", "dry", "alarm"]:
-		return
-	if kind == "heart":
-		sparks.append({kind = kind, p = e[1], v = Vector2(0, -280), life = 0.46, c = PINK})
-		return
-	if kind == "magnet":
-		rings.append(
-			{
-				kind = kind,
-				p = e[1],
-				end = e[3],
-				gun = e[4],
-				radius = sim.combat.values["Magnet dist"],
-				life = Contacts.LIFE
-			}
-		)
-	if kind == "burst":
-		rings.append({kind = kind, p = e[1], outgoing = e[3], life = Contacts.LIFE})
-	if kind == "swap":
-		for point in [e[1], e[3]]:
-			rings.append({kind = kind, p = point, life = Contacts.LIFE})
-	if kind in ["boom", "detonate"]:
-		var radius = e[3] if kind == "detonate" else sim.tune["Blast radius"]
-		rings.append({p = e[1], life = 0.24, radius = radius})
-		for particle in sparks:
-			var delta = particle.p - e[1]
-			if delta.length() < radius and particle.kind != "ghost":
-				particle.v += delta.normalized() * 420
-	if not sim.combat.enabled("Sparks"):
-		return
-	if (
-		kind in ["catch", "perfect", "stomp", "bonk", "bank", "block", "return"]
-		and sim.combat.values["Sparks %"] > 0
-	):
-		var outgoing = e[3] if e.size() > 3 else Vector2.UP
-		rings.append({kind = kind, p = e[1], life = Contacts.LIFE, outgoing = outgoing})
-	if kind == "shell":
-		sparks.append(
-			{kind = kind, p = e[1], v = Vector2(-e[3] * 150, -240), life = 0.82, c = GOLD}
-		)
-		return
-	var tint = GOLD if e[2] < 0 else COLORS[e[2]]
-	if kind in ["blop", "bubble", "trap"]:
-		tint = Color("7bfaff")
-	if kind in ["unbox", "shock", "sizzle", "perfect", "riposte", "stomp", "crush"]:
-		tint = GOLD
-	if kind == "ko":
-		sparks.append({p = e[1], v = Vector2(0, -95), kind = "ghost", life = 0.68, c = tint})
-	var big = kind in ["unbox", "ko", "boom", "detonate", "bonk"]
-	var count = roundi((24 if big else 6) * sim.combat.values["Sparks %"] * 0.01)
-	for i in count:
-		var v = Vector2.RIGHT.rotated(randf() * TAU) * randf_range(70, 420 if big else 160)
-		if kind == "unbox":
-			v.y = -absf(v.y) - 80
-			tint = [GOLD, MINT, PINK, MILK][i % 4]
-		elif kind in ["boom", "detonate"]:
-			v *= 1.5
-			tint = GOLD if i % 2 else Color("ff6230")
-		elif kind in ["catch", "steal", "hook", "stomp", "perfect", "crush"]:
-			v.y = -abs(v.y) - 90
-		elif kind == "bank":
-			v.y = -abs(v.y) * 1.5
-		elif kind == "fire":
-			v += sim.players[e[2]].aim * 260
-		sparks.append(
-			{
-				kind = kind,
-				p = e[1],
-				v = v,
-				life = randf_range(0.1, 0.44),
-				c = MILK if i % 3 == 0 else tint
-			}
-		)
-	if sparks.size() > 320:
-		sparks = sparks.slice(-320)
+	Effects.spawn(self, e)
+	if sparks.size() > Effects.MAX_SPARKS:
+		sparks = sparks.slice(-Effects.MAX_SPARKS)
 
 
 func play(sound):
@@ -769,14 +636,14 @@ func play(sound):
 
 
 func set_debug(state):
-	ui.debug_index = 0
+	ui.tuning.index = 0
 	debug = state
 	movement_panel.opened = false
 	movement_panel.combat = false
 	movement_panel.controller = -1
 	movement_panel.drag = -1
 	camera_page = false
-	drag = -1
+	ui.tuning.drag = -1
 
 
 func restart_round(index):
@@ -801,123 +668,8 @@ func restart_round(index):
 	paused = false
 
 
-const MENU_BUTTONS = [
-	[4, 159, 31, "CLOSE"],
-	[37, 159, 31, "PAUSE"],
-	[70, 159, 31, "LOBBY"],
-	[103, 159, 25, "<>"],
-	[4, 107, 38, "DEFAULTS"],
-	[44, 107, 41, "HITBOXES"],
-	[87, 107, 41, "RESPAWN"],
-	[4, 119, 35, "RESTART"],
-	[41, 119, 32, "NEXT"],
-	[75, 119, 53, "KIT"],
-	[4, 131, 124, "DEBUG TEXT"]
-]
-
-const CAMERA_BUTTONS = [
-	[4, 159, 31, "CLOSE"],
-	[37, 159, 31, "TUNE"],
-	[70, 159, 31, "RESET"],
-	[103, 159, 25, "<>"],
-	[4, 83, 60, "DYNAMIC"],
-	[68, 83, 60, "FIXED"],
-	[4, 116, 60, "MEDIUM"],
-	[68, 116, 60, "LARGE"]
-]
-
-
-func camera_button(i):
-	match i:
-		0:
-			set_debug(false)
-		1:
-			if net.role == "client":
-				set_debug(false)
-			else:
-				camera_page = false
-		2:
-			camera.tuning = camera.DEFAULTS.duplicate()
-			camera.dynamic = true
-			camera.fresh = true
-		3:
-			menu_x = 185 if menu_x == 3 else 3
-		4, 5:
-			camera.dynamic = i == 4
-		6, 7:
-			if net.role != "client":
-				restart_round(Sim.MEDIUM if i == 6 else Sim.LARGE)
-
-
-func tuning_button(i):
-	match i:
-		0:
-			set_debug(false)
-		1:
-			paused = not paused
-		2:
-			lobby()
-		3:
-			menu_x = 185 if menu_x == 3 else 3
-		4:
-			sim.tune = defaults.duplicate()
-		5:
-			hitboxes = not hitboxes
-		6:
-			sim.practice = not sim.practice
-			restart_round(sim.map)
-		7:
-			restart_round(sim.map)
-		8:
-			restart_round((sim.map + 1) % Sim.TRAINING)
-		10:
-			ui.show_diagnostics(self)
-		9:
-			cycle_kit()
-
-
-func menu_input(e):
-	var settings = camera.tuning if camera_page else sim.tune
-	var ranges = camera.RANGES if camera_page else LIMITS
-	var buttons = CAMERA_BUTTONS if camera_page else MENU_BUTTONS
-	var pt = source_point(e.position) - Vector2(menu_x, 3)
-	if (
-		e is InputEventMouseButton
-		and e.pressed
-		and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
-		and Rect2(0, 16, 130, settings.size() * 9).has_point(pt)
-	):
-		var row = int((pt.y - 16) / 9)
-		var limit = ranges[row]
-		var key = settings.keys()[row]
-		settings[key] = clampi(
-			settings[key] + limit[2] * (1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1),
-			limit[0],
-			limit[1]
-		)
-		return
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		drag = -1
-		if not e.pressed:
-			return
-		for i in buttons.size():
-			var b = buttons[i]
-			if not camera_page and hidden_button(i):
-				continue
-			if Rect2(b[0], b[1], b[2], 10).has_point(pt):
-				if camera_page:
-					camera_button(i)
-					return
-				tuning_button(i)
-				return
-		if Rect2(70, 16, 60, settings.size() * 9).has_point(pt):
-			drag = int((pt.y - 16) / 9)
-	if drag >= 0:
-		var limit = ranges[drag]
-		var v = lerpf(limit[0], limit[1], clampf((pt.x - 72) / 54.0, 0, 1))
-		settings[settings.keys()[drag]] = clampi(
-			roundi(v / limit[2]) * limit[2], limit[0], limit[1]
-		)
+func flip_panel():
+	menu_x = 185 if menu_x == 3 else 3
 
 
 func cycle_kit():
@@ -931,76 +683,6 @@ func cycle_kit():
 		reset_view()
 	elif mode != "lobby":
 		restart_round(sim.map)
-
-
-func hidden_button(i):
-	return (
-		(i in [1, 2] and mode == "lobby")
-		or (i == 6 and (sim.map == Sim.TRAINING or sim.lab))
-		or (i == 8 and not sim.lab and devices.size() < 2)
-	)
-
-
-func menu():
-	if movement_panel.opened:
-		movement_panel.draw(self)
-		return
-	var settings = camera.tuning if camera_page else sim.tune
-	var ranges = camera.RANGES if camera_page else LIMITS
-	var buttons = CAMERA_BUTTONS if camera_page else MENU_BUTTONS
-	var mouse = source_point(get_local_mouse_position()) - Vector2(menu_x, 3)
-	draw_set_transform(Vector2(menu_x, 3))
-	plate(0, 0, 132, 174, MINT, INK)
-	ui.tuning_tabs(self)
-	for i in buttons.size():
-		var b = buttons[i]
-		if not camera_page and hidden_button(i):
-			continue
-		var title = b[3]
-		if camera_page and net.role == "client":
-			if i == 1:
-				title = "BACK"
-			if i >= 6:
-				continue
-		if not camera_page and i == 1 and paused:
-			title = "RUN"
-		if i == 9:
-			var kit = sim.lab_weapon if sim.lab else sim.starter
-			title = "KIT " + ("EMPTY" if kit < 0 else Sim.GUNS[kit])
-		var hot = (
-			(not ui.pad_active(self) and Rect2(b[0], b[1], b[2], 10).has_point(mouse))
-			or ui.debug_index == settings.size() + ui.debug_rows(self).find(i)
-		)
-		var active = (i == 5 and hitboxes) or (i == 6 and sim.practice)
-		if camera_page:
-			active = (i == 4 and camera.dynamic) or (i == 5 and not camera.dynamic)
-		box(b[0], b[1], b[2], 10, GOLD if hot else MINT if active else VIOLET)
-		label(title, b[0] + b[2] * 0.5, b[1] + 2, INK if hot or active else MILK, 1, true)
-	for i in settings.size():
-		var y = 18 + i * 9
-		var key = settings.keys()[i]
-		var value = settings[key]
-		var limits = ranges[i]
-		var fill = round(54.0 * (value - limits[0]) / (limits[1] - limits[0]))
-		if i == ui.debug_index:
-			box(3, y - 2, 126, 9, VIOLET)
-			box(2, y - 2, 2, 9, GOLD)
-		label(
-			"Rounds" if key == "Wins" and sim.party.fixed_rounds else key,
-			5,
-			y,
-			GOLD if i == ui.debug_index else DIM
-		)
-		label(str(value), 68 - str(value).length() * 4, y, MILK)
-		box(72, y + 1, 55, 3, NAVY)
-		box(72, y + 1, fill, 3, MINT)
-		box(71 + fill, y - 1, 3, 7, GOLD if drag == i else MILK)
-	if camera_page:
-		label("ZOOM %d%%" % roundi(camera.zoom * 100), 66, 100, MINT, 1, true)
-	if net.role != "client":
-		var tabkeys = "LB/RB" if ui.pad_active(self) else "[ ]"
-		prompts([[tabkeys, "TABS"]], 145, 66)
-	draw_set_transform(Vector2.ZERO)
 
 
 func seats():
@@ -1126,7 +808,7 @@ func _draw():
 	if paused and net.role == "client":
 		banner("HOST PAUSED", "START SETTINGS" if ui.pad_active(self) else "F10 SETTINGS", GOLD)
 	if debug:
-		menu()
+		ui.tuning.draw(self)
 	net.overlay()
 	if audio_panel.opened:
 		audio_panel.draw(self)

@@ -121,6 +121,32 @@ func play_song(song):
 	apply_mix()
 
 
+func update_music(sim, mode, paused, adaptive, clock_time, dt):
+	var pitch = 1.0
+	if adaptive:
+		if mode == "ready" and sim.party.glitch:
+			pitch = 0.70 if int(clock_time * 9) % 2 else 1.24
+		elif sim.slow > 0:
+			pitch = 0.76
+		elif mode == "play" and not paused and intense(sim):
+			pitch = 1.08
+		elif mode == "lobby":
+			pitch = 0.96
+	music.pitch_scale = move_toward(music.pitch_scale, pitch, dt * 0.6)
+
+
+static func intense(sim):
+	if sim.party.glitch:
+		return true
+	var alive = 0
+	for p in sim.players:
+		if p.boost > 0:
+			return true
+		if p.alive:
+			alive += 1
+	return sim.players.size() > 2 and alive <= 2
+
+
 func update_ambience(map_id, paused, dt):
 	if beds.is_empty():
 		return

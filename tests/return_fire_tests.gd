@@ -1,19 +1,11 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
 const Brain = preload("res://code/gameplay/bot.gd")
-const DT = 1.0 / 120
-var failures = 0
 var s = Sim.new()
 var a
 var b
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func setup(gun, rival = -1, distance = 620):

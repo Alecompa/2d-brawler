@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://code/gameplay/feature_settings.gd"
 
 const SURFACE = 4  # Fighter indices 0 to 3 identify attached grenades.
 const BOMB = 2
@@ -98,29 +98,10 @@ const ROWS = {
 const BLADE_SECONDS = 0.09
 # The expanded game set. Bare simulations opt in explicitly.
 var preview = false
-var values = {}
-var disabled = []
 
 
 func _init():
-	reset()
-
-
-func reset():
-	disabled.clear()
-	for name in ROWS:
-		values[name] = ROWS[name][0]
-
-
-func enabled(feature):
-	return not disabled.has(feature)
-
-
-func toggle(feature):
-	if enabled(feature):
-		disabled.append(feature)
-	else:
-		disabled.erase(feature)
+	super(ROWS)
 
 
 # One shot keeps its single attack for every weapon.

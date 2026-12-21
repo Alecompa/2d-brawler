@@ -66,6 +66,8 @@ def groups(path):
     if path.startswith("assets/art/wardrobe/"):
         return "looks network"
     if path.startswith("code/ui/"):
+        if name in {"tuning", "movement_panel"}:
+            return "motion ui"
         if name in {"collection", "wardrobe"}:
             return "ui looks network"
         if name in {"highlights", "replay_library", "replay_view", "podium"}:
@@ -77,14 +79,18 @@ def groups(path):
         if name in {"combat", "hazards", "escapes", "return_fire", "stolen_gear",
                     "tricks", "gear_art", "escape_art", "hazard_art", "return_art"}:
             return "weapons rendering/weapon_art"
-        if name in {"movement", "movement_panel"}:
-            return "motion ui" if name == "movement_panel" else "motion"
+        if name == "feature_settings":
+            return "motion weapons ui network"
+        if name == "movement":
+            return "motion"
         if name in {"bot", "bot_navigation"}:
             return "bot mechanisms claw_lab camera"
         if name in {"series", "party"}:
             return "ui replay network"
         if name in {"arena", "match", "world", "pixels"}:
             return None
+        if name == "effects":
+            return "art looks audio_match foley"
         if name in {"art", "cat_poses", "impact", "contacts"}:
             return "art looks"
         if name == "parcel":

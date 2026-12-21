@@ -1,18 +1,10 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
 const Framing = preload("res://code/rendering/framing.gd")
 const Clip = preload("res://tests/fixtures/train_clip.gd")
-const DT = 1.0 / 120
 var s = Sim.new()
-var failures = 0
-
-
-func check(ok, msg):
-	if not ok:
-		failures += 1
-		push_error(msg)
 
 
 func stage(t):

@@ -1,18 +1,10 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const FloodClip = preload("res://tests/fixtures/flood_clip.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const Rules = preload("res://code/gameplay/districts.gd")
-const DT = 1.0 / 120
 var s = Sim.new()
-var failures = 0
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func begin(id, a, b):

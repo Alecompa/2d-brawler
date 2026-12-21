@@ -2,7 +2,6 @@ extends RefCounted
 
 # A read-only presentation of a recorded frame for the regular world renderer.
 # The separate match owns its geometry. No input, AI or combat ticks run here.
-const Contacts = preload("res://code/rendering/contacts.gd")
 var sim = preload("res://code/gameplay/match.gd").new()
 var collection = {"looks":[]}
 var sky

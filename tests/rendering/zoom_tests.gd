@@ -16,8 +16,7 @@ func run():
 	a.roster.title = false
 	a.toggle_device(-2)
 	a.toggle_device(-1)
-	a.set_physics_process(false)
-	a.set_process(false)
+	Capture.manual_frames(a)
 	a.sim.next(0)
 	a.mode = "play"
 	a.update_display()

@@ -29,8 +29,7 @@ func run():
 	g.bindings.path = "user://art-%d.cfg" % OS.get_process_id()
 	g.mixer.settings_path = g.bindings.path
 	root.add_child(g)
-	g.set_physics_process(false)
-	g.set_process(false)
+	Capture.manual_frames(g)
 	g.muted = true
 	g.roster.title = false
 	g.devices = [-2, -1]

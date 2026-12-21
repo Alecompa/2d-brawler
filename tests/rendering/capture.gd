@@ -1,6 +1,14 @@
 extends RefCounted
 
 
+# Each graphics suite runs in its own process. Reproduce the same starting
+# arena, bot choices and debris, then let the test advance the exact frame.
+static func manual_frames(game):
+	seed(737)
+	game.set_process(false)
+	game.set_physics_process(false)
+
+
 static func enabled():
 	return OS.get_environment("FUSE_CAPTURE") == "1"
 

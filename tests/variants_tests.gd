@@ -1,16 +1,9 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const Rules = preload("res://code/gameplay/variants.gd")
 var s = Sim.new()
-var failures = 0
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func start(id, x, y):
@@ -21,7 +14,7 @@ func start(id, x, y):
 
 func step(n, keys = 0):
 	for tick in n:
-		s.tick([keys], 1.0 / 120)
+		s.tick([keys], DT)
 
 
 func run():

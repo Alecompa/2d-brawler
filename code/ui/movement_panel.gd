@@ -18,17 +18,17 @@ func action(game, m, i):
 		2:
 			game.train()
 		3:
-			game.menu_x = 185 if game.menu_x == 3 else 3
+			game.flip_panel()
 
 
 func adjust(m, i, direction):
-	var key = m.ROWS.keys()[i]
+	var key = m.row_names[i]
 	var r = m.ROWS[key]
 	m.values[key] = clampi(m.values[key] + direction * r[3], r[1], r[2])
 
 
 func toggle_row(game, m):
-	var feature = m.ROWS.values()[selected][4]
+	var feature = m.ROWS[m.row_names[selected]][4]
 	if combat:
 		game.sim.toggle_combat(feature)
 	else:
@@ -38,7 +38,7 @@ func toggle_row(game, m):
 func row_count(m, preview):
 	if preview:
 		return m.ROWS.size()
-	return m.ROWS.keys().find("Blade speed" if combat else "Perfect ms")
+	return m.row_names.find("Blade speed" if combat else "Perfect ms")
 
 
 # Fit the full preview rack on the native grid. Keep the pointer hit
@@ -116,7 +116,7 @@ func handle(game, e):
 				else:
 					drag = selected
 	if drag >= 0:
-		var name = m.ROWS.keys()[drag]
+		var name = m.row_names[drag]
 		var r = m.ROWS[name]
 		var value = lerpf(r[1], r[2], clampf((pt.x - 77) / 49.0, 0, 1))
 		m.values[name] = clampi(roundi(value / r[3]) * r[3], r[1], r[2])
@@ -158,7 +158,7 @@ func draw(game):
 		"B CLOSE" if controller >= 0 else "V CLOSE" if combat else "F5 CLOSE", 99, 18, game.DIM
 	)
 	for i in count:
-		var name = m.ROWS.keys()[i]
+		var name = m.row_names[i]
 		var r = m.ROWS[name]
 		var v = m.values[name]
 		var top = area.position.y + ceili(i * area.size.y / count)

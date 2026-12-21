@@ -21,7 +21,7 @@ func run():
 	root.add_child(a)
 	a.roster.title = false
 	a.toggle_device(-2)
-	a.set_physics_process(false)
+	Capture.manual_frames(a)
 	a.muted = true
 	for i in 3:
 		a.bots(1)
@@ -37,7 +37,9 @@ func run():
 			a.lobby()
 			a.toggle_crt()
 		a.paused = false
+		a._process(1.0 / 60)
 		await process_frame
+		a._process(1.0 / 60)
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var im = root.get_texture().get_image()

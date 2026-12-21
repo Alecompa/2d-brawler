@@ -1,23 +1,13 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
-const DT = 1.0 / 120
 const PROJECTILES = [
 	0, 1, 2, 3, C.DOUBLE, C.RICO, C.STICKY, C.BOOMERANG, C.LID, C.ROCKET, C.BALL, C.TUNA, C.BUBBLE
 ]
-var failures = 0
-var checks = 0
 var s
 var a
 var b
-
-
-func check(ok, label):
-	checks += 1
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func setup(first, second, gap = 250):

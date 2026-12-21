@@ -1,14 +1,7 @@
-extends RefCounted
+extends "res://tests/fixtures/suite.gd"
 
 const Poses = preload("res://code/rendering/cat_poses.gd")
 const Match = preload("res://code/gameplay/match.gd")
-var failures = 0
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func run():

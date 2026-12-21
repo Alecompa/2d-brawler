@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://code/gameplay/feature_settings.gd"
 
 # Default, minimum, maximum, increment, switch shared by related rows.
 const ROWS = {
@@ -33,29 +33,10 @@ const SHED = 8200.0
 const AIR_SHED = 3900.0
 # Terminal fall speed, about 22 body heights per second. Fast fall is separate.
 const MAX_FALL = 960.0
-var values = {}
-var disabled = []
 
 
 func _init():
-	reset()
-
-
-func reset():
-	disabled.clear()
-	for k in ROWS:
-		values[k] = ROWS[k][0]
-
-
-func enabled(feature):
-	return not disabled.has(feature)
-
-
-func toggle(feature):
-	if enabled(feature):
-		disabled.append(feature)
-	else:
-		disabled.erase(feature)
+	super(ROWS)
 
 
 func recoil(p, gun):

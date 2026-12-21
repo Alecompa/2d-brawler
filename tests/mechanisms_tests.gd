@@ -1,17 +1,9 @@
-extends SceneTree
+extends "res://tests/fixtures/suite.gd"
 
 const Scenario = preload("res://tests/fixtures/scenario.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
-const DT = 1.0 / 120
 var s = Sim.new()
-var failures = 0
-
-
-func check(ok, msg):
-	if not ok:
-		failures += 1
-		push_error(msg)
 
 
 func stage(id, pos):
@@ -27,7 +19,7 @@ func step(n, keys = 0):
 		s.tick([keys], DT)
 
 
-func _initialize():
+func run():
 	s.lab = true
 	s.practice = true
 	var m = s.machines
@@ -171,4 +163,4 @@ func _initialize():
 			total += attacks
 		print(Brain.LEVELS[level], " attacks over ", stages.size(), " practice runs: ", total)
 	print("Interactive arenas: ", failures, " failures")
-	quit(failures)
+	return failures

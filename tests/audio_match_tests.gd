@@ -22,6 +22,33 @@ func _initialize():
 	run.call_deferred()
 
 
+func check_feedback():
+	var sim = game.sim
+	var mixer = game.mixer
+	var first = sim.players[0]
+	check(not mixer.intense(sim), "No boost at start")
+	first.boost = 1.0
+	check(mixer.intense(sim), "Boost raises intensity")
+	first.boost = 0.0
+	for i in [2, 3]:
+		sim.players[i].alive = false
+	check(mixer.intense(sim), "Final two raise intensity")
+	mixer.update_music(sim, "play", false, false, 0, 1)
+	check(is_equal_approx(mixer.music.pitch_scale, 1.0), "Adaptive music disabled")
+	for i in [2, 3]:
+		sim.players[i].alive = true
+
+	for i in 5:
+		var life = 0.01 if i in [0, 2, 3] else 0.25
+		game.sparks.append({kind = "ghost", p = Vector2(i, 0), v = Vector2.UP, life = life})
+		game.rings.append({life = life, p = Vector2(i, 0)})
+	game.Effects.update(game, 0.1)
+	for items in [game.sparks, game.rings]:
+		check(items.size() == 2 and items[0].p.x == 1 and items[1].p.x == 4, "Stable layers")
+	game.Effects.update(game, 0.2)
+	check(game.sparks.is_empty() and game.rings.is_empty(), "Effects expire")
+
+
 func run():
 	game.set_physics_process(false)
 	check(game.devices.is_empty(), "Title waits for input")
@@ -42,6 +69,7 @@ func run():
 	check(
 		game.sim.party.fixed_rounds and game.sim.tune.Wins == ARENAS.size(), "One round per track"
 	)
+	check_feedback()
 	for i in ARENAS.size():
 		check(game.sim.map == ARENAS[i], "Arena rotation")
 		game.mixer.play_song(SONGS[i])

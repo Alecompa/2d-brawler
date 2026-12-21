@@ -169,7 +169,11 @@ func _process(_dt):
 				quit(1)
 				return false
 			key(KEY_F3)
-			a.camera_button(5)
+			if a.ui.tuning.visible_buttons(a).has(6) or a.ui.tuning.visible_buttons(a).has(7):
+				push_error("Client has host map controls")
+				quit(1)
+				return false
+			a.ui.tuning.activate(a, 5)
 			key(KEY_F3)
 			phase = 1
 			press(KEY_G, true)

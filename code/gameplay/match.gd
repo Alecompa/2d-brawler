@@ -32,7 +32,7 @@ var bounds: Vector2:
 const GUNS = Combat.NAMES
 const LOAD = Combat.AMMO
 const DELAY = Combat.DELAY
-var tune = {
+const DEFAULT_TUNE = {
 	"Speed": 470,
 	"Jump": 940,
 	"Gravity": 2350,
@@ -44,6 +44,7 @@ var tune = {
 	"Fuse ms": 1050,
 	"Wins": 5
 }
+var tune = DEFAULT_TUNE.duplicate()
 var rng = RandomNumberGenerator.new()
 var players = []
 var loot = []
@@ -544,6 +545,27 @@ func tick(inputs, dt):
 		dt *= 1.3
 	elapsed += dt
 	machines.advance(self, dt)
+	advance_loot(dt)
+	for p in players:
+		var keys = dojo.partner_input(self, dt) if dojo.partner and p.id == 1 else inputs[p.id]
+		move_player(p, keys, dt)
+	if combat.preview:
+		Tricks.contacts(self)
+		for p in players:
+			if p.gun == Combat.MAGNET:
+				Combat.Gear.magnet(self, p, dt)
+	for p in players:
+		combat.melee(self, p)
+		if p.dash > 0 or p.swing > 0:
+			scenery.sweep(self, p)
+	for i in range(shots.size() - 1, -1, -1):
+		if projectile(shots[i], dt):
+			shots.remove_at(i)
+	if not practice:
+		resolve_round()
+
+
+func advance_loot(dt):
 	party.refill -= dt
 	if party.refill <= 0:
 		party.toy_ready = true
@@ -564,26 +586,19 @@ func tick(inputs, dt):
 			item.wait -= dt
 			if item.wait <= 0:
 				refill(item)
+
+
+func resolve_round():
+	# Two survivors are enough to continue. None means a draw.
+	var survivor = -1
 	for p in players:
-		var keys = dojo.partner_input(self, dt) if dojo.partner and p.id == 1 else inputs[p.id]
-		move_player(p, keys, dt)
-	if combat.preview:
-		Tricks.contacts(self)
-		for p in players:
-			if p.gun == Combat.MAGNET:
-				Combat.Gear.magnet(self, p, dt)
-	for p in players:
-		combat.melee(self, p)
-		if p.dash > 0 or p.swing > 0:
-			scenery.sweep(self, p)
-	for i in range(shots.size() - 1, -1, -1):
-		if projectile(shots[i], dt):
-			shots.remove_at(i)
-	var alive = players.filter(func(p): return p.alive)
-	if alive.size() <= 1 and not practice:
-		done = true
-		if combat.enabled("Slow"):
-			slow = combat.values["Slow ms"] * 0.001
-		if alive.size() == 1:
-			winner = alive[0].id
-			scores[winner] += 1
+		if p.alive:
+			if survivor >= 0:
+				return
+			survivor = p.id
+	done = true
+	if combat.enabled("Slow"):
+		slow = combat.values["Slow ms"] * 0.001
+	if survivor >= 0:
+		winner = survivor
+		scores[winner] += 1

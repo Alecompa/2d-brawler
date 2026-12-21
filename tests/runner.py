@@ -14,6 +14,7 @@ import plan
 
 MAC_GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
 ERROR = re.compile(r"(?:SCRIPT ERROR:|ERROR:|[1-9]\d* failures\b|\bFAIL\b)")
+PURE_SUITE = re.compile(r'^extends (?:RefCounted|"res://tests/fixtures/suite\.gd")$', re.M)
 MODES = "quick affected all soak headless graphics network only".split()
 
 
@@ -23,7 +24,7 @@ def jobs(selected, suites, godot):
     pure = []
     for key in sorted(selected & suites.keys()):
         path = suites[key]
-        if "/" not in key and re.search(r"^extends RefCounted$", Path(path).read_text(), re.M):
+        if "/" not in key and PURE_SUITE.search(Path(path).read_text()):
             pure.append(path)
     if pure:
         yield "batch", [godot, "--headless", "--path", ".", "--script", "tests/batch.gd", "--", *pure]
