@@ -35,8 +35,10 @@ func toggle_row(game, m):
 		m.toggle(feature)
 
 
-func row_count(m):
-	return m.ROWS.size() if not combat or m.preview else m.ROWS.keys().find("Blade speed")
+func row_count(m, preview):
+	if preview:
+		return m.ROWS.size()
+	return m.ROWS.keys().find("Blade speed" if combat else "Perfect ms")
 
 
 # Fit the full preview rack on the native grid. Keep the pointer hit
@@ -55,7 +57,7 @@ func handle(game, e):
 		elif btn == JOY_BUTTON_BACK:
 			game.set_debug(false)
 		return true
-	var count = row_count(m)
+	var count = row_count(m, game.sim.combat.preview)
 	if drag >= count:
 		drag = -1
 	selected = clampi(selected, 0, count)
@@ -123,7 +125,7 @@ func handle(game, e):
 
 func draw(game):
 	var m = game.sim.combat if combat else game.sim.movement
-	var count = row_count(m)
+	var count = row_count(m, game.sim.combat.preview)
 	var area = rows_area(count)
 	var bottom = maxf(159, area.end.y)
 	game.draw_set_transform(Vector2(game.menu_x, 3))
@@ -160,7 +162,7 @@ func draw(game):
 		var r = m.ROWS[name]
 		var v = m.values[name]
 		var top = area.position.y + ceili(i * area.size.y / count)
-		var y = top + (0 if count > 21 else 2)
+		var y = top + (0 if count > 21 else 1 if count > 14 else 2)
 		var height = mini(9, int(area.size.y / count))
 		var active = m.enabled(r[4])
 		var accent = game.MINT if active else game.PINK

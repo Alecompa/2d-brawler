@@ -43,15 +43,21 @@ def check():
             with urlopen(host + "/frames/unlock.wav") as response:
                 assert response.read(4) == b"RIFF"
         elif server.PHASE == 5:
-            assert len(items) == len(by_id) == 56
+            assert len(items) == len(by_id) == 79
             assert sum(i["batches"] == [1] for i in items) == 12
             assert sum(i["batches"] == [2] for i in items) == 10
             assert sum(i["batches"] == [3] for i in items) == 11
-            assert sum(i["frames"] == 64 for i in items) == 36
-            assert sum(i["group"] == "Sound FX" for i in items) == 20
+            assert sum(i["frames"] == 64 for i in items) == 51
+            assert sum(i["group"] == "Sound FX" for i in items) == 28
             assert sum(i["batches"] == [4] for i in items) == 14
             assert sum(i["batches"] == [5] for i in items) == 9
-            report = request()["report"]
+            assert sum(i["batches"] == [6] for i in items) == 18
+            assert sum(i["batches"] == [7] for i in items) == 5
+            for name in ("tour", "catch", "stomp", "flop", "lift"):
+                assert server.MODES[name] == ["--" + name]
+            assert request()["report"]["duels"] == 2592
+            report = request()["finalReport"]
+            assert report["timeouts"] == 0 and len(report["baseline"]) == 18
             assert len(report["weapons"]) == 18 and report["duels"] == 2592
             for i, row in enumerate(report["wins"]):
                 assert sum(row) == report["totals"][i]

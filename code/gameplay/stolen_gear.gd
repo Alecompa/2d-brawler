@@ -2,6 +2,7 @@ extends RefCounted
 
 const WIND_TIME = 0.85
 const CAPACITY = 6
+const LATCH_TIME = 0.2
 
 
 static func center(p):
@@ -19,9 +20,21 @@ static func magnetic(c, gun):
 
 # Resolve after every player has acted. A grab, catch or throw on this tick
 # gets priority. The host spends a charge only on actual contact.
-static func magnet(sim, p):
+static func magnet(sim, p, dt = 1.0 / 120):
 	var c = sim.combat
-	if not p.alive or p.gun != c.MAGNET or p.ammo <= 0 or p.cd > 0 or p.guard > 0 or p.bubble > 0:
+	if (
+		not p.alive
+		or p.gun != c.MAGNET
+		or p.ammo <= 0
+		or p.cd > 0
+		or p.guard > 0
+		or p.bubble > 0
+		or p.stun > 0
+		or p.flop > 0
+		or p.rise > 0
+	):
+		p.wind = 0.0
+		p.magnet_target = -1
 		return
 	var start = center(p)
 	var reach = c.values["Magnet dist"]
@@ -45,6 +58,16 @@ static func magnet(sim, p):
 			if distance <= reach:
 				reach = distance
 				target = q
+	# Bombs interrupt the coil immediately. A different target starts a fresh charge.
+	if target:
+		if p.magnet_target != target.id:
+			p.magnet_target = target.id
+			p.wind = 0.0
+		p.wind += dt / LATCH_TIME
+		if p.wind < 0.99999:
+			return
+	p.wind = 0.0
+	p.magnet_target = -1
 	if not pulled and not target:
 		return
 	p.cd = c.DELAY[c.MAGNET]
@@ -93,9 +116,13 @@ static func movable(sim, item):
 	return true
 
 
+static func field_reach(c, wind):
+	return c.values["Field dist"] * (0.7 + wind * 0.3)
+
+
 static func attract(sim, p, dt):
 	var c = sim.combat
-	var reach = c.values["Field dist"] * (0.55 + p.wind * 0.45)
+	var reach = field_reach(c, p.wind)
 	var core = center(p) + p.aim * 76
 	for q in sim.players:
 		if (
@@ -168,7 +195,7 @@ static func release(sim, p):
 		sim.loot.erase(item)
 		count += 1
 	for q in sim.players:
-		if p.id != q.id and q.alive and inside(p, center(q), 110 + p.wind * 130):
+		if p.id != q.id and q.alive and inside(p, center(q), 140 + p.wind * 130):
 			if q.bubble > 0:
 				c.Hazards.pop(sim, q)
 				continue

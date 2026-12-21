@@ -14,6 +14,8 @@ var clock_time = 0.0
 
 # Shared by the HUD name tag and the world-space air meter above it.
 func tag_height(p, look):
+	if p.get("wind", 0) > 0 or p.get("magnet_target", -1) >= 0:
+		return 27  # Charge bars and the captured volley sit above hats.
 	if p.bubble > 0:
 		return 24  # Leave room for the three jump indicators.
 	return 22 if look[1] else 17
@@ -117,7 +119,32 @@ func movement_fx(p, pos, m):
 			box(pos.x + i, pos.y - 21 - abs(i), 1, 7, Color(c, 0.8))
 
 
-func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = Closet.EMPTY):
+func feint(p, pos, pal, debug_boxes, look):
+	# A flattened cat keeps one eye open and flicks the tail, unlike the KO ghost.
+	draw_set_transform(pos, 0, Vector2(p.face, 1))
+	var flick = roundi(1.5 * sin(p.flop * 17))
+	var bounce = -2 if p.flop < 0.045 else -1 if p.flop < 0.1 else 0
+	box(-13, -3, 8, 2, INK)
+	box(-15, -5 + flick, 3, 4 - flick, INK)
+	box(-14, -4 + flick, 1, 3 - flick, pal.c)
+	box(-13, -3, 6, 1, pal.c)
+	stamp(["..##..##...", ".#ww##ww##.", "#cccccccc##", "#ssssssccs#", ".#########."], -10, -5, pal)
+	var face = [
+		".##.....##.", "#cc#####cc#", "#c#######c#", "#c#ww##ww##", "#s###w####.", ".########.."
+	]
+	if fmod(p.flop, 0.44) > 0.20:
+		face[3] = "#c#ss##ww##"
+	layer(look[3], "slide", 0, 0, pal.c)
+	stamp(face, -1, -6 + bounce, pal)
+	draw_set_transform(Vector2.ZERO)
+	if debug_boxes:
+		draw_rect(Rect2(pos - Vector2(4, 5), Vector2(9, 5)), Color.RED, false, -1)
+	return pos
+
+
+func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = Closet.EMPTY, expanded = false):
+	if p.get("flop", 0) > 0 and not celebrate:
+		return feint(p, pos, palette(COLORS[p.id]), debug_boxes, look)
 	movement_fx(p, pos, m)
 	var c = COLORS[p.id]
 	var pal = palette(c)
@@ -140,6 +167,10 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = C
 	elif celebrate:
 		bob = 1 if 0.2 < state.age and state.age < 0.3 else 0
 	bob = Poses.offset(state, bob)
+	if p.get("stun", 0) > 0:
+		bob = 3
+	elif p.get("rise", 0) > 0:
+		bob = -2 if p.rise < 0.09 else 3
 	var d = p.face
 	draw_set_transform(pos, 0, Vector2(d, 1))
 	if p.slide > 0 and not celebrate:
@@ -190,7 +221,11 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = C
 		if abs(p.v.x) > 410:
 			rows[0] = "............."
 			rows[1] = "###......###."
-		if acting:
+		if p.get("stun", 0) > 0:
+			rows[5] = "#Sc#w#w##w#w#"
+			rows[6] = "#Sc##w####w##"
+			rows[7] = "#Sc#w#w##w#w#"
+		elif acting:
 			Poses.head(rows, state)
 		elif p.slam > 0:
 			rows[5] = "#Sc#www##www#"
@@ -226,7 +261,10 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = C
 		draw_line(hand, end, MINT, 1)
 		box(end.x - 2, end.y - 2, 4, 4, GOLD)
 	if p.swing > 0:
-		var angle = (1.0 - p.swing / 0.14) * 2.8 - 1.4
+		var duration = (
+			ReturnArt.Combat.BLADE_SECONDS if expanded and p.gun == ReturnArt.Combat.BLADE else 0.14
+		)
+		var angle = (1.0 - p.swing / duration) * 2.8 - 1.4
 		var aim = p.swing_dir.rotated(angle * d)
 		for j in 7:
 			var tip = hand + p.swing_dir.rotated((angle - 0.15 * j) * d) * 20

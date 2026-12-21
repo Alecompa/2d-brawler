@@ -83,6 +83,37 @@ CLIPS += [
 CUES += [
     ("blop", "Bubble blop", "Bubble Gun revision", "A low, hollow drop replaces the bright click. Compare with Bubble pop in Batch 4."),
 ]
+MATCHUPS = {key for key, *_ in CLIPS + CUES} - RETURN_FIRE - ESCAPES - STOLEN_GEAR - HAZARDS
+CLIPS += [
+    ("coil-lock", "Hold the link", "Magnet revision", "Cyan stays inside the ring for 200 ms. Watch the pink bar fill before Rose gets the gun. Compare the attraction sound in Sound FX."),
+    ("coil-break", "Break contact", "Magnet counter", "Cyan backs out before the bar fills. Both cats keep their weapons and Rose keeps all three charges."),
+    ("late-catch", "Gold paws", "Perfect catch", "Rose presses Grab just before impact. Gold sparks stay on the weapon until the 45% faster return. Watch the throw on the second pass."),
+    ("early-catch", "Safe hands", "Ordinary catch", "Same throw, earlier Grab. The catch still works, but the return travels at normal speed. Compare the two catches frame by frame."),
+    ("head-stomp", "Trampoline", "Head stomp", "Hold Down while descending. Rose bounces off Cyan and leaves a brief opening. Do the spinning stars read as a stun?"),
+    ("step-aside", "Missed by a whisker", "Stomp counter", "Cyan walks out from under the dive. Rose lands without the bounce."),
+    ("fake-out", "Playing dead", "Low dodge", "Rose slides into a flop. The tail twitches while the shot passes overhead. Release Meow to spring back up and return fire."),
+    ("early-rise", "Too soon", "Flop counter", "Rose stands up too early. The shot hits during the recovery. Check whether the eye and tail give the trick away."),
+    ("lift-press", "Going down", "Lift crush", "The Sunset Relay lift flashes a warning before it descends. Rose stays under the car on the striped floor."),
+    ("lift-escape", "Mind the stripes", "Lift escape", "Same lift, same timing. Rose steps right off the stripes and the car passes safely."),
+]
+CUES += [
+    ("coil", "Coil winding", "Magnet revision", "The tone rises during attraction and cuts off if the link breaks. Check it against the latch in Magnet practice."),
+    ("perfect", "Gold paws", "Perfect catch", "A three-note chime marks a late catch. Is it distinct from the ordinary grab?"),
+    ("riposte", "Express return", "Perfect catch", "A falling whistle follows the faster throw."),
+    ("stomp", "Bounce", "Head stomp", "A soft thump under a rising spring note marks the hit and rebound."),
+    ("flop", "Pancake", "Playing dead", "A descending squeak and a soft landing. Does it sound different enough from a knockout?"),
+    ("spring", "Back on my feet", "Playing dead", "Two rising notes signal the short recovery."),
+    ("alarm", "Shaft warning", "Lift crush", "Two descending tones start half a second before the car comes down."),
+    ("crush", "Heavy metal", "Lift crush", "A short metal impact over a low thud. Listen for it with the knockout sound in Lift practice."),
+]
+TRICKS = {key for key, *_ in CLIPS + CUES} - RETURN_FIRE - ESCAPES - STOLEN_GEAR - HAZARDS - MATCHUPS
+CLIPS += [
+    ("opening-bell", "Two pairs, one rooftop", "Expanded set", "Both lower cats grab Electric Tuna while the upper pair get bows. Try Ten arenas in Playtest. Do both sides get a fair opening?"),
+    ("crown-race", "Claim the crown", "Rocket Launcher", "Rose takes the gold pickup on Twin Peaks and fires straight down in midair. Check the blast radius and the height of the jump."),
+    ("bank-shot", "Return to sender", "Gravity Cannon", "Each white pip is a captured pellet. Watch the green sparks on suspended shots, then the release. Can you read the count before the volley comes back?"),
+    ("short-swing", "A whisker short", "Katana", "Cyan holds just outside the lunge and punishes the miss. Try swapping sides in Playtest to judge the shorter window."),
+    ("live-wire", "Last cat grounded", "Electric Tuna", "The slap knocks Cyan back. Rose jumps before the floor discharges. Is there enough warning to escape after landing?"),
+]
 ITEMS = {
     key: (MEDIA / f"{key}.gif", "Motion", title, speed, note)
     for key, title, speed, note in CLIPS
@@ -92,7 +123,8 @@ ITEMS.update({
     for key, title, sub, note in CUES
 })
 BATCHES = {1: RETURN_FIRE, 2: ESCAPES, 3: STOLEN_GEAR,
-           4: HAZARDS, 5: ITEMS.keys() - RETURN_FIRE - ESCAPES - STOLEN_GEAR - HAZARDS}
+           4: HAZARDS, 5: MATCHUPS,
+           6: TRICKS, 7: ITEMS.keys() - TRICKS - RETURN_FIRE - ESCAPES - STOLEN_GEAR - HAZARDS - MATCHUPS}
 FRAMES = {key: 64 for key, *_ in CLIPS}
 SHEETS = {key: MEDIA / f"{key}-frames.png" for key in FRAMES}
 PAIRINGS = {}

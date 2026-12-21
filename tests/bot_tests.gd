@@ -71,6 +71,22 @@ func check_tactics():
 	check(not fierce.decide(sim, guard) & Sim.RIGHT, "Do not retreat off the edge")
 
 
+func check_wall_drop():
+	var sim = Sim.new()
+	sim.start(2, 795, Sim.Arenas.SNOW)
+	sim.loot.clear()
+	sim.combat.loose(sim, Vector2(1268, 608), 2, 1)
+	var p = sim.players[1]
+	p.pos = Vector2(1248, 484)
+	var bot = Brain.new(796)
+	bot.delay = 0
+	for tick in 110:
+		sim.tick([0, bot.controls(sim, p, DT)], DT)
+		if p.gun >= 0:
+			break
+	check(p.gun == 2, "Drop straight down to collect a weapon near the arena wall")
+
+
 func check_dodges():
 	var sim = Sim.new()
 	for level in 3:
@@ -154,6 +170,7 @@ func check_landings():
 
 func run():
 	check_tactics()
+	check_wall_drop()
 	check_dodges()
 	check_landings()
 	var a = load("res://scenes/arena.tscn").instantiate()

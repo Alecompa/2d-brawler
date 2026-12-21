@@ -73,6 +73,9 @@ static func float_cat(sim, p, press, dt, predict):
 
 static func trap(sim, p):
 	sim.combat.clear_action(p)
+	p.flop = 0.0
+	p.rise = 0.0
+	p.stun = 0.0
 	p.bubble = sim.combat.values["Float ms"] * 0.001
 	p.wiggles = 0
 	p.ground = false
@@ -110,7 +113,7 @@ static func step(sim, s, dt):
 		if not s.has("slapped"):
 			s.slapped = true
 			sim.emit("bonk", dest, q.id)
-			c.launch(q, Vector2(signf(s.v.x) * 440, -270), 0.11)
+			c.launch(q, Vector2(signf(s.v.x) * 520, -310), 0.16)
 			s.v = Vector2(0, 180)
 		break
 	if tuna:

@@ -39,13 +39,13 @@ Try a live title fight, quick menu transitions, cats entering seat cards, loopin
 
 ## 5 · Weapons and universal tricks
 
-The [Phase 5 proposal](phase5-plan.md) selects eight candidates for review and describes their counters, drills and tests. The longer-term target is 25–30 distinct silhouettes. Use the existing throw, catch and steal rules wherever possible. Begin with readable projectiles, then tackle linked objects and unusual status effects.
+The [Phase 5 plan](phase5-plan.md) covers the eight weapons in the Expanded set and describes their counters, drills and tests. Decoy Cat, Railgun, Banana Peel and Mystery Box remain ideas. The longer-term target is 25–30 distinct silhouettes. Use the existing throw, catch and steal rules wherever possible. Begin with readable projectiles, then tackle linked objects and unusual status effects.
 
 | Prototype | Payoff and counterplay |
 | --- | --- |
 | Electric Tuna | Slap a cat or electrify the landing platform. Jump or cross to the next ledge during the charge. |
 | Gravity Cannon | Spend a rare high pickup’s single charge to gather loose objects, shots and cats, then release them. Flank during the wind-up. |
-| Magnet Gun | Walk close to steal a loaded metal weapon automatically. Nearby free bombs take priority and keep their fuses. |
+| Magnet Gun | Stay close through a 200 ms charge to steal a loaded metal weapon. Nearby free bombs take priority and keep their fuses. |
 | Boomerang Blade | Outbound and return paths both threaten. Catch it or dodge your own throw. |
 | Bubble Gun | Trap a cat in a rising bubble. Struggle to burst it or have another player shoot it. |
 | Rocket Launcher | Huge blast and recoil invite rocket escapes and self-eliminations. Telegraph the launch. |
@@ -56,7 +56,7 @@ The [Phase 5 proposal](phase5-plan.md) selects eight candidates for review and d
 | Banana Peel | Skid in the direction of travel. Owners can trip too. Jump the peel. |
 | Mystery Box | Clearly signal a random prize or catastrophe. Make the opening delay long enough to flee. |
 
-Try a tighter **perfect catch** inside the existing catch window to empower one throw. A **head stomp** bounces the attacker and briefly stuns the target. **Playing dead** lets a live cat flop, slide and spring back up, with a tell and recovery time. Shoot airborne weapons for juggling, crush a rival with a lift, and reward a last-second wall kick. Test each independently with toggles before combining them.
+[Batch 6](phase5-plan.md) added a **perfect catch** inside the existing catch window to empower one throw. A **head stomp** bounces the attacker and briefly stuns the target. **Playing dead** lets a live cat flop, slide and spring back up, with a tell and recovery time. The returning Sunset Relay lift can crush a grounded rival. Each trick has its own switch. Future experiments include juggling airborne weapons and rewarding a last-second wall kick.
 
 ## 6 · Wardrobe and identity
 

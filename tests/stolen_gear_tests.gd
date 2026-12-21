@@ -70,7 +70,15 @@ func magnet():
 	var b = s.players[1]
 	b.pos.x = 321
 	b.ammo = 4
+	for i in 23:
+		s.tick([0, 0], DT)
+	check(a.wind > 0 and b.gun == 0 and a.ammo == 3, "Wait for contact, no charge spent")
+	b.pos.x = 390
 	s.tick([0, 0], DT)
+	check(a.wind == 0 and b.gun == 0 and a.ammo == 3, "Escape cancels coil")
+	b.pos.x = 321
+	for i in 24:
+		s.tick([0, 0], DT)
 	check(
 		b.gun == -1 and b.ammo == 0 and a.gun == 0 and a.ammo == 4, "Steal exact remaining rounds"
 	)
@@ -112,7 +120,7 @@ func magnet():
 		C.Gear.magnet(s, s.players[0])
 		check(b.gun == gun, "Nonmetal gear stays in hand")
 	b.gun = 0
-	C.Gear.magnet(s, s.players[0])
+	C.Gear.magnet(s, s.players[0], C.Gear.LATCH_TIME)
 	check(b.gun == -1, "Close theft behind shooter")
 	s = arena(C.MAGNET)
 	a = s.players[0]

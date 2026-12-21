@@ -106,7 +106,7 @@ static func controls(name, t):
 				a = Sim.FIRE
 			if t == 24:
 				b = Sim.FIRE
-			if t >= 70 and t < 101:
+			if t >= 48 and t < 79:
 				c = Sim.RIGHT
 		"guard-return":
 			if t == 36:

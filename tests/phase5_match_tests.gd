@@ -97,6 +97,34 @@ func run():
 		game.lobby()
 		game.bots(-1)
 		check(not s.practice and s.starter == -1, "Drill exits cleanly")
+	for name in TRICKS:
+		trick_drill(name)
+		var seen = []
+		for i in 310:
+			var keys = 0
+			if name == "catch" and i == 139:
+				keys = Sim.GRAB
+			if name == "catch" and i == 180:
+				keys = Sim.THROW
+			if name == "stomp":
+				keys = Sim.JUMP if i < 50 else Sim.DOWN
+			if name == "flop" and i >= 90 and i < 170:
+				keys = Sim.DOWN | Sim.MEOW
+			var partner = game.brains[1].controls(s, s.players[1], 1.0 / 120)
+			s.tick([keys, partner], 1.0 / 120)
+			for event in s.events:
+				seen.append(event[0])
+		var target = {"catch": "riposte", "stomp": "stomp", "flop": "spring", "lift": "crush"}
+		check(target[name] in seen, "Trick partner %s %s" % [name, seen])
+		if name == "flop":
+			check("ko" not in seen and "fire" in seen, "Flop clears partner shot")
+		s.elapsed = 3.5
+		_physics_process(1.0 / 120)
+		check(s.elapsed == 0 and s.players[0].alive and s.shots.is_empty(), "Drill resets")
+		game.lobby()
+		_physics_process(1.0 / 120)
+		check(trick.is_empty() and not s.practice, "Trick cleanup")
+		game.bots(-1)
 	duel(Sim.Combat.MAGNET, Sim.Combat.GRAVITY)
 	check(s.players[1].gun == Sim.Combat.GRAVITY and game.devices.size() == 2, "Custom duel starts")
 	s.kill(s.players[0])
@@ -108,6 +136,47 @@ func run():
 	game.lobby()
 	_physics_process(1.0 / 120)
 	check(pairing.is_empty() and not s.practice, "Duel cannot leak into lobby")
+	game.bots(-1)
+	options.append("--tour")
+	waiting = true
+	_process(0)
+	check(game.devices.size() == 4 and s.party.fixed_rounds and s.tune.Wins == 10, "Tour settings")
+	var stock = {}
+	check(s.rotation.size() == 10, "Ten weapon tour stops")
+	for i in s.rotation.size():
+		for item in s.loot:
+			stock[item.gun] = true
+		check(s.map == s.rotation[i] and s.rotation.count(s.map) == 1, "Tour map %d" % i)
+		s.next()
+	check(stock.size() == Sim.GUNS.size(), "All weapons appear on tour %s" % [stock.keys()])
+	game.lobby()
+	while game.devices.size() > 1:
+		game.bots(-1)
+	game.toggle_device(-1)
+	game.bots(1, 1)
+	game.bots(1, 2)
+	game.roster.rotation = [0]
+	s.starter = 0
+	game.launch()
+	game.mode = "play"
+	for down in [true, false]:
+		for code in [KEY_S, KEY_Z, KEY_PERIOD]:
+			var key = InputEventKey.new()
+			key.physical_keycode = code
+			key.keycode = code
+			key.pressed = down
+			Input.parse_input_event(key)
+		Input.flush_buffered_events()
+		game.step_game(1.0 / 120)
+		if down:
+			check(
+				(
+					game.devices == [-2, -1, -3, -3]
+					and s.players[0].flop > 0
+					and s.players[1].ammo == Sim.LOAD[0] - 1
+				),
+				"Two keyboards and two bots"
+			)
 	for sound in game.mixer.sounds.values():
 		sound.stop()
 	await create_timer(0.3).timeout

@@ -82,6 +82,11 @@ var muted: bool:
 		mixer.muted = value
 
 
+func _init():
+	super()  # Build the shared pixel font before the first menu.
+	sim.combat.preview = true
+
+
 func _ready():
 	if "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
 		collection.path = ""
@@ -587,6 +592,7 @@ func _process(dt):
 	highlights.update(self, dt)
 	if not highlights.automatic:
 		ui.podium.update(self, dt)
+	mixer.update_coils(sim, mode == "play" and not paused)
 	mixer.update_ambience(sim.map if mode in ["ready", "play", "result"] else -1, paused, dt)
 	if mode == "play" and not paused:
 		alerts.update(self)
@@ -679,7 +685,7 @@ func effect(e):
 		wardrobe.voice(self,e[2],collection.looks[e[2]][5])
 	elif kind != "shell":
 		play(kind)
-	if kind in ["empty", "dry"]:
+	if kind in ["empty", "dry", "alarm"]:
 		return
 	if kind == "heart":
 		sparks.append({kind = kind, p = e[1], v = Vector2(0, -280), life = 0.46, c = PINK})
@@ -709,7 +715,10 @@ func effect(e):
 				particle.v += delta.normalized() * 420
 	if not sim.combat.enabled("Sparks"):
 		return
-	if kind in ["catch", "bonk", "bank", "block", "return"] and sim.combat.values["Sparks %"] > 0:
+	if (
+		kind in ["catch", "perfect", "stomp", "bonk", "bank", "block", "return"]
+		and sim.combat.values["Sparks %"] > 0
+	):
 		var outgoing = e[3] if e.size() > 3 else Vector2.UP
 		rings.append({kind = kind, p = e[1], life = Contacts.LIFE, outgoing = outgoing})
 	if kind == "shell":
@@ -720,7 +729,7 @@ func effect(e):
 	var tint = GOLD if e[2] < 0 else COLORS[e[2]]
 	if kind in ["blop", "bubble", "trap"]:
 		tint = Color("7bfaff")
-	if kind in ["shock", "sizzle"]:
+	if kind in ["shock", "sizzle", "perfect", "riposte", "stomp", "crush"]:
 		tint = GOLD
 	if kind == "ko":
 		sparks.append({p = e[1], v = Vector2(0, -95), kind = "ghost", life = 0.68, c = tint})
@@ -731,7 +740,7 @@ func effect(e):
 		if kind in ["boom", "detonate"]:
 			v *= 1.5
 			tint = GOLD if i % 2 else Color("ff6230")
-		elif kind in ["catch", "steal", "hook"]:
+		elif kind in ["catch", "steal", "hook", "stomp", "perfect", "crush"]:
 			v.y = -abs(v.y) - 90
 		elif kind == "bank":
 			v.y = -abs(v.y) * 1.5
@@ -1103,7 +1112,7 @@ func _draw():
 		seats()
 		diagnostics.draw(self)
 	if paused and net.role == "client":
-		banner("HOST PAUSED", "F10 SETTINGS", GOLD)
+		banner("HOST PAUSED", "START SETTINGS" if ui.pad_active(self) else "F10 SETTINGS", GOLD)
 	if debug:
 		menu()
 	net.overlay()

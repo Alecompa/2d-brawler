@@ -15,7 +15,10 @@ func check_replay(game):
 	var view = game.highlights.view
 	view.load_frame(game, frame, Vector2.ZERO, 0)
 	var s = game.sim
-	if view.sim.machines.surfaces != s.machines.surfaces or view.collection.looks != game.collection.looks:
+	if (
+		view.sim.machines.surfaces != s.machines.surfaces
+		or view.collection.looks != game.collection.looks
+	):
 		return false
 	for p in view.sim.players:
 		var live = s.players[p.id]
@@ -23,7 +26,9 @@ func check_replay(game):
 			return false
 		if p.gun != live.gun or p.bubble != live.bubble or p.submerged != live.submerged:
 			return false
-	return true
+		if p.flop != live.flop or p.stun != live.stun or p.perfect != live.perfect:
+			return false
+	return view.sim.combat.preview == s.combat.preview and view.sim.shots == s.shots
 
 
 func run():
@@ -43,7 +48,7 @@ func run():
 	var looks = game.Closet.NAMES.size() - 1
 	# Rotate all weapons and outfits through each map. Keep playing after
 	# knockouts so even the longest hazards have time to complete a cycle.
-	for stage in range(Maps.TRAIN, Maps.TRAINING):
+	for stage in Maps.TRAINING:
 		for batch in ceili(maxi(looks, s.GUNS.size()) / 4.0):
 			s.start(4, 707 + batch, stage)
 			game.reset_view()
@@ -64,7 +69,9 @@ func run():
 				if tick % 30 == 29:
 					frames += 1
 					if not check_replay(game):
-						push_error("Replay mismatch on %s batch %d tick %d" % [s.NAMES[stage], batch, tick])
+						push_error(
+							"Replay mismatch on %s batch %d tick %d" % [s.NAMES[stage], batch, tick]
+						)
 						failures += 1
 						break
 	game.free()

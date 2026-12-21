@@ -205,7 +205,10 @@ func handle(g, e, n, key):
 		return false
 	if cards[i] == null:
 		return (key in OPEN or n == JOY_BUTTON_LEFT_STICK) and open(g, i)
-	return choose(g, i, n)
+	# A draft owns its controller until Equip or Back. In particular Start,
+	# X, Y and the shoulders must not launch a match or hide the card.
+	choose(g, i, n)
+	return true
 
 
 func draw_card(g, i, x, device):

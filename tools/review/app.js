@@ -391,7 +391,7 @@ $('filter').onchange=()=>{
 $('playtest').onclick=()=>{$('launch').hidden=!$('launch').hidden}
 $('closeZoom').onclick=()=>$('zoom').close()
 $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
-let report
+let report, archivedReport, finalReport
 function matchup(){
   const a=Number($('yourGun').value), b=Number($('theirGun').value)
   const draws=report.draws[a][b]
@@ -399,8 +399,10 @@ function matchup(){
     ? 'Same weapons · '+(8-draws)+' decisive rounds · '+draws+' draws'
     : 'Bot trials · '+report.weapons[a]+' '+report.wins[a][b]+' – '+report.wins[b][a]+' '+report.weapons[b]+' · '+draws+' draws'
 }
-function configurePreview(data){
-  report=data
+function configurePreview(data,latest){
+  archivedReport=data
+  finalReport=latest
+  report=latest
   for(const id of ['yourGun','theirGun']){
     report.weapons.forEach((name,i)=>$(id).add(new Option(name,i)))
     $(id).onchange=matchup
@@ -413,21 +415,31 @@ function configurePreview(data){
     $('theirGun').value=old
     matchup()
   }
+  document.title='Fuse Cats · Phase 5 review'
+  document.querySelector('h1').textContent='Phase 5 · Weapon review'
+}
+function renderBalance(batch){
+  report=batch==='7'?finalReport:archivedReport
   matchup()
-  $('method').textContent=report.duels.toLocaleString('en-US')+' seeded duels per build in Claw Lab and Sunset Relay. Both seat orders, with pickups enabled. Wins below exclude mirrors and include weapon swaps. Each starter has 272 trials.'
+  $('balance').replaceChildren()
+  const label=batch==='7'?'Batch 6 → final':'Batch 5 · archived'
+  $('method').textContent=label+' · '+report.duels.toLocaleString('en-US')+' seeded duels per build in Claw Lab and Sunset Relay. '+report.timeouts+' timeouts. Median '+(report.medianTicks/120).toFixed(2)+' s. Both seat orders, with pickups enabled. Wins below exclude mirrors and include weapon swaps. Each starter has 272 trials.'
   report.weapons.forEach((name,i)=>{
     const row=element('tr','')
     row.append(element('td',name),element('td',report.baseline[i]),element('td',report.totals[i]))
     $('balance').append(row)
   })
-  document.title='Fuse Cats · Phase 5 review'
-  document.querySelector('h1').textContent='Phase 5 · Weapon review'
-  $('batch').replaceChildren(new Option('Batch 5 · Matchups','5'), new Option('Batch 4 · Arena hazards','4'), new Option('Batch 3 · Stolen gear','3'), new Option('Batch 2 · Escapes','2'), new Option('Batch 1 · Return fire','1'))
+}
+function configureBatches(){
+  $('batch').replaceChildren(new Option('Batch 7 · Final review','7'), new Option('Batch 6 · Cat tricks','6'), new Option('Batch 5 · Matchups','5'), new Option('Batch 4 · Arena hazards','4'), new Option('Batch 3 · Stolen gear','3'), new Option('Batch 2 · Escapes','2'), new Option('Batch 1 · Return fire','1'))
 }
 function practiceModes(batch){
-  $('duel').hidden=batch!=='5'
+  $('duel').hidden=!['5','7'].includes(batch)
+  if(!$('duel').hidden)renderBalance(batch)
   $('launchStatus').textContent=''
   const drills={
+    7:[['tour','Ten arenas'],['gravity','Gravity practice'],['tuna','Tuna practice'],['rocket','Rocket practice']],
+    6:[['catch','Perfect catch'],['stomp','Head stomp'],['flop','Playing dead'],['lift','Lift practice'],['magnet','Magnet practice']],
     5:[['magnet','Magnet practice'],['tuna','Tuna practice'],['bubble','Bubble practice']],
     1:[['blade','Blade practice'],['lid','Lid practice']],
     2:[['rocket','Rocket practice'],['ball','Ball practice']],
@@ -435,6 +447,8 @@ function practiceModes(batch){
     3:[['magnet','Magnet practice'],['gravity','Gravity practice'],['ball','Charged ball']]
   }
   const tips={
+    7:'Choose Ten arenas for all 18 weapons and one bot of each level. Try a custom duel below or switch Rules → Game set in the lobby to compare the original weapons.',
+    6:'Catch with E or pad X, return with X or pad B. Jump straight up and hold Down to stomp. Hold Down + Meow (S + Z or Down + Y) to flop. Step right off the lift stripes. Press G to tune each trick.',
     5:'Pick any two starting weapons. Both reset after a KO in Claw Lab. Walk close to steal with the magnet.',
     1:'Tap E or controller X as the pink blade comes back. Face the shooter to block with the lid.',
     2:'Jump, then press Down + Fire (S + F) in midair for a boost. The partner bats every second shot within reach.',
@@ -470,7 +484,10 @@ function loadBatch(){
 }
 request('review').then(data=>{
   phase=data.phase||4
-  if(phase===5)configurePreview(data.report)
+  if(phase===5){
+    configurePreview(data.report,data.finalReport)
+    configureBatches()
+  }
   allItems=data.items
   feedback=data.feedback
   $('batch').disabled=false

@@ -140,6 +140,7 @@ func run():
 	key(g, KEY_RIGHT)
 	# The same inputs and seed produce identical outcomes with a mixed outfit.
 	var reference = g.Sim.new()
+	reference.combat.preview = g.sim.combat.preview
 	reference.start(2,909,0)
 	g.sim.start(2,909,0)
 	g.collection.looks[0] = [1,2,3,4,5,6,8]

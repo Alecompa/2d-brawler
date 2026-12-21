@@ -19,7 +19,7 @@ static func controller(g, seat):
 
 func react(g, event):
 	var kind = event[0]
-	if kind not in ["ko", "bonk", "catch", "block"]:
+	if kind not in ["ko", "bonk", "catch", "block", "stomp"]:
 		return
 	var seat = event[2]
 	if g.bindings.rumble:

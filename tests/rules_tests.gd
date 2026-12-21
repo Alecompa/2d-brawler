@@ -133,6 +133,13 @@ func run():
 		"Training ignores competitive rules"
 	)
 	g.lobby()
+	check(s.combat.preview and s.combat.gun_count() == 18, "Expanded game by default")
+	g.ui.open("Rules")
+	g.ui.index = g.ui.choices(g, "Rules").find("Game set")
+	s.starter = s.Combat.MAGNET
+	pad(JOY_BUTTON_DPAD_RIGHT)
+	check(not s.combat.preview and s.starter == -1, "Original set clears expanded kit")
+	key(KEY_ESCAPE)
 	party.variant = party.Variant.ARMS_RACE
 	s.scores = [4, 9]
 	s.combat.toggle("Double")

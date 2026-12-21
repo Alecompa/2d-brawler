@@ -38,12 +38,107 @@ func click(pt, button = MOUSE_BUTTON_LEFT):
 	g._input(input)
 
 
+func stick(id, axis, strength):
+	var input = InputEventJoypadMotion.new()
+	input.device = id
+	input.axis = axis
+	input.axis_value = strength
+	g._input(input)
+
+
+func tuning_panels():
+	var ui = g.ui
+	var panel = g.movement_panel
+	ui.open("Settings")
+	ui.index = ui.choices(g, ui.page).find("Tuning")
+	key(KEY_ENTER)
+	check(g.debug and ui.tuning_index(g) == 0, "Settings opens tuning")
+	for kind in [0, 1, 2, 3]:
+		check(ui.tuning_index(g) == kind, "Tuning sheet %d" % kind)
+		if kind in [1, 2]:
+			var model = g.sim.combat if kind == 1 else g.sim.movement
+			var count = model.ROWS.size()
+			var bounds = panel.rows_area(count)
+			for i in count:
+				var name = model.ROWS.keys()[i]
+				var spec = model.ROWS[name]
+				var y = bounds.position.y + (i + 0.5) * bounds.size.y / count + 3
+				click(Vector2(g.menu_x + 12, y))
+				check(panel.selected == i and not model.enabled(spec[4]), "Mouse toggle " + name)
+				key(KEY_ENTER)
+				check(model.enabled(spec[4]), "Keyboard toggle " + name)
+				click(Vector2(g.menu_x + 126, y))
+				check(model.values[name] == spec[2], "Maximum " + name)
+				pad(2, ui.LEFT)
+				check(model.values[name] == spec[2] - spec[3], "Pad slider " + name)
+			model.reset()
+		else:
+			var settings = g.camera.tuning if kind else g.sim.tune
+			var limits = g.camera.RANGES if kind else g.LIMITS
+			for i in settings.size():
+				var name = settings.keys()[i]
+				click(Vector2(g.menu_x + 126, 21 + i * 9))
+				check(settings[name] == limits[i][1], "Maximum " + name)
+				key(KEY_LEFT)
+				check(settings[name] == limits[i][1] - limits[i][2], "Keyboard slider " + name)
+				pad(2, ui.DOWN)
+			if kind:
+				g.camera_button(2)
+			else:
+				g.tuning_button(4)
+		key(KEY_BRACKETRIGHT)
+	click(Vector2(g.menu_x + 50, 11))
+	stick(5, JOY_AXIS_LEFT_Y, 0.9)
+	stick(5, JOY_AXIS_LEFT_Y, 0)
+	pad(2, ui.DOWN)
+	check(panel.controller == 5 and panel.selected == 1, "The editing stick owns the panel")
+	pad(5, ui.CANCEL)
+	key(KEY_UP)
+	check(
+		ui.page == "Settings" and ui.choices(g, ui.page)[ui.index] == "Party",
+		"Return to Settings from tuning"
+	)
+	key(KEY_ENTER)
+	ui.index = ui.choices(g, ui.page).find("Glitch pool")
+	pad(2, ui.OKAY)
+	pad(2, ui.CANCEL)
+	check(
+		ui.page == "Party" and ui.choices(g, ui.page)[ui.index] == "Glitch pool", "Party hierarchy"
+	)
+	key(KEY_ESCAPE)
+	ui.index = 0
+	key(KEY_ENTER)
+	var old = g.bindings.adaptive
+	pad(2, JOY_BUTTON_Y)
+	check(g.audio_panel.opened and g.bindings.adaptive != old, "Pad adaptive music")
+	click(g.audio_panel.WINDOW.position + g.audio_panel.ADAPT.get_center())
+	check(g.bindings.adaptive == old, "Mouse adaptive music")
+	pad(2, ui.CANCEL)
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	ui.index = ui.choices(g, ui.page).find("Debug text")
+	key(KEY_ENTER)
+	for i in g.diagnostics.flags.size():
+		pad(2, ui.OKAY)
+		check(g.diagnostics.flags.values()[i], "Diagnostic toggle %d" % i)
+		key(KEY_ENTER)
+		pad(2, ui.DOWN)
+	key(KEY_ESCAPE)
+	check(
+		ui.page == "Display" and ui.choices(g, ui.page)[ui.index] == "Debug text",
+		"Return to display"
+	)
+	key(KEY_ESCAPE)
+	key(KEY_ESCAPE)
+
+
 func run():
 	g = load("res://scenes/arena.tscn").instantiate()
 	g.bindings.path = "user://ui-flow-%d.cfg" % OS.get_process_id()
 	g.mixer.settings_path = "user://ui-flow-mix-%d.cfg" % OS.get_process_id()
 	root.add_child(g)
 	g.set_physics_process(false)
+	check(g.letters.has("A") and g.letters.size() == g.FONT.size(), "Menu glyphs initialized")
 	g.muted = true
 	var ui = g.ui
 	var roster = g.roster
@@ -52,6 +147,14 @@ func run():
 	g.connection(5, true)
 	pad(2, ui.OKAY)
 	check(roster.card_hints(g, true) == [["←→", "CAT"], ["↑↓", "COLOR"]], "Pad card hints")
+	pad(2, JOY_BUTTON_LEFT_STICK)
+	for button in [JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_START]:
+		pad(2, button)
+		check(
+			g.wardrobe.cards[0] != null and not roster.focus and not ui.page and g.mode == "lobby",
+			"Wardrobe retains pad focus"
+		)
+	pad(2, ui.CANCEL)
 	pad(2, ui.OKAY)
 	check(roster.card_hints(g, true).is_empty(), "Menu directions belong to the menu owner")
 	pad(2, ui.CANCEL)
@@ -92,6 +195,11 @@ func run():
 	check(ui.page == "Arena", "Right shoulder glyph is clickable")
 	click(Vector2(29, 12))
 	check(ui.page == "Bots", "Left shoulder glyph is clickable")
+	key(KEY_ESCAPE)
+	check(
+		roster.focus and roster.actions(g)[roster.action] == "Bots" and roster.driver == -1,
+		"Keyboard returns to current lobby sheet"
+	)
 	key(KEY_ESCAPE)
 	click(Vector2(150, 126))
 	check(not ui.page, "Gap below player cards is clear")
@@ -165,6 +273,7 @@ func run():
 	check(net.lag == 0 and net.loss == 0, "Mouse resets diagnostic controls")
 	click(ui.NET_CLOSE.get_center())
 	check(not net.panel and ui.page == "Network" and ui.index == 2, "Close restores Diagnostics")
+	tuning_panels()
 	g.mode = "over"
 	ui.sync(g)
 	ui.open("Replay")

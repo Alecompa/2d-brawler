@@ -13,7 +13,9 @@ var failures = 0
 func duel(left, right, stage, level, trial):
 	var s = Sim.new()
 	s.combat.preview = true
-	var seed_value = 73 + stage * 100 + level + 19 * (trial >> 1)
+	# Keep the original Claw Lab trials identical as the map list grows.
+	var seed_stage = 10 if stage == Sim.TRAINING else stage
+	var seed_value = 73 + seed_stage * 100 + level + 19 * (trial >> 1)
 	s.start(2, seed_value, stage)
 	var brains = [Brain.new(seed_value + trial % 2), Brain.new(seed_value + 1 - trial % 2)]
 	var weapons = [left, right]

@@ -13,6 +13,22 @@ static func passive(g, center, reach):
 		g.box(dot.x, dot.y, 1, 1, g.MINT if i % 2 else PULSE)
 
 
+static func link(g, start, end, progress):
+	for i in 6:
+		var t = fposmod(progress * 1.7 + i / 6.0, 1.0)
+		var dot = end.lerp(start, t).round()
+		g.box(
+			dot.x,
+			dot.y + (i % 2 * 2 - 1) * roundi(3 * (1 - progress)),
+			2,
+			1,
+			g.MILK if i % 2 else PULSE
+		)
+	var bar = start - Vector2(9, 18)
+	g.box(bar.x - 1, bar.y - 1, 20, 4, g.INK)
+	g.box(bar.x, bar.y, roundi(18 * progress), 2, g.GOLD if progress > 0.72 else PULSE)
+
+
 static func charging(g, sim, p, feet):
 	var ball = p.gun == sim.Combat.BALL
 	var tint = g.MINT if ball else FIELD
@@ -42,8 +58,14 @@ static func charging(g, sim, p, feet):
 			g.palette(tint)
 		)
 		return
+	var count = 0
+	for shot in sim.shots:
+		if shot.get("field", -1) == p.id:
+			count += 1
+	for i in sim.Combat.Gear.CAPACITY:
+		g.box(bar.x + i * 3, bar.y + 3, 2, 2, g.MILK if i < count else g.INK)
 	var core = (center + p.aim * 19).round()
-	var reach = sim.combat.values["Field dist"] * (0.55 + p.wind * 0.45) * 0.25
+	var reach = sim.Combat.Gear.field_reach(sim.combat, p.wind) * 0.25
 	for i in 12:
 		var t = 1 - fmod(i * 0.32 + clock * 1.7, 1.0)
 		var ray = p.aim.rotated(sin(i * 3.8) * 0.37)

@@ -7,6 +7,8 @@ func _initialize():
 	run.call_deferred()
 
 func capture(key):
+	# A focus change during a graphics run must not cover the test scene.
+	g.paused = false
 	g.queue_redraw()
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
@@ -65,6 +67,7 @@ func run():
 	g.launch()
 	g.mode = "play"
 	for i in 96:
+		g.paused = false
 		g.camera.dynamic = i%2 == 0
 		g.crt.visible = i%4 >= 2
 		for j in 4:
@@ -75,6 +78,7 @@ func run():
 			p.face = 1 if i%2 else -1
 			p.stride = i*0.5
 			p.v.x = 280*p.face
+			p.flop = 0.35 if j == 0 and i % 4 == 1 else 0.0
 			p.slide = 0.1 if j == 1 else 0
 			p.clinging = j == 2
 			p.dash = 0.1 if j == 3 else 0
@@ -94,6 +98,13 @@ func run():
 		await capture("pose%d" % id)
 	g.mode = "play"
 	await flood_capture()
+	var player = g.sim.players[0]
+	player.gun = g.sim.Combat.GRAVITY
+	player.wind = 0.5
+	if g.tag_height(player, g.collection.looks[0]) < 26:
+		push_error("Name tag overlaps the volley counter")
+		failures += 1
+	await capture("charge")
 	print("Wardrobe render checks: ",failures," failures. ",OS.get_user_data_dir())
 	g.free()
 	quit(failures)

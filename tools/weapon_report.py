@@ -36,13 +36,16 @@ def summarize(run):
 
 
 if __name__ == "__main__":
-    before, after = [json.loads(Path(path).read_text()) for path in sys.argv[1:]]
+    before, after = [json.loads(Path(path).read_text()) for path in sys.argv[1:3]]
     keys = lambda data: sorted((r[:4], r[6]) for r in data["rows"])
     if before["weapons"] != after["weapons"] or keys(before) != keys(after):
         raise ValueError("Opening schedules do not match")
     base, current = summarize(before), summarize(after)
     report = dict(weapons=after["weapons"], baseline=base["totals"], **current)
-    path = Path(__file__).parent / "review" / "weapon_report.json"
+    final = "--final" in sys.argv
+    if final:
+        report.update(baselineTimeouts=base["timeouts"], baselineMedian=base["medianTicks"])
+    path = Path(__file__).parent / "review" / ("final_report.json" if final else "weapon_report.json")
     path.write_text(json.dumps(report, separators=(",", ":")) + "\n")
     print("Non-mirror wins", base["totals"], current["totals"])
     print("Timeouts", base["timeouts"], current["timeouts"])

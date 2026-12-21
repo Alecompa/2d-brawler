@@ -132,6 +132,7 @@ func run():
 	pad(m.OKAY)
 	pad(m.CANCEL)
 	check(g.net.loss == 0 and not g.net.panel, "Reset and close network panel")
+	s.combat.preview = false
 	for stage in s.TRAINING:
 		s.next(stage)
 		check(s.fixed_count >= 5 and s.fixed_count <= 8, "Sparse weapon count")
@@ -143,6 +144,7 @@ func run():
 		s.combat.take(s, s.players[0], prize)
 		s.combat.take(s, s.players[1], s.stations[0])
 		check(prize.wait == 12.0 and s.stations[0].wait == 8.0, "Staggered refill")
+	s.combat.preview = true
 	s.next(s.TRAINING)
 	check(s.refill_delay(s.loot[0]) == 4.0, "Training rack unchanged")
 	g.lobby()

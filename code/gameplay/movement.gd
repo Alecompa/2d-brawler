@@ -14,7 +14,11 @@ const ROWS = {
 	"Recoil %": [100, 0, 250, 5, "Recoil"],
 	"Echoes": [3, 1, 6, 1, "Trail"],
 	"Dust": [6, 2, 12, 1, "Dust"],
-	"Squash ms": [70, 20, 180, 5, "Squash"]
+	"Squash ms": [70, 20, 180, 5, "Squash"],
+	"Perfect ms": [45, 15, 75, 5, "Perfect"],
+	"Stomp ms": [175, 75, 300, 25, "Stomp"],
+	"Flop ms": [1250, 400, 2000, 50, "Flop"],
+	"Crush width": [84, 40, 84, 4, "Crush"]
 }
 var values = {}
 var disabled = []

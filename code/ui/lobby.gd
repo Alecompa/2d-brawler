@@ -26,6 +26,7 @@ const BACK_RECT = Rect2(9, 6, 38, 13)
 var title = true
 var rotation = []
 var focus = false
+var restore_strip = false
 var driver = -2
 var action = 0
 # Keep the marker attached to the input when another seat leaves.
@@ -140,6 +141,8 @@ func actions(g):
 
 
 func activate(g, row, d):
+	# A keyboard user who entered via the action strip should return there.
+	restore_strip = focus and row in ["Arena", "Rules", "Bots", "Settings", "Network"]
 	focus = false
 	if row in ["Rules", "Arena", "Exit"]:
 		g.play("ui_pick")
@@ -470,9 +473,11 @@ func card(g, i):
 		g.draw_set_transform(Vector2.ZERO)
 	else:
 		g.model_cat(g.collection.looks[i],skin,c,x,85+clampi(bob,0,1),2)
-	if editable and id != g.BOT:
+	var device = g.net.pad if own else id
+	var can_dress = editable and device != null and id != g.BOT
+	if can_dress:
 		g.box(x-12,109,46,9,g.NAVY)
-		var hint = "LS" if (g.net.pad if own else id) >= 0 else "C" if (g.net.pad if own else id) == -2 else "K"
+		var hint = "LS" if device >= 0 else "C" if device == -2 else "K"
 		g.label(hint+" WARDROBE",x+11,111,g.MILK,1,true)
 	if marker != "":
 		var badge = "P%d" % (i + 1)
@@ -499,7 +504,7 @@ func card(g, i):
 		g.box(sx, 103, 5, 5, g.PALETTE[j].darkened(0.65) if taken else g.PALETTE[j])
 		if taken:
 			g.box(sx + 1, 105, 3, 1, g.INK)
-	g.label(TINTS[tint], x-23 if editable and id != g.BOT else x, 111, c, 1, true)
+	g.label(TINTS[tint], x-23 if can_dress else x, 111, c, 1, true)
 
 
 func button_rect(count, i):

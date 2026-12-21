@@ -10,7 +10,9 @@
 
 In Cat Select click **Wardrobe**, press **C** for WASD, **K** for arrows or click the **left stick**. Up/down changes category and left/right picks an item. Clicking LS also advances a category. Equip with C, K or pad A. Cancel with Q, slash or pad B. See the [unlock goals](docs/design/phase6-plan.md#collection) and [playtest guide](docs/playtesting.md#phase-6-wardrobe-drills).
 
-**Phase 5 · Batch 5 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [weapon dashboard](http://127.0.0.1:8745/) for eight matchup clips and the revised bubble pop. Choose **Playtest → Play duel** to face a bot with any pair of starting weapons. [See the balance results](docs/design/weapon-interactions.md). Select an earlier batch to revisit its drills and approvals. [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
+**Phase 5 · Final review** on `codex/phase-5-playground`. Run [Review Phase 5.command](Review%20Phase%205.command) and open the [dashboard](http://127.0.0.1:8745/). Batch 7 has five GIFs, a [ten-arena tour](docs/playtesting.md#phase-5-weapon-tests), custom duels and [bot results](docs/design/weapon-interactions.md#final-balance-pass). For a quick first-to-three with three bots, run [Play Phase 5.command](Play%20Phase%205.command).
+
+**Rules → Game set** defaults to **Expanded** on this branch. It adds Boomerang Blade, Trash Can Lid, Rocket Launcher, Teleport Ball, Magnet Gun, Gravity Cannon, Electric Tuna, Bubble Gun and four tricks. Choose **Original** for the ten-weapon pool without the tricks. The host chooses for everyone.
 
 **Phase 4 is live.** Five new chiptunes join the shuffle. Each cat has a voice, close calls make ears twitch and the last knockout gets a skippable replay.
 
@@ -50,6 +52,8 @@ In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc**
 | Throw held weapon | X | Apostrophe | B |
 | Meow | Z | Right bracket | Y |
 | Aim up | Q | Slash | Stick or D-pad up |
+
+In **Expanded**, tap Grab just before a thrown weapon lands for a faster return. Hold Down as you descend to stomp. Hold Down and press Meow to play dead, then release Meow to spring up. Step off the striped floor when a Sunset Relay lift flashes.
 
 The last shot ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
 

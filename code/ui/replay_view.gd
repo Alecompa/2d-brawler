@@ -30,7 +30,9 @@ func load_frame(g, frame, focus, push):
 	sim.party.skins = frame.get("skins",g.sim.party.skins)
 	collection.looks = frame.get("looks",g.collection.looks)
 	sim.party.toy_ready = frame.toy
-	sim.movement = g.sim.movement
+	sim.combat.preview = frame.get("preview", g.sim.combat.preview)
+	sim.movement.values = frame.get("movement_values", g.sim.movement.values)
+	sim.movement.disabled = frame.get("movement_disabled", g.sim.movement.disabled)
 	sim.tune = g.sim.tune
 	sim.combat.values = frame.get("combat_values", g.sim.combat.values)
 	if sim.map != frame.map:

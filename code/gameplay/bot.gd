@@ -53,6 +53,34 @@ func controls(sim, p, dt):
 			delay = [0.49, 0.31, 0.19][level]
 			return Sim.JUMP
 		return 0
+	if sim.combat.preview:
+		if p.stun > 0 or p.rise > 0:
+			return 0
+		if p.flop > 0:
+			return Sim.MEOW if p.flop < 0.32 else 0
+		if sim.map == 0 and sim.machines.enabled and sim.movement.enabled("Crush"):
+			for side in 2:
+				var clock = sim.machines.lifts[side]
+				var x = sim.machines.Spec.SHAFT_X[side]
+				if (
+					clock > 4.12
+					and absf(p.pos.x - x) < 62
+					and p.ground
+					and p.pos.y > sim.machines.lift_y(clock)
+				):
+					return Sim.RIGHT if side == 0 else Sim.LEFT
+		if level > 0 and not p.ground and p.v.y > 0 and sim.movement.enabled("Stomp"):
+			for q in sim.players:
+				if (
+					q != p
+					and q.alive
+					and q.stomp_guard <= 0
+					and absf(p.pos.x - q.pos.x) <= 21
+					and q.pos.y - p.pos.y > 44
+					and q.pos.y - p.pos.y < 115
+					and platform_below(sim, p.pos.x, p.pos.y) < sim.bounds.y
+				):
+					return Sim.DOWN
 	if delay <= 0:
 		delay = rng.randf_range(0.065, 0.115)
 		held = decide(sim, p)
@@ -101,6 +129,8 @@ func defend(sim, p):
 	var threat = null
 	var eta = LOOKAHEAD[level]
 	for shot in sim.shots:
+		if shot.has("field"):
+			continue
 		if not shot.thrown and shot.gun == Sim.Combat.TUNA and shot.banks > 0:
 			if (
 				shot.life < 0.26
@@ -147,6 +177,16 @@ func defend(sim, p):
 	):
 		# Hold the shield into the volley instead of throwing it away.
 		return face
+	if (
+		level > 0
+		and p.gun == Sim.Combat.GRAVITY
+		and p.ammo > 0
+		and p.cd <= 0
+		and not threat.thrown
+		and threat.gun in [0, 1, 3, Sim.Combat.DOUBLE, Sim.Combat.RICO]
+		and absf(center.y - threat.pos.y) < 44
+	):
+		return face | Sim.FIRE
 	if level == 2:
 		if (
 			p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE]
@@ -161,6 +201,18 @@ func defend(sim, p):
 			return Sim.GRAB
 	if not p.ground or p.slide > 0 or eta < 0.045:
 		return 0
+	if (
+		sim.combat.preview
+		and level > 0
+		and sim.movement.enabled("Flop")
+		and not threat.thrown
+		and threat.gun in [0, Sim.Combat.RICO]
+		and absf(p.v.x) < 50
+		and absf(threat.v.y) < 5
+		and threat.pos.y < p.pos.y - 18
+	):
+		reaction = EVADE_COOLDOWN[level]
+		return Sim.DOWN | Sim.MEOW
 	var response = Sim.JUMP
 	if absf(threat.v.y) > absf(threat.v.x):
 		response = Sim.RIGHT if face == Sim.LEFT else Sim.LEFT
@@ -189,6 +241,10 @@ func defend(sim, p):
 
 
 func decide(sim, p):
+	if sim.combat.preview and p.perfect and sim.combat.enabled("Throw"):
+		for other in sim.players:
+			if other.id != p.id and other.alive and absf(other.pos.y - p.pos.y) < 24:
+				return Sim.THROW | (Sim.RIGHT if other.pos.x > p.pos.x else Sim.LEFT)
 	var counter = defend(sim, p)
 	return Navigation.guide(sim, p, counter if counter else plan(sim, p))
 
@@ -248,6 +304,11 @@ func plan(sim, p):
 		):
 			return Sim.THROW | (Sim.RIGHT if enemy.pos.x > p.pos.x else Sim.LEFT)
 	if p.gun == Sim.Combat.GRAVITY and p.wind > 0:
+		# Return a captured volley while the target is still in the lane.
+		if p.wind > 0.2 and absf(enemy.pos.y - p.pos.y) < 40:
+			for shot in sim.shots:
+				if shot.get("field", -1) == p.id and shot.pos.distance_to(p.pos) < 120:
+					return 0
 		return Sim.FIRE if p.wind < 0.46 + 0.12 * level else 0
 	if p.gun == Sim.Combat.BALL and p.wind > 0:
 		return Sim.FIRE if best > 500 and p.wind < 0.7 else 0
@@ -364,7 +425,16 @@ func plan(sim, p):
 			diagonal = false
 			vertical = false
 		if p.gun == Sim.Combat.TUNA:
-			horizontal = distance < 530 and dy >= -30 and dy < 200
+			# Throw the weapon when an armed rival is too close to wait for the shock.
+			if (
+				enemy.ground
+				and distance < 270
+				and absf(dy) < 25
+				and (p.ammo < Sim.LOAD[p.gun] or (level > 0 and distance < 170 and enemy.gun >= 0))
+				and sim.combat.enabled("Throw")
+			):
+				keys |= Sim.THROW
+			horizontal = not keys & Sim.THROW and distance < 530 and dy >= -30 and dy < 200
 			diagonal = false
 			vertical = false
 		if p.gun == Sim.Combat.GRAVITY:
@@ -399,12 +469,15 @@ func plan(sim, p):
 		if p.gun in [2, Sim.Combat.STICKY]:
 			if (
 				sim.combat.preview
-				and distance < 152
+				and distance < 230
 				and abs(dy) < 30
 				and sim.combat.enabled("Throw")
 			):
 				keys |= Sim.THROW
 			horizontal = distance < 680 and dy > -110 and not keys & Sim.THROW
+			# Give the live fuse room to land before chasing it.
+			if horizontal and sim.combat.preview and p.ground and absf(dy) < 50 and distance < 420:
+				retreat = 0.35
 			diagonal = false
 			vertical = false
 		if (
