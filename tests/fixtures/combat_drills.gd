@@ -1,22 +1,14 @@
 extends SceneTree
 
 const Sim = preload("res://code/gameplay/match.gd")
-const DRILLS = {
-	"--blade": Sim.Combat.BOOMERANG,
-	"--lid": Sim.Combat.LID,
-	"--rocket": Sim.Combat.ROCKET,
-	"--ball": Sim.Combat.BALL,
-	"--magnet": Sim.Combat.MAGNET,
-	"--gravity": Sim.Combat.GRAVITY,
-	"--tuna": Sim.Combat.TUNA,
-	"--bubble": Sim.Combat.BUBBLE
-}
+const DRILLS = [
+	Sim.Combat.BOOMERANG, Sim.Combat.LID, Sim.Combat.ROCKET, Sim.Combat.BALL,
+	Sim.Combat.MAGNET, Sim.Combat.GRAVITY, Sim.Combat.TUNA, Sim.Combat.BUBBLE
+]
 var game
-var options = OS.get_cmdline_user_args()
 var pairing = []
 const TRICKS = ["catch", "stomp", "flop", "lift"]
 var trick = ""
-var waiting = "--lobby" not in options
 
 
 # This brain only lives in the isolated drills. The normal lobby and
@@ -215,13 +207,12 @@ func reset_trick():
 	game.paused = false
 
 
-func _initialize():
+func setup_match():
 	game = load("res://scenes/arena.tscn").instantiate()
-	game.bindings.path = "user://phase5-controls.cfg"
-	game.mixer.settings_path = "user://phase5-audio.cfg"
+	game.bindings.path = "user://combat-controls.cfg"
+	game.mixer.settings_path = "user://combat-audio.cfg"
 	game.sim.combat.preview = true
 	root.add_child.call_deferred(game)
-	root.title = "Fuse Cats  /  Weapon playground"
 
 
 func drill(gun):
@@ -305,33 +296,4 @@ func _physics_process(_dt):
 			pairing.clear()
 		elif not game.paused and game.sim.players.any(func(p): return not p.alive):
 			reset_duel()
-	return false
-
-
-func _process(_delta):
-	if waiting and game.is_node_ready() and not game.roster.title and not game.devices.is_empty():
-		waiting = false
-		for name in TRICKS:
-			if "--" + name in options:
-				trick_drill(name)
-				return false
-		var idx = options.find("--duel")
-		if idx >= 0 and idx + 2 < options.size():
-			var a = options[idx + 1].to_int()
-			var b = options[idx + 2].to_int()
-			if a >= 0 and a < Sim.GUNS.size() and b >= 0 and b < Sim.GUNS.size():
-				duel(a, b)
-				return false
-		for flag in DRILLS:
-			if flag in options:
-				drill(DRILLS[flag])
-				return false
-		var tour = "--tour" in options
-		# Cover every pickup before overtime, including the Orbit Nine high crown.
-		game.roster.rotation = [0, 4, 8, 2, 9, 6, 12, 1, 17, 11, 7, Sim.Arenas.FREIGHT] if tour else [0, 7, Sim.LARGE]
-		game.sim.party.fixed_rounds = tour
-		for level in 3:
-			game.bots(1, level)
-		game.sim.tune.Wins = game.roster.rotation.size() if tour else 3
-		game.launch()
 	return false

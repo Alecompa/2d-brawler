@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
-const Tricks = preload("res://tools/trick_clips.gd")
+const Tricks = preload("res://tests/fixtures/trick_clips.gd")
 const TICKS = {
 	"opening-bell": 246, "crown-race": 215, "bank-shot": 185, "short-swing": 158, "live-wire": 250
 }

@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Sim = preload("res://code/gameplay/match.gd")
-const Clips = preload("res://tools/trick_clips.gd")
+const Clips = preload("res://tests/fixtures/trick_clips.gd")
 const DT = 1.0 / 120
 var failures = 0
 var checks = 0

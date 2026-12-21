@@ -1,6 +1,6 @@
 extends SceneTree
 
-const FloodClip = preload("res://tools/flood_clip.gd")
+const FloodClip = preload("res://tests/fixtures/flood_clip.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const Rules = preload("res://code/gameplay/districts.gd")

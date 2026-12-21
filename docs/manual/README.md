@@ -6,7 +6,7 @@ Open the PDF in single-page mode on a phone, or use your printer’s booklet set
 
 ## Rebuild
 
-[booklet.py](booklet.py) draws the visor cats, title, skyline, bomb, boomerang and prize boxes as vector artwork. The instructional text stays selectable. It uses [game screenshots](../previews/) and six native Godot frames in [frames](frames/). The number in each filename is the zero-based frame in the corresponding eight-column gameplay sheet from [the combat capture tool](../../tools/capture_phase5.gd). Building the PDF does not need the review dashboard or a copy of `dist`.
+[booklet.py](booklet.py) draws the visor cats, title, skyline, bomb, boomerang and prize boxes as vector artwork. The instructional text stays selectable. It uses [game screenshots](../previews/) and six native Godot frames in [frames](frames/). All source art and frames needed to rebuild the PDF are checked in.
 
 1. Use Python 3 with `reportlab`, `Pillow`, `pypdf` and `pypdfium2`.
 2. Point `FUSE_FONTS` to a directory with `BebasNeue-Bold.ttf`, `SourceSans3-SemiBold.ttf`, `SourceSans3-Black.ttf` and `SourceSans3-BlackItalic.ttf`. The default is `/Library/Fonts`. The PDF embeds subsets of [Bebas Neue](https://github.com/dharmatype/Bebas-Neue) and [Source Sans 3](https://github.com/adobe-fonts/source-sans).

@@ -3,7 +3,7 @@ extends SceneTree
 const Sim = preload("res://code/gameplay/match.gd")
 const Score = preload("res://assets/maps/concert.gd")
 const Concert = preload("res://code/gameplay/concert.gd")
-const Clip = preload("res://tools/concert_clip.gd")
+const Clip = preload("res://tests/fixtures/concert_clip.gd")
 const DT = 1.0 / 120
 var s = Sim.new()
 var failures = 0

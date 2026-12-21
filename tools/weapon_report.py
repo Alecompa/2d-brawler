@@ -1,4 +1,4 @@
-"""Summarize the two weapon_sweep.gd outputs for the local playtest picker."""
+"""Compare two weapon_sweep.gd runs and print a JSON report to stdout."""
 import json
 import statistics
 import sys
@@ -36,16 +36,13 @@ def summarize(run):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: python3 tools/weapon_report.py before.json after.json")
     before, after = [json.loads(Path(path).read_text()) for path in sys.argv[1:3]]
     keys = lambda data: sorted((r[:4], r[6]) for r in data["rows"])
     if before["weapons"] != after["weapons"] or keys(before) != keys(after):
         raise ValueError("Opening schedules do not match")
     base, current = summarize(before), summarize(after)
     report = dict(weapons=after["weapons"], baseline=base["totals"], **current)
-    final = "--final" in sys.argv
-    if final:
-        report.update(baselineTimeouts=base["timeouts"], baselineMedian=base["medianTicks"])
-    path = Path(__file__).parent / "review" / ("final_report.json" if final else "weapon_report.json")
-    path.write_text(json.dumps(report, separators=(",", ":")) + "\n")
-    print("Non-mirror wins", base["totals"], current["totals"])
-    print("Timeouts", base["timeouts"], current["timeouts"])
+    report.update(baselineTimeouts=base["timeouts"], baselineMedian=base["medianTicks"])
+    print(json.dumps(report, indent=2))

@@ -1,4 +1,4 @@
-extends "res://tools/phase5_match.gd"
+extends "res://tests/fixtures/combat_drills.gd"
 
 var failures = 0
 
@@ -10,17 +10,22 @@ func check(ok, label):
 
 
 func _initialize():
-	super()
+	setup_match()
 	run.call_deferred()
 
 
 func run():
 	game.set_physics_process(false)
-	check(game.devices.is_empty() and waiting, "Title waits for input")
+	check(game.devices.is_empty(), "Title waits for input")
 	var e = InputEventKey.new()
 	e.pressed = true
 	e.keycode = KEY_SPACE
 	game._input(e)
+	game.roster.rotation = [0, 7, Sim.LARGE]
+	for level in 3:
+		game.bots(1, level)
+	game.sim.tune.Wins = 3
+	game.launch()
 	await process_frame
 	await process_frame
 	var s = game.sim
@@ -29,7 +34,7 @@ func run():
 	game.lobby()
 	while game.devices.size() > 1:
 		game.bots(-1)
-	for gun in DRILLS.values():
+	for gun in DRILLS:
 		drill(gun)
 		var a = s.players[0]
 		var b = s.players[1]
@@ -137,19 +142,22 @@ func run():
 	_physics_process(1.0 / 120)
 	check(pairing.is_empty() and not s.practice, "Duel cannot leak into lobby")
 	game.bots(-1)
-	options.append("--tour")
-	waiting = true
-	_process(0)
-	check(game.devices.size() == 4 and s.party.fixed_rounds and s.tune.Wins == 12, "Tour settings")
+	game.roster.rotation = [0, 4, 8, 2, 9, 6, 12, 1, 17, 11, 7, Sim.Arenas.FREIGHT]
+	game.sim.party.fixed_rounds = true
+	for level in 3:
+		game.bots(1, level)
+	game.sim.tune.Wins = game.roster.rotation.size()
+	game.launch()
+	check(game.devices.size() == 4 and s.party.fixed_rounds and s.tune.Wins == 12, "Rotation settings")
 	var stock = {}
-	check(s.rotation.size() == 12, "Twelve weapon tour stops")
+	check(s.rotation.size() == 12, "Twelve weapon rotation stops")
 	for i in s.rotation.size():
 		for item in s.loot:
 			if item.gun != Sim.Combat.BOX:
 				stock[item.gun] = true
-		check(s.map == s.rotation[i] and s.rotation.count(s.map) == 1, "Tour map %d" % i)
+		check(s.map == s.rotation[i] and s.rotation.count(s.map) == 1, "Rotation map %d" % i)
 		s.next()
-	check(stock.size() == Sim.GUNS.size(), "All weapons appear on tour %s" % [stock.keys()])
+	check(stock.size() == Sim.GUNS.size(), "All weapons appear on rotation %s" % [stock.keys()])
 	game.lobby()
 	while game.devices.size() > 1:
 		game.bots(-1)
@@ -181,5 +189,5 @@ func run():
 	for sound in game.mixer.sounds.values():
 		sound.stop()
 	await create_timer(0.3).timeout
-	print("Phase 5 launch checks: ", failures, " failures")
+	print("Combat drill checks: ", failures, " failures")
 	quit(1 if failures else 0)

@@ -3,7 +3,7 @@ extends SceneTree
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
 const DT = 1.0 / 120
-const Clips = preload("res://tools/escape_clips.gd")
+const Clips = preload("res://tests/fixtures/escape_clips.gd")
 var failures = 0
 
 
@@ -121,6 +121,6 @@ func _initialize():
 			s.tick(Clips.controls(name, i), DT)
 			for event in s.events:
 				seen.append(event[0] + str(event[2]))
-		check(Clips.expected(s, name, seen), "Dashboard exchange " + name)
+		check(Clips.expected(s, name, seen), "Escape exchange " + name)
 	print("Escape weapons: ", failures, " failures")
 	quit(failures)

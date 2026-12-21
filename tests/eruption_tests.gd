@@ -3,7 +3,7 @@ extends SceneTree
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const Lava = preload("res://code/gameplay/eruption.gd")
-const Clip = preload("res://tools/eruption_clip.gd")
+const Clip = preload("res://tests/fixtures/eruption_clip.gd")
 const DT = 1.0 / 120
 var s = Sim.new()
 var failures = 0

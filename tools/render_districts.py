@@ -6,7 +6,7 @@ Each piece is 32 bars. All notes and percussion are synthesized locally.
 
 import numpy as np
 
-from render_phase4 import RATE, TAU, Score
+from render_tracks import RATE, TAU, Score
 
 
 class District(Score):

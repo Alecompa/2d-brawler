@@ -1,105 +1,71 @@
-# Fuse Cats design notebook
+# Fuse Cats idea backlog
 
-[Development order](roadmap.md) · [Existing experiments and playable features](../roadmap.md)
+[Roadmap](../roadmap.md) · [Party nights plan](phase8-plan.md) · [Current mechanics](../field-guide.md)
 
-These are candidates. Start with one strong example, play it with friends and expand only when the cause of a win or loss is readable. Preserve the chunky grid. Keep optional flourishes out of collision and network authority.
+These are candidates for playtesting. Keep one clear idea per arena or ruleset. Try one example with friends before adding a full set.
 
-## 4 · Sound and character
-
-The [feature list](../roadmap.md) records the first seven songs, victory theme, voices, arena ambience, combat cues, reactions and replay. The targets below describe the wider sound and animation ideas.
-
-### Original score
-
-Aim for 12–16 pieces. Give each a memorable hook and leave room around shots and countdowns. The seven existing tracks establish the palette. Keep random listening available while testing location-based cues.
-
-| Situation | Musical brief |
-| --- | --- |
-| Title and character select | A short synthwave signature, then a playful funk bass and arcade percussion while friends join |
-| Neon skyline | Fast broken chords over a driving electronic beat |
-| Petal Pass | Plucked chip lead and answering flute shapes, with space for bow releases |
-| Cinder Pit | Industrial percussion and distorted low pulses |
-| Orbit Nine | Space disco with floating delayed harmonies |
-| Sky Market | Bright, syncopated future funk |
-| Last two, match point and knockout | Layer percussion, intensify the current motif, then leave a short gap or filter sweep on the final hit |
-| Podium | An absurdly triumphant variation of the title hook |
-
-Give each weapon a recognisable attack, empty sound and pickup cue. Test bullet flybys, ricochets, escalating fuse ticks, crunchy impacts, metal, glass and wood footsteps, UI acknowledgement, an opening three-note call and bass hit. Mix rain, trains and traffic below danger cues. Separate music, weapons, voices, ambience and UI under master volume. Offer light synchronised rumble. Compare rapid volleys with headphones and laptop speakers.
-
-### Acting on the grid
-
-Flatten ears on a near miss, raise fur around a live bomb, look toward threats, let tails follow acceleration, widen eyes during long falls and struggle with oversized weapons. Shake off soot after a blast, groom, chase a tail or nap during idle time, and let a shocked winner realise they survived. Give ghosts expressions. Build on existing ear, tail, grooming and ghost poses. Keep hand, muzzle, facing and feet anchors fixed when a pose changes. Check idle, mirrored movement, four colours, accessories and the furthest camera.
-
-Expand meows with held pitch bends, movement expressions and overlapping choruses. Give jump, fall, theft and surprise their own short voices. Check that a stolen pickup still reads under four simultaneous meows.
-
-### Contacts and presentation
-
-Test directional sparks, trails, shell and magazine drops, material debris, shockwaves, catch and parry flashes. Prototype 45–65 ms hit stop and 1–3 art pixels of directional shake in isolation. Keep hazard tells visible in reduced-effects mode. Frame the final knockout in slow motion and cut a short automatic replay with an immediate skip. A replay should explain who caused the reversal.
-
-Try a live title fight, quick menu transitions, cats entering seat cards, looping arena previews, a short skippable establishing shot, surprised podium poses and reactions between winners and losers. Awards could include Most Dangerous to Themselves, Professional Thief and Certified Coward. Keep lobby actions visible throughout.
-
-## 5 · Weapons and universal tricks
-
-The [Phase 5 plan](phase5-plan.md) covers the eight weapons in the Expanded set and describes their counters, drills and tests. Decoy Cat, Railgun, Banana Peel and Mystery Box remain ideas. The longer-term target is 25–30 distinct silhouettes. Use the existing throw, catch and steal rules wherever possible. Begin with readable projectiles, then tackle linked objects and unusual status effects.
-
-| Prototype | Payoff and counterplay |
-| --- | --- |
-| Electric Tuna | Slap a cat or electrify the landing platform. Jump or cross to the next ledge during the charge. |
-| Gravity Cannon | Spend a rare high pickup’s single charge to gather loose objects, shots and cats, then release them. Flank during the wind-up. |
-| Magnet Gun | Stay close through a 200 ms charge to steal a loaded metal weapon. Nearby free bombs take priority and keep their fuses. |
-| Boomerang Blade | Hold Fire or Throw for up to double reach. Outbound and return paths both threaten. Catch it or dodge your own throw. |
-| Bubble Gun | Trap a cat in a rising bubble. Struggle to burst it or have another player shoot it. |
-| Rocket Launcher | Huge blast and recoil invite rocket escapes and self-eliminations. Telegraph the launch. |
-| Teleport Ball | Swap places with the ball. Rivals can redirect it before the swap. |
-| Decoy Cat | A convincing double explodes when shot. Give it a subtle repeated gesture. |
-| Trash Can Lid | Block in one direction or throw away the protection. Attack from above. |
-| Railgun | A visible line crosses scenery during charge. Move out of line before the beam fires. |
-| Banana Peel | Skid in the direction of travel. Owners can trip too. Jump the peel. |
-| Mystery Box | Clearly signal a random prize or catastrophe. Make the opening delay long enough to flee. |
-
-[Expanded](phase5-plan.md) adds a **perfect catch** inside the existing catch window to empower one throw. A **head stomp** bounces the attacker and briefly stuns the target. **Playing dead** lets a live cat flop, slide and spring back up, with a tell and recovery time. The returning Sunset Relay lift can crush a grounded rival. Each trick has its own switch. Future experiments include juggling airborne weapons and rewarding a last-second wall kick.
-
-## 6 · Wardrobe and identity
-
-The [wardrobe](phase6-plan.md) implements eight presets, five mixable visual slots, voices and celebrations. The following list includes further options. Local profiles remember tabby, calico, tuxedo, orange, hairless or cybernetic fur. Try a samurai helmet, cardboard crown, ramen bowl, space helmet, glasses, eyepatch, moustache or cyber-eye. Layer bomber jackets, hoodies, kimono or space suits over the body. Add fluffy, robot, lightning or flaming tails. Preserve player colour in every outfit.
-
-Let players pick deep, tiny, robotic or dramatic voices and breakdance, nap, groom or flex on the podium. Try pixel bursts, feathers, smoke and ascending ghosts on elimination. Store personal bests, mastery badges, portraits, music, costume achievements, secret feats and trophies locally. Keep all competitive maps, weapons and mechanics immediately playable.
-
-## 7 · Places with a single rule
-
-[The arena guide](../playtesting.md#map-lab) describes the live mechanics. This list also includes ideas for future locations and variations.
-
-| Location | Landmark and drill |
-| --- | --- |
-| Midnight Express | Duck on a speeding train roof under approaching signs. Test the warning at full camera width. |
-| Ramen Riot | Bounce between giant pots over moving kitchen belts. Avoid flying noodles. |
-| Flood District | Rising water removes low routes. Always leave a climbable exit. |
-| Lucky Paw Casino | Slot reels determine drops and events. Show the result before it activates. |
-| Frozen Harbour | Swinging cargo crosses cracking ice. Check braking on the shortest floe. |
-| Skyhook Construction | Cranes rearrange the skyline. Trace the hook path before a lift. |
-| Dragon Festival | Ride a mechanical dragon through lanterns and timed fireworks. |
-| Cat Food Factory | Conveyors feed giant presses. Let a player reverse the belt. |
-| Storm Tower | Warn before lightning conducts through connected metal platforms. |
-| Sunset Beach | Break sandcastles, bounce off umbrellas and time incoming waves. |
-| Neon Concert | Ride beat-driven platforms. Light bars communicate the rhythm when muted. |
-| Alien Experiment | Escape tractor beams through portals and timed gravity reversals. |
-
-Rain Relay, Snow Pass, Eruption Pit and Dark Orbit are playable. Future variants could add city blackouts or failing space station lights. Preserve contrast and preview the active rule.
-
-## 8 · Party nights
+## Future party modes
 
 | Mode | Match rule |
 | --- | --- |
-| Nine Lives | Spend a shared run of nine lives per cat across arenas. |
+| Nine Lives | Each cat carries its remaining lives across arenas, starting with nine. |
 | Gun Ladder | An elimination advances the killer to the next weapon. |
-| Hot Potato | Transfer a ticking bomb before it explodes. |
 | King of the Rooftop | Hold a moving zone to score. |
 | Juggernaut | One heavily armed cat faces the rest. Rotate the role. |
-| 2v2 | Team points, obvious colours and optional friendly fire. |
 | Golden Fish | Survive with the fish while everyone hunts you. |
 | Assassins | Score for a secret target. Design private assignment for shared screens first. |
 | Random Roulette | Draw another compatible ruleset every round. |
 
-Test loser’s choice between three glitch cards. Candidates include giant heads, one bullet, endless banks, exploding ghosts, hidden weapons until fired, explosive jumps, position swaps, collapsing floors, grenade starts and meow knockback. Exclude incompatible combinations. Let hosts save a pool, rotation and rules preset.
+Also try a 30-second Crown Chase, a team friendly-fire award, grenade starts and meow knockback. The [Phase 8 proposal](phase8-plan.md) covers Hot Potato, cards, teams and host presets.
+
+## Future experiments
+
+### Movement and tricks
+
+- [ ] Downward pounce that disarms a target
+- [ ] Universal timed parry that sends a projectile back
+- [ ] Throw loose scenery props using the existing weapon and prize-box controls
+
+### More weapons and gadgets
+
+- [ ] Neon Revolver with spinning reload, telegraphed Railgun through walls, floating Bubble Blaster traps
+- [ ] Overheating Plasma Hose, backwards Reverse Gun and projectile-bending Pocket Black Hole
+- [ ] Self-propelling Chainsaw, stealing Electric Whip, reflective Frying Pan and three-strike Laser Claws
+- [ ] Cluster Grenade, Remote C4, spinning Disco Bomb lasers, Gravity Grenade, travelling Firecracker chain
+- [ ] Dedicated gadget slot beside the weapon. Explore swinging on the grapple and pulling held weapons.
+- [ ] Teleport Beacon, running Hologram, EMP and short Jetpack flight
+- [ ] Magnetic Gloves, Smoke Bomb with glowing eyes and paired portals for cats and shots
+- [ ] Cardboard Box disguise, Catnip speed boost, Laser Pointer decoy and position Swap Device
+
+### Arena experiments
+
+
+- [ ] Neon Laundromat launchers and Voltage District warning cables
+- [ ] Skyline Express flying cars, destructible Reactor Core and Data Centre teleporters
+- [ ] Rooftop Ramen with explosive stoves, Gravity Lab zones outside Orbit Nine and Waste Processing conveyors and crushers
+- [ ] Neon Pinball bumpers and Satellite Station low gravity and thrusters
+- [ ] Explosive barrels, falling neon signs and additional vending machine locations.
+
+### System Glitch pool
+
+- [ ] Bullet Hell doubles shots, Tiny Trouble halves size and Big Heads enlarges hitboxes
+- [ ] Rising Hot Floor and mirrored layout
+- [ ] Bomb Delivery and universal Ricochet Madness
+- [ ] Invisible Cats when stationary and Musical Guns swapping every four seconds
+
+### Characters, effects and sound
+
+- [ ] Tail leans with horizontal acceleration
+- [ ] Look toward approaching enemies
+- [ ] Try a music filter on the last knockout, falling magazines and floating skulls
+- [ ] Reduced-effects mode that preserves hazard warnings, tags, trails and weapon visibility
+- [ ] Material-specific landing dust, blasts disturbing petals, embers and orbital dust
+- [ ] Expand the score toward 12–16 tracks. Try a short title motif, a final-duel layer and an answering podium theme.
+- [ ] Test pitch bends for long meows, landing sounds per surface and winners reacting to one another.
+- [ ] Add mastery badges, best scores and secret feats without gating competitive equipment.
+- [ ] Try a Decoy Cat with a repeating gesture, a Banana Peel that trips its owner and a last-second wall kick bonus.
+- [ ] Try Ramen Riot, Lucky Paw Casino, Dragon Festival, Cat Food Factory, Sunset Beach or Alien Experiment. Give each a single legible hazard.
+- [ ] Test a city blackout variant while keeping warning markers and ledges visible.
 
 ## 9–10 · Solo, arcade and co-op
 

@@ -96,8 +96,8 @@ func run():
 	if not s.loot.any(func(item): return not item.fixed and item.gun != s.Combat.BOX):
 		push_error("No unpacked weapon in snapshots")
 		failures += 1
-	const Clips = preload("res://tools/trick_clips.gd")
-	const Final = preload("res://tools/final_clips.gd")
+	const Clips = preload("res://tests/fixtures/trick_clips.gd")
+	const Final = preload("res://tests/fixtures/final_clips.gd")
 	var saw_field = false
 	for name in Clips.TICKS.keys() + ["bank-shot"]:
 		var source = Final if name == "bank-shot" else Clips

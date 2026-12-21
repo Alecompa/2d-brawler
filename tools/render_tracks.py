@@ -1,6 +1,6 @@
-"""Rebuild the three original Phase 4 pieces with NumPy, SciPy and FFmpeg.
+"""Rebuild the three original chiptunes with NumPy, SciPy and FFmpeg.
 
-Run python3 tools/render_phase4.py. Shared timing, drum kit, panning, final
+Run python3 tools/render_tracks.py. Shared timing, drum kit, panning, final
 filter and mastering live in render_music.py. All instruments are synthesised.
 """
 import numpy as np

@@ -1,6 +1,6 @@
 # Playtesting Fuse Cats
 
-[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Tours and dashboards](../tools/launchers/README.md)
+[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Field guide](field-guide.md)
 
 ## Combined checks
 
@@ -10,13 +10,13 @@
 
 ![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
-Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, 1,640 combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](design/weapon-interactions.md#reproduce-the-checks) separately. Use two physical controllers and separate computers for the hands-on checks.
+Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, 1,640 combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](#weapon-drills) separately. Use two physical controllers and separate computers for the hands-on checks.
 
 ## Wardrobe
 
 ![Two simultaneous edits in Cat Select. P1 can equip Tabby while P2 previews the locked Live Wire outfit.](previews/wardrobe.png)
 
-See the [unlock goals](design/phase6-plan.md#collection). Use a separate profile to test saving progress. The wardrobe dashboard offers a short unlock match with a temporary profile.
+See the [unlock goals](field-guide.md#collection). Use a separate profile to test saving progress.
 
 | Input | Open | Change category | Change item | Equip | Cancel |
 | --- | --- | --- | --- | --- | --- |
@@ -29,27 +29,31 @@ Start on Outfit for a complete set. Mix parts without leaving the card. A locked
 
 1. **Track a friend.** Give four seats the same cat and outfit with different colours. Cross at centre, slide, reverse and fire near a crown pickup. At maximum zoom out, identify each seat before and after the crossing. Repeat with follow camera and CRT. Flag the first frame where a player, weapon or warning becomes unclear.
 2. **Try before earning.** Join two local profiles and a temporary Guest. Preview a locked set, back out, then equip a starter. Check keyboard, pointer and controller. Remove the middle seat and confirm the remaining players keep their looks. Restart and check saved choices.
-3. **Check the gates.** Play the unlock match. The temporary profile has already met the 50-attack goal and needs one tick of play to reach ten minutes. Finish against three bots, even with a loss. Check the Live Wire notice, return to the lobby and equip the set. In a regular game verify that a replay, abandoned match and lab drill leave progress unchanged. Each completed rematch should advance the counter once.
+3. **Check the gates.** Reach ten minutes of active play and 50 attacks on one saved profile. Finish the match, check the Live Wire notice and equip it in the lobby. The automated `tests/unlock_match_tests.gd` scenario starts a tick before the unlock. In a regular game verify that a replay, abandoned match and lab drill leave progress unchanged. Each completed rematch should advance the counter once.
 4. **Compare machines.** With three loopback guests, equip mixed sets, contend for one colour and start a match. Compare host and guest looks during play, highlights and podium under simulated loss. Disconnect one guest before completion. Only connected saved profiles receive credit, once each. Switch a guest from WASD to arrows before leaving. Confirm their equipped look returns to the original local seat. Rejoin and check for stale gear. Repeat on separate computers when available.
 
 ## Weapon drills
 
-Use the [combat dashboard](../tools/launchers/README.md) or run `godot --path . --script tools/phase5_match.gd -- --catch`. Replace the flag with `--stomp`, `--flop`, `--lift` or `--magnet`. Press **G** in Expanded to tune the tricks. Compare the [weapon settings](design/phase5-plan.md) and [interaction rulings](design/weapon-interactions.md#rulings).
+Run `godot --headless --path . --script tools/weapon_sweep.gd` for all ordered starting pairs on Claw Lab and Sunset Relay. Save `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json`. The JSON report lists non-mirror wins in weapon order, timeouts and median fight length in ticks. Report the seed, seats, input tick, expected ownership, actual ammo and replay for a disputed outcome. The 175 checks in `tests/weapon_interactions_tests.gd` cover specific collisions that a duel can miss.
+
+Join with two players and open [Claw Lab](#claw-lab) with **T**. Use **V** and **K** to change the kit. For the lift, select Sunset Relay with Arena toys enabled. Press **G** in Expanded to tune the tricks. Compare the [weapon settings](field-guide.md#expanded-arsenal) and [interaction rulings](field-guide.md#rulings).
 
 | Playtest | What to try | What to watch |
 | --- | --- | --- |
 | Perfect catch | Tap **E** or pad **X** just before the thrown blaster reaches you. Return with keyboard **X** or pad **B**. | A late catch chimes and glitters gold. Try catching earlier for a normal throw. |
-| Head stomp | Hold **W** or **A** to jump straight up. Let the partner step underneath, then hold **S** or D-pad Down. | Look for a rebound and short stun. Land normally to compare. |
+| Head stomp | Hold **W** or pad **A** to jump straight up. Have the other player step underneath, then hold **S** or D-pad Down. | Look for a rebound and short stun. Land normally to compare. |
 | Playing dead | Hold **S + Z** or Down + **Y** before the shot. Release Meow once it passes. | The cat stays alive, slides if moving and briefly cannot attack as it springs up. |
-| Lift practice | Wait on the Sunset Relay stripes once. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
-| Magnet practice | Walk into range, leave when the tone starts, then approach again and stay close. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
+| Lift practice | Have a friend call the lift while you stand on the stripes. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
+| Magnet practice | Aim at an armed player. Have them retreat at the tone, then stay close on a second attempt. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
 
-In `--blade` practice, compare a quick tap, a half charge and a full 700 ms hold with Fire and Throw. The amber line ends in a pink return marker. At a wall or the ceiling, the marker should stop at the edge. Step away or catch the returning blade.
+Equip a Boomerang Blade in Claw Lab and compare a quick tap, a half charge and a full 700 ms hold with Fire and Throw. The amber line ends in a pink return marker. At a wall or the ceiling, the marker should stop at the edge. Step away or catch the returning blade.
 
 ## Sound, replay and ammo
 
-Try the [music tour](design/phase4-review.md) and mute individual channels with **F4**. Check that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
+Mute individual channels with **F4**. Check that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
 
+- Listen for the chime break in Mango Static, the opening call in Signal Rush, the bells in Satellite Fever, the drums in Slag Hammer and the plucked melody in Lantern Run. Keep fuse ticks and the dry click audible over the music.
+- Compare the crowd on Sky Market, the rail sounds on Switchyard and the turbines on Orbit Nine. Check that ambience changes when the map changes.
 - Finish two rounds on different maps. On the podium choose Replay. A quick tap should leave the loop alone. Hold a direction for 0.45 seconds to step once, then release. Try both mouse targets, D-pad, shoulders and keyboard. Rematch and revisit the earlier game. Lobby clears the archive.
 - Empty a Double. Listen for both shots and then the descending double click. Hold Fire through cooldown and check for silence, then press again for one dry click. Throw the empty Double, catch it and verify zero ammo. Grab a fresh pickup. Repeat with Weapons muted and on a guest.
 
@@ -99,7 +103,7 @@ Flood grates follow the tide. Other broken sections lose collision immediately a
 
 [See all 21 arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
 
-[Try Lucky Freight](../tools/launchers/Try%20Lucky%20Freight.command) starts with a Boomerang Blade. From a terminal run `godot --path . --script tools/phase7_match.gd -- --freight` and join. Compare **Arena toys** on and off. Check the two bays in both game sets. In Expanded, try the opening boxes on Switchyard and Sky Market as well. After the first grab those stations revert to ordinary crowns.
+Select **Lucky Freight** solo. Use **F9** to equip a Boomerang Blade and **F8** to reset the bays. Compare **Arena toys** on and off. Check the two bays in both game sets. In Expanded, try the opening boxes on Switchyard and Sky Market as well. After the first grab those stations revert to ordinary crowns.
 
 ## Bot drills
 
@@ -108,7 +112,7 @@ Flood grates follow the tide. Other broken sections lose collision immediately a
 
 ## Quick multiplayer pass
 
-1. Join with a pad and press **Y**. Set **Add bot** to Chill, confirm, then repeat with Normal and Fierce. Change a bot by highlighting its row and pressing left/right. Try removing the middle bot. The others should keep their levels. Chill picks up its starter and holds the ledge for roughly 2–3 seconds. Try approaching it on a long platform with room to back away. Normal pursues right away. Against Fierce, try firing a level shot into a bat, throwing a weapon or leaving a bomb at its feet. Watch for returns, catches and jumps. With a ranged weapon it can step back between attacks.
+1. Join with a pad and press **Y**. Set **Add bot** to Chill, confirm, then repeat with Normal and Fierce. Change a bot by highlighting its row and pressing left/right. Try removing the middle bot. The others should keep their levels. Chill holds the ledge for roughly 2–3 seconds and takes local gear if available. Try approaching it on a long platform with room to back away. Normal pursues right away. Against Fierce, try firing a level shot into a bat, throwing a weapon or leaving a bomb at its feet. Watch for returns, catches and jumps. With a ranged weapon it can step back between attacks.
 2. Use **LB / RB** to move from Bots to Arena, Rules, Settings and Network. Confirm the other pad can still edit its own card after you return. In **Settings → Button mapping**, assign an occupied button and verify the swapped action in **Controller guide**.
 3. Pick Split Summit or Switchyard and race for the crown on the moving platform. Each arena has four spawn pickups and one to four additional stations. Box platforms take **15** seconds to refill. Ordinary pickups return after **8** simulation seconds, crowned pickups after **12**, vending stock after **10**. Drops keep their remaining ammo. Claw Lab keeps its full rack and **4** second refill.
 4. Check the themed pools on Petal Pass (Bow and Katana), Cinder Pit (Bomb and Sticky) and Orbit Nine (Ricochet and Grapple). One Shot clears floor gear. Sword Night replaces the normal rotation with blades.

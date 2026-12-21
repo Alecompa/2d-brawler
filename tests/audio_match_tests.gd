@@ -1,4 +1,8 @@
-extends "res://tools/phase4_match.gd"
+extends SceneTree
+
+const ARENAS = [5, 3, 9, 8, 7]
+const SONGS = ["Mango Static", "Signal Rush", "Satellite Fever", "Slag Hammer", "Lantern Run"]
+var game
 
 var failures = 0
 
@@ -10,20 +14,27 @@ func check(ok, label):
 
 
 func _initialize():
-	super()
+	game = load("res://scenes/arena.tscn").instantiate()
+	root.add_child.call_deferred(game)
 	game.mixer.autoplay = true
-	game.mixer.settings_path = "user://review-test-%d.cfg" % OS.get_process_id()
+	game.mixer.settings_path = "user://audio-test-%d.cfg" % OS.get_process_id()
 	game.bindings.path = game.mixer.settings_path
 	run.call_deferred()
 
 
 func run():
 	game.set_physics_process(false)
-	check(game.devices.is_empty() and waiting, "Title waits for input")
+	check(game.devices.is_empty(), "Title waits for input")
 	var e = InputEventKey.new()
 	e.pressed = true
 	e.keycode = KEY_SPACE
 	game._input(e)
+	game.roster.rotation = ARENAS.duplicate()
+	for level in 3:
+		game.bots(1, level)
+	game.sim.party.fixed_rounds = true
+	game.sim.tune.Wins = ARENAS.size()
+	game.launch()
 	await process_frame
 	await process_frame
 	check(game.devices == [-2, -3, -3, -3], "Input plus three opponents")
@@ -32,8 +43,9 @@ func run():
 		game.sim.party.fixed_rounds and game.sim.tune.Wins == ARENAS.size(), "One round per track"
 	)
 	for i in ARENAS.size():
-		check(game.sim.map == ARENAS[i], "Playtest rotation")
-		check(game.mixer.title == SONGS[i], "Music follows arena")
+		check(game.sim.map == ARENAS[i], "Arena rotation")
+		game.mixer.play_song(SONGS[i])
+		check(game.mixer.title == SONGS[i], "Track selection")
 		game._process(0.25)
 		check(game.mixer.district == (ARENAS[i] if i < 3 else -1), "Ambience follows the map")
 		check(game.world.poses.startled.is_empty(), "Clear reactions between rounds")
@@ -97,5 +109,5 @@ func run():
 		sound.stop()
 	game.mixer.music.stop()
 	await create_timer(0.3).timeout
-	print("Review playtest: ", failures, " failures")
+	print("Match audio: ", failures, " failures")
 	quit(failures)

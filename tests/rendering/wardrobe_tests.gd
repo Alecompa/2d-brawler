@@ -13,7 +13,7 @@ func capture(key):
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
 	image.resize(960,540,Image.INTERPOLATE_NEAREST)
-	if image.save_png("user://phase6-"+key+".png") != OK:
+	if image.save_png("user://wardrobe-"+key+".png") != OK:
 		failures += 1
 	await process_frame
 

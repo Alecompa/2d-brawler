@@ -4,7 +4,7 @@
 
 **One life. Four cats. Twenty-one arenas.** Catch a weapon at the last instant, play dead under a bullet or ride the speaker above a burst of flame. Fight on a shared screen or a LAN, mix in three levels of bots, or practise solo.
 
-[Illustrated rulebook](docs/manual/Fuse-Cats.pdf) · [Play with friends](docs/network.md) · [Arena guide](docs/playtesting.md#map-lab) · [Wardrobe unlocks](docs/design/phase6-plan.md#collection) · [Roadmap](docs/design/roadmap.md)
+[Illustrated rulebook](docs/manual/Fuse-Cats.pdf) · [Play with friends](docs/network.md) · [Arena guide](docs/playtesting.md#map-lab) · [Wardrobe unlocks](docs/field-guide.md#collection) · [Roadmap](docs/roadmap.md)
 
 ![Four cats duel above the floor jets at Neon Concert](docs/previews/concert.png)
 
@@ -29,9 +29,9 @@ In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc**
 
 ![Lucky Freight with both parcel bays open](docs/previews/freight.png)
 
-[**Lucky Freight**](tools/launchers/Try%20Lucky%20Freight.command) opens with two striped loading bays. Grab a question-mark box and use **Throw** or **Fire**. It bursts on impact and drops a weapon anyone can take. Catch a flying box to keep it sealed. Backup weapons arrive after four seconds.
+**Lucky Freight** opens with two striped loading bays. Grab a question-mark box and use **Throw** or **Fire**. It bursts on impact and drops a weapon anyone can take. Catch a flying box to keep it sealed. Backup weapons arrive after four seconds.
 
-In Expanded, **Switchyard** and **Sky Market** each get one opening box. Other arenas feature at most one special weapon on the crown. [See the arena pools](docs/design/phase5-plan.md#weapon-rotation).
+In Expanded, **Switchyard** and **Sky Market** each get one opening box. Other arenas feature at most one special weapon on the crown. [See the arena pools](docs/field-guide.md#weapon-rotation).
 
 ### Dress your cat
 
@@ -88,8 +88,8 @@ The podium shows each cat's round points, match award, match wins and total poin
 | ![Chase on the train roof](docs/previews/train.png) | ![A falling asteroid over the lower bridge](docs/previews/dark-orbit.png) |
 
 - [Playtesting](docs/playtesting.md) covers Map Lab, Claw Lab, party rules, controller settings and debugging.
-- [Features and ideas](docs/roadmap.md) lists what works today and what to try next.
-- [Contributor guide](AGENTS.md) explains the code, tests and optional [developer tools](tools/launchers/README.md).
+- [Field guide](docs/field-guide.md) covers weapon pools, counters, tricks and outfit unlocks.
+- [Contributor guide](AGENTS.md) explains the project structure, test suite and build tools.
 
 ## Instruction booklet
 
@@ -98,5 +98,9 @@ The podium shows each cat's round points, match award, match wins and total poin
 [Read or print the eight-page PDF](docs/manual/Fuse-Cats.pdf) · [Illustrations, sources and printing notes](docs/manual/README.md)
 
 ## Development roadmap
+
+**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 25.
+
+[Phase 8 · Party nights](docs/design/phase8-plan.md) is in planning. The first proposed playtest is Hot Potato, a chase where tagging another cat passes a ticking bomb. See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 
 [![Fuse Cats development phases from movement through online play](docs/previews/fuse-cats-roadmap.png)](docs/previews/fuse-cats-roadmap.png)

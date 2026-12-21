@@ -306,7 +306,7 @@ func floors():
 
 
 func clips():
-	const Clips = preload("res://tools/matchup_clips.gd")
+	const Clips = preload("res://tests/fixtures/matchup_clips.gd")
 	for name in Clips.TICKS:
 		s = Sim.new()
 		Clips.stage(s, name)
