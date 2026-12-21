@@ -32,6 +32,7 @@ func run():
 	check(traffic.bars(Vector3i(42, 0, 0)) == 4, "Healthy link")
 	check(traffic.bars(Vector3i(-2, 0, 0)) == 0, "Stale connection")
 	var ui = g.ui
+	g.pads = []
 	var initial = s.api.data
 	s.owner = s.HOST_ID
 	check(s.read_room(initial) == "", "Compatible room accepted")
@@ -44,12 +45,21 @@ func run():
 	s.clear()
 	s.requested(s.ROOM, s.HOST_ID)
 	check(ui.page == "Steam invite" and g.devices.is_empty(), "No seat until confirmation")
+	check(ui.choices(g, ui.page)[0] == "Join with WASD", "Keyboard first without a pad")
 	var cancel = InputEventJoypadButton.new()
 	cancel.button_index = JOY_BUTTON_B
 	cancel.pressed = true
 	g._input(cancel)
 	check(not s.invitation and ui.page.is_empty(), "Controller decline")
+	# A connected pad adds a row above WASD, independent of the confirming key.
+	g.pads = [3]
 	s.requested(s.ROOM, s.HOST_ID)
+	check(ui.choices(g, ui.page)[0] == "Join with pad", "Offer connected controller")
+	var down = InputEventKey.new()
+	down.keycode = KEY_DOWN
+	down.pressed = true
+	g._input(down)
+	check(ui.choices(g, ui.page)[ui.index] == "Join with WASD", "Select keyboard seat")
 	var enter = InputEventKey.new()
 	enter.keycode = KEY_ENTER
 	enter.pressed = true
