@@ -13,9 +13,12 @@ var changing_game = false
 var keyboard = -2
 var pending = 0
 var reserved = []
+var arcade_card = preload("res://code/rendering/arcade/records.gd").new()
 
 
 func go(g, dest, at = 0):
+	if dest == "solo":
+		arcade_card.refresh(g)
 	screen = dest
 	cursor_index = at
 	g.roster.title = dest != "lobby"
@@ -46,8 +49,8 @@ func back(g):
 			go(g, "home", 2)
 		"preview":
 			go(g, "lobby")
-		"challenges", "arcade":
-			go(g, "solo", 2 if screen == "challenges" else 3)
+		"challenges":
+			go(g, "solo", 2)
 
 
 func leave_cards(g):
@@ -87,6 +90,13 @@ func restore(g):
 	reserved.clear()
 
 
+# The local Arcade shortcut starts with an empty couch. Use the same entry
+# as Solo, with a provisional keyboard seat until the player starts the run.
+func start_arcade(g):
+	go(g, "solo", 3)
+	select(g, -2)
+
+
 func select(g, device):
 	g.play("ui_pick")
 	if screen == "input":
@@ -122,8 +132,8 @@ func select(g, device):
 			game_type = cursor_index
 			go(g, "lobby")
 		"solo":
-			if cursor_index >= 2:
-				go(g, "challenges" if cursor_index == 2 else "arcade")
+			if cursor_index == 2:
+				go(g, "challenges")
 				return
 			if not g.devices.any(func(id): return id != g.BOT):
 				if device == null:
@@ -131,7 +141,9 @@ func select(g, device):
 					go(g, "input")
 					return
 				g.roster.toggle(g, device)
-			if cursor_index == 0:
+			if cursor_index == 3:
+				preload("res://code/gameplay/arcade/run.gd").new().enter(g, device)
+			elif cursor_index == 0:
 				g.train()
 			else:
 				g.ui.open("Lab arena")

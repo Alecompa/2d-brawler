@@ -9,8 +9,7 @@ const DESCRIPTIONS = [
 const PRACTICE = [
 	["Claw Lab", "Hit targets, ride lifts and", "try every weapon."],
 	["Map Lab", "Explore all 21 arenas.", "Reset lifts and traps at will."],
-	["Challenges", "Race your best ghost.", "Beat the clock for gold."],
-	["Arcade", "Fight through the city.", "Beat the rooftop boss."]
+	["Challenges", "Race your best ghost.", "Beat the clock for gold."]
 ]
 
 
@@ -103,13 +102,7 @@ func scene(g, cx, cy, index, active = true):
 		g.box(cx+31,cy-17,2,6,g.MINT)
 		g.box(cx+32,cy-13,4,2,g.MINT)
 	elif index == 7:
-		g.ledge(cx-40,cy+12,80,g.PINK)
-		cat(g,cx-25,cy+12,g.MINT)
-		g.draw_set_transform(Vector2(cx+18,cy-3),0,Vector2(-2,2))
-		g.cat_icon(Vector2.ZERO,3,g.PALETTE[0])
-		g.draw_set_transform(Vector2.ZERO)
-		g.box(cx+2,cy-20,32,3,g.INK)
-		g.box(cx+3,cy-19,23,1,g.PINK)
+		preload("res://code/rendering/arcade/courier.gd").preview(g, cx, cy)
 	elif index == 1:
 		g.ledge(cx-39,cy+12,78,g.PINK)
 		cat(g,cx-25,cy+12,g.PALETTE[3])
@@ -164,43 +157,47 @@ func picker(g, m):
 	g.label("SOLO" if solo else "PARTY NIGHT",160,7,c,2,true)
 	g.label("PRACTICE" if solo else "COMING SOON",14,30,g.MINT)
 	if solo:
-		g.label("COMING SOON",14,92,g.DIM)
+		g.label("SOLO MODES",14,92,g.DIM)
 	for row in bounds.size():
 		var title = m.SOLO[row] if solo else m.PARTY[row]
 		button(g,bounds[row],title,row==i,g.VIOLET,2)
 	g.plate(150,29,157,118,c,g.INK)
 	scene(g,228,62,[5,2,6,7][i] if solo else [1,3,4][i])
-	var name = m.SOLO[i] if solo else m.PARTY[i]
-	g.label(name,228,90,c,2,true)
-	var desc = PRACTICE[i].slice(1) if solo else DESCRIPTIONS[i]
-	for j in 2:
-		g.label(desc[j],228,109+9*j,g.MILK,1,true)
-	var info = "4 PLAYERS" if i==2 else "2-4 PLAYERS"
-	if solo:
-		info = ["FREE PRACTICE","21 ARENAS","TIME TRIALS","CITY RUN"][i]
-	g.label(info,228,134,g.DIM,1,true)
+	if solo and i == 3:
+		if not m.arcade_card.book:
+			m.arcade_card.refresh(g)
+		m.arcade_card.card(g)
+	else:
+		var name = m.SOLO[i] if solo else m.PARTY[i]
+		g.label(name,228,90,c,2,true)
+		var desc = PRACTICE[i].slice(1) if solo else DESCRIPTIONS[i]
+		for j in 2:
+			g.label(desc[j],228,109+9*j,g.MILK,1,true)
+		var info = "4 PLAYERS" if i==2 else "2-4 PLAYERS"
+		if solo:
+			info = ["FREE PRACTICE","21 ARENAS","TIME TRIALS"][i]
+		g.label(info,228,134,g.DIM,1,true)
 	var pad = g.ui.pad_active(g)
-	var action = "Select" if not solo else ["Train","Choose map","Preview","Preview"][i]
+	var action = "Select" if not solo else ["Train","Choose map","Preview","Play"][i]
 	var prompts = [["A" if pad else "Enter",action],["B" if pad else "Esc","Back"]]
 	foot(g,prompts)
 
 
 func preview(g, m):
 	var p = m.screen == "preview"
-	var idx = m.game_type if p else 3 if m.screen=="challenges" else 4
-	var titles = ["Hot Potato","Loser's Pick","Teams","Challenges","Arcade"]
+	var idx = m.game_type if p else 3
+	var titles = ["Hot Potato","Loser's Pick","Teams","Challenges"]
 	var lines = [
 		["Dash into another cat to pass the bomb.","The seven second fuse keeps burning."],
 		["First cat out chooses one card.","The twist lasts one round."],
 		["Two pairs. One point for the surviving team.","Bring four players or fill seats with bots."],
-		["Dash through the gates in Sunset Relay.","Earn medals and chase your best ghost."],
-		["Climb from Switchyard to the rooftops.","Beat your rival and face the final boss."]
+		["Dash through the gates in Sunset Relay.","Earn medals and chase your best ghost."]
 	]
 	g.box(0,0,320,180,Color(g.INK,0.80))
 	g.plate(40,23,240,136,g.PINK if p else g.GOLD,g.INK)
 	g.label("MODE PREVIEW" if p else "COMING SOON",160,30,g.DIM,1,true)
 	g.label(titles[idx],160,42,g.MILK,2,true)
-	scene(g,160,80,[1,3,4,6,7][idx])
+	scene(g,160,80,[1,3,4,6][idx])
 	for j in 2:
 		g.label(lines[idx][j],160,109+j*9,g.MILK,1,true)
 	if p:

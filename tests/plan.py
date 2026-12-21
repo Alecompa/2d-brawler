@@ -35,6 +35,7 @@ def changed(base):
 
 # Paths may select several groups, e.g. a weapon sprite also exercises rendering.
 GROUPS = {
+    "delivery": "arcade arcade_crane arcade_roof arcade_ticket arcade_shift rendering/arcade train bot parcel mechanisms audio ui_flow",
     "weapons": "arena_hazards combat_drills return_fire escapes stolen_gear parcel bot replay_library",
     "arenas": "arena_hazards arena_rotation mechanisms scenery variants districts concert dark_orbit "
               "eruption train parcel camera bot rendering/remaster",
@@ -51,6 +52,10 @@ GROUPS = {
 
 def groups(path):
     name = Path(path).stem
+    if path in {"Play Arcade.command", "tests/fixtures/delivery.gd"}:
+        return "delivery"
+    if path.startswith(("assets/arcade/", "code/gameplay/arcade/", "code/ui/arcade/", "code/rendering/arcade/")):
+        return "delivery"
     if path.startswith("tests/fixtures/"):
         if name in {"escape_clips", "gear_clips", "hazard_clips", "matchup_clips",
                     "trick_clips", "final_clips", "combat_drills"}:
