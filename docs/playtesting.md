@@ -152,7 +152,7 @@ Open **F5** or **Tab → Move**. Click a name to toggle its feature. Related spe
 
 On a controller, press **Back → Y**, select rows with up/down, adjust with left/right, toggle with **A** and close with **B**. Only the controller operating the editor is reserved. Other local players, bots and guests can keep moving. Button prompts follow the latest input.
 
-Speeds use simulation units per second and durations use milliseconds. **Carry** reduces air braking above run speed while steering forward. **Recoil** scales gun kick. **Echoes**, **Dust** and **Squash** control dash silhouettes, landing particles and the landing pose. Use the main tuning page for run speed, jump, gravity, air acceleration, coyote time and input buffering. Changes last for the session.
+Speeds use simulation units per second and durations use milliseconds. **Carry** reduces air braking above run speed while steering forward. **Recoil** scales gun kick. **Echoes**, **Dust** and **Squash** control dash silhouettes, landing particles and the landing pose. Use the main tuning page for run speed, jump, gravity, run acceleration, coyote time and input buffering. Run accel applies on the ground and in the air. Letting go stops a cat at 83% of that rate and steering the other way brakes at 2.6 times the rate. Changes last for the session.
 
 ## Combat
 

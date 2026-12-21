@@ -263,7 +263,9 @@ func run():
 	bot.v = Vector2.ZERO
 	bot.spent = false
 	bot.ground = false
+	bot.lock = 0.0
 	bot.gun = 0
+	bot.ammo = Sim.LOAD[0]
 	for cat in a.sim.players:
 		if cat != bot:
 			cat.alive = true

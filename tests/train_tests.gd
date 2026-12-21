@@ -42,7 +42,11 @@ func _initialize():
 			var run = Sim.RIGHT if seat % 2 == 0 else Sim.LEFT
 			if seat >= 2:
 				step(1, run | Sim.DOWN | Sim.JUMP)
-			step(91 if seat < 2 else 77, run)
+			# Run until the cat reaches the crown, allowing for the run-up.
+			for frame in 140:
+				step(1, run)
+				if runner.ground and absf(runner.pos.x - 960) < 12:
+					break
 			check(runner.ground and runner.pos.distance_to(Vector2(960, 736)) < 18,
 				"Train crown from seat %d, toys %s, at %s" % [seat, toys, runner.pos])
 		for direction in [-1, 1]:

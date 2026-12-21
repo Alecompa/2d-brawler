@@ -22,6 +22,17 @@ const ROWS = {
 }
 # Seconds after a slide before Down can start another one.
 const SLIDE_REST = 0.3
+# Duck Game style inertia for running, the same on the ground and in the
+# air. Run accel reaches full speed in about 0.16 s. Letting go stops a cat
+# in about 0.19 s and steering the other way sheds speed much faster.
+const FRICTION = 0.83
+const TURN = 2.6
+# Speed above a run from knockback, recoil, a dash or a slide still bleeds
+# off at the original rates, so weapons keep their reach.
+const SHED = 8200.0
+const AIR_SHED = 3900.0
+# Terminal fall speed, about 22 body heights per second. Fast fall is separate.
+const MAX_FALL = 960.0
 var values = {}
 var disabled = []
 
@@ -58,6 +69,17 @@ func recoil(p, gun):
 	p.v -= p.aim * force
 	p.v.x = clampf(p.v.x, -2400, 2400)
 	p.lock = 0.085 if gun in [3, 4] else 0.025
+
+
+static func horizontal_rate(tune, dx, vx, ground):
+	var accel = tune["Run accel"]
+	if absf(vx) > tune.Speed and dx * vx >= 0:
+		return SHED if ground else AIR_SHED
+	if dx == 0:
+		return accel * FRICTION
+	if dx * vx < 0:
+		return accel * TURN
+	return accel
 
 
 func wall_side(p, width):
@@ -144,11 +166,11 @@ func advance(sim, p, keys, press, dx, dt):
 		):
 			p.v.y = -340
 		if p.slide <= 0 and p.lock <= 0:
-			var accel = 8200 if p.ground else t["Air accel"]
+			var rate = horizontal_rate(t, dx, p.v.x, p.ground)
 			# Preserve excess speed only while steering with the impulse.
 			if not p.ground and dx * p.v.x > t.Speed and enabled("Momentum"):
-				accel *= 1.0 - values["Carry %"] * 0.01
-			p.v.x = move_toward(p.v.x, dx * t.Speed, dt * accel)
+				rate *= 1.0 - values["Carry %"] * 0.01
+			p.v.x = move_toward(p.v.x, dx * t.Speed, dt * rate)
 		p.diving = not p.ground and down and p.v.y >= 0 and p.drop <= 0 and enabled("Fast fall")
 		p.v.y = minf(
 			(
@@ -160,7 +182,7 @@ func advance(sim, p, keys, press, dx, dt):
 					* (0.5 if sim.party.glitch == 1 else 1.0)
 				)
 			),
-			1250
+			MAX_FALL
 		)
 		if p.diving:
 			p.v.y = values["Fall speed"]
