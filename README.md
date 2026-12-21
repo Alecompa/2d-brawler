@@ -12,12 +12,14 @@
 
 **Steam friend test** · Use the private `steam480` builds on both machines. Start Steam and Fuse Cats first. Choose **Versus → Network → Host on Steam → Invite friend**. [Setup and playtest steps](docs/design/steam-playtest.md#2--first-evening-with-friends)
 
-**Standalone builds** · Sign in to GitHub and open a successful [Desktop builds run](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml). Choose your OS under **Artifacts** and extract both the download and the archive inside. Keep the game and its data together. Everyone on a LAN should use the same run. Mac test apps are ad hoc signed and may be blocked by Gatekeeper. [Build guide and checks](docs/design/phase11-plan.md#1--automatic-desktop-builds)
+**Standalone builds** · Download the archive for your OS from [GitHub Releases](https://github.com/Alecompa/2d-brawler/releases) and extract it. For development builds, choose a [Desktop builds run](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml) and extract both the artifact and the archive inside. Keep the game and its data together. Everyone on a LAN should use the same run. Mac test apps are ad hoc signed and may be blocked by Gatekeeper. [Build guide and checks](docs/design/phase11-plan.md#1--automatic-desktop-builds)
 
 1. Launch the extracted game, or open [project.godot](project.godot) in **Godot 4.7.2** and press **F5**, or run `godot --path .` from this folder. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) uses Godot in Applications.
 2. Choose **Versus**. Join with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. Each friend joins on their own input. Choose a cat with **← / →** or **A / D** and a colour with **↑ / ↓** or **W / S**. Click a seat header to change input. Press **B** on the controller from a card to leave.
 3. For bots, press **Y** or choose **Bots**. Pick **Chill**, **Normal** or **Fierce** with left/right and confirm **Add bot**. You can mix up to three, edit each one or remove it. Keyboard **B** adds a bot using the saved default and **-** removes the last one.
 4. Open **Arena** to [preview the maps](docs/playtesting.md#arena-picker). Use **A / Enter** or click to add maps in play order. Select again to remove. **B / Esc** finishes the list. One pick loops that map. **All arenas** restores shuffle. **Rules** sets the mode and win condition. **Start / Space** plays. With one human and no opponents, **VS Bot** adds a bot and starts the match.
+
+Before joining Cat Select, press **↑ / W** or push the **left stick up** to highlight **Back**. Move right for **Exit**. Confirm with **Enter / A**. Press **↓ / S** to reach the lower menu.
 
 ![Home menu with Versus, Party Night and Solo](docs/previews/home.png)
 

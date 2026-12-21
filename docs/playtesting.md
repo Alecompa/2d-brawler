@@ -36,7 +36,7 @@ Use `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics --capture` for a c
 ## Combined checks
 
 1. Choose **Versus** and join with two different inputs. Equip different outfits, add two bots and choose a rotation that includes Midnight Express, Neon Concert and Snow Pass. Play **Expanded**, then **Original**. Check that the eight extra weapons and four tricks are only available in Expanded.
-2. With the pointer, keys and a pad, open each lobby tab. Check focus after returning from Settings, then unplug a controller while editing a card. Confirm another player can still navigate. Open diagnostics, the mixer and the movement and combat editors. Adjust one value in each and reset it.
+2. With the pointer, keys and a pad, open each lobby tab. Check focus after returning from Settings, then unplug a controller while editing a card. Confirm another player can still navigate. Remove the last seat. Use Up, Right and confirm to open Exit, cancel it, then use Up and confirm to return home. Repeat with WASD, arrows and a replacement pad. Verify that nobody joined. Open diagnostics, the mixer and the movement and combat editors. Adjust one value in each and reset it.
 3. Repeat with a [guest](network.md) and add network delay. Compare ammo, charges, the colour of the player who gets credit, the position of moving gear and the score. Skip a replay on one screen. Both players should reach the same next round.
 
 ![Host rules for the game set, victory condition and starting kit](previews/rules.png)

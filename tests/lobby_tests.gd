@@ -88,8 +88,82 @@ func home_paths():
 	check(g.devices == [-2, g.BOT] and g.mode == "ready", "One player versus bot")
 
 
+func unseated_navigation():
+	fresh()
+	key(KEY_1)
+	key(KEY_1)
+	var r = g.roster
+	check(not r.title and g.devices.is_empty(), "Last keyboard left the lobby")
+	key(KEY_UP)
+	check(r.focus and r.actions(g)[r.action] == "Back", "Up reaches Back without a seat")
+	key(KEY_RIGHT)
+	key(KEY_ENTER)
+	check(g.ui.page == "Exit game?" and g.ui.index == 0, "Exit asks first and defaults to Cancel")
+	key(KEY_ESCAPE)
+	key(KEY_W)
+	key(KEY_D)
+	check(r.focus and r.actions(g)[r.action] == "Exit", "WASD steers the top row")
+	key(KEY_A)
+	key(KEY_ENTER)
+	check(r.title and g.devices.is_empty(), "Keyboard Back needs no seat")
+
+	fresh()
+	g.connection(5, true)
+	pad(5, JOY_BUTTON_A)
+	g.connection(5, false)
+	g.connection(7, true)
+	pad(7, JOY_BUTTON_DPAD_UP)
+	pad(7, JOY_BUTTON_DPAD_RIGHT)
+	pad(7, JOY_BUTTON_A)
+	check(g.ui.page == "Exit game?" and g.devices.is_empty(), "Replacement pad can Exit before joining")
+	pad(7, JOY_BUTTON_B)
+	pad(7, JOY_BUTTON_RIGHT_SHOULDER)
+	pad(7, JOY_BUTTON_A)
+	check(g.ui.page == "Bots" and g.devices.is_empty(), "Confirm a focused tab without joining")
+	pad(7, JOY_BUTTON_B)
+	pad(7, JOY_BUTTON_B)
+	var stick = InputEventJoypadMotion.new()
+	stick.device = 7
+	stick.axis = JOY_AXIS_LEFT_Y
+	stick.axis_value = -1.0
+	g._input(stick)
+	pad(7, JOY_BUTTON_A)
+	check(g.roster.title and g.devices.is_empty(), "Stick Up then A goes home")
+
+	fresh()
+	key(KEY_1)
+	g.connection(7, true)
+	pad(7, JOY_BUTTON_DPAD_UP)
+	key(KEY_S)
+	check(g.roster.focus and g.roster.driver == 7 and g.roster.cursor(g, 0) == "color",
+		"Unseated pad can navigate while seated player edits colour")
+	pad(7, JOY_BUTTON_B)
+	pad(7, JOY_BUTTON_A)
+	check(g.devices == [-2, 7], "A joins once navigation is cancelled")
+
+	fresh()
+	key(KEY_1)
+	key(KEY_1)
+	pad(7, JOY_BUTTON_DPAD_DOWN)
+	check(g.roster.focus and g.roster.action == 0, "Down reaches the action strip")
+	pad(7, JOY_BUTTON_B)
+	check(not g.roster.focus and not g.roster.title, "Cancel returns to the empty cards")
+	pad(7, JOY_BUTTON_B)
+	check(g.roster.title and g.devices.is_empty(), "B from empty cards goes home")
+
+	fresh()
+	key(KEY_1)
+	key(KEY_1)
+	click(290, 12)
+	check(g.ui.page == "Exit game?", "Pointer Exit without a seat")
+	key(KEY_ESCAPE)
+	click(27, 12)
+	check(g.roster.title and g.devices.is_empty(), "Pointer Back without a seat")
+
+
 func run():
 	home_paths()
+	unseated_navigation()
 	fresh()
 	g.connection(5, true)
 	g.connection(7, true)

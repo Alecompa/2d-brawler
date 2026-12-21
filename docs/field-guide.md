@@ -2,6 +2,8 @@
 
 [Controls](../README.md#default-controls) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
 
+In Cat Select, an input without a seat can press **Up** for **Back**, then **Right** for **Exit**. Once seated, Up and Down change colour. Press **A** on the controller or **Enter** on the keyboard to focus the menu first.
+
 Choose **Rules → Game set** before a match. **Expanded** adds eight weapons and four tricks to the original ten weapons. The host chooses the game set for all players. Distance and speed values below use simulation units. Four units equal one art pixel.
 
 ## Claw Lab

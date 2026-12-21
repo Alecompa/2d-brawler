@@ -295,7 +295,17 @@ func handle(g, e, n, key):
 		g.play("ui_back")
 		return true
 	var seat = seat_for(g, id)
-	if pad and seat < 0 and n in [m.OKAY, JOY_BUTTON_START]:
+	if key in WASD:
+		n = WASD[key]
+	# With no card to recolour, navigate directly to the header or action strip.
+	if seat < 0 and not focus and n in [m.UP, m.DOWN]:
+		driver = id
+		focus = true
+		action = actions(g).find("Back") if n == m.UP else 0
+		g.play("ui_move")
+		return true
+	var confirming = focus and driver == id and n == m.OKAY
+	if pad and seat < 0 and not confirming and n in [m.OKAY, JOY_BUTTON_START]:
 		if guest:
 			g.net.pad = id
 		else:
@@ -337,14 +347,14 @@ func handle(g, e, n, key):
 		action = 0
 		return true
 	if pad and n == m.CANCEL:
-		if seat >= 0 and not guest:
+		if not focus and not guest and not g.devices.any(func(d): return d >= -2):
+			activate(g, "Back", 1)
+		elif seat >= 0 and not guest:
 			if g.devices.size() == 1 and g.net.role == "local":
 				activate(g, "Back", 1)
 			else:
 				toggle(g, id)
 		return true
-	if key in WASD:
-		n = WASD[key]
 	if n in [m.LEFT, m.RIGHT, m.UP, m.DOWN]:
 		edit(g, seat, n in [m.LEFT, m.RIGHT], -1 if n in [m.LEFT, m.UP] else 1)
 		return true
@@ -571,6 +581,8 @@ func draw(g):
 		)
 	# The menu owner steers the strip. Other players can still edit their cards.
 	var hints = card_hints(g, pad)
+	if not focus and hints.is_empty() and not guest:
+		tips = [["↑", "BACK / EXIT"], ["↓", "MENU"], ["A" if pad else "1 / 2", "JOIN"]]
 	if not focus and g.wardrobe.cards.any(func(card): return card != null):
 		var mix = [["↑↓", "SLOT"], ["←→", "ITEM"], ["LS", "NEXT"], ["A", "EQUIP"], ["B", "BACK"]]
 		if not g.ui.pad_input:
