@@ -4,3 +4,9 @@
 /dist/
 
 __pycache__/
+
+# Local metadata for path-based scripts, shaders and default audio imports
+*.gd.uid
+*.gdshader.uid
+/assets/audio/music/*.mp3.import
+/assets/audio/ambience/*.wav.import
