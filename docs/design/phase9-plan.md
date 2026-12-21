@@ -2,9 +2,38 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
-**Batch 4 · Precision in review.** Batch 3 is approved. Choose **Solo → Challenges** to play all six rooms. Use the arrows on the card, Up / Down, W / S, brackets or LB / RB to change rooms. Left / Right selects Ghost once a best is available. Results open on Splits. Click My times or use Left / Right or LB / RB to switch tabs.
+**Batch 5 · Rivals and second levels in review.** Batch 4 is approved. Choose **Solo → Challenges**. All eight stages start open at Level 1. Earn gold in a stage to unlock its Level 2 for that profile. Click the medal grid or use Tab or controller Y to change levels. Use the arrows on the card, Up / Down, W / S, brackets or LB / RB to change rooms. Left / Right selects Ghost once a best is available. Results open on Splits. Click My times or use Left / Right or LB / RB to switch tabs.
 
 Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade keeps its separate preview on this branch.
+
+### Batch 5 playtest notes
+
+The picker shows the best medal on each of 16 levels and counts gold, silver and bronze across both rows. A check marks a clear below bronze. A lock opens a preview with the previous level as its action. The first qualifying result announces the unlock on both result tabs. Each level keeps its own top five, splits and ghost. Existing Level 1 saves still count. Guest keeps progress until quit. A future third row would require gold on Level 2 of the same stage. Only two levels ship in this review.
+
+- **Cat Burglar** uses the market stalls on a compact Twin Peaks skyline to fit all three patrols on the native screen. Tap Grab near each marked guard. The normal steal must disarm a different guard for every key. Picking up a loose weapon earns nothing. Keep everyone alive and leave through the paw door. The second market adds a safe between the last steal and the exit.
+- **Nine Seconds** gives the runner nine blaster rounds. Watch the aim lines. Only the runner's shots count. Defeat three rivals within 1,080 ticks, including a last-tick clear. A trade, stray kill or empty weapon with no round in flight ends the attempt. Level 2 narrows the towers and gives each rival a shield that drops for 94 ticks from each shot. The blaster and steal checks run inside Solo.
+- **Controls** · Grab with G, the semicolon key or Y. Fire with H, apostrophe or X / RT. In play the only shortcut hint is Restart. R or controller Back retries. Esc or Start pauses. On results, confirm retries and Back returns to the selected level.
+
+#### Balance pass
+
+Targets are gold / silver / bronze in seconds. Bullet Ballet rewards longer survival. All other rooms reward lower times. Each proof is a full input sequence at 120 Hz, with no position edits. The last column gives the number of variations that still earned gold, Level 1 then Level 2.
+
+| Stage | Level 1 targets | Proof | Level 2 targets | Proof | Second level | Gold after timing change |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sunset Sprint | 4 / 8 / 12 | 3.64 | 7.30 / 10 / 16 | 6.91 | Seven gates and a second reversal | 11/28 · 38/44 |
+| Floor Is Lava | 4 / 6 / 10 | 3.69 | 5.50 / 9 / 14 | 5.20 | Three faster lifts, two switches and an upper return | 19/20 · 17/34 |
+| Delivery Cat | 2.60 / 4 / 6.50 | 2.45 | 4.50 / 6.50 / 8.50 | 4.28 | Scan right and deliver high left on the same fuse | 12/12 · 12/20 |
+| One Arrow | 1.50 / 3 / 6 | 1.35 | 1.90 / 3.75 / 7 | 1.72 | Climb to the perch and thread five rings | 4/4 · 6/6 |
+| Bullet Ballet | 16 / 12 / 8 | 16.00 | 20 / 16 / 12 | 20.00 | Five bars with twin sweeps | 46/46 · 47/64 |
+| Return to Sender | 1.70 / 2.20 / 3 | 1.60 | 3.40 / 4.25 / 5.80 | 3.24 | Break the shield and reflect again at a new height | 7/8 · 5/12 |
+| Cat Burglar | 4.05 / 7 / 12 | 3.90 | 8.40 / 11 / 17 | 8.05 | Steal on three tiers, open the safe and escape | 13/20 · 27/34 |
+| Nine Seconds | 1.60 / 4 / 8 | 1.45 | 3.90 / 6.40 / 8.50 | 3.67 | Lead shots into three short shield openings | 8/8 · 9/12 |
+
+For each [gold recording](../../tests/fixtures/pilot.gd), vary one nonfinal input duration longer than four ticks by ±4 ticks if the following mask differs. Keep subsequent durations fixed and allow 90 idle ticks at the end. 281 of 372 variations still earned gold. This measures sensitivity around one known path, not first-player success. The original Sprint target stays at 4.00 s. The longer Sprint allows 47 ticks beyond the reference run. Sender now allows 12 and 20 ticks for the two returns. No existing gold becomes locked. Check whether players can find the upper turn in Lava and time the second reflection. Compare actual retries before tightening a target further.
+
+Use `dist/Play Challenges.command` or either rival's play shortcut. `dist/Review Challenges.command` runs the focused checks, captures and audio export with a separate profile. Open `dist/batch-5/Challenges.html` to compare levels, clips, medals and 1920 × 1080 frames. No app export is required.
+
+**Batch 5 verification on Godot 4.7.2** · All 10 quick suites, 10 focused suites and 60 affected suites passed in the Phase 9 worktree. This included the runner, native rendering, Arcade entry, both labs, restored couch seats and ENet loopback. The [pilot checks](../../tests/pilot_tests.gd) made 862 assertions. The 47 input sequences replayed in groups of one, two and four ticks with matching verdicts and tracks. Sprint also ran at simulated 30, 60 and 120 rendered FPS. Live collision checks covered simultaneous KOs, trades, the last allowed tick, invalid sources and the shield window. The [picker captures](../../tests/rendering/pilot_tests.gd) show locks, unlocks, both results tabs and the full gold grid. The play shortcuts reloaded records across processes. The offline review contains 47 clips and 294 stills. Browser checks included keyboard and pointer navigation, audio, downloads and layouts from 320 to 1920 pixels wide. Physical controller feel, live speaker levels and human medal difficulty still need hands-on review.
 
 ### Batch 4 playtest notes
 
@@ -94,14 +123,14 @@ Run `./tests/run.sh only sprint sprint_records rendering/sprint foley` for focus
 
 ## 2 · The Solo loop
 
-Keep the four existing Solo entries in place. Replace only the Challenges preview. Show the selected room’s thumbnail, one-line objective, medal targets and best result. Use a single list for eight rooms. Leave every shipped room open from the start. Use small icons for race, survival and combat. Hide unavailable controls such as Ghost before a best exists.
+Keep the four existing Solo entries in place. Replace only the Challenges preview. Show the selected room’s thumbnail, one-line objective, medal targets and best result. Show eight stages across two rows. All first levels are open. Award access to the next level for a gold on the preceding one. Hide unavailable controls such as Ghost before a best exists.
 
 | Screen | Main action | Other actions and return path |
 | --- | --- | --- |
 | Room list | Play the highlighted room | Toggle a compatible ghost. Back returns to Solo with Challenges focused. |
 | Attempt | Use existing movement and combat bindings | Start or Esc pauses. Pause offers Resume, Restart and Rooms. |
 | Failed attempt | Restart is focused | Show the reason and any completed splits. Back returns to the same room card. |
-| Clear | Restart is focused beside the time, medal and best difference. Switch between Splits and My times. | Next opens the next card and disappears on the last one. Back returns to the list. |
+| Clear | Restart is focused beside the time, medal and best difference. Switch between Splits and My times. | Rooms returns to the same selection and shows new medals. |
 
 Use the same focus order, pointer areas and live button prompts as the current menus. Ignore a held confirm, jump or fire until it is released after a transition. A single fresh confirm on either result screen resets the room by the next simulation tick. Avoid a replay, podium, reload or mandatory results delay.
 
@@ -128,7 +157,7 @@ Each room teaches one idea. The eight include Sunset Sprint. The locations below
 | 4 | **One Arrow** · Petal Pass | Thread one arrow through three moving rings. An arrow lost before the third ring ends the run. | Aim from a standstill or jump into alignment. |
 | 4 | **Bullet Ballet** · Neon Concert | Dodge a scripted barrage. Lock attacks and telegraph each lane on the beat. | Survive 8, 12 or 16 seconds for bronze, silver or gold. |
 | 4 | **Return to Sender** · Split Summit | Bat the shooter’s own projectile back for the knockout. Direct hits do not count. | Read the warning, then time the return. |
-| 5 | **Cat Burglar** · Sky Market | Steal from three marked guards and escape. Any knockout fails the room. | Track unique victims and ignore dropped pickups. |
+| 5 | **Cat Burglar** · Rooftop market | Steal from three marked guards and escape. Any knockout fails the room. | Track unique victims and ignore dropped pickups. |
 | 5 | **Nine Seconds** · High Voltage | Defeat three rivals within 1,080 ticks. A trade that kills the runner fails. | Seeded rival openings, ammo choices and last-tick finishes. |
 
 For timed rooms, faster clears win. For Bullet Ballet, keep the longest survival up to the final beat and show the next medal threshold. Bronze counts as a clear. For the other rooms, set provisional thresholds from recorded routes before their review. Keep strict deadlines visible alongside the clock.
@@ -143,7 +172,7 @@ Delivery Cat uses a challenge parcel and a fuse. An ordinary bomb leaves the paw
 | 2 · Rival | Profile saves, personal ghost, gate splits and ghost toggle | Compare matching inputs at different render rates. Test an interrupted save and a changed room. |
 | 3 · Routes | Add the lift and delivery rooms. Expand the picker to three entries. | Reset mid-lift and mid-fuse. Check both route choices and repeated retries. |
 | 4 · Precision | Add the arrow, dodge and reflection rooms | Check moving sensors, muted warnings, medal boundaries and invalid sources of damage. |
-| 5 · Rivals | Add the stealth and three-rival rooms, then balance all eight | Check the first minute with a new player and replay value with an experienced player. |
+| 5 · Rivals | Add the stealth and three-rival rooms, balance all eight and add eight gold-gated second levels | Check the first minute with a new player and replay value with an experienced player. |
 
 For every batch provide a playable entry through the standard menu, a short capture of success and failure, any new sound previews, the test results and a short list of decisions for review. Record approved changes here. Decide whether to grow beyond eight rooms after observing voluntary retries, confusing failures, medal spread and ghost use. Daily seeds, survival waves, co-op and the longer Arcade run remain [future ideas](ideas.md).
 

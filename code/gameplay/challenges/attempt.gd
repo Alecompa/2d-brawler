@@ -6,6 +6,9 @@ const Room = Recording.Room
 const BODY = Vector2(16, 24)
 const Routes = preload("res://code/gameplay/challenges/routes.gd")
 const Precision = Routes.Precision
+const Rivals = preload("res://code/gameplay/challenges/rivals.gd")
+var rivals
+var kind
 var precision
 var route = Routes.new()
 var room
@@ -25,13 +28,16 @@ var crossings = []
 
 func _init(definition = Room):
 	room = definition
-	course = [] if room in Precision.ROOMS else room.sensors().map(func(rect): return Rect2(rect.position * 4, rect.size * 4))
+	kind = Routes.kind(room)
+	course = []
+	if kind not in Precision.ROOMS and kind not in Rivals.ROOMS:
+		course = room.sensors().map(func(rect): return Rect2(rect.position * 4, rect.size * 4))
 	sensors = course.duplicate()
 
 
 static func time_text(value, definition = Room):
 	@warning_ignore("integer_division")
-	var hundredths = (value * 100 + (0 if definition == Precision.Ballet else Room.HZ - 1)) / Room.HZ
+	var hundredths = (value * 100 + (0 if Routes.kind(definition) == Precision.Ballet else Room.HZ - 1)) / Room.HZ
 	@warning_ignore("integer_division")
 	return "%d.%02d" % [hundredths / 100, hundredths % 100]
 
@@ -44,7 +50,7 @@ static func medal(value, definition = Room):
 
 
 static func better(a, b, definition):
-	return a > b if definition == Precision.Ballet else a < b
+	return a > b if Routes.kind(definition) == Precision.Ballet else a < b
 
 
 func reset(sim, held):
@@ -70,7 +76,8 @@ func reset(sim, held):
 	rules["Arena toys"] = false
 	rules.Overcharge = false
 	sim.party.rules = rules.duplicate()
-	sim.start(2 if room == Precision.Sender else 1, room.SEED, room.ARENA)
+	var seats = 4 if kind in Rivals.ROOMS else 2 if kind == Precision.Sender else 1
+	sim.start(seats, room.SEED, room.ARENA)
 	route.reset(sim, room)
 	sim.loot.clear()
 	sim.stations.clear()
@@ -82,7 +89,10 @@ func reset(sim, held):
 	p.last_pos = p.pos
 	p.home = p.pos
 	p.buffer = -1.0
-	if room in Precision.ROOMS:
+	if kind in Rivals.ROOMS:
+		rivals = Rivals.new()
+		rivals.setup(sim, room)
+	elif kind in Precision.ROOMS:
 		precision = Precision.new()
 		precision.setup(sim, room)
 
@@ -109,7 +119,7 @@ static func contact(a, b, rect):
 func resolve(p, bottom):
 	if verdict != "":
 		return
-	if room == Routes.Lava and p.pos.y >= room.LAVA * 4:
+	if kind == Routes.Lava and p.pos.y >= room.LAVA * 4:
 		verdict = "Lava!"
 	elif p.pos.y > bottom:
 		verdict = "Fell off"
@@ -131,13 +141,13 @@ func resolve(p, bottom):
 			previous = t
 			crossings.append(ticks)
 			passed += 1
-			if room == Routes.Delivery:
+			if kind == Routes.Delivery:
 				route.carrying = true
 				break
 		if passed == sensors.size():
 			verdict = "Clear"
 		elif ticks >= room.LIMIT:
-			verdict = "Fuse out" if room == Routes.Delivery else "Time up"
+			verdict = "Fuse out" if kind == Routes.Delivery else "Time up"
 
 
 func standard(sim):
@@ -164,14 +174,18 @@ func step(sim, mask):
 	ticks += 1
 	var last = sim.players[0].pos
 	var inputs = [mask]
-	if precision:
+	if rivals:
+		inputs = rivals.inputs(sim, self, mask)
+	elif precision:
 		inputs = precision.inputs(sim, self, mask)
 	else:
 		route.advance(sim, self, mask)
 	sim.tick(inputs, 1.0 / room.HZ)
 	sim.players[0].last_pos = last
 	recording.append_tick(sim.players[0], mask)
-	if precision:
+	if rivals:
+		rivals.resolve(sim, self)
+	elif precision:
 		precision.resolve(sim, self)
 	else:
 		resolve(sim.players[0], sim.bounds.y)

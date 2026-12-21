@@ -5,6 +5,10 @@ const Routes = Attempt.Routes
 const Records = preload("res://code/ui/challenges/records.gd")
 const PREV = Rect2(13, 30, 21, 21)
 const NEXT = Rect2(286, 30, 21, 21)
+const LEVELS = [Routes.ROOMS, Routes.ALTS]
+const Picker = preload("res://code/rendering/challenges/picker.gd")
+var level = 1
+var unlocked_now = false
 var room_index = 0
 var room = Routes.Sprint
 const Sheets = preload("res://code/ui/sheets.gd")
@@ -16,7 +20,7 @@ const RESUME = Rect2(93, 83, 134, 16)
 var art = preload("res://code/rendering/challenges/sprint.gd").new()
 var run = Attempt.new()
 var records = Records.new()
-var stores = [records]
+var stores = {}
 var hidden = {}
 var rival = {}
 var profile = -1
@@ -30,8 +34,9 @@ var finished_at = 0.0
 
 
 func _init():
-	for entry in Routes.ROOMS.slice(1):
-		stores.append(Records.new(entry))
+	for row in LEVELS:
+		for entry in row:
+			stores[entry] = records if entry == room else Records.new(entry)
 
 
 func human(g):
@@ -43,25 +48,59 @@ func card_profile(g):
 	return g.collection.seats[seat] if seat >= 0 else -1
 
 
-func switch_room(g, delta):
-	if couch != null:
+func store_for(stage, number):
+	var store = stores[LEVELS[number - 1][stage]]
+	store.folder = records.folder
+	return store
+
+
+func medal_rank(id, stage, number):
+	var store = store_for(stage, number)
+	var best = store.best(id)
+	if not best:
+		return -1
+	return store.room.MEDALS.find(Attempt.medal(best, store.room))
+
+
+func unlocked(id, stage, number):
+	if number < 1 or number > LEVELS.size() or stage < 0 or stage >= Routes.ROOMS.size():
+		return false
+	return number == 1 or medal_rank(id, stage, number - 1) == 0
+
+
+func select_level(g, stage, number):
+	if couch != null or stage < 0 or stage >= Routes.ROOMS.size() or number < 1 or number > LEVELS.size():
 		return
-	room_index = posmod(room_index + delta, Routes.ROOMS.size())
-	room = Routes.ROOMS[room_index]
-	stores[room_index].folder = records.folder
-	records = stores[room_index]
+	room_index = stage
+	level = number
+	room = LEVELS[level - 1][stage]
+	records = store_for(stage, level)
 	run = Attempt.new(room)
 	g.roster.home.cursor_index = 0
 	g.play("ui_move")
 
 
+func switch_room(g, delta):
+	select_level(g, posmod(room_index + delta, Routes.ROOMS.size()), level)
+
+
 func room_input(g, e, n, key):
-	if n in [g.ui.UP, JOY_BUTTON_LEFT_SHOULDER] or key in [KEY_W, KEY_BRACKETLEFT]:
+	if key == KEY_TAB or n == JOY_BUTTON_Y:
+		select_level(g, room_index, level % LEVELS.size() + 1)
+	elif n in [g.ui.UP, JOY_BUTTON_LEFT_SHOULDER] or key in [KEY_W, KEY_BRACKETLEFT]:
 		switch_room(g, -1)
 	elif n in [g.ui.DOWN, JOY_BUTTON_RIGHT_SHOULDER] or key in [KEY_S, KEY_BRACKETRIGHT]:
 		switch_room(g, 1)
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		var pt = g.source_point(e.position)
+		for row in LEVELS.size():
+			if Picker.row_label(row).has_point(pt):
+				select_level(g, room_index, row + 1)
+				return true
+			for i in Routes.ROOMS.size():
+				if Picker.cell(i, row).has_point(pt):
+					select_level(g, i, row + 1)
+					return true
 		if PREV.has_point(pt) or NEXT.has_point(pt):
 			switch_room(g, -1 if PREV.has_point(pt) else 1)
 		else:
@@ -73,13 +112,15 @@ func room_input(g, e, n, key):
 
 func card_buttons(g):
 	var buttons = g.roster.home.art.rects("challenges")
-	if records.playable(card_profile(g)):
+	if unlocked(card_profile(g), room_index, level) and records.playable(card_profile(g)):
 		buttons.append(Rect2(222, 140, 60, 13))
 	return buttons
 
 
 func select_card(g):
-	if g.roster.home.cursor_index == 1 and card_buttons(g).size() == 2:
+	if not unlocked(card_profile(g), room_index, level):
+		select_level(g, room_index, level - 1)
+	elif g.roster.home.cursor_index == 1 and card_buttons(g).size() == 2:
 		var id = card_profile(g)
 		hidden[id] = not hidden.get(id, false)
 	else:
@@ -95,6 +136,8 @@ func enter(g):
 		g.roster.home.go(g, "input")
 		return
 	profile = g.collection.seats[seat]
+	if not unlocked(profile, room_index, level):
+		return
 	g.roster.home.borrow_seat(g)
 	couch = g.sim
 	dynamic = g.camera.dynamic
@@ -108,12 +151,13 @@ func enter(g):
 
 
 func silence(g):
-	for cue in room.CUES + Routes.EXTRA_CUES + Routes.Precision.EXTRA + ["sprint_miss"]:
+	for cue in room.CUES + Routes.EXTRA_CUES + Routes.Precision.EXTRA + Routes.Rivals.EXTRA + ["sprint_miss", "level_open"]:
 		g.mixer.sounds[cue].stop()
 
 
 func retry(g):
 	silence(g)
+	unlocked_now = false
 	focus = 0
 	tab = 0
 	prior_splits = []
@@ -156,6 +200,8 @@ func step(g, mask):
 	run.step(g.sim, mask)
 	if not run.ticks:
 		return
+	if run.rivals and run.rivals.cue:
+		g.play(run.rivals.cue)
 	if run.precision and run.precision.cue:
 		g.play(run.precision.cue)
 	if run.route.cue:
@@ -167,13 +213,17 @@ func step(g, mask):
 		previous = records.best(profile)
 		prior_splits = records.lookup(profile).get("splits", [])
 		if run.verdict == "Clear":
+			var was_open = unlocked(profile, room_index, level + 1)
 			records.submit(profile, run)
+			unlocked_now = not was_open and unlocked(profile, room_index, level + 1)
+			if unlocked_now:
+				g.play("level_open")
 		else:
 			g.play({"Lava!":"lava_burn", "Fuse out":"courier_out"}.get(run.verdict, "sprint_miss"))
 	for event in g.sim.events:
 		g.effect(event)
 	for i in range(before, run.passed):
-		if room != Routes.Precision.Ballet or run.ticks % Routes.Precision.Ballet.BAR == 0:
+		if run.kind != Routes.Precision.Ballet or run.ticks % room.BAR == 0:
 			g.play(room.CUES[i])
 
 
@@ -295,39 +345,7 @@ func handle(g, e):
 
 
 func card(g):
-	var id = card_profile(g)
-	var best = records.best(id)
-	var home = g.roster.home
-	g.box(0, 0, 320, 180, Color(g.INK, 0.77))
-	g.label("CHALLENGES", 160, 7, g.GOLD, 2, true)
-	g.label("%d / %d" % [room_index + 1, Routes.ROOMS.size()], 220, 10, g.MINT)
-	g.plate(31, 25, 258, 107, g.VIOLET)
-	home.art.button(g, PREV, "<", false, g.MINT, 2)
-	home.art.button(g, NEXT, ">", false, g.MINT, 2)
-	g.label(room.TITLE, 160, 33, g.MILK, 2, true)
-	art.thumbnail(g, 50, 52)
-	for i in 3:
-		var y = 55 + i * 13
-		var c = art.METALS[i]
-		art.medal(g, 179, y, c)
-		g.label(room.MEDALS[i], 191, y, c)
-		g.label(Attempt.time_text(room.TARGETS[i]) + ("+" if room == Routes.Precision.Ballet and i else ""), 239, y, g.MILK)
-	g.box(172, 92, 96, 1, g.VIOLET)
-	g.label(records.label_for(id), 173, 99, g.MINT)
-	g.label(Attempt.time_text(best, room) if best else "--.--", 239, 99, g.MINT)
-	g.label(room.OBJECTIVE, 160, 116, g.MILK, 1, true)
-	var buttons = card_buttons(g)
-	var actions = ["Play", "Ghost off" if hidden.get(id, false) else "Ghost on"]
-	var focus_index = mini(home.cursor_index, buttons.size() - 1)
-	for i in buttons.size():
-		home.art.button(g, buttons[i], actions[i], focus_index == i, g.GOLD if not i else g.MINT, 2 if not i else 1)
-	var pad = g.ui.pad_active(g)
-	var action = "Toggle ghost" if focus_index else "Play"
-	var prompts = [["A" if pad else "Enter", action], ["B" if pad else "Esc", "Back"]]
-	if buttons.size() > 1:
-		prompts.push_front(["←/→", "Select"])
-	prompts.push_front(["LB/RB" if pad else "↑/↓", "Room"])
-	home.art.foot(g, prompts)
+	Picker.draw(g, self)
 
 
 func draw(g):

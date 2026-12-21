@@ -142,8 +142,8 @@ func scene():
 		check(sprint.rival.ticks == F.CASES[i][1][2], "Rival loaded")
 		sprint.rooms(g)
 		check(g.sim == couch and g.devices == roster and sprint.room_index == i + 3, "Seat restoration")
-	sprint.switch_room(g, 1)
-	check(sprint.room_index == 0, "Six rooms wrap")
+	sprint.switch_room(g, sprint.Routes.ROOMS.size() - sprint.room_index)
+	check(sprint.room_index == 0, "Rooms wrap")
 	g.free()
 
 

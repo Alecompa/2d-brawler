@@ -7,6 +7,7 @@ const Room = Attempt.Room
 const Routes = Attempt.Routes
 const Precision = Routes.Precision
 const Ballet = Precision.Ballet
+var rivals = preload("res://code/rendering/challenges/rivals.gd").new()
 var precision = preload("res://code/rendering/challenges/precision.gd").new()
 var routes = preload("res://code/rendering/challenges/routes.gd").new()
 const METALS = [Color("ffdd51"), Color("c6eaff"), Color("ff9755")]
@@ -47,10 +48,15 @@ func medal(g, x, y, color):
 
 
 func thumbnail(g, x, y):
-	if g.sprint.room in Precision.ROOMS:
+	var room = g.sprint.room
+	var kind = Routes.kind(room)
+	if kind in Routes.Rivals.ROOMS:
+		rivals.thumbnail(g, x, y, room)
+		return
+	if kind in Precision.ROOMS:
 		precision.thumbnail(g, x, y, g.sprint.room)
 		return
-	if g.sprint.room != Room:
+	if kind != Room:
 		routes.thumbnail(g, x, y, g.sprint.room)
 		return
 	g.draw_set_transform(Vector2(x, y))
@@ -71,13 +77,13 @@ func thumbnail(g, x, y):
 		var width = roundi((f[2] - f[0]) * 0.081)
 		g.box(left, top, width, 4, g.INK)
 		g.box(left, top, width, 1, g.MINT)
-	for gate in Room.GATES:
+	for gate in room.GATES:
 		var foot = (gate * 0.324).round()
 		g.box(foot.x - 4, foot.y - 9, 9, 9, g.INK)
 		g.stamp(["gg...gg", "gpgggpg", "gg...gg", "g.....g", "g.....g",
 			"g.....g", "g.....g", "p.....p"], foot.x - 3, foot.y - 8,
 			{"g":g.GOLD, "p":g.PINK})
-	bell(g, 84, 11, true)
+	bell(g, roundi(room.BELL.x * 0.324), roundi(room.BELL.y * 0.324) - 2, true)
 	g.cat_icon(Vector2(11, 35), 0, g.PINK)
 	g.draw_set_transform(Vector2.ZERO)
 
@@ -92,8 +98,8 @@ func gate_art(g, x, y, i, run):
 				g.stamp(STAR, x - 2 + side * (8 + age / 3), y - 11 - age / 2, {"x":g.MILK})
 		return
 	var hot = i == run.passed
-	var w = int(Room.GATE_SIZE.x / 2)
-	var h = int(Room.GATE_SIZE.y)
+	var w = int(run.room.GATE_SIZE.x / 2)
+	var h = int(run.room.GATE_SIZE.y)
 	var rim = g.GOLD if hot else g.DIM
 	var core = g.MILK if hot else g.DIM
 	var liner = g.PINK if hot else g.VIOLET
@@ -121,7 +127,7 @@ func gate_art(g, x, y, i, run):
 				g.box(edge, y - h + j, 1, 2, rim)
 	if hot:
 		# Point toward the next station, including the two reversals.
-		var next = Room.GATES[i + 1] if i + 1 < Room.GATES.size() else Room.BELL
+		var next = run.room.GATES[i + 1] if i + 1 < run.room.GATES.size() else run.room.BELL
 		var direction = signi(next.x - x)
 		var bounce = roundi(sin(g.clock_time * 9))
 		g.draw_set_transform(Vector2(x, y), 0, Vector2(direction, 1))
@@ -134,8 +140,10 @@ func gate_art(g, x, y, i, run):
 
 
 func course(g, run):
-	if run.room == Room:
+	if run.kind == Room:
 		sunset(g, run)
+	elif run.rivals:
+		rivals.paint(g, run)
 	elif run.precision:
 		precision.paint(g, run)
 	else:
@@ -149,12 +157,12 @@ func sunset(g, run):
 	g.plate(146, 40, 28, 14, g.INK, g.NAVY)
 	for x in [147, 171]:
 		g.box(x, 43, 2, 8, g.VIOLET)
-	for i in Room.GATES.size():
-		var gate = Room.GATES[i].round()
+	for i in run.room.GATES.size():
+		var gate = run.room.GATES[i].round()
 		gate_art(g, gate.x, gate.y, i, run)
-	var unlocked = run.passed >= Room.GATES.size()
-	var x = Room.BELL.x
-	var y = Room.BELL.y
+	var unlocked = run.passed >= run.room.GATES.size()
+	var x = run.room.BELL.x
+	var y = run.room.BELL.y
 	if unlocked:
 		g.plate(x - 10, y - 10, 21, 21, g.GOLD)
 		for side in [-1, 1]:
@@ -200,7 +208,7 @@ func ghost(g, track, tick):
 
 
 func split(run, rival):
-	if run.room == Ballet or rival.is_empty() or not run.passed or run.ticks - run.crossings.back() >= 72:
+	if run.kind == Ballet or rival.is_empty() or not run.passed or run.ticks - run.crossings.back() >= 72:
 		return ""
 	var delta = run.crossings.back() - rival.splits[run.passed - 1]
 	if not delta:
@@ -215,25 +223,28 @@ func hud(g, run, best, shortcut):
 	var diff = split(run, g.sprint.rival)
 	if run.practice:
 		g.label("PRACTICE", 62, 6, g.PINK)
-	elif run.room not in [Routes.Delivery, Ballet, Precision.Sender] and left <= Room.HZ * 10:
+	elif run.kind not in [Routes.Delivery, Ballet, Precision.Sender] and left <= Room.HZ * 10:
 		g.label(Attempt.time_text(left) + " LEFT", 62, 6, g.PINK)
 	elif diff:
 		var color = g.PINK if diff.begins_with("+") else g.GOLD if diff == "EVEN" else g.MINT
 		g.label("PB " + diff, 62, 6, color)
 	else:
 		g.label("BEST " + (Attempt.time_text(best, run.room) if best else "--.--"), 62, 6, g.MINT)
-	var total = Room.GATES.size()
-	var goal = "GATE %d / %d" % [run.passed + 1, total] if run.passed < total else "RING BELL!"
-	if run.room == Routes.Lava:
-		goal = "SWITCH →" if run.passed < 2 else "← EXIT"
-	elif run.room == Routes.Delivery:
-		goal = "← GET BOX" if not run.passed else "CHUTE →" if run.route.carrying else "GET BOX!"
-		routes.fuse(g, run, left)
-	if run.precision:
+	var goal
+	if run.kind == Room:
+		var total = run.room.GATES.size()
+		goal = "GATE %d / %d" % [run.passed + 1, total] if run.passed < total else "RING BELL!"
+		if not run.ticks:
+			goal = "MOVE TO START"
+	elif run.precision:
 		goal = precision.goal(run)
-	if not run.ticks and run.room == Room:
-		goal = "MOVE TO START"
-	g.label(goal, 144 if run.room == Routes.Delivery else 160, 6, g.GOLD, 1, true)
+	elif run.rivals:
+		goal = rivals.goal(run)
+	else:
+		goal = routes.goal(run)
+		if run.kind == Routes.Delivery:
+			routes.fuse(g, run, left)
+	g.label(goal, 144 if run.kind == Routes.Delivery else 160, 6, g.GOLD, 1, true)
 	var ready = not g.sim.players[0].spent
 	g.label("DASH", 226, 6, g.MINT if ready else g.DIM)
 	for i in 3:
@@ -243,8 +254,8 @@ func hud(g, run, best, shortcut):
 
 
 func split_table(g, run, prior):
-	var survival = run.room == Ballet
-	g.label("Gate" if run.room == Room else "Bar" if survival else "Step", 170, 35, g.MINT, 1, true)
+	var survival = run.kind == Ballet
+	g.label("Gate" if run.kind == Room else "Bar" if survival else "Step", 170, 35, g.MINT, 1, true)
 	g.label("Leg", 195, 35, g.MINT, 1, true)
 	g.label("Total", 220, 35, g.MINT, 1, true)
 	g.label("Old PB", 247, 35, g.MINT, 1, true)
@@ -273,7 +284,7 @@ func split_table(g, run, prior):
 		g.label(diff, 276, y, color, 1, true)
 		last = tick
 	if run.crossings.is_empty():
-		g.label("No gates reached" if run.room == Room else "No splits yet", 224, 135, g.DIM, 1, true)
+		g.label("No gates reached" if run.kind == Room else "No splits yet", 224, 135, g.DIM, 1, true)
 	elif survival:
 		g.label("Longer is better", 224, 135, g.MINT, 1, true)
 	elif prior.is_empty():
@@ -313,7 +324,7 @@ func leaderboard(g, run):
 			medal(g, 183, y + 1, metal)
 		g.label(title, 203, y, metal, 1, true)
 		g.label(Attempt.time_text(tick, run.room), 241, y, g.MINT if selected else g.MILK, 1, true)
-		var gap = ("-" if run.room == Ballet else "+") + Attempt.time_text(absi(tick - ranks[0])) if i else "Best"
+		var gap = ("-" if run.kind == Ballet else "+") + Attempt.time_text(absi(tick - ranks[0])) if i else "Best"
 		g.label(gap, 276, y, g.DIM if i else g.GOLD, 1, true)
 	var note = "Guest top 5" if sprint.profile < 0 else "Personal top 5"
 	if db.board_unsaved.has(sprint.profile):
@@ -351,17 +362,17 @@ func result(g, run, previous, age):
 		split_table(g, run, g.sprint.prior_splits)
 	else:
 		leaderboard(g, run)
-	g.label(title, 87, 35, c, 2, true)
+	g.label(title, 87, 35, c, 1 if title.length() > 14 else 2, true)
 	if rank >= 0:
 		for x in [48, 126]:
 			medal(g, x, 38, c)
 	g.label(Attempt.time_text(run.ticks, run.room), 87, 53, g.MILK, 3, true)
-	var delta = previous - run.ticks if run.room == Ballet else run.ticks - previous
-	var line = "Gates %d / %d" % [run.passed, Room.GATES.size()]
-	if run.room != Room:
-		line = "Steps %d / %d" % [run.passed, run.room.SPLITS.size()]
-	if run.room == Ballet:
-		line = "Survive 8 s for bronze"
+	var delta = previous - run.ticks if run.kind == Ballet else run.ticks - previous
+	var line = "Steps %d / %d" % [run.passed, run.room.SPLITS.size()]
+	if run.kind == Room:
+		line = "Gates %d / %d" % [run.passed, run.room.GATES.size()]
+	if run.kind == Ballet:
+		line = "Survive %d s for bronze" % (run.room.TARGETS.back() / run.room.HZ)
 	if won:
 		if not previous:
 			line = "First clear!"
@@ -369,10 +380,12 @@ func result(g, run, previous, age):
 			line = "Best matched"
 		else:
 			var label = "New best  -" if delta < 0 else "Behind  +"
-			if run.room == Ballet:
+			if run.kind == Ballet:
 				label = "New best  +" if delta < 0 else "Behind  -"
 			line = label + Attempt.time_text(absi(delta))
 	g.label(line, 87, 77, c, 1, true)
+	if g.sprint.unlocked_now:
+		g.label("LEVEL %d UNLOCKED" % (g.sprint.level + 1), 87, 96, g.GOLD, 1, true)
 	var records = g.sprint.records
 	var best = records.best(g.sprint.profile)
 	g.label(records.label_for(g.sprint.profile) + "  " + (Attempt.time_text(best, run.room) if best else "--.--"), 87, 89, g.MINT, 1, true)

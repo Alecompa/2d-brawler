@@ -23,6 +23,43 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	"burglar_grab": [
+		["noise", 0, 46, 5400, 340, 0.13],
+		["triangle", 0, 70, 494, 660, 0.29],
+		["sine", 52, 126, 988, 988, 0.22]
+	],
+	"burglar_open": [
+		["pulse", 0, 67, 392, 392, 0.12],
+		["triangle", 0, 151, 587, 587, 0.3],
+		["triangle", 117, 206, 784, 784, 0.31]
+	],
+	"burglar_exit": [
+		["triangle", 0, 105, 523, 523, 0.29],
+		["triangle", 70, 111, 659, 659, 0.28],
+		["triangle", 158, 242, 1047, 1047, 0.32],
+		["sine", 202, 191, 1568, 1568, 0.17]
+	],
+	"nine_ko": [
+		["noise", 0, 58, 8100, 570, 0.15],
+		["triangle", 0, 127, 290, 60, 0.31],
+		["pulse", 45, 107, 587, 698, 0.11]
+	],
+	"nine_clear": [
+		["triangle", 0, 125, 440, 440, 0.3],
+		["pulse", 70, 108, 659, 659, 0.12],
+		["triangle", 136, 236, 880, 880, 0.29],
+		["sine", 199, 189, 1318, 1318, 0.18]
+	],
+	"nine_warn": [
+		["pulse", 0, 47, 690, 690, 0.13],
+		["sine", 0, 105, 345, 340, 0.21]
+	],
+	"level_open": [
+		["triangle", 188, 120, 784, 784, 0.26],
+		["triangle", 272, 135, 988, 988, 0.28],
+		["triangle", 368, 220, 1175, 1175, 0.3],
+		["sine", 456, 223, 1568, 1568, 0.18]
+	],
 	"arrow_ready": [
 		["pulse", 0, 34, 1046, 1318, 0.11],
 		["triangle", 0, 92, 523, 659, 0.29],

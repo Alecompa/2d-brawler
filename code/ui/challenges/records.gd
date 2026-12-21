@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Attempt = preload("res://code/gameplay/challenges/attempt.gd")
-const Ballet = Attempt.Precision.Ballet
+var survival = false
 const Recording = preload("res://code/gameplay/challenges/recording.gd")
 var room = Recording.Room
 const FORMAT = 1
@@ -18,6 +18,7 @@ var unsaved = {}
 # Each generation has a separate name. Old courses stay archived in place.
 func _init(definition = Recording.Room):
 	room = definition
+	survival = Attempt.Routes.kind(room) == Attempt.Precision.Ballet
 
 
 func identity(profile):
@@ -77,18 +78,20 @@ func read_run(file, profile):
 	var last = 0
 	for i in range(0, size, 2):
 		var tick = times.decode_u16(i)
-		if room == Ballet:
+		if survival:
 			# Shorter clears pad unused bars with zero. Only the last
 			# recorded bar can be partial.
-			if not tick and last >= Ballet.TARGETS.back():
+			if not tick and last >= room.TARGETS.back():
 				continue
-			if last != splits.size() * Ballet.BAR or tick > last + Ballet.BAR:
+			if i != splits.size() * 2 or last != splits.size() * room.BAR or tick > last + room.BAR:
 				return {}
-		if tick <= last or tick > room.LIMIT:
+		# Two blaster shots can eliminate different rivals on the same tick.
+		var tied = tick == last and last > 0 and Attempt.Routes.kind(room) == Attempt.Rivals.Nine
+		if tick < last or (tick == last and not tied) or tick > room.LIMIT:
 			return {}
 		splits.append(tick)
 		last = tick
-	if room == Ballet and last < Ballet.TARGETS.back():
+	if survival and last < room.TARGETS.back():
 		return {}
 	var result = {ticks = last, splits = splits, track = PackedByteArray()}
 	var bytes = last * Recording.STRIDE
@@ -156,7 +159,7 @@ func read_times(profile, file):
 	var ranks = []
 	for at in range(0, size, 2):
 		var tick = data.decode_u16(at)
-		var minimum = Ballet.TARGETS.back() if room == Ballet else room.SPLITS.size()
+		var minimum = room.TARGETS.back() if survival else room.SPLITS.size()
 		if tick < minimum or tick > room.LIMIT or (ranks and not Attempt.better(ranks.back(), tick, room)):
 			return []
 		ranks.append(tick)
@@ -186,8 +189,8 @@ func submit(profile, run):
 	var ranks = times(profile)
 	if run.ticks in ranks or (ranks.size() == TOP and Attempt.better(ranks.back(), run.ticks, room)):
 		return
-	var count = ceili(float(run.ticks) / Ballet.BAR) if room == Ballet else room.SPLITS.size()
-	if room == Ballet and run.ticks < Ballet.TARGETS.back():
+	var count = ceili(float(run.ticks) / room.BAR) if survival else room.SPLITS.size()
+	if survival and run.ticks < room.TARGETS.back():
 		return
 	if run.crossings.size() != count or run.crossings.back() != run.ticks:
 		return
