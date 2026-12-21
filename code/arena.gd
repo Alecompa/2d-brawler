@@ -1028,7 +1028,10 @@ func seats():
 			label("OUT", x + 56, 5, PINK)
 		elif p.gun >= 0:
 			weapon(Vector2(x + 59, 8), p.gun)
-			label(str(p.ammo), x + 71, 5, PINK if p.ammo == 0 else GOLD)
+			if sim.Combat.endless(sim, p.gun):
+				stamp([".##.##.", "#..#..#", ".##.##."], x + 69, 6, {"#": GOLD})
+			else:
+				label(str(p.ammo), x + 71, 5, PINK if p.ammo == 0 else GOLD)
 		else:
 			label("--", x + 59, 5, DIM)
 
