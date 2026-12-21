@@ -113,6 +113,10 @@ func _ready():
 	lobby()
 	if quick_lab or quick_claw:
 		roster.home.go(self, "input")
+	elif "--hot-potato" in OS.get_cmdline_user_args():
+		roster.toggle(self, pads.front() if not pads.is_empty() else -2)
+		roster.home.party = true
+		roster.home.go(self, "lobby")
 	Input.joy_connection_changed.connect(connection)
 	if DisplayServer.get_name() == "headless" and "--build-smoke" in OS.get_cmdline_user_args():
 		preload("res://code/build_smoke.gd").check.call_deferred(self)

@@ -43,6 +43,8 @@ The host owns the carrier, remaining ticks, return lock and elimination order. R
 
 ### Play the candidate
 
+For each iteration, double-click [Play Hot Potato.command](../../Play%20Hot%20Potato.command) on macOS. It opens the current source in Hot Potato Cat Select with the first connected pad or WASD seated. Press **Start / Space** to play. Quit and reopen the same shortcut after edits. It uses a separate local profile in `dist/party-profile/`. Reserve exports for explicit build requests.
+
 Choose **Party Night → Hot Potato**. Press **Space / Start** with one human for an instant bot duel. Add a second keyboard with **2**, join with a pad, or choose **Bots** for up to four seats. **Network → Host LAN / Join LAN** uses ENet on UDP 28741. Use this same candidate on every machine. The host can set the target, victory rule, arena toys and ghosts.
 
 - With no arena picks, two cats open on Sunset Relay and three or four open on Split Summit. The other arenas then shuffle. Choose a single arena to practise on repeat. Leaving the cards restores the previous Versus rotation.
