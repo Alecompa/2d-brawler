@@ -111,6 +111,8 @@ func _ready():
 	if quick_lab or quick_claw:
 		roster.home.go(self, "input")
 	Input.joy_connection_changed.connect(connection)
+	if DisplayServer.get_name() == "headless" and "--build-smoke" in OS.get_cmdline_user_args():
+		preload("res://code/build_smoke.gd").check.call_deferred(self)
 
 
 func fullscreen():

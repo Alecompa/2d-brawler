@@ -13,6 +13,9 @@ func draw(g):
 			]
 		)
 	if flags["Network stats"]:
+		var build = ProjectSettings.get_setting("application/config/version", "")
+		if not build.is_empty():
+			lines.append([build, g.MINT])
 		var net = g.net
 		var ping = net.rtt
 		for link in net.links.values():

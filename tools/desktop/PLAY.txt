@@ -1,0 +1,22 @@
+FUSE CATS  /  PORTABLE PLAYTEST
+
+Extract the entire archive. Keep the executable and its data together.
+Open FuseCats on Windows or Mac, or run ./FuseCats.x86_64 on Linux.
+The Mac test build is ad hoc signed and has not been notarized.
+
+Choose Versus. Join with 1 or 2 on a keyboard, A on a controller.
+Space or Start launches the match. VS Bot adds a sparring partner.
+
+                 Keyboard 1     Keyboard 2     Controller
+Move             A / D          Arrows         Stick or D-pad
+Jump             Space          Right Ctrl     A
+Dash             Left Shift     L              LB
+Grab / catch     G              Semicolon      Y
+Fire             H              Apostrophe     X or RT
+Throw            F              O              RB
+
+For LAN, match the build IDs in manifest.json. Join a seat first.
+Host presses H in the lobby. Guests press J and enter the host IPv4.
+The host starts with Space. Steam invitations are not included.
+
+Made with Godot Engine. See GODOT.txt for notices.
