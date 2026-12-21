@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Optional GodotSteam 4.24 adapter. Only internal test exports opt into App ID 480.
+# Optional GodotSteam 4.24 adapter. Only Steam test exports opt into App ID 480.
 const APP = 480
 const GAME = "fuse-cats"
 const KEY = "fuse_room"

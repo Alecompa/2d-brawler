@@ -10,7 +10,7 @@ The portable builds use Godot 4.7.2, protocol 28 and ENet. [GodotSteam checks](s
 
 | Batch | Result | Evidence for approval |
 | --- | --- | --- |
-| 1 · Desktop builds | One commit produces three standalone packages. In parallel, verify that a candidate GodotSteam package exposes the required peer and lobby APIs in exported builds. | Download links for one build set, one clean launch per OS, dependency and architecture check. Split the portable build change into its own review so all branches can use it early. |
+| 1 · Desktop builds | One commit produces Portable and Steam 480 archives for Windows, Linux and macOS. | Each OS launches both packages. Each release has six downloads and one checksum list. |
 | 2 · First invitation | Two friends on separate connections play one full Classic match with the shared test ID. Keep ENet selectable. | Host and guest captures from invite to rematch, build IDs, route if reported, latency, errors and local fallback. This is the first remote friend review. |
 | 3 · Couch plus online | Four cats across mixed computers, bots and local seats. Add reconnect and clearer diagnostics. | A two-seat couch plus two guests, one host plus three guests, a full-room refusal, an interrupted match and a recovered seat. Try Hot Potato once integrated. |
 | 4 · Repeatable distribution | Move the accepted build to the game’s own Steam Playtest app when available. Resolve signing and clean-machine issues. | Private tester installs, updates, accepts an invite from cold start and rolls back to a prior reviewed build on each supported platform. |
@@ -26,9 +26,9 @@ The local suite passed all 50 checks, including graphics and UDP loopback. On Ap
 
 ### Choose a playtest build
 
-1. Open [Desktop builds](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml) and pick a **successful** run for the branch and commit. Ignore incomplete sets, even if an individual package exists. Sign in to GitHub to download the matching OS artifact within seven days.
-2. Extract the outer ZIP. Compare the inner archive to `SHA256SUMS` with `shasum -a 256` on Mac, `sha256sum` on Linux or `Get-FileHash` in PowerShell. Extract the inner archive with its directory structure intact.
-3. Launch the executable from the **Fuse Cats** folder. Check **Settings → Display → Debug text → Network stats** or `manifest.json` for the same portable ID on every machine. Try Versus with a bot and [a LAN game](../network.md). The portable game has no Steam dependency.
+1. For a published version, choose your platform and edition from [GitHub Releases](https://github.com/Alecompa/2d-brawler/releases). Compare the download against `SHA256SUMS.txt` and extract it once. For a development snapshot, sign in and download the corresponding `portable` or `steam480` artifact from a successful [Desktop builds run](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml) within seven days.
+2. For a development snapshot, extract the outer ZIP. Compare the inner archive to `SHA256SUMS` with `shasum -a 256` on Mac, `sha256sum` on Linux or `Get-FileHash` in PowerShell. Extract the inner archive with its directory structure intact.
+3. Launch the executable from the **Fuse Cats** folder. Check **Settings → Display → Debug text → Network stats** or `manifest.json` for the same build ID on every machine. Try Versus with a bot and [a LAN game](../network.md). The portable game has no Steam dependency.
 
 | OS | Inner archive | Launch |
 | --- | --- | --- |
@@ -44,14 +44,20 @@ Install the [official Godot 4.7.2 editor and matching templates](https://godoten
 
 The [builder](../../tools/desktop/build.py) stages only tracked runtime inputs from this checkout and imports a fresh project. Stage new assets in Git before testing. Dirty builds carry a suffix and should stay local. The manifest records commit, ref, run, engine, protocol, platform, CPU and network features. Only share matching clean builds from `dist/`. The archives include controls and engine notices.
 
+### Publish a release
+
+- **New playtest** · Once the revision is approved, select [Desktop builds → Run workflow](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml) on `main` and enable **Publish a GitHub pre-release**. The workflow builds and verifies the entire set before creating `playtest-<12-character commit>` with all seven files. Use this once per commit.
+- **Custom release or pre-release** · Publish it on GitHub against a revision containing the workflow. The [published event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release) starts a build at the tag. Downloads appear after CI finishes. Leave the six generated filenames and `SHA256SUMS.txt` free. This route needs editable release assets. Draft saves and ordinary branch pushes do not publish downloads to Releases.
+- **Verify** · Wait for the publish job to compare each GitHub digest with its local file. Expect three Portable and three Steam archives plus `SHA256SUMS.txt`. Retry failed jobs in the same run for interrupted transfers. A conflicting asset fails verification and stays untouched. Never combine builds from different runs. CI does not upload to Steam or publish a store page.
+
 ### Automation and acceptance
 
 - The [workflow](../../.github/workflows/desktop.yml) runs quick Linux tests for pull requests. Pushes to `main`, `codex/phase-*` and `codex/integration-*` run quick tests and the three native jobs. Documentation-only changes skip CI. New runs supersede older ones on the same ref.
-- Use **Run workflow** to build a pushed branch or tag. Use a tag for a fixed revision. GitHub retains portable packages for seven days. Only `codex/phase-11-online-builds` also verifies the private Steam build, which stays off the artifact list.
+- **Run workflow** with publication disabled tests a branch or tag. All three native runners export both editions and start them offline. The [release checker](../../tools/desktop/release.py) checks six unique platform and edition pairs, archive hashes, embedded manifests, commit, run, engine, protocol and pinned Steam dependency.
 - CI checks the editor and templates against [pinned SHA-512 digests](../../tools/desktop/SHA512SUMS), including on cache hits. The native release test uses an isolated profile, verifies the title, wardrobe, music, ambience and shaders, then starts a match against a bot. Require the exact build ID and asset count in the success marker.
 - For manual review check actual display, audio, physical controllers, LAN and Mac downloaded-app launch. Run `./tests/run.sh all` before merging. See [the playtest checklist](../playtesting.md) for graphics and network coverage.
 
-**After integration** · Push separate candidate changes on two branches and verify six packages with distinct IDs. Rerunning one branch must leave the other intact. Start one portable build without Steam, play locally, connect over LAN, enter both labs and return to the title. Reproduce the same build locally from its manifest. Keep a reviewed rollback set outside the seven-day retention window.
+**After integration** · Push separate candidate changes on two branches and verify both editions on each OS at each revision. Rerunning one branch must leave the other intact. Start one portable build without Steam, play locally, connect over LAN, enter both labs and return to the title. Reproduce the same build locally from its manifest. Keep a reviewed rollback set outside the seven-day retention window.
 
 ## 2 · Steam session and transport
 

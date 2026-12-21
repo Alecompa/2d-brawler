@@ -6,7 +6,9 @@ Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls
 
 Phases 8–11 can run in parallel. Use the linked worktree for your phase and keep the primary checkout on `main`. Bring reviewed changes forward from `main` before integration tests. Only fast-forward a worktree after checking its branch, clean status and ancestry. Preserve independent commits and edits, coordinate conflicts with the owning chat and leave older worktrees alone.
 
-Portable builds run without Steam. The [Steam test guide](docs/design/steam-playtest.md) covers the optional extension, disposable build staging and live checks. Keep Steam packages in ignored local output and private playtests. Running the live host check uses a signed-in account and can show Spacewar presence. Use offline and loopback tests by default.
+Every new [GitHub release](docs/design/phase11-plan.md#publish-a-release) includes six public archives and `SHA256SUMS.txt`. Build both Portable and experimental Steam 480 for Windows x86-64, Linux x86-64 and universal macOS from one commit. Use Desktop builds on `main` with **Publish a GitHub pre-release** enabled for a requested playtest. For an existing release wait for the automated upload. Verify all six downloads and their digests before sharing. Leave publication off for routine branch tests and keep generated archives in ignored `dist/`.
+
+Portable builds run without Steam. The [Steam test guide](docs/design/steam-playtest.md) covers the optional extension, disposable staging and invite-only lobbies. Never upload SDK archives, account data, keys or logs. Live host checks use a signed-in account and can show Spacewar presence. Use offline and loopback tests by default.
 
 ## Where a change belongs
 

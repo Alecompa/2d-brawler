@@ -20,7 +20,7 @@ MODES = "quick affected all soak headless graphics network only".split()
 
 def jobs(selected, suites, godot):
     if plan.RUNNER in selected:
-        yield "runner", [sys.executable, "tests/test_runner.py"]
+        yield "runner", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]
     pure = []
     for key in sorted(selected & suites.keys()):
         path = suites[key]

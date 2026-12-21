@@ -1,7 +1,7 @@
 Steam friend playtest
-Keep this test build private. Start Steam, sign in and open Fuse Cats on both
+Start Steam, sign in and open Fuse Cats on all
 machines first. Friends may see Spacewar because this uses test App ID 480.
-Use the same Steam build ID on both computers. No App ID file is needed.
+Use the same Steam build ID on all computers. No App ID file is needed.
 
 Host    Versus > Network > Host on Steam > Invite friend
         Try Online friends if the overlay is unavailable.

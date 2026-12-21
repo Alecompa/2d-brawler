@@ -2,7 +2,7 @@
 
 ## Steam friend test
 
-Use matching private `steam480` packages. Both players launch Steam and Fuse Cats before the host chooses **Versus → Network → Host on Steam**. Select **Invite friend** or use **Online friends** for a direct invitation. Confirm from the guest's home screen or Versus lobby. Steam may report Spacewar. [Full test and known limits](design/steam-playtest.md).
+Choose matching **Steam** packages from the same [GitHub release](https://github.com/Alecompa/2d-brawler/releases). All players launch Steam and Fuse Cats before the host chooses **Versus → Network → Host on Steam**. Select **Invite friend** or use **Online friends** for a direct invitation. Confirm from the guest's home screen or Versus lobby. Steam may report Spacewar. [Full test and known limits](design/steam-playtest.md).
 
 ## LAN
 
@@ -48,6 +48,6 @@ The game has no password and listens on all interfaces while hosting. Use a trus
 
 The host runs the match at 120 Hz and sends compressed snapshots at 60 Hz. Each guest sends recent input masks at 60 Hz and predicts local movement. After each host update, the guest replays unacknowledged inputs and interpolates remote fighters and shots. The host resolves pickups, hits, deaths and scoring. Closing the host ends the match. There is no host migration, rollback or matchmaking.
 
-The [friend test guide](design/steam-playtest.md) covers private desktop builds and the differences between App ID 480 and Steam Playtest.
+The [friend test guide](design/steam-playtest.md) covers invite-only desktop sessions and the differences between App ID 480 and Steam Playtest.
 
 [Back to the README](../README.md)

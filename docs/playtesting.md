@@ -4,6 +4,8 @@
 
 ## Automated checks
 
+`./tests/run.sh only runner` includes the release packaging tests. Check a [release](design/phase11-plan.md#publish-a-release) on all three platforms. Launch Portable without Steam, then use matching Steam builds for friend invites. CI tests startup offline. Live invitations still need separate accounts.
+
 Run these commands from the project root with Python 3 and Godot 4.7.2. The runner uses the Python standard library. Import the project in Godot once or run `godot --headless --import`. Set `GODOT` to the executable if it is outside Applications on macOS and unavailable on your PATH.
 
 | Command | When to run | Coverage |

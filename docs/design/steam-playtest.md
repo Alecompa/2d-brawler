@@ -2,7 +2,7 @@
 
 [Phase 11 plan](phase11-plan.md) · [Current LAN instructions](../network.md) · [Parallel development](../roadmap.md#parallel-development)
 
-**Batch 2 · Two-account review pending.** Private desktop builds support invitation-only rooms with the [GodotSteam extension](https://godotengine.org/asset-library/asset/2445). GitHub Actions uploads portable LAN packages only. The project checkout and portable packages run without Steam.
+**Batch 2 · Two-account review pending.** Download the **Steam** archive for your platform from [GitHub Releases](https://github.com/Alecompa/2d-brawler/releases). Downloads are public and rooms are invitation-only. The Steam edition includes the [GodotSteam extension](https://godotengine.org/asset-library/asset/2445). Portable and the project checkout run without Steam.
 
 ## Which Steam feature do we need?
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Find and invite a friend | [Steam lobby](https://partner.steamgames.com/doc/features/multiplayer/matchmaking) | Steam delivers the invite. Fuse Cats checks the lobby, accepts a guest and assigns a seat. |
 | Play across home networks | [Steam Networking Sockets](https://partner.steamgames.com/doc/api/ISteamNetworkingSockets) | The host simulates the match. Steam can [relay traffic through Valve’s network](https://partner.steamgames.com/doc/features/multiplayer/networking). No public IP entry, dedicated game server or manual UDP forwarding should be needed on this path. |
-| Test the integration early | [Spacewar App ID 480](https://partner.steamgames.com/doc/sdk/api/example) | This is Valve’s shared example ID. Supply matching internal test builds separately and start both copies first. Expect Spacewar branding. |
+| Test the integration early | [Spacewar App ID 480](https://partner.steamgames.com/doc/sdk/api/example) | This is Valve’s shared example ID. Start matching Steam test builds on all machines first. Expect Spacewar branding. |
 | Install and update Fuse Cats from a Steam library | [Steam Playtest](https://partner.steamgames.com/doc/features/playtest) | Set up a child App ID for Fuse Cats, distribute approved builds and grant test access. A lobby invitation alone does not grant access to the game. |
 
 Try the shared ID first for a small development check. Treat a successful two-account test as the milestone. ID 480 gives us neither a private namespace nor control of what Steam installs or launches for Spacewar. Avoid public discovery and never put test data into Spacewar stats, achievements or Cloud.
@@ -26,10 +26,10 @@ The [isolated check](../../tools/desktop/check_steam.py) tests [GodotSteam 4.24]
 
 ## 1 · Developer setup
 
-1. Install the [matching stock editor and export templates](phase11-plan.md#build-locally). From a clean checkout run `python3 tools/desktop/build.py --steam`. On a Mac use `python3 tools/desktop/build.py --steam --target all` for all three platforms. Share the inner archives from the matching `dist/*-steam480-*` directories privately. The Phase 11 runner also builds and boots the Steam game without signing in or uploading the private files.
+1. Install the [matching stock editor and export templates](phase11-plan.md#build-locally). From a clean checkout run `python3 tools/desktop/build.py --steam`. On a Mac use `python3 tools/desktop/build.py --steam --target all` for all three platforms. For distribution use the [release workflow](phase11-plan.md#publish-a-release). It exports and boots each package on its own OS without signing into Steam.
 2. Run `./tests/run.sh only steam network` to check the admission rules and local packet exchange. The separate processes in [steam_auth.gd](../../tests/network/steam_auth.gd) use ENet with test identities and a real SceneMultiplayer handshake. They do not test Steam routing.
 3. For an optional live check, sign into Steam and run `python3 tools/desktop/check_steam.py --private-host`. This creates and closes two private test rooms, starts a bot round in each and checks room availability on return. It sends no invitations. The signed-in account may show Spacewar presence. Do not share raw SDK logs containing account IDs.
-4. Production use requires the game's own identity. The private build passes App ID 480 to `steamInitEx` and pumps callbacks in the fixed tick. No manual app ID file or bundle edits are needed. See [Valve’s initialization rules](https://partner.steamgames.com/doc/sdk/api).
+4. Production use requires the game's own identity. The Steam edition passes App ID 480 to `steamInitEx` and pumps callbacks in the fixed tick. No manual app ID file or bundle edits are needed. See [Valve’s initialization rules](https://partner.steamgames.com/doc/sdk/api).
 
 ## 2 · First evening with friends
 

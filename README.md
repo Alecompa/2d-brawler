@@ -10,9 +10,12 @@
 
 ## Play a match
 
-**Steam friend test** · Use the private `steam480` builds on both machines. Start Steam and Fuse Cats first. Choose **Versus → Network → Host on Steam → Invite friend**. [Setup and playtest steps](docs/design/steam-playtest.md#2--first-evening-with-friends)
+[**Download Fuse Cats**](https://github.com/Alecompa/2d-brawler/releases) · New releases contain two editions for Windows x86-64, macOS Universal and Linux x86-64. Choose one archive for your platform and extract the whole folder. Everyone in a session needs the same edition and commit. Mac downloads are ad hoc signed and may be blocked by Gatekeeper.
 
-**Standalone builds** · Download the archive for your OS from [GitHub Releases](https://github.com/Alecompa/2d-brawler/releases) and extract it. For development builds, choose a [Desktop builds run](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml) and extract both the artifact and the archive inside. Keep the game and its data together. Everyone on a LAN should use the same run. Mac test apps are ad hoc signed and may be blocked by Gatekeeper. [Build guide and checks](docs/design/phase11-plan.md#1--automatic-desktop-builds)
+- **Portable** runs local multiplayer, bots, training and LAN without Steam.
+- **Steam** adds experimental friend invites. Launch Steam and Fuse Cats on all computers first. Choose **Versus → Network → Host on Steam → Invite friend**. Steam may show Spacewar because the test uses App ID 480. [Steam playtest guide](docs/design/steam-playtest.md#2--first-evening-with-friends)
+
+For development snapshots, select a successful [Desktop builds run](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml) and extract the artifact and the archive inside. [Build and release guide](docs/design/phase11-plan.md#publish-a-release)
 
 1. Launch the extracted game, or open [project.godot](project.godot) in **Godot 4.7.2** and press **F5**, or run `godot --path .` from this folder. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) uses Godot in Applications.
 2. Choose **Versus**. Join with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. Each friend joins on their own input. Choose a cat with **← / →** or **A / D** and a colour with **↑ / ↓** or **W / S**. Click a seat header to change input. Press **B** on the controller from a card to leave.

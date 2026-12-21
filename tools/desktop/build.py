@@ -1,4 +1,4 @@
-"""Create portable or internal Steam desktop archives. Run from a Git checkout with matching export templates."""
+"""Create portable or experimental Steam desktop archives. Run from a Git checkout with matching export templates."""
 import argparse
 import hashlib
 import json
@@ -52,6 +52,11 @@ def run(cwd, executable, *args, marker=None, timeout=180, env=None):
         print(marker, flush=True)
 
 
+def protocol_version():
+    protocol = re.search(r"^const VERSION = (\d+)", (ROOT / "code/network/snapshot.gd").read_text(), re.M)
+    return int(protocol[1])
+
+
 def prepare(project, steam=False, archive=None):
     engine = subprocess.check_output([GODOT, "--version"], text=True).strip()
     if not engine.startswith(VERSION + ".stable.official."):
@@ -76,14 +81,13 @@ def prepare(project, steam=False, archive=None):
         count += src.suffix in {".gdshader", ".mp3", ".wav"}
     settings = project / "project.godot"
     settings.write_text(settings.read_text().replace("[application]", f'[application]\nconfig/version="{build}"'))
-    protocol = re.search(r"^const VERSION = (\d+)", (project / "code/network/snapshot.gd").read_text(), re.M)
     if steam:
         steam_build.stage(project, archive)
         shutil.copyfile(TOOLS / "probe.gd", project / "steam_probe.gd")
     run(project, GODOT, "--import")
     run(project, GODOT, "--script", TOOLS / "notices.gd", "--", project.parent / "GODOT.txt")
     return dict(build=build, commit=sha, ref=ref, run=os.getenv("GITHUB_RUN_ID", "local"),
-                engine=engine, protocol=int(protocol[1]), network=["ENet", "Steam P2P"] if steam else ["ENet"],
+                engine=engine, protocol=protocol_version(), network=["ENet", "Steam P2P"] if steam else ["ENet"],
                 flavour=flavour, steam={"app": 480, "godotsteam": "4.24", "sdk": "1.65",
                                         "revision": steam_build.REVISION} if steam else False), count
 
@@ -131,7 +135,7 @@ def package(project, info, count, target):
     if info["steam"]:
         steam_build.check_libraries(folder, target, verify_universal)
         shutil.copyfile(project / "addons/godotsteam/license.md", folder / "GODOTSTEAM.txt")
-        guide = guide.replace("PORTABLE PLAYTEST", "PRIVATE STEAM TEST 480").replace(
+        guide = guide.replace("PORTABLE PLAYTEST", "STEAM 480 FRIEND PLAYTEST").replace(
             " Steam invitations are not included.", "")
         guide += (TOOLS / "STEAM.txt").read_text()
     (folder / "PLAY.txt").write_text(guide)
@@ -167,7 +171,7 @@ def package(project, info, count, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", choices=[*PRESETS, "all"], default=HOST)
-    parser.add_argument("--steam", action="store_true", help="Private Spacewar 480 build")
+    parser.add_argument("--steam", action="store_true", help="Experimental Spacewar 480 build")
     parser.add_argument("--archive", type=Path, help="Local copy of the pinned GodotSteam ZIP")
     args = parser.parse_args()
     targets = list(PRESETS) if args.target == "all" else [args.target]
