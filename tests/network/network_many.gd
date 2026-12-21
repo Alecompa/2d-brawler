@@ -118,6 +118,8 @@ func _process(dt):
 					a.sim.machines.collapse(a.sim, 6)
 				if a.sim.map == Maps.FLOOD:
 					a.sim.players[0].pos = Vector2(640, 648)
+				if a.sim.map == Maps.DARK:
+					a.sim.players[0].pos = Vector2(450, 524)
 				if a.sim.map == Maps.SNOW:
 					a.sim.machines.timers[5] = -0.75
 		if tested and t - ready_at > 8700 and a.mode != "over":
@@ -176,7 +178,7 @@ func _process(dt):
 				if a.sim.floors[9][1] < 544:
 					visited[a.sim.map] = true
 			Maps.DARK:
-				if m.missing(9):
+				if m.missing(9) and not a.sim.players[0].alive and not m.surfaces.has(a.sim.floors[9]):
 					visited[a.sim.map] = true
 		if a.sim.map == 3:
 			if a.sim.players[0].gun == a.sim.Combat.GRAVITY and a.sim.players[0].wind > 0.1:

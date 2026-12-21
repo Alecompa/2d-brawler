@@ -2,7 +2,7 @@ const statusLine = document.querySelector('#saved');
 const launch = document.querySelector('#launch');
 let timer;
 const arenas = [
-  ['train', 'Midnight Express', 'Follow camera', 'Start closer together. Chase a rival to either end and the view tracks you, widening as you split up. Slide under the low sign or drop to the running board. A fall onto the rails is fatal.'],
+  ['train', 'Midnight Express', 'Roof chase', 'Chase a rival from the rear coach to the locomotive. Watch the arrows on the catwalks and slide under the LOW sign as it sweeps past. The rails are lethal.'],
   ['concert', 'Neon Concert', 'DJ flame jets', 'The crowd dances along as the speakers trade places. When the DJ raises both paws, jump or leave the two striped floor vents before the flames erupt.'],
   ['skyhook', 'Skyhook Construction', 'Tower crane', 'Follow the dotted route to the next dock. Ride the girder across or climb the fixed steps to the crown.'],
   ['harbour', 'Frozen Harbour', 'Cracking ice', 'Watch the ice beneath the neon ferry. A loaded floe fractures under your paws. Run for the quay or use the lower shelf while the ice refreezes.'],
@@ -11,11 +11,12 @@ const arenas = [
   ['rain', 'Rain Relay', 'Waterfalls', 'Water pours off both rooftops. Passing through slows you to 45% speed. Take the dry lower route to keep moving at full speed.', 'Sunset Relay'],
   ['snow', 'Snow Pass', 'Sagging bridge', 'The lower bridge sinks as its snow cracks. Jump to the shrine steps before it falls away.', 'Petal Pass'],
   ['eruption', 'Eruption Pit', 'Lava bombs', 'Ride the middle of the raft. Four lava bombs arc onto the marked ledges. Dodge the flight and wait for the splashes to cool.', 'Cinder Pit'],
-  ['dark', 'Dark Orbit', 'Power cuts', 'Watch the split power ring. The flashing half marks the next walkway to go dark. Cross early or retreat to the rim.', 'Orbit Nine']
+  ['dark', 'Dark Orbit', 'Asteroid shower', 'As the planet closes in, two asteroids smash the lower bridges. Leave the flashing section before impact. Stick to an outer pad until the bridge rebuilds.', 'Orbit Nine']
 ];
 arenas.forEach(([key, title, rule, hint, base], i) => {
   const section = document.querySelector(i < 2 ? '#pair' : i < 6 ? '#places' : '#remixes');
   const card = document.createElement('article');
+  card.id = key;
   card.innerHTML = `<img src="/frames/${key}" alt="${title} gameplay">
     <div><small>${String(i+1).padStart(2,'0')} &nbsp; / &nbsp; ${rule.toUpperCase()}</small>
     <h2>${title}</h2><p>${hint}</p><aside><button data-mode="${key}">Practice</button></aside></div>`;

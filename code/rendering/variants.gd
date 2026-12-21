@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Orbit = preload("res://code/rendering/dark_orbit.gd")
 const Eruption = preload("res://code/rendering/eruption.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const V = preload("res://assets/maps/variants.gd")
@@ -33,11 +34,7 @@ static func atmosphere(g, s):
 				var x = 160 + roundi((1 + y * 0.02) * (j - 28) + 4 * sin(t + j))
 				g.box(x, 161 - y, 1, 2 + high * 3, g.GOLD if j % 3 else LAVA)
 		Maps.DARK:
-			g.box(0, 0, 320, 180, Color("03031bc9"))
-			for j in 90:
-				var x = posmod(37 * j, 320)
-				var y = posmod(19 * j, 175)
-				g.box(x, y, 1, 1, Color(ICE, 0.5 + 0.4 * sin(t + j)))
+			Orbit.planet(g, s)
 
 
 static func detail(g, s):
@@ -49,7 +46,7 @@ static func detail(g, s):
 		Maps.ERUPTION:
 			Eruption.paint(g, s)
 		Maps.DARK:
-			outage(g, s)
+			Orbit.shower(g, s)
 
 
 static func drains(g, s):
@@ -113,26 +110,3 @@ static func snow(g, s):
 				for k in 5:
 					g.box(x + j + k / 2, y + k, 2, 1, g.INK)
 			g.box(x, y + 6, w * (-m.timers[i] / 0.9), 2, g.GOLD)
-
-
-static func outage(g, s):
-	var m = s.machines
-	var t = Rules.phase(m.time)
-	var target = V.LANES[int(Rules.reverse(m.time))]
-	for j in 80:
-		var a = j * TAU / 80
-		var side = 9 if cos(a) < 0 else 10
-		var c = BLUE if not m.missing(side) else Color("313559")
-		if side == target and t > 1.5 and t < V.OUTAGE:
-			c = g.GOLD if j % 2 else g.PINK
-		g.box(159 + 37 * cos(a), 99 + 24 * sin(a), 2, 2, c)
-	for i in V.LANES:
-		var x = s.floors[i][0] / 4
-		if m.missing(i):
-			for j in range(0, 95, 6):
-				g.box(x + j, 131, 3, 1, Color("7a678a") if m.timers[i] > 1 else g.MINT)
-		elif i == target and t > 1.5 and t < V.OUTAGE:
-			g.box(x, 131, 95, 2, g.PINK)
-			g.box(x, 133, 95 * (V.OUTAGE - t) / 1.5, 2, g.GOLD)
-			for j in [14, 47, 80]:
-				g.label("!", x + j, 121, g.GOLD, 2, true)

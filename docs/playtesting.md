@@ -56,7 +56,7 @@ For the [Phase 4 review](design/phase4-review.md), play the five-round match aga
 
 ## Phase 7 review
 
-Run [Review Phase 7.command](../Review%20Phase%207.command) and open the [local dashboard](http://127.0.0.1:8747/). The first build uses Godot 4.7.2, Python 3 and FFmpeg. The launcher refreshes stale arena clips. Use `--rebuild` to force a new capture. The ten six-second clips show the final tour. On each variant, use **Show** to compare the original layout. Feedback and previous clips stay under `dist/phase7/`.
+Run [Review Phase 7.command](../Review%20Phase%207.command) and open the [local dashboard](http://127.0.0.1:8747/). The first build uses Godot 4.7.2, Python 3 and FFmpeg. The launcher refreshes stale arena clips. Use `--rebuild` to force a new capture. The Dark Orbit clip covers a full nine-second pass. The other nine clips last six seconds each. On each variant, use **Show** to compare the original layout. Feedback and previous clips stay under `dist/phase7/`.
 
 **Play the tour** starts the same match as [Play Phase 7.command](../Play%20Phase%207.command). Press Space or A to join three bots. Play ten rounds with the dynamic camera, starting with the revised train and concert and ending with Dark Orbit. Ties continue into overtime. Close the game window before launching another drill.
 
@@ -93,7 +93,7 @@ Turn **Rules → Arena toys** off to compare fixed routes without props, hazards
 | Petal Pass | Hit the red and gold seal to break the middle of the lower crossbeam. | The upper lintel and the two side approaches remain walkable. |
 | Cinder Pit | Watch for a flashing warning. Cross above a jet during its burst to launch upward. The sides alternate. | Break the upper cell on that side to leave a smoking vent. |
 | Orbit Nine | Jump through the beacons. Gravity in the blue zone falls to 43% for cats, arrows, explosives and thrown weapons. | Fast-fall to shorten the arc or aim from outside the zone. |
-| Midnight Express | Run together to pan, then split up to zoom out. Chevrons warn for 1.5 seconds before a sign sweeps the roof. Both ends drop onto lethal rails even with toys off. | Slide, drop to the running board or wait on a high catwalk. |
+| Midnight Express | Run together to pan, then split up to zoom out. Chevrons on both catwalks warn for 1.5 seconds before the LOW sign sweeps the roof. Both ends drop onto lethal rails even with toys off. | Slide, drop to the running board or wait on a high catwalk. |
 | Neon Concert | Speakers move on beat four. Raised DJ paws give two seconds of warning before both bottom vents ignite for 0.3 seconds. | Jump just before ignition, step off the stripes or ride a speaker. |
 | Skyhook Construction | Board the yellow girder at the left dock. Follow the dotted line as the crane travels. | Jump off mid-crossing or take the fixed steps. |
 | Frozen Harbour | Stand on the middle floe below the neon icebreaker until it cracks and drops after 0.85 seconds. | Escape to the quay or climb from the shelf below. |
@@ -102,7 +102,7 @@ Turn **Rules → Arena toys** off to compare fixed routes without props, hazards
 | Rain Relay | Water pours off both inner balcony edges. Crossing either fall cuts horizontal travel to 45% without changing jump height. | Race a second cat on the dry lower route. Speed returns as soon as you leave the water. |
 | Snow Pass | A loaded bridge sags for 0.9 seconds before it sheds. | Jump to the steps or recover below. |
 | Eruption Pit | The raft rises 210 units. Two pairs of lava bombs arc to the marked inner and outer ledges. Flight and impact are lethal. | Ride the centre. Wait a quarter of a second after impact for a splash to cool before landing. |
-| Dark Orbit | A flashing half-ring marks which walkway retracts next. | Move to a solid outer pad or jump to the opposite half. |
+| Dark Orbit | Watch the ringed planet approach. Asteroids hit the two flashing bridges at 3 and 4.25 seconds, knocking out riders. A direct hit in the air is lethal too. | Run out to the fixed pads. Each bridge returns four seconds after its impact. The next nine-second pass reverses the order. |
 
 Flood grates follow the tide. Other broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.
 

@@ -15,14 +15,14 @@ const CLIPS = {
 	Maps.CONCERT: preload("res://tools/concert_clip.gd"),
 	Maps.FLOOD: preload("res://tools/flood_clip.gd"),
 	Maps.ERUPTION: preload("res://tools/eruption_clip.gd"),
+	Maps.DARK: preload("res://tools/dark_clip.gd"),
 }
 const STARTS = {
 	Maps.SKYHOOK: [Vector2(364, 392), Vector2(1040, 392)],
 	Maps.HARBOUR: [Vector2(640, 540), Vector2(200, 424)],
 	Maps.STORM: [Vector2(460, 448), Vector2(810, 448)],
 	Maps.RAIN: [Vector2(240, 506), Vector2(240, 622)],
-	Maps.SNOW: [Vector2(640, 484), Vector2(380, 344)],
-	Maps.DARK: [Vector2(410, 524), Vector2(870, 524)]
+	Maps.SNOW: [Vector2(640, 484), Vector2(380, 344)]
 }
 
 
@@ -46,7 +46,8 @@ func record(id, name, original = false):
 	g.clock_time = 0
 	g.camera.dynamic = id == Maps.TRAIN
 	g.reset_view()
-	for frame in (1 if original else 120):
+	var frames = 180 if id == Maps.DARK else 120
+	for frame in (1 if original else frames):
 		g.paused = false
 		for sub in 6:
 			var tick = frame * 6 + sub

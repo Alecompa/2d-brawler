@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Orbit = preload("res://code/gameplay/dark_orbit.gd")
 const Eruption = preload("res://code/gameplay/eruption.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const V = preload("res://assets/maps/variants.gd")
@@ -7,10 +8,6 @@ const V = preload("res://assets/maps/variants.gd")
 
 static func phase(t):
 	return fposmod(t, V.PERIOD)
-
-
-static func reverse(t):
-	return floori(t / V.PERIOD) % 2 == 1
 
 
 static func rise(t):
@@ -28,14 +25,12 @@ static func place(s, i):
 		s.floors[i][1] = Vector2(0, m.base[i][1] + 36 * sag).y
 
 
-static func advance(s, dt):
+static func advance(s, dt, predict):
 	var m = s.machines
 	if s.map == Maps.SNOW and not m.timers.has(V.BRIDGE) and m.occupied(s, V.BRIDGE):
 		m.timers[V.BRIDGE] = -0.9
 	elif s.map == Maps.DARK:
-		var t = phase(m.time)
-		if t >= V.OUTAGE and t - dt < V.OUTAGE:
-			m.collapse(s, V.LANES[int(reverse(m.time))])
+		Orbit.advance(s, dt, predict)
 
 
 # Scale travel only inside the curtain. Keep stored dash and recoil impulses
@@ -50,6 +45,8 @@ static func travel_scale(s, p):
 
 
 static func evade(s, p):
+	if s.map == Maps.DARK:
+		return Orbit.evade(s, p)
 	if s.map == Maps.ERUPTION:
 		return Eruption.evade(s, p)
 	var m = s.machines
@@ -59,7 +56,4 @@ static func evade(s, p):
 		return 0
 	if s.map == Maps.SNOW and m.timers.get(V.BRIDGE, -1.0) > -0.26 and m.on_floor(p.pos, s.floors[V.BRIDGE]):
 		return s.JUMP
-	if s.map == Maps.DARK and absf(phase(m.time) - V.OUTAGE + 0.1) < 0.1:
-		if m.on_floor(p.pos, s.floors[V.LANES[int(reverse(m.time))]]):
-			return s.JUMP
 	return 0

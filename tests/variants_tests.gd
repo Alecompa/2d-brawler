@@ -60,11 +60,6 @@ func _initialize():
 	check(p.ground and p.pos.y == 334, "Raft lifts rider")
 	step(300)
 	check(p.ground and p.pos.y == 544, "Raft returns")
-	p = start(Maps.DARK, 380, 524)
-	step(410)
-	check(m.missing(9) and not m.missing(10) and p.pos.y == 620, "West outage")
-	step(720)
-	check(not m.missing(9) and m.missing(10), "East outage")
 	s.party.rules["Arena toys"] = false
 	for id in Maps.ORIGINAL:
 		s.start(1, 707, id)

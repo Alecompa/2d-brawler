@@ -213,8 +213,8 @@ func advance(s, dt, predict = false):
 		step_sections(s, dt, predict)
 	if s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
 		Districts.advance(s, dt, predict)
-	elif Maps.ORIGINAL.has(s.map):
-		Variants.advance(s, dt)
+	elif s.map in [Maps.SNOW, Maps.DARK]:
+		Variants.advance(s, dt, predict)
 	if s.map == 0:
 		for side in 2:
 			if lifts[side] <= 0:

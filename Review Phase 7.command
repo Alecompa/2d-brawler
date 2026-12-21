@@ -24,7 +24,9 @@ done
 if [[ "${1:-}" == "--rebuild" || $rebuild == 1 ]]; then
     "$GODOT" --path . --audio-driver Dummy --fixed-fps 20 --script tools/capture_phase7.gd
     for scene in $scenes; do
-        ffmpeg -loglevel error -y -framerate 20 -i "$out/$scene-%03d.png" -frames:v 120 \
+        frames=120
+        if [[ "$scene" == dark ]]; then frames=180; fi
+        ffmpeg -loglevel error -y -framerate 20 -i "$out/$scene-%03d.png" -frames:v "$frames" \
             -filter_complex 'split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none' \
             -loop 0 "$out/$scene.gif"
     done

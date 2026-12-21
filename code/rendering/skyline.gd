@@ -68,6 +68,17 @@ func _draw():
 	var rng = RandomNumberGenerator.new()
 	var original = Maps.ORIGINAL.get(index, index)
 	rng.seed = 582 + original
+	if index == Maps.DARK:
+		# The planet itself moves with the machinery clock on the stage.
+		locations.sky(self, "060619", "25154a", "102b54", 107)
+		for j in 186:
+			var x = rng.randi_range(0, 319)
+			var y = rng.randi_range(16, 179)
+			if j % 19 == 0:
+				box(x - 1, y, 3, 1, VIOLET)
+				box(x, y - 2, 1, 5, VIOLET)
+			box(x, y, 1, 1, DIM if j % 3 else VIOLET)
+		return
 	if original >= Maps.SHRINE and original < Maps.TRAINING:
 		locations.paint(self, original, rng)
 		return
