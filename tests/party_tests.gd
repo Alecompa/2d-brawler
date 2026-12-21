@@ -77,6 +77,16 @@ func run():
 	jump.pressed = false
 	Input.parse_input_event(jump)
 	Input.flush_buffered_events()
+	var stick = InputEventJoypadMotion.new()
+	stick.device = 12
+	stick.axis = JOY_AXIS_LEFT_Y
+	var held = []
+	for value in [0.6, 0.45, 0.3, 0.45, 0.0]:
+		stick.axis_value = value
+		Input.parse_input_event(stick)
+		Input.flush_buffered_events()
+		held.append(readback.mask(12) == Sim.DOWN)
+	check(held == [true, true, false, false, false], "Stick hysteresis for Down")
 	check(readback.bind(2, 7, 100) and readback.title(2, 7) == "LT", "Trigger assignment")
 	readback.reset(2)
 	check(readback.maps[2] == readback.PAD, "Restore pad")

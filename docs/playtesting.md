@@ -142,7 +142,7 @@ Use **Solo → Claw Lab** for one player. For more fighters, choose **Versus**, 
 | --- | --- |
 | Dash gap | Jump from an upper ledge, then use R, the physical key immediately right of L on a US keyboard, or LB. You get one horizontal burst until you land. The DASH label dims while spent. Bullets can still hit you. |
 | Wall route | Hold toward either striped boundary as you fall. Grip slows the descent briefly. Jump against the wall to launch away. A wall jump keeps the current dash charge. |
-| Slide jump | Run along the base and tap down to slide under level shots. Jump during the slide and keep steering forward to carry speed. From a normal stance, down and jump together still drop through a ledge. |
+| Slide jump | Run along the base and tap down to slide under level shots. A slide lasts about a quarter second and pressing Down again cannot extend it. Wait 0.3 seconds before the next one. Jump during the slide and keep steering forward to carry speed. From a normal stance, down and jump together still drop through a ledge. |
 | Fast fall | Hold down as you reach the top of a jump to dive to the next ledge. |
 | Recoil | Pick up Scatter or select it with Kit. Jump and fire away from your destination. Blaster and Bow have lighter kicks. Bomb throws have none. |
 

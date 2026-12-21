@@ -47,6 +47,8 @@ const RESERVED = [
 	KEY_F10
 ]
 var path = "user://preferences.cfg"
+# Last stick direction per pad: -1 up, 1 down, 0 neither.
+var vertical = {}
 var maps = []
 var defaults = []
 var bot_level = 1
@@ -162,10 +164,14 @@ func mask(id):
 			bits |= 1
 		if x > 0.28:
 			bits |= 2
-		if y < -0.55:
+		# Hysteresis keeps a stick resting near the threshold from tapping
+		# up or down every frame, which would start a fresh slide or aim.
+		var held = vertical.get(id, 0)
+		if y < -0.55 or (held < 0 and y < -0.35):
 			bits |= 4
-		if y > 0.55:
+		if y > 0.55 or (held > 0 and y > 0.35):
 			bits |= 8
+		vertical[id] = -1 if bits & 4 else 1 if bits & 8 else 0
 		if rt and Input.get_joy_axis(id, JOY_AXIS_TRIGGER_RIGHT) > 0.3:
 			bits |= 64
 	return bits

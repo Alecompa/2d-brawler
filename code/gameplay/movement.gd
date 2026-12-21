@@ -20,6 +20,8 @@ const ROWS = {
 	"Flop ms": [1250, 400, 2000, 50, "Flop"],
 	"Crush width": [84, 40, 84, 4, "Crush"]
 }
+# Seconds after a slide before Down can start another one.
+const SLIDE_REST = 0.3
 var values = {}
 var disabled = []
 
@@ -74,7 +76,14 @@ func advance(sim, p, keys, press, dx, dt):
 	p.dash = maxf(0, p.dash - dt) if enabled("Dash") else 0.0
 	if was_dashing and p.dash <= 0:
 		p.v.x = clampf(p.v.x, -t.Speed, t.Speed)
-	p.slide = maxf(0, p.slide - dt) if enabled("Slide") else 0.0
+	# A positive timer counts down a slide. A negative one counts down the rest
+	# after it, so tapping Down cannot chain slides into one endless glide.
+	if not enabled("Slide"):
+		p.slide = 0.0
+	elif p.slide > 0:
+		p.slide = -SLIDE_REST if p.slide <= dt else p.slide - dt
+	else:
+		p.slide = minf(0, p.slide + dt)
 	p.lock = maxf(0, p.lock - dt)
 	p.drop -= dt
 	p.buffer -= dt
@@ -106,6 +115,7 @@ func advance(sim, p, keys, press, dx, dt):
 		sim.emit("jump", p.pos, p.id)
 	if (
 		p.ground
+		and p.slide == 0
 		and press & sim.DOWN
 		and not keys & sim.JUMP
 		and dx

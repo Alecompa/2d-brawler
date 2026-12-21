@@ -99,6 +99,29 @@ func run():
 	step(p, Sim.RIGHT | Sim.DOWN | Sim.JUMP, 8)
 	check(p.v.x > 750 and p.v.y < 0 and p.slide == 0, "Slide jump carry")
 	p = player()
+	p.pos = Vector2(100, 632)
+	step(p, Sim.RIGHT, 8)
+	step(p, Sim.RIGHT | Sim.DOWN)
+	step(p, Sim.RIGHT, 10)
+	var remaining = p.slide
+	step(p, Sim.RIGHT | Sim.DOWN)
+	check(p.slide > 0 and p.slide < remaining, "Down cannot refresh a slide")
+	step(p, Sim.RIGHT | Sim.DOWN, 30)
+	check(p.slide < 0 and p.v.x <= s.tune.Speed, "Holding Down ends the slide")
+	step(p, Sim.RIGHT)
+	step(p, Sim.RIGHT | Sim.DOWN)
+	check(p.slide <= 0, "Rest before the next slide")
+	step(p, Sim.RIGHT, 40)
+	step(p, Sim.RIGHT | Sim.DOWN)
+	check(p.slide > 0, "Slide again after the rest")
+	var sliding = 0
+	for i in 600:
+		step(p, Sim.RIGHT | (Sim.DOWN if i % 4 < 2 else 0))
+		if p.pos.x >= s.bounds.x - 17:
+			p.pos.x = 100
+		sliding += int(p.slide > 0)
+	check(sliding < 300, "Tapping Down cannot glide forever")
+	p = player()
 	s.movement.toggle("Momentum")
 	step(p, Sim.RIGHT, 8)
 	step(p, Sim.RIGHT | Sim.DOWN)
