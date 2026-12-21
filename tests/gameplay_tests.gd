@@ -117,10 +117,10 @@ func run():
 			JOY_BUTTON_DPAD_UP,
 			JOY_BUTTON_DPAD_DOWN,
 			JOY_BUTTON_A,
+			JOY_BUTTON_Y,
 			JOY_BUTTON_X,
-			JOY_BUTTON_RIGHT_SHOULDER,
 			JOY_BUTTON_LEFT_SHOULDER,
-			JOY_BUTTON_B
+			JOY_BUTTON_RIGHT_SHOULDER
 		][index]
 		btn.pressed = true
 		Input.parse_input_event(btn)

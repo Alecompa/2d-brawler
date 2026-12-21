@@ -53,7 +53,7 @@ func run():
 	pad(m.OKAY)
 	pad(JOY_BUTTON_X)
 	check(
-		g.bindings.maps[2][4] == JOY_BUTTON_X and g.bindings.maps[2][5] == JOY_BUTTON_A,
+		g.bindings.maps[2][4] == JOY_BUTTON_X and g.bindings.maps[2][6] == JOY_BUTTON_A,
 		"Swap pad actions"
 	)
 	pad(m.UP, 5)
@@ -66,6 +66,25 @@ func run():
 	readback.path = g.bindings.path
 	readback.setup(g.KEYS)
 	check(readback.maps == g.bindings.maps, "Saved layout")
+	var legacy = preload("res://code/ui/bindings.gd").new()
+	legacy.path = "user://legacy-%d.cfg" % OS.get_process_id()
+	var cfg = ConfigFile.new()
+	cfg.set_value("options", "maps", legacy.LEGACY.duplicate(true))
+	cfg.save(legacy.path)
+	legacy.setup(g.KEYS)
+	check(
+		legacy.maps[0] == g.KEYS[0] and legacy.maps[1] == g.KEYS[1] and legacy.maps[2] == legacy.PAD,
+		"Untouched old layouts move to the new defaults"
+	)
+	var custom = legacy.LEGACY.duplicate(true)
+	custom[0][4] = KEY_P
+	cfg.set_value("options", "maps", custom)
+	cfg.save(legacy.path)
+	legacy.setup(g.KEYS)
+	check(
+		legacy.maps[0] == custom[0] and legacy.maps[1] == custom[1] and legacy.maps[2] == legacy.PAD,
+		"Custom layouts stay and never share a key"
+	)
 	var jump = InputEventJoypadButton.new()
 	jump.device = 12
 	jump.button_index = JOY_BUTTON_X

@@ -319,14 +319,14 @@ def controls():
     rows=[
         ("Action","Pad","WASD","Arrows"),
         ("Move","Stick / D-pad","A or D","Left or Right"),
-        ("Jump","A","W","Up"),
-        ("Dash in air","LB","R","Semicolon"),
+        ("Aim up","Up","W","Up"),
+        ("Jump","A","Space","Right Ctrl"),
+        ("Dash in air","LB","Left Shift","L"),
         ("Slide / dive","Down","S","Down"),
-        ("Aim up","Up","Q","Slash"),
-        ("Grab / catch","X","E","Comma"),
-        ("Fire","RT or RB","F","Period"),
-        ("Throw","B","X","Apostrophe"),
-        ("Meow","Y","Z","Right bracket")
+        ("Grab / catch","Y","G","Semicolon"),
+        ("Fire","X or RT","H","Apostrophe"),
+        ("Throw","RB","F","O"),
+        ("Meow","B","E","P")
     ]
     for j,row in enumerate(rows):
         y=245+17*j

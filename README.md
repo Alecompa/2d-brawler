@@ -50,18 +50,20 @@ Click **Wardrobe** on your card or press **C** for WASD, **K** for arrows or **L
 | Action | Keyboard 1 | Keyboard 2 | Controller |
 | --- | --- | --- | --- |
 | Move | A / D | ← / → | Stick or D-pad |
-| Jump | W | ↑ | A |
-| Air dash | R | Semicolon key | LB |
+| Aim up | W | ↑ | Stick or D-pad up |
+| Jump | Space | Right Ctrl | A |
+| Air dash | Left Shift | L | LB |
 | Slide while running | S | ↓ | Down |
 | Fast fall after the apex | Hold S | Hold ↓ | Hold down |
 | Wall cling | Hold toward wall | Hold toward wall | Hold toward wall |
-| Wall jump | W at wall | ↑ at wall | A at wall |
-| Drop through a ledge | S + W | ↓ + ↑ | Down + A |
-| Grab, swap, drop, steal or catch | E | Comma | X |
-| Fire, swing or grapple | F | Period | RT or RB |
-| Throw held weapon | X | Apostrophe | B |
-| Meow | Z | Right bracket | Y |
-| Aim up | Q | Slash | Stick or D-pad up |
+| Wall jump | Space at wall | Right Ctrl at wall | A at wall |
+| Drop through a ledge | S + Space | ↓ + Right Ctrl | Down + A |
+| Grab, swap, drop, steal or catch | G | Semicolon key | Y |
+| Fire, swing or grapple | H | Apostrophe | X or RT |
+| Throw held weapon | F | O | RB |
+| Meow | E | P | B |
+
+The layout follows Duck Game's: Up aims and never jumps, and each player keeps a hand on movement and one on the action keys. Either Shift or either Ctrl works. A layout you remapped and saved before this change stays as you left it.
 
 In **Expanded**, tap Grab just before a thrown weapon lands for a faster return. Hold Down as you descend to stomp. Hold Down and press Meow to play dead, then release Meow to spring up. Step off the striped floor when a Sunset Relay lift flashes.
 

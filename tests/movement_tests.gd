@@ -173,7 +173,7 @@ func run():
 	a.muted = true
 	a.train()
 	var inputs = []
-	for code in [KEY_W, KEY_R, KEY_UP, KEY_SEMICOLON]:
+	for code in [KEY_SPACE, KEY_SHIFT, KEY_CTRL, KEY_L]:
 		var input = InputEventKey.new()
 		input.physical_keycode = code
 		input.pressed = true
@@ -201,7 +201,7 @@ func run():
 		"Next tick respawn"
 	)
 	a.sim.combat.preview = false
-	key(a, KEY_G)
+	key(a, KEY_F5)
 	var m = a.sim.movement
 	check(a.movement_panel.opened, "Movement editor")
 	for i in a.movement_panel.row_count(m, false):
@@ -223,7 +223,7 @@ func run():
 	pad(a, JOY_BUTTON_B)
 	check(not a.debug, "Controller back")
 	a.sim.combat.preview = true
-	key(a, KEY_G)
+	key(a, KEY_F5)
 	var n = a.movement_panel.row_count(m, true)
 	for i in range(n - 4, n):
 		var y = roundi(29 + (i + 0.5) * 130 / n)

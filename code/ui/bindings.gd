@@ -1,17 +1,32 @@
 extends RefCounted
 
 const ACTIONS = ["Left", "Right", "Aim up", "Down", "Jump", "Grab", "Fire", "Dash", "Throw", "Meow"]
+# A jumps, X fires (RT too), Y grabs, RB throws, LB dashes and B meows.
 const PAD = [
 	JOY_BUTTON_DPAD_LEFT,
 	JOY_BUTTON_DPAD_RIGHT,
 	JOY_BUTTON_DPAD_UP,
 	JOY_BUTTON_DPAD_DOWN,
 	JOY_BUTTON_A,
+	JOY_BUTTON_Y,
 	JOY_BUTTON_X,
-	JOY_BUTTON_RIGHT_SHOULDER,
 	JOY_BUTTON_LEFT_SHOULDER,
-	JOY_BUTTON_B,
-	JOY_BUTTON_Y
+	JOY_BUTTON_RIGHT_SHOULDER,
+	JOY_BUTTON_B
+]
+# Defaults before the current layout. A saved layout that still matches one
+# of these was never customised, so it moves to the new default.
+const LEGACY = [
+	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X, KEY_Z],
+	[
+		KEY_LEFT, KEY_RIGHT, KEY_SLASH, KEY_DOWN, KEY_UP,
+		KEY_COMMA, KEY_PERIOD, KEY_SEMICOLON, KEY_APOSTROPHE, KEY_BRACKETRIGHT
+	],
+	[
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN,
+		JOY_BUTTON_A, JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER,
+		JOY_BUTTON_B, JOY_BUTTON_Y
+	]
 ]
 const BUTTONS = {
 	0: "A",
@@ -37,9 +52,9 @@ const RESERVED = [
 	KEY_F2,
 	KEY_F3,
 	KEY_F4,
+	KEY_F5,
 	KEY_F8,
 	KEY_F11,
-	KEY_G,
 	KEY_V,
 	KEY_M,
 	KEY_N,
@@ -93,6 +108,11 @@ func setup(keys):
 			if i != 2 and (code == 0 or code in RESERVED):
 				return
 			used.append(code)
+	for i in 3:
+		var other = saved[1 - i] if i < 2 else []
+		var fresh = defaults[i]
+		if saved[i] == LEGACY[i] and not fresh.any(func(code): return code in other):
+			saved[i] = fresh.duplicate()
 	maps = saved
 
 
@@ -134,7 +154,7 @@ func bind(layout, action, code):
 func title(layout, i):
 	var k = maps[layout][i]
 	if layout == 2:
-		return "RB / RT" if rt and i == 6 else BUTTONS[k]
+		return BUTTONS[k] + " / RT" if rt and i == 6 and k != 101 else BUTTONS[k]
 	return OS.get_keycode_string(k).to_upper()
 
 

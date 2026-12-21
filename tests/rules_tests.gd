@@ -91,6 +91,8 @@ func run():
 		"Most wins beats final round winner"
 	)
 	key(KEY_SPACE)
+	check(g.mode == "over", "Jump key leaves the podium alone")
+	key(KEY_ENTER)
 	check(
 		s.scores == [0, 0] and s.round_no == 1 and s.players[0].gun == 0 and party.fixed_rounds,
 		"Rematch keeps rules and resets scores"

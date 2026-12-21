@@ -57,7 +57,7 @@ Each weapon is used up the way its kind suggests. The HUD shows an infinity mark
 
 ## Cat tricks
 
-Use **G** in Expanded to tune or disable each trick.
+Use **F5** in Expanded to tune or disable each trick.
 
 | Trick | Expanded default | Counter or trade-off |
 | --- | --- | --- |

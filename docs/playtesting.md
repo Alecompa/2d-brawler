@@ -36,13 +36,13 @@ Start on Outfit for a complete set. Mix parts without leaving the card. A locked
 
 Run `godot --headless --path . --script tools/weapon_sweep.gd` for all ordered starting pairs on Claw Lab and Sunset Relay. Save `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json`. The JSON report lists non-mirror wins in weapon order, timeouts and median fight length in ticks. Report the seed, seats, input tick, expected ownership, actual ammo and replay for a disputed outcome. The 175 checks in `tests/weapon_interactions_tests.gd` cover specific collisions that a duel can miss.
 
-Join with two players and open [Claw Lab](#claw-lab) with **T**. Use **V** and **K** to change the kit. For the lift, select Sunset Relay with Arena toys enabled. Press **G** in Expanded to tune the tricks. Compare the [weapon settings](field-guide.md#expanded-arsenal) and [interaction rulings](field-guide.md#rulings).
+Join with two players and open [Claw Lab](#claw-lab) with **T**. Use **V** and **K** to change the kit. For the lift, select Sunset Relay with Arena toys enabled. Press **F5** in Expanded to tune the tricks. Compare the [weapon settings](field-guide.md#expanded-arsenal) and [interaction rulings](field-guide.md#rulings).
 
 | Playtest | What to try | What to watch |
 | --- | --- | --- |
-| Perfect catch | Tap **E** or pad **X** just before the thrown blaster reaches you. Return with keyboard **X** or pad **B**. | A late catch chimes and glitters gold. Try catching earlier for a normal throw. |
-| Head stomp | Hold **W** or pad **A** to jump straight up. Have the other player step underneath, then hold **S** or D-pad Down. | Look for a rebound and short stun. Land normally to compare. |
-| Playing dead | Hold **S + Z** or Down + **Y** before the shot. Release Meow once it passes. | The cat stays alive, slides if moving and briefly cannot attack as it springs up. |
+| Perfect catch | Tap **G** or pad **Y** just before the thrown blaster reaches you. Return with keyboard **F** or pad **RB**. | A late catch chimes and glitters gold. Try catching earlier for a normal throw. |
+| Head stomp | Hold **Space** or pad **A** to jump straight up. Have the other player step underneath, then hold **S** or D-pad Down. | Look for a rebound and short stun. Land normally to compare. |
+| Playing dead | Hold **S + E** or Down + **B** before the shot. Release Meow once it passes. | The cat stays alive, slides if moving and briefly cannot attack as it springs up. |
 | Lift practice | Have a friend call the lift while you stand on the stripes. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
 | Magnet practice | Aim at an armed player. Have them retreat at the tone, then stay close on a second attempt. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
 
@@ -140,7 +140,7 @@ Use **Solo → Claw Lab** for one player. For more fighters, choose **Versus**, 
 
 | Drill | What to try |
 | --- | --- |
-| Dash gap | Jump from an upper ledge, then use R, the physical key immediately right of L on a US keyboard, or LB. You get one horizontal burst until you land. The DASH label dims while spent. Bullets can still hit you. |
+| Dash gap | Jump from an upper ledge, then press Left Shift, L for the arrow keys or pad LB. You get one horizontal burst until you land. The DASH label dims while spent. Bullets can still hit you. |
 | Wall route | Hold toward either striped boundary as you fall. Grip slows the descent briefly. Jump against the wall to launch away. A wall jump keeps the current dash charge. |
 | Slide jump | Run along the base and tap down to slide under level shots. A slide lasts about a quarter second and pressing Down again cannot extend it. Wait 0.3 seconds before the next one. Jump during the slide and keep steering forward to carry speed. From a normal stance, down and jump together still drop through a ledge. |
 | Fast fall | Hold down as you reach the top of a jump to dive to the next ledge. |
@@ -148,7 +148,7 @@ Use **Solo → Claw Lab** for one player. For more fighters, choose **Versus**, 
 
 ### Movement editor
 
-Open **G** or **Tab → Move**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
+Open **F5** or **Tab → Move**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
 
 On a controller, press **Back → Y**, select rows with up/down, adjust with left/right, toggle with **A** and close with **B**. Only the controller operating the editor is reserved. Other local players, bots and guests can keep moving. Button prompts follow the latest input.
 
@@ -156,7 +156,7 @@ Speeds use simulation units per second and durations use milliseconds. **Carry**
 
 ## Combat
 
-Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or controller **Y** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **G** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
+Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or controller **Y** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **F5** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
 
 | Weapon | Try this |
 | --- | --- |

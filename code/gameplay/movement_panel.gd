@@ -61,14 +61,14 @@ func handle(game, e):
 	if drag >= count:
 		drag = -1
 	selected = clampi(selected, 0, count)
-	if key in [KEY_G, KEY_V] and e.echo:
+	if key in [KEY_F5, KEY_V] and e.echo:
 		return true
-	if key in [KEY_G, KEY_V] and combat != (key == KEY_V):
+	if key in [KEY_F5, KEY_V] and combat != (key == KEY_V):
 		combat = not combat
 		selected = 0
 		drag = -1
 		return true
-	if key in [KEY_ESCAPE, KEY_TAB, KEY_F1, KEY_G, KEY_V] or btn in [JOY_BUTTON_BACK, JOY_BUTTON_B]:
+	if key in [KEY_ESCAPE, KEY_TAB, KEY_F1, KEY_F5, KEY_V] or btn in [JOY_BUTTON_BACK, JOY_BUTTON_B]:
 		game.set_debug(false)
 		return true
 	if btn in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
@@ -155,7 +155,7 @@ func draw(game):
 	else:
 		game.label("LB/RB TABS" if controller >= 0 else "[ ] TABS", 6, 18, game.MINT)
 	game.label(
-		"B CLOSE" if controller >= 0 else "V CLOSE" if combat else "G CLOSE", 99, 18, game.DIM
+		"B CLOSE" if controller >= 0 else "V CLOSE" if combat else "F5 CLOSE", 99, 18, game.DIM
 	)
 	for i in count:
 		var name = m.ROWS.keys()[i]

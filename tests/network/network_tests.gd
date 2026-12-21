@@ -169,22 +169,22 @@ func _process(_dt):
 			a.camera_button(5)
 			key(KEY_F3)
 			phase = 1
-			press(KEY_E, true)
+			press(KEY_G, true)
 			started = now
 		if phase == 1 and now - started > 160:
 			phase = 2
-			press(KEY_E, false)
+			press(KEY_G, false)
 			press(KEY_A, true)
-			press(KEY_W, true)
-			press(KEY_F, true)
+			press(KEY_SPACE, true)
+			press(KEY_H, true)
 		if phase == 2:
 			var p = a.sim.players[3]
 			if now - started < 225 and p.pos.y < p.home.y:
 				jumped = true
 			if now - started > 520:
 				press(KEY_A, false)
-				press(KEY_W, false)
-				press(KEY_F, false)
+				press(KEY_SPACE, false)
+				press(KEY_H, false)
 				phase = 3
 		if phase == 3:
 			if a.sim.map == a.sim.TRAINING and not lab:
@@ -199,14 +199,14 @@ func _process(_dt):
 					push_error("Training settings mismatch")
 					quit(1)
 					return false
-				key(KEY_G)
+				key(KEY_F5)
 				if a.movement_panel.opened:
 					quit(1)
 					return false
 				lab = true
-				press(KEY_W, true)
-				press(KEY_R, true)
-				press(KEY_X, true)
+				press(KEY_SPACE, true)
+				press(KEY_SHIFT, true)
+				press(KEY_F, true)
 			for shot in a.sim.shots:
 				if shot.thrown and shot.gun == 5:
 					thrown = true

@@ -16,7 +16,7 @@ Use **protocol 25** on every computer. Older builds disagree on the ID for Claw 
 
 Each player can [edit their outfit](playtesting.md#wardrobe) while friends choose theirs. The host sees equipped pieces. Drafts stay local. Each computer credits its own saved profiles once per completed match. A guest who disconnects before the finish receives no credit. The replacement bot clears that outfit.
 
-After everyone joins, the host presses **T** or controller **X** for Claw Lab. Use **G** for movement or **V** for combat. Try throwing, catching and stealing weapons with a guest. Disconnect for solo Map Lab.
+After everyone joins, the host presses **T** or controller **X** for Claw Lab. Use **F5** for movement or **V** for combat. Try throwing, catching and stealing weapons with a guest. Disconnect for solo Map Lab.
 
 ## Playing from different homes
 
