@@ -36,6 +36,7 @@ const FEATURES = [
 class Diorama:
 	extends "res://code/rendering/art.gd"
 	var game
+	var chase = false
 	var sample = preload("res://code/gameplay/match.gd").new()
 	var sky = preload("res://code/rendering/skyline.gd").new()
 	var city = preload("res://code/rendering/districts.gd").new()
@@ -47,7 +48,8 @@ class Diorama:
 		sky.show_behind_parent = true
 		add_child(sky)
 
-	func prepare(id, toys, expanded):
+	func prepare(id, toys, expanded, hot):
+		chase = hot
 		sample.combat.preview = expanded
 		sample.party.rules["Arena toys"] = toys
 		sample.start(0, 42, id)
@@ -71,7 +73,7 @@ class Diorama:
 		machines.paint(self, sample)
 		props.paint(self, sample, false)
 		for item in sample.loot:
-			if item.gun == sample.Combat.BOX:
+			if not chase and item.gun == sample.Combat.BOX:
 				weapon((item.pos * 0.25).round() - Vector2(0, 3), item.gun)
 		if sample.map == Maps.CONCERT:
 			sky.locations.Concert.foreground(self, sample)
@@ -123,8 +125,12 @@ func update(g, ui):
 		scene = Diorama.new()
 		scene.game = g
 		view.add_child(scene)
-	if id != scene.sample.map or toys != scene.sample.machines.enabled or scene.sample.combat.preview != g.sim.combat.preview:
-		scene.prepare(id, toys, g.sim.combat.preview)
+	var hot = g.roster.hot(g)
+	if (
+		id != scene.sample.map or toys != scene.sample.machines.enabled
+		or scene.sample.combat.preview != g.sim.combat.preview or scene.chase != hot
+	):
+		scene.prepare(id, toys, g.sim.combat.preview, hot)
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 

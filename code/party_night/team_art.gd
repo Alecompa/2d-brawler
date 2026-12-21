@@ -55,7 +55,7 @@ static func markers(g, source):
 		var c = g.COLORS[p.id]
 		g.box(x - 11, y, 23, 11, g.INK)
 		emblem(g, teams.sides[p.id], x - 5, y + 5)
-		g.label(("B" if g.devices[p.id] == g.BOT else "P") + str(p.id + 1), x + 2, y + 3, c)
+		g.label(source.seat_tag(p.id), x + 2, y + 3, c)
 		g.box(x - 1, y + 11, 3, 1, c)
 
 
@@ -98,10 +98,9 @@ static func hud(g):
 			g.banner(NAMES[side] + " WINS", next, tint(g, side))
 
 
-static func podium(g, stage, tags):
+static func podium(g, stage, tags, win):
 	var s = g.sim
 	var t = s.teams
-	var win = t.sides[s.champion()]
 	var points = t.totals(s)
 	var bob = roundi(2 * sin(stage.elapsed * TAU / 0.8))
 	var c = tint(g, win)

@@ -47,8 +47,16 @@ func reset(rematch = false):
 
 func record(g):
 	var s = g.sim
+	# A departing guest can become a bot before the clip plays. Keep the
+	# marker type with the frame, without retaining local or network IDs.
+	var bots = 0
+	if s.potato.active or s.teams.active:
+		for i in g.devices.size():
+			if g.devices[i] == g.BOT:
+				bots |= 1 << i
 	return {
 		map = s.map,
+		bots = bots,
 		potato = s.potato.snapshot(),
 		teams = s.teams.snapshot() if s.teams.active else [],
 		glitch = s.party.glitch,

@@ -13,6 +13,11 @@ var lifts = []
 var rings = []
 var origin = Vector2.ZERO
 var zoom = 1.0
+var bots = 0
+
+
+func seat_tag(id):
+	return ("B" if bots & (1 << id) else "P") + str(id + 1)
 
 
 func render_fraction():
@@ -25,6 +30,7 @@ func screen_pos(body):
 
 func load_frame(g, frame, focus, push):
 	sky = g.sky
+	bots = frame.get("bots", 0)
 	sim.teams.restore(frame.get("teams", []))
 	sim.potato.restore(frame.get("potato", []))
 	sim.party.glitch = frame.get("glitch", 0)

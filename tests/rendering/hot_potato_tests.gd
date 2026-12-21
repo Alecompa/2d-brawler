@@ -34,6 +34,19 @@ func run():
 	g.roster.home.go(g, "games")
 	await snap("picker")
 	g.roster.home.select(g, -2)
+	# Changing game without changing arenas must refresh the box art.
+	g.ui.open("Arena")
+	g.ui.index = g.sim.Arenas.FREIGHT + 1
+	await snap("freight")
+	var chase = g.ui.picker.view.get_texture().get_image()
+	g.roster.home.game_type = 1
+	await snap("freight-pick")
+	var armed = g.ui.picker.view.get_texture().get_image()
+	if chase.get_data() == armed.get_data():
+		push_error("Prize boxes must only appear in the armed preview")
+		failures += 1
+	g.ui.open("")
+	g.roster.home.game_type = 0
 	g.toggle_device(-1)
 	g.bots(1)
 	g.bots(1)

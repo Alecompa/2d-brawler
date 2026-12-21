@@ -17,10 +17,6 @@ const BOMB = [
 const SPARK = ["..g..", ".gwg.", "gwwwg", ".gwg.", "..g.."]
 
 
-static func seat(g, id):
-	return ("B" if g.devices[id] == g.BOT else "P") + str(id + 1)
-
-
 static func heat(g, h):
 	return g.PINK if h.ticks <= 240 else g.GOLD
 
@@ -76,7 +72,7 @@ static func marker(g, source):
 		g.box(x + wick + 4, y - 5, 1, 1, g.MILK)
 	var tag_x = x - 17 if beside and left else x + 7
 	g.box(tag_x, y + 2, 10, 7, g.INK)
-	g.label(seat(g, p.id), tag_x + 1, y + 3, g.COLORS[p.id])
+	g.label(source.seat_tag(p.id), tag_x + 1, y + 3, g.COLORS[p.id])
 	if beside:
 		var arrow = ["g..", "gg.", "ggg", "gg.", "g.."] if left else ["..g", ".gg", "ggg", ".gg", "..g"]
 		g.stamp(arrow, x + (8 if left else -10), y + 4, ink)
@@ -87,13 +83,13 @@ static func marker(g, source):
 static func strip(g, h):
 	if g.mode == "ready":
 		g.plate(94, 161, 132, 16, g.INK, g.GOLD)
-		g.label(seat(g, h.carrier) + "  TAG A CAT!", 160, 164, g.INK, 2, true)
+		g.label(g.seat_tag(h.carrier) + "  TAG A CAT!", 160, 164, g.INK, 2, true)
 		return
 	var c = heat(g, h)
 	var time = ceili(h.ticks / 12.0)
-	var title = seat(g, h.carrier) + " TAG"
+	var title = g.seat_tag(h.carrier) + " TAG"
 	if h.receiver == h.carrier and g.sim.elapsed - h.passed_at < 0.7:
-		title = seat(g, h.sender) + " > " + seat(g, h.receiver)
+		title = g.seat_tag(h.sender) + " > " + g.seat_tag(h.receiver)
 	g.plate(114, 161, 92, 17, c, g.INK)
 	g.label(title, 120, 165, g.MILK)
 	g.label("%d.%d" % [time / 10, time % 10], 178, 163, c, 2)
@@ -104,7 +100,7 @@ static func strip(g, h):
 static func result(g, h):
 	var last = h.out.back()
 	if last != h.victim:
-		return seat(g, last) + " OUT"
+		return g.seat_tag(last) + " OUT"
 	if last == h.receiver:
-		return seat(g, h.sender) + " TAGGED " + seat(g, last)
-	return seat(g, last) + " BURST"
+		return g.seat_tag(h.sender) + " TAGGED " + g.seat_tag(last)
+	return g.seat_tag(last) + " BURST"

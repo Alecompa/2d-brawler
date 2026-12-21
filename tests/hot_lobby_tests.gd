@@ -62,7 +62,10 @@ func run():
 	s.tune.Wins = 1
 	s.potato.ticks = 1
 	g.step_game(1.0 / 120)
+	g.devices[1] = g.BOT
 	g.highlights.view.load_frame(g, frame, Vector2.ZERO, 0)
+	check(g.highlights.view.seat_tag(1) == "P2" and g.seat_tag(1) == "B2", "Replay keeps the original runner")
+	g.devices[1] = -1
 	check(g.highlights.view.sim.potato.snapshot() == state, "Independent replay with lock")
 	for tick in 180:
 		g.step_game(1.0 / 120)

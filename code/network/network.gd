@@ -356,7 +356,7 @@ func deliver(id, data):
 
 func begin_tick():
 	steam.tick()
-	if game.mode in ["lobby", "over"]:
+	if game.mode in ["lobby", "pick", "over"]:
 		show_players = false
 	if role == "local":
 		return

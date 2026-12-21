@@ -51,15 +51,15 @@ GROUPS = {
 
 def groups(path):
     name = Path(path).stem
-    if path.startswith("code/party_night/"):
-        return ("hot_potato hot_lobby rendering/hot_potato losers_pick pick_lobby "
-                "rendering/losers_pick teams team_lobby rendering/teams presets rendering/presets network replay sound")
     if path.startswith("tests/fixtures/"):
         if name in {"escape_clips", "gear_clips", "hazard_clips", "matchup_clips",
                     "trick_clips", "final_clips", "combat_drills"}:
             return "weapons rendering/weapon_art"
         if name.endswith("_clip"):
             return "arenas"
+    if path.startswith("code/party_night/"):
+        return ("hot_potato hot_lobby rendering/hot_potato losers_pick pick_lobby "
+                "rendering/losers_pick teams team_lobby rendering/teams presets rendering/presets network replay sound")
     if path.startswith(("tests/network/", "code/network/")):
         return "network replay looks"
     if path.startswith(("code/audio/", "assets/audio/", "tools/render_")):

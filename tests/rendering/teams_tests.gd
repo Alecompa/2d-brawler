@@ -56,6 +56,9 @@ func run():
 	g.mode = "play"
 	for i in 12:
 		g.step_game(1.0 / 120)
+	var clip = g.highlights.record(g)
+	g.highlights.view.load_frame(g, clip, Vector2.ZERO, 0)
+	check(g.highlights.view.seat_tag(2) == "B3", "Bot marker in replay")
 	var frame = await snap("play")
 	check(frame.get_pixel(101, 168).r > 0.9 and frame.get_pixel(219, 168).g > 0.9, "Both scores")
 	g.toggle_crt()
@@ -73,5 +76,10 @@ func run():
 	var podium = await snap("podium")
 	check(g.mode == "over" and podium.get_pixel(80, 90).g > 0.9, "Moon winners together")
 	check(podium.get_pixel(230, 99).r > 0.9, "Sun runners up")
+	# Raising the target for a rematch must not move the crowns to the other pair.
+	g.sim.scores = [1, 1, 0, 0]
+	g.sim.tune.Wins = 5
+	var retuned = await snap("retuned")
+	check(retuned.get_pixel(80, 90).is_equal_approx(g.GOLD), "Keep Sun on top after retuning")
 	print("Team art ", failures, " failures")
 	quit(int(failures > 0))

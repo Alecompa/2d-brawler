@@ -87,6 +87,7 @@ func run():
 	check(not Wire.compatible(bad), "Four seats mandatory in play")
 	var frame = g.highlights.record(g)
 	g.highlights.view.load_frame(g, frame, Vector2.ZERO, 0.0)
+	check(g.highlights.view.seat_tag(0) == "P1", "Replay keeps human seats")
 	check(g.highlights.view.sim.teams.sides == [0,0,1,1], "Replay pairing")
 	for attempt in 2:
 		g.mode = "play"

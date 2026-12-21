@@ -161,7 +161,7 @@ func draw(g, ui, rows):
 	g.label("STREAK %d" % maxi(1, series.streak), 284, 8, g.PINK, 1, true)
 	g.box(0, 21, 320, 1, g.VIOLET)
 	if s.teams.active:
-		g.TeamArt.podium(g, self, tags)
+		g.TeamArt.podium(g, self, tags, s.teams.sides[winner])
 		footer(g, ui, rows)
 		return
 	g.label("%s  %s WINS" % [tags[winner], name], 160, 5, g.GOLD, 2, true)

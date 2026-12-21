@@ -1,6 +1,6 @@
 # Playtesting Fuse Cats
 
-[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Field guide](field-guide.md)
+[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Party Night](#party-night) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Field guide](field-guide.md)
 
 ## Automated checks
 
@@ -10,9 +10,9 @@ Run these commands from the project root with Python 3 and Godot 4.7.2. The runn
 
 | Command | When to run | Coverage |
 | --- | --- | --- |
-| `./tests/run.sh` or `./tests/run.sh quick` | During edits | Ten suites covering gameplay, movement, combat, tricks, weapon interactions, the lobby, menu flow, rules, network snapshots and Steam admission. |
+| `./tests/run.sh` or `./tests/run.sh quick` | During edits | Gameplay, movement, combat, tricks, weapon interactions, lobbies, menus, rules, Party Night modes and presets, network snapshots and Steam admission. |
 | `./tests/run.sh affected` | After a feature | Quick plus checks for changed files. Multiple areas combine without duplicates. |
-| `./tests/run.sh all` | Before merging or pushing main | Runner tests, every headless and rendering suite, and both loopback sessions. Requires a display and UDP 28741. |
+| `./tests/run.sh all` | Before merging or pushing main | Runner tests, every headless and rendering suite, and all loopback sessions. Requires a display and UDP 28741. |
 | `./tests/run.sh soak` | Balance changes or major releases | Full gameplay, bots, arena endurance, camera, mechanisms, replay and the [2,592-duel sweep](#weapon-drills). Retains the report. |
 
 Quick and affected sample long simulations on Sunset Relay, Neon Canyon, Midnight Express, Flood District and Lucky Freight. Each sampled scenario keeps its original duration. Quick also checks one full arena shuffle instead of six. Full runs cover the entire map list. `soak` complements `all` and runs without a display.
@@ -33,6 +33,7 @@ Use `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics --capture` for a c
 | --- | --- |
 | `cover.png`, `preview-29.png`, `preview-30.png` | Title, lobby and arena picker |
 | `preview-31.png`, `preview-34.png`, `preview-9.png` | Rules, bots and podium |
+| `hot-pass.png`, `pick-opening.png`, `teams-podium.png`, `presets-preview.png` | Party Night handoff, first deal, winning pair and saved setup |
 | `lab-gallery.png`, `claw-hybrid.png`, `claw-range.png` | Arena gallery, Claw Lab overview and firing lane |
 
 ## Combined checks
@@ -44,6 +45,16 @@ Use `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics --capture` for a c
 ![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
 The [full checks](#automated-checks) include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. A separate two-process run uses simulated Steam identities over ENet to check rejection, retry, snapshots, input and bot takeover. See the [live Steam checks](design/steam-playtest.md). Use two physical controllers and separate computers for the hands-on checks.
+
+## Party Night
+
+Use **Home → Party Night** or start from source with `godot --path . -- --hot-potato`. The other flags are `--losers-pick`, `--teams` and `--save-a-party`. On macOS, the source shortcuts [Hot Potato](../Play%20Hot%20Potato.command), [Loser’s Pick](../Play%20Losers%20Pick.command), [Teams](../Play%20Teams.command) and [Save a Party](../Play%20Save%20a%20Party.command) share a separate profile in `dist/party-profile/`. See the [field guide](field-guide.md#party-night) for controls.
+
+1. **Hot Potato** · Try a duel on Sunset Relay and four cats on Split Summit. Dash through another cat, turn back immediately, then separate and try again. Check that the first pass keeps the fuse running and the pair cannot tag back for 0.4 seconds. With sound muted, identify the carrier during Ready and the last pass in replay.
+2. **Loser’s Pick** · Set a target of three wins. Choose One Shot, spend both bullets in a duel and throw the empty guns wide. Check for a scoreless draw. Let a deal time out and check for Classic. Empty the glitch pool to skip deals. Restore the pool and confirm that a rematch begins on Classic.
+3. **Teams** · Seat two humans and use **T** or controller **X** to put them on Sun. Start with two bots. Try a shot through your partner with friendly fire off, then repeat with it on. Check for one point per round win and two crowns on the winning side. Check sides after a rematch.
+4. **Save a party** · Save Teams with a two-map rotation and one optional weapon disabled. Change the rules and cancel an overwrite. Restart, switch outfits, preview the slot and apply it. Confirm the saved arena order, sides and weapon pool return while each player keeps their new look. Return Home and check the previous Versus rules and rotation.
+5. **LAN** · Use the same revision on separate computers. Apply a preset with a guest connected. Compare the host and guest screens during a late pass, a guest’s card choice and a team win. Disconnect a guest during Teams and check that everyone returns to Cat Select. Rejoin and check the vacant side.
 
 ## Wardrobe
 

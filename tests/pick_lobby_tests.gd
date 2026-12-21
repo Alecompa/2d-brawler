@@ -57,7 +57,10 @@ func run():
 	key(KEY_2)
 	key(KEY_SPACE)
 	check(s.pick.active and s.players[0].gun == -1, "Classic on both keyboards")
+	g.net.show_players = true
 	deal(0)
+	g.net.begin_tick()
+	check(not g.net.show_players, "The network player list clears before the deal")
 	key(KEY_RIGHT)
 	key(KEY_CTRL)
 	check(g.cards.command == 0, "Ignore other keyboard")

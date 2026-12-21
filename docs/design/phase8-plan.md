@@ -2,9 +2,7 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Solo challenges](phase9-plan.md) · [Playtests](../playtesting.md) · [More ideas](ideas.md)
 
-The [Claw Lab update](../playtesting.md#claw-lab) shipped before Phase 8. Hot Potato passed its first player review. Loser’s Pick passed player review. Teams passed player review. Batch 4 is ready for player review on the Phase 8 worktree. Use the source shortcuts for each iteration and wait for review before merging.
-
-**Proposal for review.** Start with one mode that friends can explain in a sentence. Make the second game easy to set up without making the first game harder to start. Keep Classic and existing lobby defaults intact. All timings below are starting values for playtests.
+All four batches passed player review. [Play from source](../playtesting.md#party-night) or see [the rules](../field-guide.md#party-night). This log records the original proposals, the playtest decisions and the final integration checks. The review media directories below are local to the Phase 8 worktree.
 
 ## Review order
 
@@ -39,7 +37,7 @@ The host owns the carrier, remaining ticks, return lock and elimination order. R
 ### Batch 1 work log
 
 - Started from the shared `aebcb1f` baseline. Use the existing host tick, seat order and match scoring. Run the chase without changing the saved Versus rules.
-- **Phase 11 handoff** · Preserve all 37 protocol 28 slots and all RPCs. Hot Potato adds a tagged trailing sample only in that mode. The existing length guard rejects this mode on older clients. Keep the Steam adapter, version assignment, build metadata and CI on the shared baseline. Confirm the extension with Phase 11 before integration.
+- **Phase 11 handoff** · Preserve all 37 protocol 28 slots and all RPCs. Hot Potato adds a tagged trailing sample only in that mode. The existing length guard rejects this mode on older clients. Keep the Steam adapter, version assignment, build metadata and CI on the shared baseline. See the [integration decision](#integration-review).
 
 ### Play the candidate
 
@@ -118,7 +116,7 @@ All 36 seeded rounds then finished within 10.27 seconds. The previously stalled 
 - All 14 quick suites and all 57 affected suites passed on Godot 4.7.2 after the draw change. Checks include the source launcher timing probe (run separately), keyboard and mouse controls, simulated pads, last-tick selection, timeout, empty pool, rematch, playback of the recorded rule, CRT and four-seat rendering. Test logs and media stay in the ignored review folder.
 - Loser's Pick uses the optional final slot `["losers-pick/1", sample]`. Cat Select sends an empty sample. During a match the sample contains the first eliminated seat, ordered cards, cursor, ticks left, chosen rule and reveal ticks. The regular glitch field carries the applied rule and replay frames store that rule.
 - The host starts a fresh input generation on the deal. Only the picker's seat can submit an absolute slot and confirm bit through the existing input channel. The host checks eligibility and accepts a command through tick 600. A LAN command must reach the host by that deadline.
-- The 37 base protocol 28 slots and RPCs are unchanged. A baseline `aebcb1f` guest rejected the Loser's Pick host with **GAME VERSION MISMATCH** and restored its local seat. Confirm the optional tags with Phase 11 before integration. Steam transport and release tooling remain unchanged.
+- The 37 base protocol 28 slots and RPCs are unchanged. A baseline `aebcb1f` guest rejected the Loser's Pick host with **GAME VERSION MISMATCH** and restored its local seat. Phase 11 approved the optional tags in the [integration review](#integration-review). Steam transport and release tooling remain unchanged.
 - Separate ENet processes with 50 ms delay and 10% packet loss exercised a guest picking One Shot, the replicated cursor and reveal, a two-seat rematch and a four-seat picker disconnect with bot replacement. Physical controllers and separate computers still need a hands-on check.
 
 ## 3 · Two against two
@@ -153,7 +151,7 @@ The review folder `dist/teams-review/` contains two in-game recordings from thos
 
 - All 16 quick suites and all 60 affected suites passed on Godot 4.7.2. The tests cover all six lineups, keyboard, mouse, simulated pads, combat with friendly fire on and off, fixed-round overtime, score validation, CRT, replay and the paired podium. Separate checks exercised all three source shortcuts and a final KO replay with matching outfits, the follow camera and two surviving partners.
 - Both the two-process session with two bots and the four-process session with two human pairs used ENet loopback, 50 ms delay and 10% loss. They exercised a draw, one surviving teammate, mirrored scores, local profile credit, rematch and a peer leaving during play. The existing LAN arrangement uses one seat per guest. Real controllers and separate computers remain for hands-on play.
-- The optional last snapshot slot is `["teams/1", [sides, friendly]]`. The host sends all four assignments, including open seats in Cat Select. During play each pair must have matching scores and there must be four seats. Team series entries use indices 0 and 1 for Sun and Moon. Replays record the assignment and friendly fire switch. The base 37 slots, protocol 28, RPCs and Steam transport are unchanged. A baseline `aebcb1f` guest rejected the Teams host with **GAME VERSION MISMATCH** and restored its local seat. Confirm the optional tags with Phase 11 before integration.
+- The optional last snapshot slot is `["teams/1", [sides, friendly]]`. The host sends all four assignments, including open seats in Cat Select. During play each pair must have matching scores and there must be four seats. Team series entries use indices 0 and 1 for Sun and Moon. Replays record the assignment and friendly fire switch. The base 37 slots, protocol 28, RPCs and Steam transport are unchanged. A baseline `aebcb1f` guest rejected the Teams host with **GAME VERSION MISMATCH** and restored its local seat. Phase 11 approved the optional tags in the [integration review](#integration-review).
 
 ## 4 · Save a party
 
@@ -183,12 +181,21 @@ The host computer owns the files. A host may apply a slot while guests are seate
 - Godot 4.7.2 passed all 17 quick suites and all 62 affected suites. The latter included all four batches, graphics and ENet. Rechecked each source shortcut. With an isolated profile, one process saved Teams and another applied the slot and launched Cinder Pit with three bots and a six-win target.
 - Covered malformed and newer files, removed IDs, Classic-only cards, explicit replacement, cancellation, keyboard and pointer input, simulated stick, D-pad and shoulder navigation. Applied a two-keyboard Teams slot with two bots. A separate comparison started Classic, Arms Race and Chaos before and after each of the three saved party modes. All nine restored the previous rules, original weapon set, kit, map order, seats, looks and starting scores.
 - The ENet preset check switched a connected guest from Hot Potato to Teams with 50 ms delay and 10% loss. Both processes saw the arena order, friendly fire, sides, target, ghost rule, kit and weapon restrictions. The guest could not access host slots and recovered its setup after leaving. Earlier two- and four-process cases passed again. No change to snapshot fields, protocol 28, Steam or build tooling.
-- Try the saved setup with physical pads and two LAN computers. The existing three optional mode tags still need Phase 11 integration review. Use the local review page at `dist/preset-review/index.html`. No export, publication or merge.
+- Try the saved setup with physical pads and two LAN computers. Phase 11 reviewed the optional tags during integration. Use the local review page at `dist/preset-review/index.html`. No export, publication or merge.
+
+## Integration review
+
+- Phase 11 reviewed the network changes in `d04fa70` against `aebcb1f` and agreed to keep protocol 28. [Snapshot compatibility](../network.md#snapshot-compatibility) documents the three optional tags and older guest behaviour. Preserve exact Steam build matching. Version incompatible mode-specific changes with a new tag and agree on a single protocol change for incompatible shared fields or RPCs. Phase 11 should account for all three departure behaviours when adding reconnection.
+- The player list now closes before the card deal. Replays remember whether each seat was human or a bot when recorded. Changing the rematch target leaves the winning team on the podium. Arena previews hide prize boxes in Hot Potato and refresh when the host changes games.
+- Expanded the bot check for Loser’s Pick to four cats on 21 arenas, six forced single-card pools and three bot levels. All 378 rounds finished within 60 seconds. The longest took 14.11 seconds. Each combination used one seed. More seeds and rotated seats would be needed to judge balance.
+- The [rulebook](../manual/Fuse-Cats.pdf) covers Party Night on pages 8–11. The source shortcuts share the playtest profile within a checkout. A separate checkout has its own profile.
 
 ## Release checks
 
-- [ ] Repeat Classic, Arms Race and Chaos before and after each new mode. Check scores, saved preferences, cosmetics and replay navigation.
-- [ ] Exercise simultaneous tags, interruption on the expiry tick, hazards, lost seats, draws and consecutive rematches in seeded tests. Run each bot level on every eligible map.
-- [ ] Verify keyboard, pointer, D-pad and stick navigation, visible focus, shoulder tabs, back and cancel. Check two physical pads and multiple players on the same screen.
-- [ ] Compare two- and four-process sessions under delayed and dropped packets. Try separate computers. Check the carrier, fuse, teams, cards and podium against the host. Version changes to the protocol and reject incompatible peers clearly.
-- [ ] Review each batch with short captures and regular game entry points. Update the roadmap, player guide, rulebook and network guide as features ship.
+- [x] Compare Classic, Arms Race and Chaos before and after each party mode. Check scores, profile isolation, outfits and replay navigation.
+- [x] Exercise crossing tags, expiry, hazards, lost seats, draws and consecutive rematches. Run each bot level across the competitive maps.
+- [x] Verify keyboard, pointer, simulated D-pad, stick, shoulder tabs, back and cancel. Check visible focus, team crowns, arena previews and replay markers.
+- [x] Compare two- and four-process ENet sessions under delay and loss. Verify mismatch recovery and the Phase 11 compatibility decision.
+- [x] Review all four batches through normal entry points and short captures. Update the roadmap, player guide, playtests, rulebook and network guide.
+- [ ] Try two physical controllers and separate computers on LAN. Check the carrier, deals, paired podium, guest departure and preset application against the host.
+- [ ] After Classic invitations pass, include all three modes in Phase 11’s four-player Steam test. Live invitations and release packaging remain separate from this source integration.
