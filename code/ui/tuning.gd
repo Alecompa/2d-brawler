@@ -52,7 +52,8 @@ func visible_buttons(g):
 				continue
 		elif (
 			(i in [1, 2] and g.mode == "lobby")
-			or (i == 6 and (g.sim.map == g.Sim.TRAINING or g.sim.lab))
+			or (i in [6, 9] and g.roster.hot(g))
+		or (i == 6 and (g.sim.map == g.Sim.TRAINING or g.sim.lab))
 			or (i == 8 and not g.sim.lab and g.devices.size() < 2)
 		):
 			continue

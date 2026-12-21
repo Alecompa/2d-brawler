@@ -51,7 +51,7 @@ func paint(g, s):
 				g.box(x - 10, y - 20, 21, 2, g.INK)
 				g.box(x - 7, y - 19, 15, 1, c)
 				var warning = (
-					s.combat.preview and s.movement.enabled("Crush") and m.lifts[side] >= 3.85
+					not s.potato.active and s.combat.preview and s.movement.enabled("Crush") and m.lifts[side] >= 3.85
 				)
 				if warning:
 					var blink = g.GOLD if int(t * 9) % 2 else ALERT

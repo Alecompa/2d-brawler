@@ -2,7 +2,7 @@ extends RefCounted
 
 # Every interactive region is shared by pointer handling and rendering.
 const DESCRIPTIONS = [
-	["Tag a rival before the fuse", "runs out. Last cat wins."],
+	["Touch a cat to pass the bomb.", "7 seconds. Last cat wins."],
 	["First cat out picks a twist", "for the next round."],
 	["Two cats on each side.", "Last team standing wins."]
 ]
@@ -25,7 +25,7 @@ func rects(screen):
 			return [Rect2(13,40,126,21), Rect2(13,64,126,21),
 				Rect2(13,102,126,21), Rect2(13,126,126,21)]
 		"games":
-			return [Rect2(13,49,126,24), Rect2(13,77,126,24), Rect2(13,105,126,24)]
+			return [Rect2(13,40,126,26), Rect2(13,91,126,24), Rect2(13,121,126,24)]
 	return [Rect2(105,139,110,15)]
 
 
@@ -162,9 +162,11 @@ func picker(g, m):
 	var c = g.GOLD if solo else g.PINK
 	g.box(0,0,320,180,Color(g.INK,0.82))
 	g.label("SOLO" if solo else "PARTY NIGHT",160,7,c,2,true)
-	g.label("PRACTICE" if solo else "COMING SOON",14,30,g.MINT)
+	g.label("PRACTICE" if solo else "PLAY NOW",14,30,g.MINT)
 	if solo:
 		g.label("COMING SOON",14,92,g.DIM)
+	else:
+		g.label("COMING SOON",14,80,g.DIM)
 	for row in bounds.size():
 		var title = m.SOLO[row] if solo else m.PARTY[row]
 		button(g,bounds[row],title,row==i,g.VIOLET,2)

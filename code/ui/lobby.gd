@@ -33,6 +33,7 @@ var action = 0
 # Keep the marker attached to the input when another seat leaves.
 var selecting_color = {}
 var remote_colors = 0
+var remote_hot = false
 var hover = -1
 
 
@@ -100,8 +101,14 @@ func rotation_label(g):
 	return g.sim.NAMES[rotation.front()] if rotation.size() == 1 else "%d arenas" % rotation.size()
 
 
+func hot(g):
+	return remote_hot if g.net.role == "client" else home.hot()
+
+
 func actions(g):
-	if home.party and g.net.role == "local":
+	if hot(g) and g.net.role == "host":
+		return ["Play", "Bots", "Arena", "Rules", "Settings", "Network", "Back", "Exit"]
+	if home.party and not home.hot() and g.net.role == "local":
 		return ["Play", "Train", "Bots", "Arena", "Settings", "Back", "Exit"]
 	return (
 		["Arena", "Rules", "Settings", "Network", "Back", "Exit"]
@@ -127,10 +134,12 @@ func activate(g, row, d):
 		g.ui.open("Exit game?")
 	elif row == "Rules":
 		g.ui.open("Rules")
+	elif row == "Train" and home.party and g.net.role != "local":
+		g.net.say("DISCONNECT TO CHANGE GAME")
 	elif row == "Train" and home.party:
 		home.changing_game = true
 		home.go(g, "games", home.game_type)
-	elif row == "Play" and home.party:
+	elif row == "Play" and home.party and not home.hot():
 		home.go(g, "preview")
 	elif row == "Play" and can_explore(g):
 		g.bots(1)
@@ -277,7 +286,7 @@ func handle(g, e, n, key):
 		var tabs = actions(g).size() - 2
 		var step = 1 if n == JOY_BUTTON_RIGHT_SHOULDER else -1
 		action = posmod(
-			action + step if focus else (0 if guest else 2) if step > 0 else tabs - 1, tabs
+			action + step if focus else (0 if guest else actions(g).find("Bots")) if step > 0 else tabs - 1, tabs
 		)
 		focus = true
 		return true
@@ -372,7 +381,7 @@ func handle(g, e, n, key):
 		g.bots(1)
 	elif key in [KEY_MINUS, KEY_KP_SUBTRACT]:
 		g.bots(-1)
-	elif home.party and key in [KEY_H, KEY_J]:
+	elif home.party and not home.hot() and key in [KEY_H, KEY_J]:
 		return true
 	else:
 		return false
@@ -517,7 +526,8 @@ func draw(g):
 	var guest = g.net.role == "client"
 	g.box(0, 0, 320, 180, Color(g.INK, 0.37))
 	g.box(0, 0, 320, 21, g.INK)
-	g.label("PARTY NIGHT" if home.party else "CAT SELECT", 160, 5, g.PINK if home.party else g.MINT, 2, true)
+	var party_night = hot(g) or (home.party and not guest)
+	g.label("PARTY NIGHT" if party_night else "CAT SELECT", 160, 5, g.PINK if party_night else g.MINT, 2, true)
 	var status = "ONLINE" if guest else "HOST" if g.net.role == "host" else "LOCAL"
 	if guest and g.net.own < 0:
 		status = "CONNECTING"
@@ -532,10 +542,15 @@ func draw(g):
 		"%s   /   %s   /   %s"
 		% [party.VARIANTS[party.variant], g.sim.goal_label(), rotation_label(g)]
 	)
-	if home.party:
+	if hot(g):
+		var stage = rotation_label(g)
+		if rotation.is_empty():
+			stage = "Split Summit" if g.devices.size() >= 3 else "Sunset Relay"
+		summary = "Hot Potato   /   %s   /   %s" % [g.sim.goal_label(), stage]
+	elif party_night:
 		summary = home.PARTY[home.game_type] + "   /   " + rotation_label(g)
 	g.label(summary, 160, STRIP_Y + 19, g.GOLD, 1, true)
-	var play_text = "Preview" if home.party else "VS Bot" if can_explore(g) else "Play"
+	var play_text = "Preview" if party_night and not hot(g) else "VS Bot" if can_explore(g) else "Play"
 	for i in rows.size():
 		var r = button_rect(rows.size(), i)
 		var row = rows[i]

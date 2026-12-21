@@ -313,6 +313,8 @@ func disconnected(id):
 		game.remove_seat(i)
 		game.lobby()
 	else:
+		if game.sim.potato.active and game.mode in ["ready", "play"]:
+			game.sim.potato.departed |= 1 << i
 		game.devices[i] = game.BOT
 		game.collection.looks[i] = game.Closet.EMPTY
 		game.brains[i] = game.Brain.new(randi())
@@ -542,7 +544,7 @@ func snapshot(data: Array):
 	if not (data[2] is PackedByteArray) or typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != Wire.COUNT or state[Wire.PROTOCOL] != Wire.VERSION:
+	if not Wire.compatible(state):
 		reject("GAME VERSION MISMATCH")
 		return
 	var readings = state[Wire.CONNECTIONS]

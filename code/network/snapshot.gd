@@ -3,6 +3,8 @@ extends RefCounted
 # Both ends of a session use these field positions. Keep the order stable.
 # Bump VERSION for any incompatible wire change.
 const VERSION = 28
+const Arenas = preload("res://assets/maps/arenas.gd")
+const Potato = preload("res://code/party_night/hot_potato.gd")
 enum {
 	PROTOCOL, GENERATION, CLOCK, MODE, PAUSED, MAP, ROUND, SCORES, WINNER, PRACTICE,
 	TUNE, DEVICES, PLAYERS, ITEMS, SHOTS, EVENTS, MOVEMENT, MOVEMENT_OFF, COMBAT,
@@ -148,7 +150,24 @@ static func pack(game, generation, clock, events):
 	# Only the lobby sends the colours reserved by other seats.
 	if game.mode == "lobby":
 		state[PARTY].append(game.roster.color_mask(game.devices))
+	# Keep the entire Classic wire unchanged. An older reader rejects
+	# the extra slot on length before it can enter a weaponless match.
+	if s.potato.active or (game.mode == "lobby" and game.roster.hot(game)):
+		state.append([Potato.TAG, s.potato.snapshot()])
 	return state
+
+
+static func compatible(state):
+	if not state is Array or state.size() not in [COUNT, COUNT + 1] or state[PROTOCOL] != VERSION:
+		return false
+	if state.size() == COUNT:
+		return true
+	var tail = state[COUNT]
+	return (
+		tail is Array and tail.size() == 2 and tail[0] == Potato.TAG
+		and state[DEVICES] is Array and state[MAP] != Arenas.TRAINING and not state[PRACTICE]
+		and Potato.valid(tail[1], state[DEVICES].size(), state[MODE] == "lobby")
+	)
 
 
 # Match the host's values() order without creating a keys array per setting.
@@ -161,6 +180,8 @@ static func restore_values(target, values):
 
 static func restore_round(game, state):
 	var s = game.sim
+	game.roster.remote_hot = state.size() > COUNT
+	s.potato.restore(state[COUNT][1] if game.roster.remote_hot else [])
 	s.scores = state[SCORES]
 	s.winner = state[WINNER]
 	s.practice = state[PRACTICE]

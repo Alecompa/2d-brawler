@@ -49,6 +49,7 @@ func record(g):
 	var s = g.sim
 	return {
 		map = s.map,
+		potato = s.potato.snapshot(),
 		looks = g.collection.looks.duplicate(true),
 		skins = s.party.skins.duplicate(),
 		clock = g.clock_time,

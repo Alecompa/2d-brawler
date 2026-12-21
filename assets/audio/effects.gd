@@ -23,6 +23,26 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	"handoff": [
+		["noise", 0, 17, 8400, 920, 0.13],
+		["triangle", 0, 74, 560, 880, 0.29],
+		["pulse", 42, 63, 1175, 1175, 0.14],
+		["sine", 75, 110, 1568, 1590, 0.18]
+	],
+	"wick": [
+		["noise", 0, 19, 9200, 2900, 0.125],
+		["triangle", 0, 54, 880, 450, 0.21]
+	],
+	"last_tick": [
+		["pulse", 0, 32, 1320, 1120, 0.13],
+		["sine", 0, 60, 1760, 880, 0.18]
+	],
+	"potato_pop": [
+		["noise", 0, 145, 12700, 540, 0.26],
+		["sine", 0, 210, 230, 48, 0.31],
+		["triangle", 45, 196, 660, 82, 0.24],
+		["noise", 115, 170, 2900, 120, 0.11]
+	],
 	"unbox":
 	[
 		["noise", 0, 54, 14000, 540, 0.19],

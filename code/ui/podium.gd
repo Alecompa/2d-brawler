@@ -190,6 +190,8 @@ func draw(g, ui, rows):
 		var award = s.party.award(id).replace("Return to sender", "Return").replace(
 			"Parkour master", "Parkour"
 		)
+		if s.potato.active:
+			award = "%d TAGS" % s.party.stats[id][8]
 		g.label(award, x, 123, g.DIM, 1, true)
 	g.box(0, 144, 320, 36, g.INK)
 	for i in rows.size():

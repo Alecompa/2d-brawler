@@ -241,7 +241,7 @@ func advance(s, dt, predict = false):
 			else:
 				lifts[side] += dt
 				if (
-					s.combat.preview
+					s.combat.preview and not s.potato.active
 					and s.movement.enabled("Crush")
 					and not predict
 					and lifts[side] - dt < 3.85

@@ -10,6 +10,7 @@ const FIRE = 64
 const DASH = 128
 const THROW = 256
 const MEOW = 512
+var potato = preload("res://code/party_night/hot_potato.gd").new()
 var party = preload("res://code/gameplay/party.gd").new()
 const Combat = preload("res://code/gameplay/combat.gd")
 const Tricks = preload("res://code/gameplay/tricks.gd")
@@ -117,7 +118,7 @@ func next(chosen = -1):
 		bag.clear()
 	map = chosen
 	slow = 0.0
-	if not combat.available(starter):
+	if not potato.active and not combat.available(starter):
 		starter = -1
 	dojo.reset(map == TRAINING)
 	machines.reset(self)
@@ -135,7 +136,7 @@ func next(chosen = -1):
 	for i in scores.size():
 		var f = floors[i]
 		var pos = Vector2((f[0] + f[2]) * 0.5, f[1])
-		var kit = party.kit(self, i)
+		var kit = -1 if potato.active else party.kit(self, i)
 		var p = {
 			id = i,
 			home = pos,
@@ -195,6 +196,10 @@ func next(chosen = -1):
 		}
 		p.aim.x = p.face
 		players.append(p)
+	potato.reset(self)
+	if potato.active:
+		fixed_count = 0
+		return
 	if dojo.active:
 		if dojo.partner:
 			dojo.setup_partner(self)
@@ -409,7 +414,7 @@ func move_player(p, keys, dt, prediction = false):
 	p.land = maxf(0, p.land - dt)
 	var press = keys & ~p.prev
 	p.prev = keys
-	var flop = combat.preview and Tricks.starts_flop(self, p, keys, press)
+	var flop = not potato.active and combat.preview and Tricks.starts_flop(self, p, keys, press)
 	party.before(self, p, keys, press & ~MEOW if flop else press, dt, prediction)
 	p.launch_time = maxf(0, p.launch_time - dt)
 	if not p.alive:
@@ -443,7 +448,7 @@ func move_player(p, keys, dt, prediction = false):
 			machines.interact(self, p, prediction, dt)
 		return
 	machines.carry(self, p)
-	var restrained = combat.preview and Tricks.restrict(self, p, keys, press, flop, dt, prediction)
+	var restrained = not potato.active and combat.preview and Tricks.restrict(self, p, keys, press, flop, dt, prediction)
 	if restrained:
 		keys = 0
 		press = 0
@@ -489,7 +494,7 @@ func move_player(p, keys, dt, prediction = false):
 	):
 		kill(p)
 		return
-	if restrained:
+	if potato.active or restrained:
 		return
 	if (
 		p.gun in [Combat.BALL, Combat.BOOMERANG, Combat.GRAVITY]
@@ -549,6 +554,13 @@ func tick(inputs, dt):
 	for p in players:
 		var keys = dojo.partner_input(self, dt) if dojo.partner and p.id == 1 else inputs[p.id]
 		move_player(p, keys, dt)
+	if potato.active:
+		for p in players:
+			if p.dash > 0:
+				scenery.sweep(self, p)
+		potato.advance(self)
+		resolve_round()
+		return
 	if combat.preview:
 		Tricks.contacts(self)
 		for p in players:

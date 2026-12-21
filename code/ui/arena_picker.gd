@@ -193,6 +193,10 @@ func draw(g, ui, rows):
 	if id >= 0:
 		var feature = FEATURES[id] if g.sim.party.rules["Arena toys"] else "Static"
 		caption = feature + "  /  " + Maps.THEMES.get(id, "Mixed")
+		if g.roster.hot(g):
+			caption = "Hot Potato" if id == Maps.FREIGHT else feature + "  /  Hot Potato"
+	elif g.roster.hot(g):
+		caption = "Compact start  /  Shuffle"
 	g.label(caption, 210, 143, g.MINT, 1, true)
 	var pad = ui.pad_active(g)
 	g.plate(DONE.position.x, DONE.position.y, DONE.size.x, DONE.size.y, g.VIOLET, g.NAVY)

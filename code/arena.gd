@@ -1,4 +1,7 @@
 extends "res://code/rendering/art.gd"
+const PotatoDisplay = preload("res://code/party_night/display.gd")
+const PotatoCues = preload("res://code/party_night/cues.gd")
+var potato_cues = PotatoCues.new()
 const Effects = preload("res://code/rendering/effects.gd")
 const Mixer = preload("res://code/audio/mixer.gd")
 const Sim = preload("res://code/gameplay/match.gd")
@@ -261,6 +264,8 @@ func connection(id, connected):
 
 
 func lobby():
+	sim.potato.active = false
+	roster.remote_hot = false
 	roster.home.restore(self)
 	collection.token = ""
 	series.reset()
@@ -287,6 +292,7 @@ func lobby():
 
 
 func reset_view():
+	potato_cues = PotatoCues.new()
 	impact = Impact.new()
 	if sim.round_no <= 1:
 		highlights.reset(series.games > 0 and mode != "lobby")
@@ -336,6 +342,8 @@ func lab_equip(d):
 
 
 func train():
+	if roster.hot(self):
+		return
 	roster.home.borrow_seat(self)
 	if net.role == "client" or devices.is_empty() or missing():
 		return
@@ -360,7 +368,11 @@ func launch():
 		return
 	wardrobe.clear()
 	collection.begin()
-	sim.start(devices.size(), randi(), -1, roster.rotation)
+	sim.potato.active = roster.hot(self)
+	var first = -1
+	if sim.potato.active and roster.rotation.is_empty():
+		first = 1 if devices.size() >= 3 else 0
+	sim.start(devices.size(), randi(), first, roster.rotation)
 	reset_view()
 	mode = "ready"
 	timer = 1.15
@@ -578,6 +590,12 @@ func step_game(dt):
 
 
 func _process(dt):
+	if sim.potato.active and mode in ["play", "result"] and not paused:
+		for sound in potato_cues.sample(sim.potato):
+			play(sound)
+			if sound == "potato_pop":
+				var p = sim.players[sim.potato.victim]
+				Effects.spawn(self, ["detonate", p.pos - Vector2(0, 22), p.id, 65])
 	impact.update(self, dt)
 	highlights.update(self, dt)
 	if not highlights.automatic:
@@ -675,6 +693,8 @@ func flip_panel():
 
 
 func cycle_kit():
+	if roster.hot(self):
+		return
 	if sim.lab:
 		lab_equip(1)
 		return
@@ -700,7 +720,7 @@ func seats():
 		cat_icon(Vector2(x + 11, 8), sim.party.skins[i], c, collection.looks[i])
 		label(("B" if devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
 		var p = sim.players[i]
-		if sim.party.rules.Overcharge:
+		if not sim.potato.active and sim.party.rules.Overcharge:
 			box(
 				x + 3,
 				14,
@@ -718,6 +738,8 @@ func seats():
 			label("DASH", x + 34, 5, DIM if p.spent else c)
 		if not p.alive:
 			label("OUT", x + 56, 5, PINK)
+		elif sim.potato.active:
+			PotatoDisplay.card(self, sim.potato, p, x)
 		elif p.gun >= 0:
 			weapon(Vector2(x + 59, 8), p.gun)
 			if sim.Combat.endless(sim, p.gun):
@@ -736,6 +758,9 @@ func banner(title, subtitle, c):
 
 
 func hud():
+	if sim.potato.active and mode in ["ready", "play"]:
+		PotatoDisplay.strip(self, sim.potato)
+		return
 	if not sim.practice and mode in ["ready", "play"]:
 		var goal = sim.goal_label()
 		if sim.party.fixed_rounds:
@@ -770,6 +795,8 @@ func hud():
 		var winner = (
 			"DRAW" if w < 0 else ("B%d WINS" if devices[w] == BOT else "P%d WINS") % (w + 1)
 		)
+		if sim.potato.active and not sim.potato.out.is_empty():
+			upcoming = PotatoDisplay.result(self, sim.potato)
 		banner(winner, upcoming, COLORS[w] if w >= 0 else MILK)
 
 
@@ -784,6 +811,7 @@ func screen_pos(body):
 
 func _draw():
 	if highlights.showing:
+		PotatoDisplay.marker(self, highlights.view)
 		highlights.draw(self)
 		return
 	if mode == "lobby":
@@ -791,7 +819,7 @@ func _draw():
 	else:
 		# Labels stay readable at every zoom level.
 		for p in sim.players:
-			if not p.alive or devices.size() == 1:
+			if not p.alive or devices.size() == 1 or p.id == sim.potato.carrier:
 				continue
 			var pos = camera.offset + camera.zoom * screen_pos(p)
 			var x = clampi(roundi(pos.x), 6, 314)
@@ -804,6 +832,7 @@ func _draw():
 				("B" if devices[p.id] == BOT else "P") + str(p.id + 1), x - 3, y + 1, COLORS[p.id]
 			)
 			box(x - 1, y + 7, 3, 1, COLORS[p.id])
+		PotatoDisplay.marker(self, self)
 		hud()
 		seats()
 		diagnostics.draw(self)

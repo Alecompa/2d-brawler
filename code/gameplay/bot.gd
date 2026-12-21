@@ -1,4 +1,5 @@
 extends RefCounted
+const Chase = preload("res://code/party_night/chase.gd")
 const Districts = preload("res://code/gameplay/districts.gd")
 const Variants = preload("res://code/gameplay/variants.gd")
 const Concert = preload("res://code/gameplay/concert.gd")
@@ -53,7 +54,7 @@ func controls(sim, p, dt):
 			delay = [0.49, 0.31, 0.19][level]
 			return Sim.JUMP
 		return 0
-	if sim.combat.preview:
+	if sim.combat.preview and not sim.potato.active:
 		if p.stun > 0 or p.rise > 0:
 			return 0
 		if p.flop > 0:
@@ -83,7 +84,11 @@ func controls(sim, p, dt):
 					return Sim.DOWN
 	if delay <= 0:
 		delay = rng.randf_range(0.065, 0.115)
-		held = decide(sim, p)
+		if sim.potato.active:
+			delay = [0.125, 0.085, 0.055][level]
+			held = Chase.decide(sim, p, self)
+		else:
+			held = decide(sim, p)
 	if sim.map == Sim.Arenas.TRAIN and level > 0 and Train.evade(sim, p):
 		return Sim.DOWN | Sim.JUMP
 	if level > 0 and sim.machines.enabled and sim.map >= Sim.Arenas.CONCERT:

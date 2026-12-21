@@ -25,6 +25,7 @@ func screen_pos(body):
 
 func load_frame(g, frame, focus, push):
 	sky = g.sky
+	sim.potato.restore(frame.get("potato", []))
 	sim.party.rules = g.sim.party.rules
 	sim.party.skins = frame.get("skins",g.sim.party.skins)
 	collection.looks = frame.get("looks",g.collection.looks)
