@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Scenario = preload("res://tests/fixtures/scenario.gd")
+
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
 const DT = 1.0 / 120
@@ -232,21 +234,16 @@ func run():
 		attacks[0] > 0 and attacks[0] < attacks[1] and attacks[1] < attacks[2],
 		"Distinct bot pressure"
 	)
-	for map in Sim.MAPS.size():
+	for map in Scenario.stages(Sim.MAPS.size()):
 		var counts = {"jump": 0, "grab": 0, "fire": 0, "ko": 0}
 		var finished = 0
 		for trial in 12:
 			sim.start(2 if trial < 6 else 4, trial)
 			sim.round_no = trial % 4
 			sim.next(map)
-			var brains = []
-			for p in sim.players:
-				brains.append(Brain.new(17 + trial * 4 + p.id))
+			var brains = Scenario.bots(sim.players.size(), 17 + trial * 4)
 			for frame in 120 * 25:
-				var keys = []
-				for p in sim.players:
-					keys.append(brains[p.id].controls(sim, p, DT))
-				sim.tick(keys, DT)
+				Scenario.step(sim, brains)
 				for event in sim.events:
 					if counts.has(event[0]):
 						counts[event[0]] += 1

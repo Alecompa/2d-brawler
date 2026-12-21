@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Capture = preload("res://tests/rendering/capture.gd")
+
 
 # The README cover uses the title art at native resolution, without the menu.
 class Cover:
@@ -69,5 +71,10 @@ func run():
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var frame = root.get_texture().get_image().get_region(Rect2i(0, 10, 320, 135))
-	frame.resize(1280, 540, Image.INTERPOLATE_NEAREST)
-	quit(frame.save_png("user://cover.png"))
+	if frame.is_empty() or frame.get_size() != Vector2i(320, 135):
+		push_error("Missing cover frame")
+		quit(1)
+		return
+	if Capture.enabled():
+		frame.resize(1280, 540, Image.INTERPOLATE_NEAREST)
+	quit(Capture.save(frame, "cover"))

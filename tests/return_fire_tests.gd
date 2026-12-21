@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
@@ -298,7 +298,7 @@ func bots():
 	check(Brain.new(8).defend(s, a) & Sim.GRAB, "Fierce catches its own return")
 
 
-func _initialize():
+func run():
 	rack()
 	charge()
 	blade()
@@ -306,4 +306,4 @@ func _initialize():
 	shield()
 	bots()
 	print("Return fire: ", failures, " failures")
-	quit(1 if failures else 0)
+	return failures

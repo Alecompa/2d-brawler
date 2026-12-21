@@ -14,7 +14,7 @@ The [cover](art/cover.jpg) fills the square between the two title bands. [Moves]
 
 1. Use Python 3 with `reportlab`, `Pillow`, `pypdf` and `pypdfium2`.
 2. Point `FUSE_FONTS` to a directory with `BebasNeue-Bold.ttf`, `SourceSans3-SemiBold.ttf`, `SourceSans3-Black.ttf` and `SourceSans3-BlackItalic.ttf`. The default is `/Library/Fonts`. The PDF embeds subsets of [Bebas Neue](https://github.com/dharmatype/Bebas-Neue) and [Source Sans 3](https://github.com/adobe-fonts/source-sans).
-3. To refresh the lab map, run `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics` and copy `claw-hybrid.png` from the temporary Fuse Cats user data folder to `docs/previews/claw-lab.png`.
+3. To refresh the lab map, run `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh only rendering/claw_lab --capture` and copy `claw-hybrid.png` from the temporary Fuse Cats user data folder to `docs/previews/claw-lab.png`.
 4. From the project root run `python3 docs/manual/booklet.py`. The script builds the PDF, checks text extraction on all eight pages and renders the preview. If you replace the Lucky Freight screenshot, check the arrow positions on page 6.
 
 ## Reference shelf

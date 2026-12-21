@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
@@ -321,7 +321,7 @@ func clips():
 		check(Clips.expected(s, name, seen), name)
 
 
-func _initialize():
+func run():
 	clips()
 	redirects()
 	fields()
@@ -329,4 +329,4 @@ func _initialize():
 	shells()
 	floors()
 	print("Interaction checks: ", checks, ", ", failures, " failures")
-	quit(failures)
+	return failures

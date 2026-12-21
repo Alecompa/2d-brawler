@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Capture = preload("res://tests/rendering/capture.gd")
+
 var failures = 0
 
 
@@ -58,6 +60,7 @@ func run():
 		await RenderingServer.frame_post_draw
 		var area = Rect2i(g.ART_BORDER, g.ART_BORDER, 320, 180)
 		var frame = g.surface.get_texture().get_image().get_region(area)
+		Capture.save(frame, "weapon-%d" % i)
 		check(pixels(frame, 80, g.GOLD) > 3, "Gold blade on outward pass")
 		check(pixels(frame, 160, g.PINK) > 3, "Magenta blade on return")
 		check(pixels(frame, 240, g.PALETTE[1]) > 3, "Cyan throwing lid")

@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
@@ -108,7 +108,7 @@ func ball():
 	check(s.shots.is_empty() and s.players[0].pos == origin, "Katana cancels the destination")
 
 
-func _initialize():
+func run():
 	launcher()
 	ball()
 	for name in Clips.TICKS:
@@ -123,4 +123,4 @@ func _initialize():
 				seen.append(event[0] + str(event[2]))
 		check(Clips.expected(s, name, seen), "Escape exchange " + name)
 	print("Escape weapons: ", failures, " failures")
-	quit(failures)
+	return failures

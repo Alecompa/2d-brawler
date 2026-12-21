@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
@@ -145,11 +145,11 @@ func crowns():
 				check(crown.gun != C.GRAVITY, "Normal prize returns")
 
 
-func _initialize():
+func run():
 	clips()
 	circuits()
 	bubble()
 	expansion()
 	crowns()
 	print("Arena hazards: ", failures, " failures")
-	quit(failures)
+	return failures

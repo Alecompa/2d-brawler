@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Poses = preload("res://code/rendering/cat_poses.gd")
 const Match = preload("res://code/gameplay/match.gd")
@@ -11,7 +11,7 @@ func check(ok, label):
 		failures += 1
 
 
-func _initialize():
+func run():
 	var poses = Poses.new()
 	var sim = Match.new()
 	sim.start(2, 123, 0)
@@ -61,4 +61,4 @@ func _initialize():
 	check(poses.update(cat, 7.1, false, false).pose == Poses.MEOW, "Animate existing voice timer")
 	check(is_equal_approx(poses.seats[0].age, 0.2), "Voice timing stays aligned")
 	print("Cat reactions: ", failures, " failures")
-	quit(failures)
+	return failures

@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
@@ -24,7 +24,7 @@ func step(n, keys = 0):
 		s.tick([keys], 1.0 / 120)
 
 
-func _initialize():
+func run():
 	s.practice = true
 	var m = s.machines
 	for direction in [-1, 1]:
@@ -66,4 +66,4 @@ func _initialize():
 		step(720)
 		check(s.floors == s.MAPS[id] and m.timers.is_empty(), "Static variant %d" % id)
 	print("Variant checks: ", failures, " failures")
-	quit(failures)
+	return failures

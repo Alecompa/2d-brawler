@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
@@ -24,7 +24,7 @@ func place(side, time):
 	return p
 
 
-func _initialize():
+func run():
 	s.practice = true
 	var m = s.machines
 	for side in 2:
@@ -73,4 +73,4 @@ func _initialize():
 		s.tick([0], DT)
 	check(cat.alive and m.timers.is_empty() and m.surfaces.size() == 11, "Disabled toys")
 	print("Dark Orbit: ", failures, " failures")
-	quit(failures)
+	return failures

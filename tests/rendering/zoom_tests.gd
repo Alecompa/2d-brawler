@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Capture = preload("res://tests/rendering/capture.gd")
+
 
 # A one-art-pixel stripe below a stationary camera center should move
 # monotonically when the fighters close in, then separate.
@@ -63,9 +65,11 @@ func sweep(a):
 			a.paused = false
 			a.queue_redraw()
 			await RenderingServer.frame_post_draw
+		var im = root.get_texture().get_image()
+		if i in [0, 45, 89, 120, 159]:
+			Capture.save(im, "zoom-%dx-%d" % [scale_factor, i])
 		if i == 89 and a.camera.zoom <= 1.1:
 			return false
-		var im = root.get_texture().get_image()
 		var expected = im.get_height() * 0.5 + 31.5 * a.camera.zoom * scale_factor
 		var total = 0.0
 		var moment = 0.0

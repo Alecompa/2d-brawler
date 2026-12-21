@@ -105,6 +105,7 @@ Choose **Solo → Claw Lab** to practise alone. For up to four players, join **V
 
 - [Playtesting](docs/playtesting.md) covers Map Lab, Claw Lab, party rules, controller settings and debugging.
 - [Field guide](docs/field-guide.md) covers weapon pools, counters, tricks and outfit unlocks.
+- [Automated checks](docs/playtesting.md#automated-checks) run with `./tests/run.sh` for quick feedback, `./tests/run.sh affected` for changed areas, `./tests/run.sh all` before merging and `./tests/run.sh soak` for extended balance testing.
 - [Contributor guide](AGENTS.md) explains the project structure, test suite and build tools.
 
 ## Instruction booklet

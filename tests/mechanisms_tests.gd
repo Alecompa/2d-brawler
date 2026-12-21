@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Scenario = preload("res://tests/fixtures/scenario.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
 const DT = 1.0 / 120
@@ -153,26 +155,20 @@ func _initialize():
 	check(m.enabled, "Live switch")
 	# Match the shared difficulty selector for all three levels.
 	s.lab = false
+	var stages = Scenario.stages(s.TRAINING)
 	for level in 3:
 		var total = 0
-		for map in s.TRAINING:
+		for map in stages:
 			s.start(3, 180 + map, map)
-			var brains = []
-			for id in 3:
-				var brain = Brain.new(31 + id)
-				brain.level = level
-				brains.append(brain)
+			var brains = Scenario.bots(3, 31, level)
 			for frame in 15 * 120:
-				var controls = []
-				for player in s.players:
-					controls.append(brains[player.id].controls(s, player, DT))
-				s.tick(controls, DT)
+				Scenario.step(s, brains)
 			var attacks = 0
 			for player in s.players:
 				check(player.pos.is_finite(), "Invalid movement state")
 				attacks += s.party.stats[player.id][0]
 			check(attacks > 0, "Level %d no combat in %d" % [level, map])
 			total += attacks
-		print(Brain.LEVELS[level], " attacks over ten 15s practice runs: ", total)
+		print(Brain.LEVELS[level], " attacks over ", stages.size(), " practice runs: ", total)
 	print("Interactive arenas: ", failures, " failures")
 	quit(failures)

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Scenario = preload("res://tests/fixtures/scenario.gd")
+
 const Sim = preload("res://code/gameplay/match.gd")
 const DT = 1.0 / 120
 var sim = Sim.new()
@@ -24,7 +26,7 @@ func run():
 		check(sim.map == [7, 2, 9][i % 3], "Loop only selected arenas")
 		sim.next()
 	sim.start(4, 43)
-	for cycle in 6:
+	for cycle in (1 if Scenario.sampled() else 6):
 		var seen = []
 		for i in Sim.TRAINING:
 			var prev = sim.map
@@ -80,10 +82,12 @@ func run():
 		sim.tick([0, 0], DT)
 	check(sim.players[0].alive and not sim.done, "practice respawn")
 	sim.start(4, 81)
-	for map in Sim.MAPS.size():
+	var fuzz = RandomNumberGenerator.new()
+	fuzz.seed = 81
+	for map in Scenario.stages(Sim.MAPS.size()):
 		sim.next(map)
 		for i in 1200:
-			sim.tick([randi() % 256, randi() % 256, randi() % 256, randi() % 256], DT)
+			sim.tick([fuzz.randi() % 256, fuzz.randi() % 256, fuzz.randi() % 256, fuzz.randi() % 256], DT)
 	var scene = load("res://scenes/arena.tscn").instantiate()
 	scene.bindings.path = "user://gameplay_tests-%d.cfg" % OS.get_process_id()
 	root.add_child(scene)

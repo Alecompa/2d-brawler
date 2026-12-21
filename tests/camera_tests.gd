@@ -1,6 +1,7 @@
 extends SceneTree
+
+const Scenario = preload("res://tests/fixtures/scenario.gd")
 const Sim = preload("res://code/gameplay/match.gd")
-const Brain = preload("res://code/gameplay/bot.gd")
 const Framing = preload("res://code/rendering/framing.gd")
 var failures = 0
 
@@ -20,20 +21,15 @@ func run():
 	var sim = Sim.new()
 	var cam = Framing.new()
 	sim.practice = true
-	for map in Sim.MAPS.size():
+	for map in Scenario.stages(Sim.MAPS.size()):
 		sim.start(4, map)
 		sim.next(map)
-		var brains = []
-		for i in 4:
-			brains.append(Brain.new(7 + i))
+		var brains = Scenario.bots(4, 7)
 		cam.fresh = true
 		var low = 10.0
 		var high = 0.0
 		for step in 1800:
-			var bits = []
-			for p in sim.players:
-				bits.append(brains[p.id].controls(sim, p, 1.0 / 120))
-			sim.tick(bits, 1.0 / 120)
+			Scenario.step(sim, brains)
 			cam.update(sim, 1.0 / 120, 4, false)
 			low = minf(low, cam.zoom)
 			high = maxf(high, cam.zoom)

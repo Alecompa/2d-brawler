@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const C = Sim.Combat
@@ -197,7 +197,7 @@ func gravity():
 	check(b.v.x == 0 and b.slam == 0, "Rear flank stays open")
 
 
-func _initialize():
+func run():
 	charge()
 	magnet()
 	gravity()
@@ -213,4 +213,4 @@ func _initialize():
 				seen.append(event[0] + str(event[2]))
 		check(Clips.expected(s, name, seen), name)
 	print("Stolen gear: ", failures, " failures")
-	quit(failures)
+	return failures

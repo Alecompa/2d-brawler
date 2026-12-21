@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Scenario = preload("res://tests/fixtures/scenario.gd")
+
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
 const DT = 1.0 / 120
@@ -13,24 +15,19 @@ func trial(level, map, offset):
 	s.start(4, base, map)
 	for n in offset:
 		s.next(map)
-	var bots = []
-	for i in 4:
-		bots.append(Brain.new(base + i))
-		bots[i].level = level
+	var bots = Scenario.bots(4, base, level)
 	for i in LIMIT:
-		var bits = []
-		for p in s.players:
-			bits.append(bots[p.id].controls(s, p, DT))
-		s.tick(bits, DT)
+		Scenario.step(s, bots)
 		if s.done:
 			return i + 1
 	push_error(
 		(
-			"Unfinished %d, level %d, round %d, survivors %s"
+			"Unfinished map %d, level %d, round %d, seed %d, survivors %s"
 			% [
 				map,
 				level,
 				offset + 1,
+				base,
 				s.players.filter(func(p): return p.alive).map(func(p): return [p.gun, p.pos])
 			]
 		)

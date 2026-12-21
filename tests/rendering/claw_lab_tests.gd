@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Capture = preload("res://tests/rendering/capture.gd")
+
 var game
 var failures = 0
 
@@ -14,7 +16,7 @@ func snap(label, paused = false):
 	game._process(0.0)
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
-	if image.save_png("user://claw-" + label + ".png") != OK:
+	if Capture.save(image, "claw-" + label) != OK:
 		failures += 1
 	return image
 

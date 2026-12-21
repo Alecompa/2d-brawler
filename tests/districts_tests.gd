@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const FloodClip = preload("res://tests/fixtures/flood_clip.gd")
 const Sim = preload("res://code/gameplay/match.gd")
@@ -96,7 +96,7 @@ func drowning():
 	check(drowned and FloodClip.passed(s), "Clip demonstrates escape and KO")
 
 
-func _initialize():
+func run():
 	s.practice = true
 	var m = s.machines
 	var p = begin(Maps.SKYHOOK, Vector2(364, 392), Vector2(1040, 392))
@@ -147,4 +147,4 @@ func _initialize():
 	drowning()
 	crown_routes()
 	print("Skyhook, Harbour, Storm and Flood: ", failures, " failures")
-	quit(failures)
+	return failures

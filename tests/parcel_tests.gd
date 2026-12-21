@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
@@ -114,9 +114,9 @@ func bot_race():
 		check(popped, "Bots race for parcels before backup weapons at level %d" % level)
 
 
-func _initialize():
+func run():
 	delivery()
 	rules()
 	bot_race()
 	print("Lucky Freight: ", failures, " failures")
-	quit(int(failures > 0))
+	return failures

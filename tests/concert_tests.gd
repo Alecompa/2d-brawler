@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Score = preload("res://assets/maps/concert.gd")
@@ -30,7 +30,7 @@ func step(n, keys = 0):
 		s.tick([keys], DT)
 
 
-func _initialize():
+func run():
 	s.lab = true
 	s.practice = true
 	var m = s.machines
@@ -77,7 +77,7 @@ func _initialize():
 			check(p.ground and p.pos.y == 348, "Crown from seat %d, toys %s, at %s" % [seat, toys, p.pos])
 	check_pyro()
 	print("Neon Concert: ", failures, " failures")
-	quit(failures)
+	return failures
 
 
 func check_pyro():

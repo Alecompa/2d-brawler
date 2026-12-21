@@ -2,6 +2,36 @@
 
 [Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Field guide](field-guide.md)
 
+## Automated checks
+
+Run these commands from the project root with Python 3 and Godot 4.7.2. The runner uses the Python standard library. Import the project in Godot once or run `godot --headless --import`. Set `GODOT` to the executable if it is outside Applications on macOS and unavailable on your PATH.
+
+| Command | When to run | Coverage |
+| --- | --- | --- |
+| `./tests/run.sh` or `./tests/run.sh quick` | During edits | Nine suites covering gameplay, movement, combat, tricks, weapon interactions, the lobby, menu flow, rules and network snapshots. |
+| `./tests/run.sh affected` | After a feature | Quick plus checks for changed files. Multiple areas combine without duplicates. |
+| `./tests/run.sh all` | Before merging or pushing main | Runner tests, every headless and rendering suite, and both loopback sessions. Requires a display and UDP 28741. |
+| `./tests/run.sh soak` | Balance changes or major releases | Full gameplay, bots, arena endurance, camera, mechanisms, replay and the [2,592-duel sweep](#weapon-drills). Retains the report. |
+
+Quick and affected sample long simulations on Sunset Relay, Neon Canyon, Midnight Express, Flood District and Lucky Freight. Each sampled scenario keeps its original duration. Quick also checks one full arena shuffle instead of six. Full runs cover the entire map list. `soak` complements `all` and runs without a display.
+
+### Selecting tests
+
+- Append `--list` to preview a selection without opening Godot. On main, `affected` checks the working tree against HEAD. On a topic branch with local main it starts at the common ancestor with main. It includes staged, unstaged, deleted and untracked files. Use `./tests/run.sh affected --base HEAD~1` to include the latest commit.
+- `./tests/run.sh affected code/gameplay/combat.gd` uses the listed paths in place of Git detection. Use this in a source ZIP. Combat adds bot, weapon, replay and rendering checks. Changes to shared simulation, the test infrastructure or unrecognized paths trigger full coverage. Documentation alone selects quick.
+- `./tests/run.sh only movement weapon_interactions` runs named suites at full depth. Use `./tests/run.sh only rendering/claw_lab --capture` for the training arena. The existing `headless`, `graphics` and `network` modes run their entire groups. Close any running host before network tests.
+- Pure simulation tests share an engine process. Scenes and graphics run separately. The runner reports elapsed time, checks logs for script errors even on a zero exit and keeps the failed profile. A failed graphics suite reruns once for screenshots. A passing retry leaves the original failure in the report.
+
+### Screenshots and logs
+
+Use `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics --capture` for a complete gallery. Use a dedicated test directory. Without an explicit home, the runner prints the retained path for captures, failures and sweeps, and removes successful temporary profiles otherwise. Logs live under `logs-*`. Look in Godot’s Fuse Cats user data for the PNGs and `weapon-sweep.json`.
+
+| Capture | Content |
+| --- | --- |
+| `cover.png`, `preview-29.png`, `preview-30.png` | Title, lobby and arena picker |
+| `preview-31.png`, `preview-34.png`, `preview-9.png` | Rules, bots and podium |
+| `lab-gallery.png`, `claw-hybrid.png`, `claw-range.png` | Arena gallery, Claw Lab overview and firing lane |
+
 ## Combined checks
 
 1. Choose **Versus** and join with two different inputs. Equip different outfits, add two bots and choose a rotation that includes Midnight Express, Neon Concert and Snow Pass. Play **Expanded**, then **Original**. Check that the eight extra weapons and four tricks are only available in Expanded.
@@ -10,7 +40,7 @@
 
 ![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
-Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](#weapon-drills) separately. Use two physical controllers and separate computers for the hands-on checks.
+The [full checks](#automated-checks) include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Use two physical controllers and separate computers for the hands-on checks.
 
 ## Wardrobe
 
@@ -34,7 +64,7 @@ Start on Outfit for a complete set. Mix parts without leaving the card. A locked
 
 ## Weapon drills
 
-Run `godot --headless --path . --script tools/weapon_sweep.gd` for all ordered starting pairs on the original compact training fixture and Sunset Relay. The sweep keeps the original spawn distances for comparison across releases. Use `tests/claw_lab_tests.gd` for the playable lab. Save `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json`. The JSON report lists non-mirror wins in weapon order, timeouts and median fight length in ticks. Report the seed, seats, input tick, expected ownership, actual ammo and replay for a disputed outcome. The 175 checks in `tests/weapon_interactions_tests.gd` cover specific collisions that a duel can miss.
+Run `./tests/run.sh only sweep` for all ordered starting pairs on the original compact training fixture and Sunset Relay. The sweep keeps the original spawn distances for comparison across releases. Use `tests/claw_lab_tests.gd` for the playable lab. Save `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json`. The JSON report lists non-mirror wins in weapon order, timeouts and median fight length in ticks. Report the seed, seats, input tick, expected ownership, actual ammo and replay for a disputed outcome. The 175 checks in `tests/weapon_interactions_tests.gd` cover specific collisions that a duel can miss.
 
 Join with two players and open [Claw Lab](#claw-lab) with **T**. Use **V** and **K** to change the kit. For the lift, select Sunset Relay with Arena toys enabled. Press **F5** in Expanded to tune the tricks. Compare the [weapon settings](field-guide.md#expanded-arsenal) and [interaction rulings](field-guide.md#rulings).
 

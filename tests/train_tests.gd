@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
@@ -30,7 +30,7 @@ func step(n, keys = 0):
 		s.tick([keys], DT)
 
 
-func _initialize():
+func run():
 	s.lab = true
 	s.practice = true
 	for toys in [false, true]:
@@ -116,4 +116,4 @@ func _initialize():
 	check(cam.offset == Vector2.ZERO and is_equal_approx(cam.zoom, 2.0 / 3), "Full train option")
 	check(knocked and slid and avoided and Clip.passed(s), "Clip demonstrates a slide and rail knockout")
 	print("Midnight Express: ", failures, " failures")
-	quit(failures)
+	return failures

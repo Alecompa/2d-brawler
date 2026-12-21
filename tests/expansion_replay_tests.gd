@@ -1,8 +1,9 @@
 extends SceneTree
 
+const Scenario = preload("res://tests/fixtures/scenario.gd")
+
 const Arena = preload("res://scenes/arena.tscn")
 const Maps = preload("res://assets/maps/arenas.gd")
-const STEP = 1.0 / 120
 var failures = 0
 
 
@@ -48,24 +49,19 @@ func run():
 	var looks = game.Closet.NAMES.size() - 1
 	# Rotate all weapons and outfits through each map. Keep playing after
 	# knockouts so even the longest hazards have time to complete a cycle.
-	for stage in Maps.TRAINING:
+	for stage in Scenario.stages(Maps.TRAINING):
 		for batch in ceili(maxi(looks, s.GUNS.size()) / 4.0):
 			s.start(4, 707 + batch, stage)
 			game.reset_view()
-			var bots = []
+			var bots = Scenario.bots(4, 231 + batch * 4)
 			for p in s.players:
 				var k = batch * 4 + p.id
 				game.collection.looks[p.id] = game.Closet.preset(1 + k % looks)
 				p.gun = k % s.GUNS.size()
 				p.ammo = s.LOAD[p.gun]
-				var bot = game.Brain.new(231 + k)
-				bot.level = 1 + p.id % 2
-				bots.append(bot)
+				bots[p.id].level = 1 + p.id % 2
 			for tick in 9 * 120:
-				var bits = []
-				for p in s.players:
-					bits.append(bots[p.id].controls(s, p, STEP))
-				s.tick(bits, STEP)
+				Scenario.step(s, bots)
 				if tick % 30 == 29:
 					frames += 1
 					if not check_replay(game):

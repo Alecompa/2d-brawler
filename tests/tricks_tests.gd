@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Clips = preload("res://tests/fixtures/trick_clips.gd")
@@ -103,7 +103,7 @@ func restrictions():
 	check(p.alive and p.pos.y == 222 and s.machines.operators[0] == 0, "Safe ascent and operator")
 
 
-func _initialize():
+func run():
 	for name in Clips.TICKS:
 		scenario(name)
 	for spec in [
@@ -116,4 +116,4 @@ func _initialize():
 			check(spec[2] not in scenario(spec[0], mode), "Disabled " + spec[0] + " " + mode)
 	restrictions()
 	print("Cat trick checks: ", checks, ", ", failures, " failures")
-	quit(int(failures > 0))
+	return failures

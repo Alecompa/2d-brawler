@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Alerts = preload("res://code/audio/alerts.gd")
 const Sim = preload("res://code/gameplay/match.gd")
@@ -20,7 +20,7 @@ func check(ok, label):
 		failures += 1
 
 
-func _initialize():
+func run():
 	var alerts = Alerts.new()
 	var player = {id = 0, pos = Vector2(0, 22), slide = 0, alive = true}
 	sim.players = [player]
@@ -77,4 +77,4 @@ func _initialize():
 			sequence.append(1050 - ms)
 	check(sequence == [100, 350, 600, 700, 800, 900, 1000], "Default countdown cadence")
 	print("Projectile alerts: ", failures, " failures")
-	quit(failures)
+	return failures

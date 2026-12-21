@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Capture = preload("res://tests/rendering/capture.gd")
+
 var g
 var failures = 0
 
@@ -13,7 +15,7 @@ func capture(key):
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
 	image.resize(960,540,Image.INTERPOLATE_NEAREST)
-	if image.save_png("user://wardrobe-"+key+".png") != OK:
+	if Capture.save(image, "wardrobe-" + key) != OK:
 		failures += 1
 	await process_frame
 

@@ -1,4 +1,6 @@
 extends SceneTree
+
+const Capture = preload("res://tests/rendering/capture.gd")
 # Run with a graphics driver. Capture only the virtual game viewport.
 var failures = 0
 
@@ -188,8 +190,9 @@ func run():
 					if frame.get_pixel(x, y).r > 0.9 and frame.get_pixel(x, y).b > 0.9:
 						white += 1
 			check(white > 100, "Rules labels are visible")
-		frame.resize(1280, 720, Image.INTERPOLATE_NEAREST)
-		check(frame.save_png("user://preview-%d.png" % i) == OK, "save preview")
+		if Capture.enabled():
+			frame.resize(1280, 720, Image.INTERPOLATE_NEAREST)
+			Capture.save(frame, "preview-%d" % i)
 		await process_frame
 	a.set_debug(false)
 	a.lobby()
@@ -216,7 +219,7 @@ func run():
 		var fingerprint = hash(preview.get_data())
 		check(fingerprint not in thumbnails, "Different stages have distinct artwork")
 		thumbnails.append(fingerprint)
-		preview.save_png("user://mini-%d.png" % id)
+		Capture.save(preview, "mini-%d" % id)
 		if id >= a.sim.Arenas.TRAIN:
 			a.sim.party.rules["Arena toys"] = false
 			a._process(0.0)

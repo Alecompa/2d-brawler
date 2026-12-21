@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Capture = preload("res://tests/rendering/capture.gd")
+
 var failures = 0
 
 
@@ -55,6 +57,6 @@ func run():
 			event.position = play.get_center()
 			event.pressed = true
 			a._input(event)
-		im.save_png("user://crt-%d.png" % i)
+		Capture.save(im, "crt-%d" % i)
 	print("CRT checks: ", failures, " failures")
 	quit(failures)

@@ -1,4 +1,4 @@
-extends SceneTree
+extends RefCounted
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
@@ -60,7 +60,7 @@ func salvo(wave, side):
 			break
 
 
-func _initialize():
+func run():
 	for wave in Lava.WAVES:
 		for side in 2:
 			salvo(wave, side)
@@ -74,4 +74,4 @@ func _initialize():
 			check(s.players[0].pos.y == 334, "Rider reaches the rim")
 	check(hit and Clip.passed(s), "Eruption clip shows both the hit and safe ride")
 	print("Eruption Pit: ", failures, " failures")
-	quit(failures)
+	return failures
