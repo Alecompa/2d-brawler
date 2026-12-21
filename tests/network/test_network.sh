@@ -30,3 +30,4 @@ run_case() {
 }
 run_case network_tests host client
 run_case network_many host a b c
+run_case steam_auth host client

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const SteamMenu = preload("res://code/ui/steam_menu.gd")
 const UP = JOY_BUTTON_DPAD_UP
 const DOWN = JOY_BUTTON_DPAD_DOWN
 const LEFT = JOY_BUTTON_DPAD_LEFT
@@ -166,6 +167,7 @@ func sync(g):
 				"Lab arena",
 				"Replay",
 				"Network",
+				"Online friends",
 				"Party",
 				"Glitch pool",
 				"Rules",
@@ -240,12 +242,8 @@ func choices(g, screen):
 			return (
 				["CRT", "Fullscreen", "Dynamic camera"] + FEEDBACK.keys() + ["Debug text", "Back"]
 			)
-		"Network":
-			return (
-				["Host", "Join", "Diagnostics", "Back"]
-				if g.net.role == "local"
-				else ["Diagnostics", "Disconnect", "Back"]
-			)
+		"Network", "Connecting", "Steam invite", "Online friends":
+			return SteamMenu.rows(g, screen)
 		"Party":
 			return g.sim.party.rules.keys() + ["Glitch pool", "Back"]
 		"Glitch pool":
@@ -336,6 +334,17 @@ func flag(v):
 
 
 func back(g):
+	if page == "Connecting":
+		g.net.leave("CANCELLED")
+		return
+	if page == "Steam invite":
+		g.net.steam.invitation = 0
+		g.net.steam.inviter = 0
+		open("")
+		return
+	if page == "Online friends":
+		open("Network")
+		return
 	# A late Meow must not dismiss the podium. Leaving requires the Lobby row.
 	if page == "" and base(g) == "Awards":
 		return
@@ -382,6 +391,8 @@ func back(g):
 func act(g, row, d, device):
 	if row != "Back":
 		g.play("ui_pick")
+	if (page == "Network" or page in SteamMenu.PAGES) and SteamMenu.act(g, row, device):
+		return
 	var cfg = g.bindings
 	if row in FEEDBACK:
 		var setting = FEEDBACK[row]
@@ -530,10 +541,10 @@ func act(g, row, d, device):
 			else:
 				g.set_debug(true)
 				g.camera_page = row == "Camera"
-		"Host":
+		"Host", "Host LAN":
 			open("")
 			g.net.open_session(true)
-		"Join":
+		"Join", "Join LAN":
 			digit = 0
 			network_parent = row
 			open("")
@@ -723,7 +734,7 @@ func handle(g, e):
 	if n == JOY_BUTTON_START and g.net.role == "client" and g.mode != "lobby":
 		open("Settings" if page == "" else "")
 		return true
-	if key == KEY_F10:
+	if key == KEY_F10 and page not in SteamMenu.PAGES:
 		open("Settings" if page == "" else "")
 		return true
 	var screen = page if page else base(g)
@@ -1011,6 +1022,8 @@ func draw(g):
 	else:
 		g.plate(17 if selecting else 29, 6, 286 if selecting else 262, 168, g.MINT, g.INK)
 		g.label("Arena" if selecting else screen, 160, 12, g.MINT, 2, true)
+	if screen == "Network" or screen in SteamMenu.PAGES:
+		SteamMenu.draw(g, screen)
 	if selecting:
 		picker.draw(g, self, rows)
 		return
@@ -1067,6 +1080,10 @@ func draw(g):
 					g.INK if focus else tint
 				)
 			g.label(text, x + 173, baseline, g.INK if focus else g.MINT, 1, true)
+		elif screen == "Online friends" and row.begins_with("Invite "):
+			var id = g.net.steam.friends[row.substr(7).to_int() - 1]
+			g.label(SteamMenu.name_for(g.net.steam, id), x + 8, baseline, c)
+			g.label("INVITE", x + 170, baseline, g.INK if focus else g.MINT)
 		elif text == "":
 			g.label(row, rect.get_center().x, baseline, c, 1, true)
 		else:

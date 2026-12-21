@@ -1,0 +1,81 @@
+extends SceneTree
+
+var failures = 0
+
+
+func check(ok, description):
+	if not ok:
+		failures += 1
+		push_error(description)
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func run():
+	var g = load("res://scenes/arena.tscn").instantiate()
+	var s = preload("res://tests/fixtures/steam.gd").new()
+	g.net.steam = s
+	g.bindings.path = "user://steam-test.cfg"
+	root.add_child(g)
+	g.muted = true
+	var ui = g.ui
+	var initial = s.api.data
+	s.owner = s.HOST_ID
+	check(s.read_room(initial) == "", "Compatible room accepted")
+	for data in [
+		initial.replace("fuse-cats", "spacewar"), initial.replace("test", "other"),
+		initial.replace("|%d|" % s.Wire.VERSION, "|0|"), initial.replace(str(s.HOST_ID), str(s.GUEST_ID)),
+		initial.replace(s.TOKEN, "stale"), initial.replace("lobby", "play"), initial.left(-1) + "0"
+	]:
+		check(s.read_room(data) != "", "Reject incompatible, full or playing room")
+	s.clear()
+	s.requested(s.ROOM, s.HOST_ID)
+	check(ui.page == "Steam invite" and g.devices.is_empty(), "No seat until confirmation")
+	var cancel = InputEventJoypadButton.new()
+	cancel.button_index = JOY_BUTTON_B
+	cancel.pressed = true
+	g._input(cancel)
+	check(not s.invitation and ui.page.is_empty(), "Controller decline")
+	s.requested(s.ROOM, s.HOST_ID)
+	var enter = InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	g._input(enter)
+	check(s.busy() and ui.page == "Connecting", "Keyboard confirm")
+	g._input(cancel)
+	s.joined(s.ROOM, 0, true, 1)
+	check(s.api.left == [s.ROOM] and not s.busy() and not s.lobby, "Late join cleaned up")
+	check(g.devices == [-2] and g.net.role == "local", "Cancel preserves local input")
+	s.requested(s.ROOM, s.HOST_ID)
+	s.accept(-2)
+	s.api.host = s.GUEST_ID
+	s.joined(s.ROOM, 0, true, 1)
+	check(not s.lobby and not s.busy(), "Refuse ownership transfer")
+	s.api.host = s.HOST_ID
+	s.requested(s.ROOM, s.HOST_ID)
+	s.accept(-2)
+	s.joined(s.ROOM, 0, true, 4)
+	check(g.net.role == "local" and not s.busy(), "Unavailable lobby")
+	s.account = s.HOST_ID
+	s.owner = s.HOST_ID
+	g.net.role = "host"
+	check(s.allowed(2, s.GUEST_ID), "Member with free seat")
+	check(not s.allowed(1, s.GUEST_ID) and not s.allowed(2, s.HOST_ID), "Reserved host identity")
+	check(not s.allowed(2, s.GUEST_ID + 1), "Non-member")
+	s.identities[2] = s.GUEST_ID
+	check(not s.allowed(3, s.GUEST_ID), "Duplicate account")
+	s.identities.clear()
+	g.devices = [-2, -1, g.BOT, g.BOT]
+	check(not s.allowed(2, s.GUEST_ID), "Couch players and bots count toward capacity")
+	g.mode = "play"
+	g.net.role = "local"
+	s.requested(s.ROOM, s.HOST_ID)
+	check(not s.invitation and ui.page == "", "No invite interrupts active play")
+	g.mode = "lobby"
+	check(ui.choices(g, "Network").has("Host LAN"), "LAN remains selectable")
+	s.api = null
+	check(ui.choices(g, "Network") == ["Host", "Join", "Diagnostics", "Back"], "Portable menu")
+	print("Steam admission and invitation failures: ", failures)
+	quit(1 if failures else 0)

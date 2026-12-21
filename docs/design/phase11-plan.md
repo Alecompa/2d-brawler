@@ -2,9 +2,9 @@
 
 [Four-branch plan](../roadmap.md#parallel-development) · [Steam setup and first test](steam-playtest.md) · [Current LAN guide](../network.md) · [Test guide](../playtesting.md#automated-checks)
 
-**Batch 1 in review.** Bring desktop builds and Steam invitations forward while the other phases are in development. First goal — a friend on another home network opens the same build, accepts an invitation, sees their own cat, plays Classic and rematches without typing an IP address. Keep local play, bots, the two labs and direct LAN usable without Steam.
+**Batch 2 in friend review.** Finish online play and polish before parallel development resumes. First goal — a friend on another home network opens the same build, accepts an invitation, sees their own cat, plays Classic and rematches without typing an IP address. Keep local play, bots, the two labs and direct LAN usable without Steam.
 
-The portable builds use Godot 4.7.2, protocol 27 and ENet. [GodotSteam checks](steam-playtest.md#batch-1--compatibility) run separately. Steam invitations and internet transport remain in Batch 2.
+The portable builds use Godot 4.7.2, protocol 27 and ENet. [GodotSteam checks](steam-playtest.md#batch-1--compatibility) run separately. Steam 480 builds add invitations and P2P transport. Two-account play remains the acceptance test.
 
 ## Review order
 
@@ -54,6 +54,10 @@ The [builder](../../tools/desktop/build.py) stages only tracked runtime inputs f
 **After integration** · Push separate candidate changes on two branches and verify six packages with distinct IDs. Rerunning one branch must leave the other intact. Start one portable build without Steam, play locally, connect over LAN, enter both labs and return to the title. Reproduce the same build locally from its manifest. Keep a reviewed rollback set outside the seven-day retention window.
 
 ## 2 · Steam session and transport
+
+The [Steam adapter](../../code/network/steam_session.gd) owns private lobbies, invitations, identity checks and callback processing. [Network](../../code/network/network.gd) attaches either an ENet peer or a Steam peer to the same simulation. [Steam menus](../../code/ui/steam_menu.gd) handle invitations and the friend list. The [build tool](../../tools/desktop/build.py) stages the extension only with `--steam`.
+
+On Apple Silicon, two signed-in private host cycles passed with App ID 480, including a bot match, lobby reopening and teardown. The loopback test exercises the handshake with simulated identities. Real guest acceptance, relay behavior, cross-platform matches and rematches need two accounts. Reservation and reconnect remain in Batch 3.
 
 Follow the [Steam setup and invite flow](steam-playtest.md). Keep the original host authoritative at 120 Hz, with 60 Hz compressed snapshots, guest input history, local prediction and remote interpolation. Steam supplies account identity, invitations and a packet route. The host still runs the match.
 

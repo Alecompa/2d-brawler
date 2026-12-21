@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess
 
-QUICK = set("gameplay movement combat weapon_interactions tricks lobby ui_flow rules weapon_snapshots".split())
+QUICK = set("gameplay movement combat weapon_interactions tricks lobby ui_flow rules weapon_snapshots steam".split())
 SOAK = set("arena_soak bot mechanisms expansion_replay camera gameplay sweep".split())
 RUNNER = "runner"
 NETWORK = "network"

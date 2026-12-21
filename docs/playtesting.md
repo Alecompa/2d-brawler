@@ -8,7 +8,7 @@ Run these commands from the project root with Python 3 and Godot 4.7.2. The runn
 
 | Command | When to run | Coverage |
 | --- | --- | --- |
-| `./tests/run.sh` or `./tests/run.sh quick` | During edits | Nine suites covering gameplay, movement, combat, tricks, weapon interactions, the lobby, menu flow, rules and network snapshots. |
+| `./tests/run.sh` or `./tests/run.sh quick` | During edits | Ten suites covering gameplay, movement, combat, tricks, weapon interactions, the lobby, menu flow, rules, network snapshots and Steam admission. |
 | `./tests/run.sh affected` | After a feature | Quick plus checks for changed files. Multiple areas combine without duplicates. |
 | `./tests/run.sh all` | Before merging or pushing main | Runner tests, every headless and rendering suite, and both loopback sessions. Requires a display and UDP 28741. |
 | `./tests/run.sh soak` | Balance changes or major releases | Full gameplay, bots, arena endurance, camera, mechanisms, replay and the [2,592-duel sweep](#weapon-drills). Retains the report. |
@@ -41,7 +41,7 @@ Use `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics --capture` for a c
 
 ![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
-The [full checks](#automated-checks) include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Use two physical controllers and separate computers for the hands-on checks.
+The [full checks](#automated-checks) include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. A separate two-process run uses simulated Steam identities over ENet to check rejection, retry, snapshots, input and bot takeover. See the [live Steam checks](design/steam-playtest.md). Use two physical controllers and separate computers for the hands-on checks.
 
 ## Wardrobe
 
@@ -159,7 +159,7 @@ Open **Tuning → Debug text** or **Settings → Display → Debug text**. These
 | Switch | What to check |
 | --- | --- |
 | Frame rate | Rendered FPS and configured physics rate. The game simulates at 120 Hz. |
-| Network stats | Portable build ID when available. Connection role and round-trip time in ms. Hosts see the highest guest ping, guest count and peak compressed packet size. Guests see incoming bytes per second and gaps. |
+| Network stats | Build ID and Steam transport when applicable. Connection role and round-trip time in ms. Hosts see the highest guest ping, guest count and peak compressed packet size. Guests see incoming bytes per second and gaps. |
 | Simulation | Elapsed round time, zoom percentage, active shots and sparks. |
 | Inputs | Per-seat action bits in order of left, right, up, down, jump, grab, fire, dash, throw and meow. A dot means released. |
 

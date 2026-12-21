@@ -1,4 +1,4 @@
-"""Create portable desktop archives. Run from a Git checkout with matching export templates."""
+"""Create portable or internal Steam desktop archives. Run from a Git checkout with matching export templates."""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+
+import steam_build
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parents[1]
@@ -50,14 +52,15 @@ def run(cwd, executable, *args, marker=None, timeout=180, env=None):
         print(marker, flush=True)
 
 
-def prepare(project):
+def prepare(project, steam=False, archive=None):
     engine = subprocess.check_output([GODOT, "--version"], text=True).strip()
     if not engine.startswith(VERSION + ".stable.official."):
         raise SystemExit(f"Expected official Godot {VERSION} stable, got {engine}")
     sha = git("rev-parse", "HEAD")
     ref = os.getenv("GITHUB_REF_NAME") or git("branch", "--show-current") or "detached"
     dirty = bool(git("status", "--porcelain"))
-    build = "portable-" + sha[:12] + ("-dirty" if dirty else "")
+    flavour = "steam480" if steam else "portable"
+    build = flavour + "-" + sha[:12] + ("-dirty" if dirty else "")
     if dirty and os.getenv("GITHUB_ACTIONS"):
         raise SystemExit("CI checkout has uncommitted changes")
     # Start clean so editor caches, other exports, addons and private files cannot enter the PCK.
@@ -74,10 +77,15 @@ def prepare(project):
     settings = project / "project.godot"
     settings.write_text(settings.read_text().replace("[application]", f'[application]\nconfig/version="{build}"'))
     protocol = re.search(r"^const VERSION = (\d+)", (project / "code/network/snapshot.gd").read_text(), re.M)
+    if steam:
+        steam_build.stage(project, archive)
+        shutil.copyfile(TOOLS / "probe.gd", project / "steam_probe.gd")
     run(project, GODOT, "--import")
     run(project, GODOT, "--script", TOOLS / "notices.gd", "--", project.parent / "GODOT.txt")
     return dict(build=build, commit=sha, ref=ref, run=os.getenv("GITHUB_RUN_ID", "local"),
-                engine=engine, protocol=int(protocol[1]), network=["ENet"], steam=False), count
+                engine=engine, protocol=int(protocol[1]), network=["ENet", "Steam P2P"] if steam else ["ENet"],
+                flavour=flavour, steam={"app": 480, "godotsteam": "4.24", "sdk": "1.65",
+                                        "revision": steam_build.REVISION} if steam else False), count
 
 
 def executable(folder, target):
@@ -107,7 +115,7 @@ def verify_native(folder, marker):
 def package(project, info, count, target):
     preset, filename, cpu = PRESETS[target]
     ref = re.sub(r"[^a-zA-Z0-9._-]", "-", info["ref"])[:60]
-    tag = f"Fuse-Cats-{ref}-{info['commit'][:12]}-portable-{target}-{cpu}"
+    tag = f"Fuse-Cats-{ref}-{info['commit'][:12]}-{info['flavour']}-{target}-{cpu}"
     if info["build"].endswith("-dirty"):
         tag += "-dirty"
     stage = project.parent / target
@@ -119,7 +127,14 @@ def package(project, info, count, target):
         raise SystemExit(f"Missing game data for {target}")
     if target != "windows":
         binary.chmod(0o755)
-    shutil.copyfile(TOOLS / "PLAY.txt", folder / "PLAY.txt")
+    guide = (TOOLS / "PLAY.txt").read_text()
+    if info["steam"]:
+        steam_build.check_libraries(folder, target, verify_universal)
+        shutil.copyfile(project / "addons/godotsteam/license.md", folder / "GODOTSTEAM.txt")
+        guide = guide.replace("PORTABLE PLAYTEST", "PRIVATE STEAM TEST 480").replace(
+            " Steam invitations are not included.", "")
+        guide += (TOOLS / "STEAM.txt").read_text()
+    (folder / "PLAY.txt").write_text(guide)
     shutil.copyfile(project.parent / "GODOT.txt", folder / "GODOT.txt")
     manifest = json.dumps(dict(info, platform=target, cpu=cpu), indent=2) + "\n"
     (folder / "manifest.json").write_text(manifest)
@@ -152,13 +167,15 @@ def package(project, info, count, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", choices=[*PRESETS, "all"], default=HOST)
+    parser.add_argument("--steam", action="store_true", help="Private Spacewar 480 build")
+    parser.add_argument("--archive", type=Path, help="Local copy of the pinned GodotSteam ZIP")
     args = parser.parse_args()
     targets = list(PRESETS) if args.target == "all" else [args.target]
     if "macos" in targets and HOST != "macos":
         parser.error("Use a Mac for bundle signing and packaging.")
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp).resolve() / "project"
-        info, count = prepare(project)
+        info, count = prepare(project, args.steam, args.archive)
         for target in targets:
             package(project, info, count, target)
 

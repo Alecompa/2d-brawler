@@ -2,6 +2,12 @@
 
 Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls and [the roadmap](docs/roadmap.md) for planned work. Check the current branch and working tree before changing anything. Follow the [parallel development plan](docs/roadmap.md#parallel-development) when working on [Party Night](docs/design/phase8-plan.md), [Solo challenges](docs/design/phase9-plan.md), [Arcade](docs/design/phase10-plan.md) or [builds and online play](docs/design/phase11-plan.md). Keep the relevant plan, [field guide](docs/field-guide.md) and playtest notes current as mechanics change.
 
+### Current development order
+
+Finish Phase 11 online play and polish first. After each tested Phase 11 batch, bring the local Phase 8, 9 and 10 worktrees forward to the same commit with a clean fast-forward. Check all three for edits and divergent commits first. Preserve any independent work and report conflicts. Leave the older worktrees alone. Resume parallel mode development after Phase 11 polishing.
+
+Portable builds run without Steam. The [Steam test guide](docs/design/steam-playtest.md) covers the optional extension, disposable build staging and live checks. Keep Steam packages in ignored local output and private playtests. Running the live host check uses a signed-in account and can show Spacewar presence. Use offline and loopback tests by default.
+
 ## Where a change belongs
 
 [arena.tscn](scenes/arena.tscn) loads [arena.gd](code/arena.gd). Start there to trace a frame. The scene coordinates seats, fixed ticks, screen transitions and the HUD. Put feature logic in the owning module.

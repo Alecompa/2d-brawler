@@ -7,6 +7,7 @@ var local_looks = []
 const STEP = 1.0 / 120
 const REMOTE = -10
 var game
+var steam = preload("res://code/network/steam_session.gd").new()
 var role = "local"
 var address = ""
 var editing = false
@@ -53,6 +54,15 @@ func _ready():
 	multiplayer.peer_disconnected.connect(disconnected)
 	multiplayer.connection_failed.connect(failed)
 	multiplayer.server_disconnected.connect(failed)
+	multiplayer.peer_authenticating.connect(steam.authenticating)
+	multiplayer.peer_authentication_failed.connect(steam.auth_failed)
+	steam.setup(self)
+
+
+func _exit_tree():
+	if steam.active():
+		multiplayer.multiplayer_peer.close()
+	steam.shutdown()
 
 
 func now():
@@ -65,7 +75,7 @@ func say(msg):
 
 
 func open_session(server):
-	if role != "local" or game.mode != "lobby":
+	if role != "local" or game.mode != "lobby" or steam.busy():
 		return
 	if not server and (not address.is_valid_ip_address() or ":" in address):
 		say("ENTER A VALID IPV4 ADDRESS")
@@ -82,6 +92,10 @@ func open_session(server):
 	if err != OK:
 		say("CANNOT OPEN UDP PORT" if server else "JOIN FAILED")
 		return
+	attach(server, transport, false)
+
+
+func attach(server, transport, online):
 	saved = game.devices.duplicate()
 	saved_tune = game.sim.tune.duplicate()
 	saved_movement = game.sim.movement
@@ -116,9 +130,13 @@ func open_session(server):
 	notice = ""
 	error_px = 0
 	multiplayer.server_relay = false
+	multiplayer.auth_callback = steam.authenticate if online else Callable()
+	multiplayer.auth_timeout = 8.0 if online else 3.0
+	addresses.clear()
 	multiplayer.multiplayer_peer = transport
-	if server:
-		addresses = []
+	if server and online:
+		game.lobby()
+	elif server:
 		for ip in IP.get_local_addresses():
 			if not ":" in ip and not ip.begins_with("127.") and not ip.begins_with("169.254."):
 				if ip.begins_with("100."):
@@ -135,6 +153,12 @@ func open_session(server):
 
 
 func leave(reason = "DISCONNECTED"):
+	if steam.active() or steam.busy() or steam.invitation:
+		steam.clear()
+		game.ui.open("")
+		if role == "local":
+			pad = null
+			say(reason)
 	if role == "local":
 		return
 	if role == "host":
@@ -156,6 +180,8 @@ func leave(reason = "DISCONNECTED"):
 	role = "local"
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	multiplayer.auth_callback = Callable()
+	multiplayer.auth_timeout = 3.0
 	links.clear()
 	pending.clear()
 	outbox.clear()
@@ -174,16 +200,30 @@ func leave(reason = "DISCONNECTED"):
 	say(reason)
 
 
+# Don't replace the active transport inside SceneMultiplayer.poll().
+func reject(reason):
+	var peer = multiplayer.multiplayer_peer
+	var finish = func():
+		if role == "client" and multiplayer.multiplayer_peer == peer:
+			leave(reason)
+	finish.call_deferred()
+
+
 func failed():
 	if role == "client":
-		leave("HOST UNREACHABLE OR DISCONNECTED")
+		reject("HOST UNREACHABLE OR DISCONNECTED")
 
 
 func connected(id):
-	if role != "host":
+	if steam.active() and not steam.admitted(id):
+		multiplayer.disconnect_peer(id)
+		return
+	if role != "host" or links.has(id):
 		return
 	if game.mode != "lobby" or game.devices.size() >= 4:
 		refuse.rpc_id(id, "LOBBY FULL OR MATCH IN PROGRESS")
+		if steam.active():
+			multiplayer.disconnect_peer(id)
 		return
 	links[id] = {ack = 0, latest = 0, queue = {}, held = 0, stamp = 0, seen = now(), ping = 0}
 	game.devices.append(REMOTE - id)
@@ -194,10 +234,11 @@ func connected(id):
 @rpc("authority", "call_remote", "reliable")
 func refuse(reason):
 	if role == "client":
-		leave(reason)
+		reject(reason)
 
 
 func disconnected(id):
+	steam.identities.erase(id)
 	if role != "host" or not links.has(id):
 		return
 	links.erase(id)
@@ -247,6 +288,7 @@ func deliver(id, data):
 
 
 func begin_tick():
+	steam.tick()
 	if role == "local":
 		return
 	if role == "host":
@@ -262,7 +304,7 @@ func begin_tick():
 		rate = bytes
 		bytes = 0
 	if role == "client":
-		if now() - last_receive > 8000:
+		if not steam.busy() and now() - last_receive > 8000:
 			leave("CONNECTION TIMED OUT")
 			return
 		client_tick()
@@ -428,14 +470,14 @@ func publish():
 func snapshot(data: Array):
 	if role != "client" or data.size() != 4:
 		return
-	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
+	if not (data[2] is PackedByteArray) or typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
 	if not state is Array or state.size() != Wire.COUNT or state[Wire.PROTOCOL] != Wire.VERSION:
-		leave("GAME VERSION MISMATCH")
+		reject("GAME VERSION MISMATCH")
 		return
 	if not game.sim.dojo.valid_snapshot(state[Wire.DOJO], state[Wire.MAP] == game.sim.TRAINING):
-		leave("INVALID TRAINING STATE")
+		reject("INVALID TRAINING STATE")
 		return
 	if state[Wire.CLOCK] <= last_frame:
 		return
@@ -457,10 +499,13 @@ func snapshot(data: Array):
 	var old_seat = own
 	own = game.devices.find(REMOTE - multiplayer.get_unique_id())
 	if own < 0:
-		leave("SEAT LOST")
+		reject("SEAT LOST")
 		return
+	if steam.busy():
+		steam.phase = ""
+		game.ui.open("")
 	if not state[Wire.LOOKS] is Array or state[Wire.LOOKS].size() != 4:
-		leave("INVALID WARDROBE")
+		reject("INVALID WARDROBE")
 		return
 	game.collection.looks = state[Wire.LOOKS].map(func(parts): return game.Closet.clean(parts))
 	# A controller can change while connecting. Only a joined local seat has a profile to submit.
@@ -600,7 +645,8 @@ func overlay():
 		game.banner("JOIN BY IPV4", address + "-", game.MINT)
 	if panel:
 		game.plate(45, 19, 230, 142, game.MINT)
-		var lines = ["NETWORK   /   " + role.to_upper() + "   /   UDP " + str(PORT)]
+		var route = "STEAM P2P" if steam.active() else "UDP " + str(PORT)
+		var lines = ["NETWORK   /   " + role.to_upper() + "   /   " + route]
 		if role == "host":
 			for ip in addresses.slice(0, 3):
 				lines.append("HOST IP   " + ip)
@@ -609,7 +655,7 @@ func overlay():
 					"P%d   %d MS RTT" % [game.devices.find(REMOTE - id) + 1, links[id].ping]
 				)
 		elif role == "client":
-			lines.append("HOST " + address + "   RTT %d MS" % rtt)
+			lines.append("HOST " + ("STEAM" if steam.active() else address) + "   RTT %d MS" % rtt)
 			lines.append("REPLAY %d   CORRECTION %.2f PX" % [pending.size(), error_px])
 
 		lines.append("RX %d B/S   FRAMES %d   GAPS %d" % [rate, received, skipped])
@@ -618,6 +664,6 @@ func overlay():
 			lines.append("N CLOSE" + ("    X DISCONNECT" if role != "local" else ""))
 		for i in lines.size():
 			game.label(lines[i], 54, 26 + i * 11, game.GOLD if i == 0 else game.MILK)
-	if now() < expires:
+	if now() < expires and not game.ui.page:
 		game.plate(55, 64, 210, 12, game.INK)
 		game.label(notice, 160, 67, game.GOLD, 1, true)

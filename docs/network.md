@@ -1,5 +1,11 @@
 # Network play
 
+## Steam friend test
+
+Use matching private `steam480` packages. Both players launch Steam and Fuse Cats before the host chooses **Versus → Network → Host on Steam**. Select **Invite friend** or use **Online friends** for a direct invitation. Confirm from the guest's home screen or Versus lobby. Steam may report Spacewar. [Full test and known limits](design/steam-playtest.md).
+
+## LAN
+
 Use the same [portable build](../README.md#play-a-match) on all computers or open the same source revision in Godot 4.7.2 and press **F5**. Choose **Versus** on the home screen and join with **A / Start** on a pad or **1 / 2** for a keyboard. Use the game window for all shortcuts. Playing on one computer still works without a network session.
 
 1. On the host computer, press **H** in the lobby. The network panel shows local IPv4 addresses. Choose the host's Wi-Fi or Ethernet address for a shared LAN. Press **N** to close the panel.
@@ -18,7 +24,7 @@ Each player can [edit their outfit](playtesting.md#wardrobe) while friends choos
 
 After everyone joins, the host presses **T** or controller **X** for [Claw Lab](playtesting.md#claw-lab). All seats can take weapons from the racks. The host sends plate cooldowns, hit credit, hit totals and the machinery clock in every snapshot. Lost effects cannot erase points or keep a target down. Use **F5** for movement or **V** for combat. Try throwing, catching and stealing weapons with a guest. Disconnect for solo Map Lab.
 
-## Playing from different homes
+## Playing from different homes with the LAN build
 
 Install [Tailscale](https://tailscale.com/download) on each computer and connect before hosting. The host can [share the host computer](https://tailscale.com/kb/1084/sharing) with each friend from the Machines page. After accepting the invite, each friend uses the shared host's IPv4 address shown in their own Tailscale app. This avoids router port forwarding. Sharing grants access to the machine subject to network policy and may expose other services. Use trusted friends only.
 

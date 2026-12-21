@@ -25,7 +25,7 @@ The home screen opens Versus, Party Night and Solo. Versus and both labs are pla
 | [8 · Party nights](design/phase8-plan.md) | Planning | A Hot Potato round with one clear carrier, a visible fuse, bots and multiplayer. Follow with modifier choices, teams and saved party presets. |
 | [9 · Solo challenges](design/phase9-plan.md) | Planning | Sunset Sprint with instant retries and medals, followed by a personal-best ghost. Test eight rooms across five batches before scaling up. |
 | [10 · Arcade](design/phase10-plan.md) | Planning | A three-stop run with a route choice and a rival. Expand toward a 20–30 minute city run with a mini-boss and a rooftop finale. |
-| [11 · Friend playtests and release](design/phase11-plan.md) | Planning | Bring cross-platform builds and Steam invitations forward. Follow with reconnects, Steam Playtest distribution, accessibility and clean installs. |
+| [11 · Friend playtests and release](design/phase11-plan.md) | Batch 2 in friend review | Desktop builds and Steam invitations. Follow with reconnects, Steam Playtest distribution, accessibility and clean installs. |
 
 Keep the 320 × 180 art grid, shared screen and equal competitive hitboxes. Each new mechanic needs a readable warning, a counter and a solo drill. Update this page at the end of each reviewed batch.
 
@@ -38,11 +38,11 @@ Use one chat per linked Git worktree. Keep the primary checkout on `main` for ap
 | [8 · Party Night](design/phase8-plan.md) | `codex/phase-8-party-nights` | Hot Potato with two and four seats, timed handoffs, bots and ENet LAN |
 | [9 · Solo challenges](design/phase9-plan.md) | `codex/phase-9-solo-challenges` | Sunset Sprint, gate sequence, timing, instant retry and restored seats |
 | [10 · Arcade](design/phase10-plan.md) | `codex/phase-10-arcade` | Switchyard, a choice of two routes and a rival duel on Midnight Express |
-| [11 · Friend playtests and release](design/phase11-plan.md) | `codex/phase-11-online-builds` | [Batch 1 in review](design/phase11-plan.md#1--automatic-desktop-builds) · Portable desktop packages and isolated GodotSteam check |
+| [11 · Friend playtests and release](design/phase11-plan.md) | `codex/phase-11-online-builds` | [Batch 2 in review](design/steam-playtest.md#2--first-evening-with-friends) · Two-account Steam invitation and Classic match |
 
 ### What to bring forward
 
-1. **Start Phase 11 Batch 1 alongside the three game modes.** Review portable exports and CI as a small standalone change. Once approved, land it on the default branch and bring it into every worktree so each branch can automatically build its own commit. Check the Steam dependency separately. No mode blocks on Steam.
+1. **Finish Phase 11 first.** Keep Party Night, Solo and Arcade paused. Fast-forward their clean worktrees after each tested Phase 11 batch so parallel work resumes with the latest transport, menus, polish and builds. The default branch remains the approved baseline.
 2. **Prove invitations in Classic first.** Phase 11 Batch 2 tests [two friends using Spacewar 480](design/steam-playtest.md). Keep ENet as the baseline. Once that path works, integrate the approved transport once and test Party Night with it. Both Solo modes remain playable offline.
 3. **Choose a candidate for each evening.** For one feature, share that branch’s reviewed build set. To combine several unfinished features, use a temporary integration branch from current `main` and merge only the agreed commits there. Build and test that exact revision. Record the included commits. Keep temporary integration changes out of the four development branches. Give every friend the same commit and flavour for their OS.
 4. **Promote stable work independently.** Bring each reviewed merge into the remaining worktrees before their next integration test. Start the Steam Playtest account and app setup when useful. Final release checks follow the combined build.

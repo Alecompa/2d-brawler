@@ -20,7 +20,8 @@ func draw(g):
 		var ping = net.rtt
 		for link in net.links.values():
 			ping = maxi(ping, link.ping)
-		lines.append([net.role if net.role == "local" else "%s  %d MS" % [net.role, ping], g.GOLD])
+		var route = "STEAM " if net.steam.active() else ""
+		lines.append([net.role if net.role == "local" else "%s%s  %d MS" % [route, net.role, ping], g.GOLD])
 		if net.role == "client":
 			lines.append(["%d B/S  %d GAPS" % [net.rate, net.skipped], g.GOLD])
 		elif net.role == "host":

@@ -10,6 +10,8 @@
 
 ## Play a match
 
+**Steam friend test** · Use the private `steam480` builds on both machines. Start Steam and Fuse Cats first. Choose **Versus → Network → Host on Steam → Invite friend**. [Setup and playtest steps](docs/design/steam-playtest.md#2--first-evening-with-friends)
+
 **Standalone builds** · Sign in to GitHub and open a successful [Desktop builds run](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml). Choose your OS under **Artifacts** and extract both the download and the archive inside. Keep the game and its data together. Everyone on a LAN should use the same run. Mac test apps are ad hoc signed and may be blocked by Gatekeeper. [Build guide and checks](docs/design/phase11-plan.md#1--automatic-desktop-builds)
 
 1. Launch the extracted game, or open [project.godot](project.godot) in **Godot 4.7.2** and press **F5**, or run `godot --path .` from this folder. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) uses Godot in Applications.

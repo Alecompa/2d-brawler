@@ -1,14 +1,8 @@
-extends Node
+extends RefCounted
 
 # Inspect the registered API without initializing the Steam client or opening a socket.
-func _ready():
-	var valid = inspect_extension()
-	if valid:
-		print("GODOTSTEAM_4.24_API_OK")
-	get_tree().quit(0 if valid else 1)
 
-
-func inspect_extension() -> bool:
+static func inspect_extension() -> bool:
 	if not Engine.has_singleton("Steam"):
 		return false
 	var steam = Engine.get_singleton("Steam")
@@ -17,7 +11,11 @@ func inspect_extension() -> bool:
 	for method in [
 		"createLobby", "joinLobby", "leaveLobby", "getLobbyOwner", "setLobbyData",
 		"getLobbyData", "inviteUserToLobby", "activateGameOverlayInviteDialog",
-		"initRelayNetworkAccess", "getRelayNetworkStatus"
+		"initRelayNetworkAccess", "getRelayNetworkStatus", "steamInitEx", "steamShutdown",
+		"getSteamID", "getAppID", "loggedOn", "run_callbacks", "isSteamRunning",
+		"getNumLobbyMembers", "getLobbyMemberByIndex", "setLobbyJoinable",
+		"getFriendCount", "getFriendByIndex", "getFriendPersonaState", "getFriendPersonaName",
+		"isOverlayEnabled"
 	]:
 		if not steam.has_method(method):
 			push_error("Missing Steam method " + method)
