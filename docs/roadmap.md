@@ -16,13 +16,13 @@
 
 **[Claw Lab](playtesting.md#claw-lab)** is available in Solo and Versus. Its 22 targets, three weapon racks, lifts and underground firing lane support up to four seats including bots and [LAN guests on protocol 28](network.md). The [release checks](playtesting.md#combined-checks) cover bots, local controls, weapon interactions, snapshots, replay, graphics and loopback multiplayer.
 
-The home screen opens Versus, Party Night and Solo. Versus and both labs are playable. Party Night, Challenges and Arcade currently preview the planned modes.
+**[Party Night](field-guide.md#party-night)** is playable from source. Choose Hot Potato, Loser’s Pick or Teams and save up to three host setups. Use the same revision on every LAN machine. Earlier builds lack the new modes. Solo still opens Claw Lab and Map Lab.
 
 ## Milestones
 
 | Phase | Status | First playable result |
 | --- | --- | --- |
-| [8 · Party nights](design/phase8-plan.md) | Planning | A Hot Potato round with one clear carrier, a visible fuse, bots and multiplayer. Follow with modifier choices, teams and saved party presets. |
+| [8 · Party nights](design/phase8-plan.md) | Complete in source | Hot Potato, Loser’s Pick, Sun vs Moon teams and saved host setups. [Playtest all four](playtesting.md#party-night). |
 | [9 · Solo challenges](design/phase9-plan.md) | Planning | Sunset Sprint with instant retries and medals, followed by a personal-best ghost. Test eight rooms across five batches before scaling up. |
 | [10 · Arcade](design/phase10-plan.md) | Planning | A three-stop run with a route choice and a rival. Expand toward a 20–30 minute city run with a mini-boss and a rooftop finale. |
 | [11 · Friend playtests and release](design/phase11-plan.md) | Batch 2 in friend review | Six desktop downloads per release and invite-only Steam lobbies. Follow with reconnects, Steam Playtest distribution, accessibility and clean installs. |
@@ -84,6 +84,7 @@ Use one chat and linked worktree per phase. Party Night, Solo challenges and Arc
 
 ## Next playtests
 
+- [ ] Run [Party Night](playtesting.md#party-night) with two physical pads and on separate LAN computers. Include all three modes in the four-player Steam test after Phase 11 verifies Classic invitations.
 - [ ] Compare how often players run out of ammo on the three larger maps and the smaller arenas. Track whether a player can hold a crown spawn for the entire round.
 - [ ] Check the mix on real speakers and try opt-in rumble on a knockout, catch and bat hit.
 - [ ] Test shoulder navigation with two physical pads and check that all seated players can tell who is editing a card.

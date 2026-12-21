@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess
 
-QUICK = set("gameplay movement combat weapon_interactions tricks lobby ui_flow rules weapon_snapshots steam".split())
+QUICK = set("gameplay movement combat weapon_interactions tricks lobby ui_flow rules weapon_snapshots steam hot_potato hot_lobby losers_pick pick_lobby teams team_lobby presets".split())
 SOAK = set("arena_soak bot mechanisms expansion_replay camera gameplay sweep".split())
 RUNNER = "runner"
 NETWORK = "network"
@@ -62,6 +62,9 @@ def groups(path):
             return "weapons rendering/weapon_art"
         if name.endswith("_clip"):
             return "arenas"
+    if path.startswith("code/party_night/"):
+        return ("hot_potato hot_lobby rendering/hot_potato losers_pick pick_lobby "
+                "rendering/losers_pick teams team_lobby rendering/teams presets rendering/presets network replay sound")
     if path.startswith(("tests/network/", "code/network/")):
         return "network replay looks"
     if path.startswith(("code/audio/", "assets/audio/", "tools/render_")):
@@ -71,6 +74,8 @@ def groups(path):
     if path.startswith("assets/art/wardrobe/"):
         return "looks network"
     if path.startswith("code/ui/"):
+        if name in {"home", "home_art"}:
+            return "ui delivery hot_lobby pick_lobby team_lobby"
         if name in {"tuning", "movement_panel"}:
             return "motion ui"
         if name in {"collection", "wardrobe"}:

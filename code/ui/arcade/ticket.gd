@@ -5,6 +5,9 @@ const Fight = preload("res://code/ui/arcade/fight_hud.gd")
 const Board = preload("res://code/rendering/arcade/records.gd")
 const BACK = Rect2(6, 4, 43, 14)
 const SETTINGS = Rect2(265, 4, 49, 14)
+const WITH_SETTINGS = ["fork", "boarding", "duel", "boss", "rematch", "finale", "retry", "results", "report"]
+var back_hover = false
+var tools_hover = false
 
 
 func options(g, r):
@@ -129,6 +132,13 @@ func handle(g, r, e):
 			g.fullscreen()
 	var n = g.ui.nav(e)
 	var current = r.menu(g)
+	if e is InputEventMouse:
+		var pointer = g.source_point(e.position)
+		back_hover = BACK.grow(3).has_point(pointer)
+		tools_hover = SETTINGS.grow(3).has_point(pointer)
+	elif n >= 0 or key:
+		back_hover = false
+		tools_hover = false
 	# Enter and pointer clicks confirm the current choice. Only explicit
 	# keyboard selection or a controller confirmation changes the driver.
 	if current in ["intro", "saved"] and r.can_select_device() and key in [KEY_1, KEY_2]:
@@ -158,18 +168,18 @@ func handle(g, r, e):
 		r.select_device(g, e.device)
 		back(g, r)
 		return
-	if n == g.ui.CANCEL:
+	if n in [g.ui.CANCEL, JOY_BUTTON_BACK]:
 		back(g, r)
 		return
 	if current in ["intro", "saved"] and (key == KEY_TAB or n == JOY_BUTTON_X or (
-		left_click and SETTINGS.has_point(g.source_point(e.position))
+		left_click and tools_hover
 	)):
 		g.play("ui_pick")
 		r.scores(g)
 		return
-	var settings_button = current in [ "fork", "boarding", "duel", "boss", "rematch", "finale", "retry", "results", "report"]
+	var settings_button = current in WITH_SETTINGS
 	if current not in ["leave", "missing"] and (shortcut or n == JOY_BUTTON_Y or (
-		settings_button and left_click and SETTINGS.has_point(g.source_point(e.position))
+		settings_button and left_click and tools_hover
 	)):
 		g.play("ui_pick")
 		r.settings.begin(g, key == KEY_F4)
@@ -177,7 +187,7 @@ func handle(g, r, e):
 	var rows = rects(g, r)
 	if e is InputEventMouse:
 		var pt = g.source_point(e.position)
-		if left_click and BACK.has_point(pt):
+		if left_click and back_hover:
 			back(g, r)
 			return
 		for i in rows.size():
@@ -233,12 +243,12 @@ func draw(g, r):
 	Art.sky(g)
 	if current != "scores":
 		Art.header(g, r, current)
-	home.button(g, BACK, "Back", false, g.VIOLET)
-	var tools = current in [ "fork", "boarding", "duel", "boss", "rematch", "finale", "retry", "results", "report"]
+	home.button(g, BACK, "Back", back_hover, g.VIOLET)
+	var tools = current in WITH_SETTINGS
 	if current in ["intro","saved"]:
-		home.button(g, SETTINGS, "Records", false, g.MINT)
+		home.button(g, SETTINGS, "Records", tools_hover, g.MINT)
 	elif tools:
-		home.button(g, SETTINGS, "Settings", false, g.VIOLET)
+		home.button(g, SETTINGS, "Settings", tools_hover, g.VIOLET)
 	elif current != "scores":
 		g.label("No. %04X" % r.run_seed, 289, 8, g.DIM, 1, true)
 	if current == "scores":

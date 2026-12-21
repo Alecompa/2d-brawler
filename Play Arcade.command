@@ -9,4 +9,4 @@ GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 if [[ ! -d .godot/imported ]]; then
     "$GODOT" --headless --path . --import
 fi
-exec "$GODOT" --path . -- --arcade
+exec "$GODOT" --path . "$@" -- --arcade

@@ -1,4 +1,5 @@
 extends RefCounted
+const Chase = preload("res://code/party_night/chase.gd")
 const Districts = preload("res://code/gameplay/districts.gd")
 const Variants = preload("res://code/gameplay/variants.gd")
 const Concert = preload("res://code/gameplay/concert.gd")
@@ -53,7 +54,7 @@ func controls(sim, p, dt):
 			delay = [0.49, 0.31, 0.19][level]
 			return Sim.JUMP
 		return 0
-	if sim.combat.preview:
+	if sim.combat.preview and not sim.potato.active:
 		if p.stun > 0 or p.rise > 0:
 			return 0
 		if p.flop > 0:
@@ -73,6 +74,7 @@ func controls(sim, p, dt):
 			for q in sim.players:
 				if (
 					q != p
+					and not sim.teams.allies(p.id, q.id)
 					and q.alive
 					and q.stomp_guard <= 0
 					and absf(p.pos.x - q.pos.x) <= 21
@@ -83,7 +85,11 @@ func controls(sim, p, dt):
 					return Sim.DOWN
 	if delay <= 0:
 		delay = rng.randf_range(0.065, 0.115)
-		held = decide(sim, p)
+		if sim.potato.active:
+			delay = [0.125, 0.085, 0.055][level]
+			held = Chase.decide(sim, p, self)
+		else:
+			held = decide(sim, p)
 	if sim.map == Sim.Arenas.TRAIN and level > 0 and Train.evade(sim, p):
 		return Sim.DOWN | Sim.JUMP
 	if level > 0 and sim.machines.enabled and sim.map >= Sim.Arenas.CONCERT:
@@ -129,7 +135,7 @@ func defend(sim, p):
 	var threat = null
 	var eta = LOOKAHEAD[level]
 	for shot in sim.shots:
-		if shot.has("field"):
+		if sim.teams.protected_from(shot.owner, p.id) or shot.has("field"):
 			continue
 		if not shot.thrown and shot.gun == Sim.Combat.TUNA and shot.banks > 0:
 			if (
@@ -248,6 +254,8 @@ func decide(sim, p):
 		return Sim.UP | Sim.FIRE
 	if sim.combat.preview and p.perfect and sim.combat.enabled("Throw"):
 		for other in sim.players:
+			if sim.teams.allies(p.id, other.id):
+				continue
 			if other.id != p.id and other.alive and absf(other.pos.y - p.pos.y) < 24:
 				return Sim.THROW | (Sim.RIGHT if other.pos.x > p.pos.x else Sim.LEFT)
 	var counter = defend(sim, p)
@@ -258,7 +266,7 @@ func plan(sim, p):
 	var enemy = null
 	var best = INF
 	for other in sim.players:
-		if not other.alive or other.id == p.id:
+		if not other.alive or other.id == p.id or sim.teams.allies(p.id, other.id):
 			continue
 		var dist = other.pos.distance_to(p.pos)
 		if dist < best:

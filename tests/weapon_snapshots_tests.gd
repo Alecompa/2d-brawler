@@ -79,6 +79,40 @@ func check_settings(host, guest):
 		failures += 1
 
 
+func check_chase(host, guest):
+	var s = host.sim
+	s.potato.active = true
+	s.start(2, 91, 0)
+	host.net.generation += 1
+	s.players[1].pos = s.players[0].pos
+	s.tick([0, 0], 1.0 / 120)
+	for i in 2:
+		if i:
+			s.potato.ticks = 1
+			s.tick([0, 0], 1.0 / 120)
+			host.mode = "result"
+		host.net.clock += 2
+		host.net.events.clear()
+		host.net.publish()
+		var packet = host.net.outbox.pop_front()[2]
+		guest.net.snapshot(packet)
+		guest.net.snapshot(packet)
+		if guest.sim.potato.snapshot() != s.potato.snapshot():
+			push_error("Lost Party state without effects")
+			failures += 1
+		var raw = bytes_to_var(packet[2].decompress(packet[3], FileAccess.COMPRESSION_ZSTD))
+		for bad in [[s.potato.TAG, [0]], ["unknown", s.potato.snapshot()]]:
+			raw[host.net.Wire.COUNT] = bad
+			if host.net.Wire.compatible(raw):
+				push_error("Accepted malformed Party state")
+				failures += 1
+		raw.pop_back()
+		raw[0] -= 1
+		if host.net.Wire.compatible(raw):
+			push_error("Accepted incompatible protocol")
+			failures += 1
+
+
 func run():
 	var host = view()
 	var guest = view()
@@ -154,6 +188,7 @@ func run():
 		push_error("Missing field on guest")
 		failures += 1
 	check_settings(host, guest)
+	check_chase(host, guest)
 	print("Weapon snapshots: ", guest.net.received, " received, ", failures, " failures")
 	host.net.role = "local"
 	guest.net.role = "local"

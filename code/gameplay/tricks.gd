@@ -125,6 +125,7 @@ static func contacts(s):
 		for q in s.players:
 			if (
 				p == q
+				or s.teams.protected_from(p.id, q.id)
 				or not q.alive
 				or q.stomp_guard > 0
 				or q.bubble > 0

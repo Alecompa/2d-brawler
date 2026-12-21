@@ -309,10 +309,14 @@ func disconnected(id):
 	var i = game.devices.find(REMOTE - id)
 	if i < 0:
 		return
-	if game.mode == "lobby":
+	if game.mode == "lobby" or game.sim.teams.active:
 		game.remove_seat(i)
 		game.lobby()
 	else:
+		if game.sim.pick.active:
+			game.sim.pick.departed |= 1 << i
+		if game.sim.potato.active and game.mode in ["ready", "play"]:
+			game.sim.potato.departed |= 1 << i
 		game.devices[i] = game.BOT
 		game.collection.looks[i] = game.Closet.EMPTY
 		game.brains[i] = game.Brain.new(randi())
@@ -352,7 +356,7 @@ func deliver(id, data):
 
 func begin_tick():
 	steam.tick()
-	if game.mode in ["lobby", "over"]:
+	if game.mode in ["lobby", "pick", "over"]:
 		show_players = false
 	if role == "local":
 		return
@@ -392,6 +396,8 @@ func client_tick():
 	var keys = 0 if pad == null else game.controls(pad)
 	if game.paused or game.mode != "play":
 		keys = 0
+	if not game.paused and game.mode == "pick" and game.sim.pick.picker == own:
+		keys = game.cards.command
 	serial += 1
 	pending[serial] = keys
 	pending.erase(serial - 241)
@@ -542,7 +548,7 @@ func snapshot(data: Array):
 	if not (data[2] is PackedByteArray) or typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != Wire.COUNT or state[Wire.PROTOCOL] != Wire.VERSION:
+	if not Wire.compatible(state):
 		reject("GAME VERSION MISMATCH")
 		return
 	var readings = state[Wire.CONNECTIONS]
@@ -602,19 +608,22 @@ func snapshot(data: Array):
 	if game.mode == "over" and state[Wire.MODE] != "over":
 		game.collection.notice = ""
 		game.collection.unlock_pending = false
+	# A deal has fresh input history but belongs to the round just recorded.
+	var dealing = state[Wire.MODE] == "pick" and s.round_no == state[Wire.ROUND] and s.map == state[Wire.MAP] and s.pick.active
 	s.round_no = state[Wire.ROUND]
 	s.combat.preview = state[Wire.EXPANDED]
 	if changed:
 		pending.clear()
 		serial = 0
 		outbox.clear()
-		s.map = state[Wire.MAP]
-		s.dojo.active = training
-		s.dojo.partner = 0
-		s.dojo.reset(training)
-		s.machines.reset(s)
-		s.scenery.reset(s)
-		game.reset_view()
+		if not dealing:
+			s.map = state[Wire.MAP]
+			s.dojo.active = training
+			s.dojo.partner = 0
+			s.dojo.reset(training)
+			s.machines.reset(s)
+			s.scenery.reset(s)
+			game.reset_view()
 	if game.mode == "ready" and state[Wire.MODE] == "play":
 		game.play("round")
 	game.mode = state[Wire.MODE]

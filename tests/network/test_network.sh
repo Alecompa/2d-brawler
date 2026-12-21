@@ -31,3 +31,10 @@ run_case() {
 run_case network_tests host client
 run_case network_many host a b c
 run_case steam_auth host client
+run_case potato host2 guest2
+run_case potato host4 a4 b4 c4
+run_case pick host2 guest2
+run_case pick host4 a4 b4 c4
+run_case teams host2 guest2
+run_case teams host4 a4 b4 c4
+run_case presets host client

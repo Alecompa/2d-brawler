@@ -14,6 +14,24 @@ var keyboard = -2
 var pending = 0
 var reserved = []
 var arcade_card = preload("res://code/rendering/arcade/records.gd").new()
+var versus_rotation = null
+var party_rotation = []
+
+
+func hot():
+	return party and game_type == 0
+
+
+func picking():
+	return party and game_type == 1
+
+
+func teams():
+	return party and game_type == 2
+
+
+func playable():
+	return hot() or picking() or teams()
 
 
 func go(g, dest, at = 0):
@@ -23,7 +41,16 @@ func go(g, dest, at = 0):
 	cursor_index = at
 	g.roster.title = dest != "lobby"
 	if dest == "home":
+		g.ui.presets.leave_party(g)
 		party = false
+	if dest == "lobby" and playable() and versus_rotation == null:
+		g.ui.presets.enter_party(g)
+		versus_rotation = g.roster.rotation
+		g.roster.rotation = party_rotation
+	elif versus_rotation != null and (not playable() or (dest == "games" and not changing_game)):
+		party_rotation = g.roster.rotation
+		g.roster.rotation = versus_rotation
+		versus_rotation = null
 	g.roster.action = 0
 	g.roster.hover = -1
 	g.roster.focus = false

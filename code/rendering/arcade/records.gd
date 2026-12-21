@@ -32,7 +32,9 @@ func card(g):
 			g.label(str(b.score),224,y+5,g.MILK,2,true)
 			g.label(Art.time_text(b.ticks),277,y+7,c,1,true)
 		else:
-			var line = "Clear Day to unlock" if j and not book.unlocked() else "8 stops / 1 delivery"
+			var line = "8 stops / 1 delivery"
+			if j:
+				line = "Hard / 1 retry" if book.unlocked() else "Clear Day to unlock"
 			g.label(line,236,y+7,g.MILK,1,true)
 
 
@@ -41,11 +43,14 @@ static func draw(g,r):
 	var c = g.PALETTE[4] if r.board_hard else g.MINT
 	g.label("Night Shift" if r.board_hard else "Day Shift",160,6,g.GOLD,2,true)
 	g.plate(10,23,300,107,c,g.INK)
-	var who = "Guest" if r.profile < 0 else "P%d" % (r.profile+1)
-	g.label(who + " / Route records",20,29,c)
+	var who = "Guest" if r.profile < 0 else "P%d" % (r.profile + 1)
+	g.label(who + (" / Session bests" if r.profile < 0 else " / Personal bests"), 20, 29, c)
 	g.label("Rank",160,29,c,1,true)
 	g.label("Points",203,29,c,1,true)
 	g.label("Time",266,29,c,1,true)
+	if rows.size() > PAGE_SIZE:
+		var page = 1 + r.board_offset / PAGE_SIZE
+		g.label("%d / %d" % [page, ceili(float(rows.size()) / PAGE_SIZE)], 287, 8, g.DIM, 1, true)
 	if rows.is_empty():
 		g.label("No deliveries yet",160,64,g.MILK,2,true)
 		g.label("Finish all eight stops",160,82,g.GOLD,2,true)

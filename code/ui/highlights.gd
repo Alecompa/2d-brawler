@@ -47,8 +47,19 @@ func reset(rematch = false):
 
 func record(g):
 	var s = g.sim
+	# A departing guest can become a bot before the clip plays. Keep the
+	# marker type with the frame, without retaining local or network IDs.
+	var bots = 0
+	if s.potato.active or s.teams.active:
+		for i in g.devices.size():
+			if g.devices[i] == g.BOT:
+				bots |= 1 << i
 	return {
 		map = s.map,
+		bots = bots,
+		potato = s.potato.snapshot(),
+		teams = s.teams.snapshot() if s.teams.active else [],
+		glitch = s.party.glitch,
 		looks = g.collection.looks.duplicate(true),
 		skins = s.party.skins.duplicate(),
 		clock = g.clock_time,
@@ -120,7 +131,7 @@ func sample(g, dt):
 		recent.pop_front()
 	if alive < last_alive:
 		var rank = power + s.shots.size() + 20 * (last_alive - alive)
-		var final = alive <= 1 and s.champion() >= 0
+		var final = (alive <= 1 or (s.teams.active and g.mode == "result")) and s.champion() >= 0
 		if final:
 			finish = recent.duplicate()
 			final_hit = finish.size() - 1

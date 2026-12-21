@@ -1,4 +1,11 @@
 extends "res://code/rendering/art.gd"
+const TeamArt = preload("res://code/party_night/team_art.gd")
+const Cards = preload("res://code/party_night/cards.gd")
+var cards = Cards.new()
+var team_scored = false
+const PotatoDisplay = preload("res://code/party_night/display.gd")
+const PotatoCues = preload("res://code/party_night/cues.gd")
+var potato_cues = PotatoCues.new()
 const Effects = preload("res://code/rendering/effects.gd")
 const Mixer = preload("res://code/audio/mixer.gd")
 const Sim = preload("res://code/gameplay/match.gd")
@@ -108,11 +115,20 @@ func _ready():
 	crt.material = ShaderMaterial.new()
 	crt.material.shader = preload("res://assets/shaders/crt.gdshader")
 	add_child(crt)
+	var args = OS.get_cmdline_user_args()
+	var party_game = ["--hot-potato", "--losers-pick", "--teams"].find_custom(func(flag): return flag in args)
 	lobby()
-	if "--arcade" in OS.get_cmdline_user_args():
+	if "--arcade" in args:
 		roster.home.start_arcade(self)
 	elif quick_lab or quick_claw:
 		roster.home.go(self, "input")
+	elif party_game >= 0 or "--save-a-party" in args:
+		roster.toggle(self, pads.front() if not pads.is_empty() else -2)
+		roster.home.party = true
+		roster.home.game_type = maxi(0, party_game)
+		roster.home.go(self, "lobby")
+		if "--save-a-party" in args:
+			ui.presets.begin(self)
 	Input.joy_connection_changed.connect(connection)
 	if DisplayServer.get_name() == "headless" and "--build-smoke" in OS.get_cmdline_user_args():
 		preload("res://code/build_smoke.gd").check.call_deferred(self)
@@ -183,6 +199,10 @@ func update_view(dt):
 		)
 
 
+func seat_tag(id):
+	return ("B" if devices[id] == BOT else "P") + str(id + 1)
+
+
 func bot_level(i):
 	var level = sim.party.bot_levels[i]
 	return bindings.bot_level if level < 0 else level
@@ -199,6 +219,8 @@ func bots(delta, level = -1):
 
 
 func remove_seat(i):
+	if roster.teams(self) and net.role != "client":
+		roster.lineup.remove(i)
 	wardrobe.remove(i)
 	collection.remove(i)
 	devices.remove_at(i)
@@ -263,12 +285,22 @@ func connection(id, connected):
 		elif mode == "lobby":
 			remove_seat(devices.find(id))
 			lobby()
+		elif sim.teams.active:
+			lobby()  # Removes missing seats and keeps the remaining team assignments.
 		else:
+			if sim.pick.active:
+				sim.pick.departed |= 1 << devices.find(id)
 			paused = true
 
 
 func lobby():
 	roster.home.restore(self)
+	sim.teams.active = false
+	roster.remote_lineup.active = false
+	sim.pick.active = false
+	roster.remote_pick = false
+	sim.potato.active = false
+	roster.remote_hot = false
 	collection.token = ""
 	series.reset()
 	if sim.dojo.active:
@@ -300,6 +332,9 @@ func reset_view():
 			highlights.reset(series.games > 0 and mode != "lobby")
 		net.reset_round()
 	surface.size = Vector2i(sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
+	team_scored = false
+	cards = Cards.new()
+	potato_cues = PotatoCues.new()
 	brains.clear()
 	for i in devices.size():
 		brains.append(Brain.new(randi()) if devices[i] == BOT else null)
@@ -344,6 +379,8 @@ func lab_equip(d):
 
 
 func train():
+	if roster.playable(self):
+		return
 	roster.home.borrow_seat(self)
 	if net.role == "client" or devices.is_empty() or missing():
 		return
@@ -364,11 +401,30 @@ func train():
 
 
 func launch():
+	if roster.teams(self):
+		if net.role == "client":
+			return
+		if missing() or (mode != "lobby" and devices.size() != 4):
+			lobby()
+			return
+		if not devices.any(func(id): return id != BOT):
+			return
+		while devices.size() < 4:
+			sim.party.bot_levels[devices.size()] = -1
+			devices.append(BOT)
 	if devices.size() < 2 or missing():
 		return
 	wardrobe.clear()
 	collection.begin()
-	sim.start(devices.size(), randi(), -1, roster.rotation)
+	sim.potato.active = roster.hot(self)
+	sim.pick.active = roster.picking(self)
+	sim.teams.restore(roster.lineup.snapshot() if roster.teams(self) else [])
+	var first = -1
+	if sim.teams.active and roster.rotation.is_empty():
+		first = 1
+	elif sim.potato.active and roster.rotation.is_empty():
+		first = 1 if devices.size() >= 3 else 0
+	sim.start(devices.size(), randi(), first, roster.rotation)
 	reset_view()
 	mode = "ready"
 	timer = 1.15
@@ -405,7 +461,7 @@ func _notification(what):
 	if (
 		what == NOTIFICATION_APPLICATION_FOCUS_OUT
 		and net.role == "local"
-		and mode in ["play", "ready"]
+		and mode in ["play", "ready", "pick"]
 	):
 		paused = true
 
@@ -420,6 +476,9 @@ func source_point(point):
 
 
 func _input(e):
+	if mode == "pick" and not paused and not debug and not net.panel and not audio_panel.opened and ui.page.is_empty():
+		if cards.handle(self, e):
+			return
 	if (
 		e is InputEventJoypadButton and e.pressed
 		or e is InputEventJoypadMotion and abs(e.axis_value) > 0.65
@@ -563,7 +622,12 @@ func step_game(dt):
 			)
 	if paused:
 		return
-	if mode == "ready":
+	if mode == "pick":
+		var seat = sim.pick.picker
+		var command = bits[seat] if devices[seat] <= net.REMOTE else cards.command
+		if sim.pick.advance(sim, command, devices[seat] == BOT):
+			next_round()
+	elif mode == "ready":
 		timer -= dt
 		if timer <= 0:
 			mode = "play"
@@ -577,25 +641,46 @@ func step_game(dt):
 			effect(event)
 		if sim.done:
 			mode = "result"
-			timer = 1.45
+			timer = 1.05 if sim.pick.active and sim.champion() < 0 else 1.45
 	elif mode == "result":
 		sim.finish_frame(dt)
 		timer -= dt
 		if timer <= 0:
 			if sim.champion() >= 0:
-				series.record(sim.scores, sim.champion())
+				if sim.teams.active:
+					series.record(sim.teams.totals(sim), sim.teams.sides[sim.champion()])
+				else:
+					series.record(sim.scores, sim.champion())
 				collection.finish(self)
 				mode = "over"
+			elif sim.pick.offer(sim):
+				mode = "pick"
+				net.reset_round()  # Discard late combat inputs before accepting a card.
 			else:
-				sim.next()
-				reset_view()
-				mode = "ready"
-				timer = 1.4 if sim.party.glitch else 0.85
-				if sim.party.glitch:
-					play("warp")
+				next_round()
+
+
+func next_round():
+	sim.next()
+	reset_view()
+	mode = "ready"
+	timer = 1.4 if sim.party.glitch and not sim.pick.active else 0.85
+	if sim.party.glitch and not sim.pick.active:
+		play("warp")
 
 
 func _process(dt):
+	if sim.teams.active and mode == "result" and sim.winner >= 0 and not team_scored:
+		team_scored = true
+		play("team_point")
+	if mode == "pick" and not paused:
+		cards.update(self)
+	if sim.potato.active and mode in ["play", "result"] and not paused:
+		for sound in potato_cues.sample(sim.potato):
+			play(sound)
+			if sound == "potato_pop":
+				var p = sim.players[sim.potato.victim]
+				Effects.spawn(self, ["detonate", p.pos - Vector2(0, 22), p.id, 65])
 	impact.update(self, dt)
 	if not arcade:
 		highlights.update(self, dt)
@@ -683,8 +768,12 @@ func restart_round(index):
 	if mode in ["lobby", "over"]:
 		launch()
 	elif sim.done and sim.winner >= 0:
-		sim.scores[sim.winner] -= 1
+		if sim.teams.active:
+			sim.teams.add_point(sim, sim.winner, -1)
+		else:
+			sim.scores[sim.winner] -= 1
 	sim.round_no -= 1
+	sim.pick.clear()
 	sim.next(index)
 	reset_view()
 	mode = "play"
@@ -696,6 +785,8 @@ func flip_panel():
 
 
 func cycle_kit():
+	if roster.hot(self):
+		return
 	if sim.lab:
 		lab_equip(1)
 		return
@@ -719,9 +810,9 @@ func seats():
 		box(x + 1, 15, 78, 1, c)
 		box(x + 1, 1, 2, 14, c)
 		cat_icon(Vector2(x + 11, 8), sim.party.skins[i], c, collection.looks[i])
-		label(("B" if devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
+		label(seat_tag(i), x + 21, 5, c)
 		var p = sim.players[i]
-		if sim.party.rules.Overcharge:
+		if not sim.potato.active and sim.party.rules.Overcharge:
 			box(
 				x + 3,
 				14,
@@ -729,7 +820,9 @@ func seats():
 				1,
 				GOLD if p.boost > 0 else MINT
 			)
-		if not sim.practice:
+		if sim.teams.active:
+			TeamArt.emblem(self, sim.teams.sides[i], x + 40, 8)
+		elif not sim.practice:
 			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
 		elif sim.dojo.active:
 			label("DASH", x + 34, 2, DIM if p.spent or not sim.movement.enabled("Dash") else c)
@@ -739,6 +832,8 @@ func seats():
 			label("DASH", x + 34, 5, DIM if p.spent else c)
 		if not p.alive:
 			label("OUT", x + 56, 5, PINK)
+		elif sim.potato.active:
+			PotatoDisplay.card(self, sim.potato, p, x)
 		elif p.gun >= 0:
 			weapon(Vector2(x + 59, 8), p.gun)
 			if sim.Combat.endless(sim, p.gun):
@@ -757,6 +852,12 @@ func banner(title, subtitle, c):
 
 
 func hud():
+	if sim.teams.active:
+		TeamArt.hud(self)
+		return
+	if sim.potato.active and mode in ["ready", "play"]:
+		PotatoDisplay.strip(self, sim.potato)
+		return
 	if not sim.practice and mode in ["ready", "play"]:
 		var goal = sim.goal_label()
 		if sim.party.fixed_rounds:
@@ -768,7 +869,15 @@ func hud():
 		var w = 10 + goal.length() * 4
 		plate(160 - w / 2, 168, w, 10, VIOLET)
 		label(goal, 160, 171, GOLD, 1, true)
-	if mode == "ready" and sim.party.glitch:
+	if sim.pick.active and sim.party.glitch and mode in ["ready", "play"]:
+		var card = sim.party.glitch
+		var text = Cards.TITLES[card]
+		var width = 8 + text.length() * 4
+		plate(5, 168, width, 10, Cards.tint(self, card))
+		label(text, 9, 171, Cards.tint(self, card))
+		if mode == "ready":
+			banner(text, Cards.HELP[card], Cards.tint(self, card))
+	elif mode == "ready" and sim.party.glitch:
 		for i in 8:
 			box(
 				posmod(roundi(clock_time * 370) + i * 81, 320),
@@ -791,6 +900,12 @@ func hud():
 		var winner = (
 			"DRAW" if w < 0 else ("B%d WINS" if devices[w] == BOT else "P%d WINS") % (w + 1)
 		)
+		if w < 0 and sim.pick.out_of_shots(sim) and sim.players.any(func(p): return p.alive):
+			winner = "DRAW / NO SHOTS"
+		if sim.pick.active and sim.champion() < 0 and sim.pick.picker >= 0:
+			upcoming = "FIRST OUT   " + seat_tag(sim.pick.picker)
+		if sim.potato.active and not sim.potato.out.is_empty():
+			upcoming = PotatoDisplay.result(self, sim.potato)
 		banner(winner, upcoming, COLORS[w] if w >= 0 else MILK)
 
 
@@ -808,14 +923,19 @@ func _draw():
 		arcade.ticket.draw(self, arcade)
 		return
 	if highlights.showing:
+		TeamArt.markers(self, highlights.view)
+		PotatoDisplay.marker(self, highlights.view)
 		highlights.draw(self)
 		return
 	if mode == "lobby":
 		roster.draw(self)
+	elif mode == "pick":
+		seats()
+		cards.draw(self)
 	else:
 		# Labels stay readable at every zoom level.
 		for p in sim.players:
-			if not p.alive or devices.size() == 1:
+			if sim.teams.active or not p.alive or devices.size() == 1 or p.id == sim.potato.carrier:
 				continue
 			var pos = camera.offset + camera.zoom * screen_pos(p)
 			var x = clampi(roundi(pos.x), 6, 314)
@@ -825,9 +945,11 @@ func _draw():
 				continue
 			box(x - 5, y, 11, 7, INK)
 			label(
-				("B" if devices[p.id] == BOT else "P") + str(p.id + 1), x - 3, y + 1, COLORS[p.id]
+				seat_tag(p.id), x - 3, y + 1, COLORS[p.id]
 			)
 			box(x - 1, y + 7, 3, 1, COLORS[p.id])
+		TeamArt.markers(self, self)
+		PotatoDisplay.marker(self, self)
 		hud()
 		seats()
 		diagnostics.draw(self)
