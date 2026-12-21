@@ -68,32 +68,7 @@ static func backdrop(g, id):
 			g.box(4, 38, 12, 20, IRON)
 			g.box(295, 23, 3, 4, g.PINK)
 		Maps.HARBOUR:
-			gradient(g, "0b164c", "4ed6da")
-			for x in range(0, 320, 2):
-				var y = roundi(37 + 8 * sin(x * 0.05) + 4 * cos(x * 0.095))
-				g.box(x, 0, 2, y, Color("55e4d842"))
-				g.box(x, y, 2, 6, Color("b0fbe845"))
-				var ridge = roundi(82 + 14 * sin(x * 0.068) + 6 * cos(x * 0.19))
-				g.box(x, ridge, 2, 95, Color("336096"))
-				g.box(x, ridge, 2, 9 + sin(x) * 4, Color("92bbdc"))
-			disc(g, 70, 43, 13, Color("d2f3ff"))
-			# Icebreaker's wheelhouse and tapered hull.
-			g.box(170, 52, 10, 28, Color("cc4356"))
-			g.box(169, 50, 12, 4, g.NAVY)
-			g.box(140, 37, 2, 39, g.INK)
-			g.box(134, 43, 14, 2, g.NAVY)
-			g.box(142, 37, 9, 4, Color("ff577a"))
-			g.plate(128, 62, 40, 22, g.NAVY, Color("9cc4d5"))
-			for j in 6:
-				g.box(131 + j * 6, 65, 4, 6, Color("29456b"))
-			g.box(112, 78, 89, 11, Color("669dbf"))
-			for j in 33:
-				g.box(68 + j, 88 + j, 185 - j * 2, 1, Color("273458") if j < 19 else Color("be465b"))
-			for j in 14:
-				g.box(92 + j * 10, 93, 4, 3, Color("ffb762"))
-			g.box(0, 120, 320, 60, Color("193665"))
-			for j in 92:
-				g.box(j * 91 % 320, 120 + j * 7 % 45, 14, 1, Color("335481"))
+			polar_port(g)
 		Maps.STORM:
 			gradient(g, "201849", "973395")
 			for i in 18:
@@ -152,6 +127,118 @@ static func backdrop(g, id):
 			g.box(0, 162, 320, 18, Color("174765"))
 
 
+# Layered fjord behind the polar port. The skyline steps down to the
+# icebreaker's wheelhouse to keep the middle sightline open.
+static func polar_port(g):
+	gradient(g, "100e3e", "923c94")
+	for i in 83:
+		g.box((i * 121 + 17) % 320, i * i * 7 % 83, 1, 1, Color("98ceff9b"))
+	for x in range(0, 320, 2):
+		var y = roundi(37 + 6 * sin(x * 0.045) + 4 * cos(x * 0.09))
+		var h = roundi(8 + 4 * sin(x * 0.21))
+		g.box(x, y - h, 2, h, Color("38e7e112"))
+		g.box(x, y, 2, h, Color("3cdef42f"))
+		g.box(x, y, 2, 1, Color("6cfff887"))
+	for r in [31, 26, 22]:
+		disc(g, 106, 49, r, Color("f155b51c"))
+	for j in range(-19, 20):
+		if j in [1, 6, 10, 13, 15, 17]:
+			continue
+		var w = floori(sqrt(19 * 19 - j * j))
+		g.box(106 - w, 49 + j, 2 * w + 1, 1, Color("ffceba").lerp(Color("f15aaf"), (j + 19) / 38.0))
+	for x in 320:
+		var y = 93 - roundi(23 * absf(sin(0.06 * x)) + 8 * sin(0.12 * x))
+		g.box(x, y, 1, 120 - y, Color("49356f"))
+		if y < 74:
+			g.box(x, y, 1, 1 + x % 4, Color("a592cc"))
+	city(g, 112, Color("372c66"), Color("9668b6"))
+	for tower in [[-6, 55, 22], [15, 32, 24], [35, 57, 34], [65, 77, 29],
+				[214, 64, 32], [237, 40, 25], [258, 56, 27], [280, 28, 19], [299, 68, 28]]:
+		var x = tower[0]
+		var y = tower[1]
+		var w = tower[2]
+		var neon = Color("38c2de") if x % 2 else Color("f553ae")
+		g.box(x + 5, y - 6, w - 11, 9, Color("191d49"))
+		g.box(x + 8, y - 14, 1, 10, Color("171637"))
+		g.box(x + 8, y - 14, 1, 2, neon)
+		g.box(x, y, w, 120 - y, Color("18183b"))
+		g.box(x + w - 6, y, 6, 120 - y, Color("25285a"))
+		g.box(x, y, w - 6, 1, neon)
+		for j in range(y + 4, 111, 5):
+			for k in range(x + 2, x + w - 8, 4):
+				var lamp = Color(neon, 0.62) if (k * j + x) % 7 < 2 else Color("373471")
+				g.box(k, j, 2, 2, lamp)
+		g.box(x + w - 4, y + 3, 1, w, neon)
+		g.box(x + w - 4, y + w + 6, 1, 4, neon)
+	for ad in [[11, 47, "ICE", Color("35e7ef")], [268, 38, "CAT", Color("ff5fbd")]]:
+		var x = ad[0]
+		var y = ad[1]
+		g.box(x - 2, y - 2, 14, 35, Color(ad[3], 0.20))
+		g.plate(x, y, 10, 31, ad[3], g.INK)
+		for j in 3:
+			g.label(ad[2][j], x + 5, y + 4 + j * 9, ad[3], 1, true)
+	g.box(0, 116, 320, 64, Color("101737"))
+	g.box(0, 116, 320, 2, Color("4c4a99"))
+	for j in 132:
+		g.box(j * 91 % 320, 119 + j * 7 % 45, 9 + j % 8, 1, Color("25245a"))
+	icebreaker(g)
+
+
+static func icebreaker(g):
+	var purple = Color("42326c")
+	var hull = Color("171731")
+	var stripe = Color("eb338f")
+	var glow = Color("44dcf9")
+	# Antenna array, twin stacks, freight and a glazed bridge.
+	g.box(176, 31, 2, 42, hull)
+	g.box(171, 40, 12, 2, hull)
+	g.box(174, 33, 6, 2, stripe)
+	g.box(174, 47, 8, 1, glow)
+	g.box(175, 29, 4, 3, stripe)
+	for x in [114, 125]:
+		g.box(x, 53, 8, 36, hull)
+		g.box(x - 1, 51, 10, 5, purple)
+		g.box(x - 1, 52, 10, 2, glow)
+		g.box(x, 60, 8, 4, stripe)
+		g.box(x, 65, 8, 1, stripe)
+	g.plate(137, 65, 57, 24, hull, purple)
+	g.plate(152, 55, 43, 13, hull, Color("2a1f4b"))
+	g.plate(144, 60, 59, 15, hull, Color("282052"))
+	for j in 8:
+		g.box(147 + j * 7, 63, 5, 6, Color("2188ac"))
+		g.box(147 + j * 7, 63, 5, 2, glow)
+	g.box(143, 59, 60, 2, Color("adccea"))
+	g.box(143, 74, 57, 1, stripe)
+	for j in 11:
+		g.box(140 + j * 4, 79, 2, 2, Color("ff975f"))
+	for i in 3:
+		var x = 70 + 22 * i
+		g.plate(x, 76, 22, 12, hull, purple)
+		g.box(x + 1, 76, 20, 1, Color("93b6ef"))
+		for j in 5:
+			g.box(x + 2 + j * 4, 78, 2, 7, Color("29234c"))
+	# Sloping prow with ice-cutting teeth.
+	for j in 36:
+		var l = 61 + j / 2
+		var r = 261 - j
+		g.box(l, 84 + j, r - l, 1, hull if j < 23 else Color("692157"))
+		g.box(r - 26, 84 + j, 24, 1, purple)
+		g.box(r - 6, 84 + j, 3, 1, glow if j < 22 else stripe)
+		if j > 18:
+			g.box(r, 84 + j, j % 6, 1, Color("8ba3da"))
+	g.box(61, 84, 200, 2, Color("acbfe5"))
+	g.box(63, 87, 190, 2, stripe)
+	g.box(64, 90, 188, 1, Color("8c3171"))
+	for j in 15:
+		g.box(82 + j * 9, 94, 5, 3, Color("fa9b68") if j % 4 else glow)
+	g.label("NX-07", 94, 109, glow)
+	g.box(119, 111, 88, 2, stripe)
+	g.box(119, 114, 63, 1, stripe)
+	g.box(71, 119, 166, 2, Color("5e76a9"))
+	for j in 19:
+		g.box(223 + (j * 11 % 36), 107 + j % 13, 4, 2, Color("728cd1"))
+
+
 static func skyhook(g, s):
 	var m = s.machines
 	var f = m.drawn_floor(s, Plans.GIRDER, g.game.render_fraction())
@@ -178,6 +265,16 @@ static func skyhook(g, s):
 
 
 static func harbour(g, s):
+	for x in [118, 129]:
+		for i in 6:
+			var age = fposmod(g.clock_time * 7 + i, 6)
+			g.box(x - age * 2, 50 - age * 2, age + 1, 2, Color(ICE, (6 - age) * 0.08))
+	for x in [16, 106, 192, 254, 273]:
+		for j in 17:
+			var dx = sin(g.clock_time * 3 + j * 2 + x)
+			var c = Color("38e7e1") if x in [16, 254] else Color("f155b5")
+			g.box(x + dx * 6, 121 + j * 3, 10 + dx * 8, 1, Color(c, 0.45 - j * 0.02))
+	g.box(175, 29, 4, 3, g.MILK if fposmod(g.clock_time, 1.4) < 0.14 else g.PINK)
 	for j in 59:
 		var y = posmod(j * 47 + int(g.clock_time * (9 + j % 8)), 180)
 		g.box(posmod(j * 79 + y / 4, 320), y, 1, 1, Color("d2f3ffac"))
@@ -292,3 +389,30 @@ static func stage(g, s):
 					g.box(x + j, y + 3, 2, 4, Color("46798f") if i in Plans.GRATES else Color("aa525b"))
 	if s.map == Maps.STORM:
 		storm(g, s)
+
+
+# Tint the submerged part of the world after drawing actors. Keep the
+# breath display above the cat, clear of the name above its ears.
+static func foreground(g, s):
+	if not s.machines.enabled:
+		return
+	var line = roundi(Rules.tide(s.machines.time) / 4.0)
+	g.box(0, line, 320, 180 - line, Color("08bada30"))
+	for p in s.players:
+		if not p.alive or p.submerged <= 0:
+			continue
+		var point = g.game.screen_pos(p)
+		var x = clampi(point.x - 11, 0, 298)
+		var y = roundi(point.y - 33)
+		var air = clampf(1.0 - p.submerged / Plans.BREATH, 0, 1)
+		var tint = LAKE if air > 0.5 else g.GOLD if air > 0.25 else g.PINK
+		for i in 3:
+			var rise = fposmod(12 * p.submerged + i * 5, 15)
+			var bubble = point.y - 6 - rise
+			if bubble > line + 2:
+				g.box(point.x + 7 + sin(rise), bubble, 2, 2, Color(ICE, 0.76))
+		g.plate(x, y, 22, 6, g.INK, g.NAVY)
+		g.box(x + 2, y + 2, ceili(18 * air), 2, tint)
+		if air < 0.5:
+			g.plate(x + 3, y - 7, 16, 8, g.INK, g.INK)
+			g.label("AIR", x + 11, y - 5, tint, 1, true)

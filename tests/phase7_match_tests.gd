@@ -26,7 +26,7 @@ func run():
 	var s = game.sim
 	check(game.devices == [-2, -3, -3, -3], "Tour has one human and three bots")
 	check(s.party.fixed_rounds and s.tune.Wins == 10, "Ten scheduled rounds")
-	check(s.map == Maps.TRAIN and not game.camera.dynamic, "Start with full train")
+	check(s.map == Maps.TRAIN and game.camera.dynamic, "Follow the train fighters")
 	for stage in range(Maps.TRAIN, Maps.TRAINING):
 		check(s.map == stage, "Tour visits layout %d" % stage)
 		s.next()
@@ -41,6 +41,8 @@ func run():
 		await process_frame
 		var stage = ARENAS[arena]
 		check(s.map == stage and s.lab and s.machines.enabled, "Solo shortcut " + flag)
+		if stage == Maps.TRAIN:
+			check(game.camera.dynamic, "Train shortcut starts in follow mode")
 		var home = s.players[0].pos
 		s.tick([s.RIGHT], 1.0 / 120)
 		game.restart_round(stage)

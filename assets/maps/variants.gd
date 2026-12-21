@@ -22,6 +22,11 @@ const DARK = [
 const BRIDGE = 5
 const RAFT = 9
 const LANES = [9, 10]
-const SURGE = 3.0
+# Spillways at the two inside balcony lips, down to the shared crossing.
+const FALLS = [
+	Rect2(RAIN[2][2], RAIN[2][1], 68, RAIN[4][1] - RAIN[2][1]),
+	Rect2(RAIN[3][0] - 68, RAIN[3][1], 68, RAIN[4][1] - RAIN[3][1])
+]
+const WET_SPEED = 0.45
 const OUTAGE = 3.0
 const PERIOD = 6.0

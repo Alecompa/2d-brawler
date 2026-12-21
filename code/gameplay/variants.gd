@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Eruption = preload("res://code/gameplay/eruption.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const V = preload("res://assets/maps/variants.gd")
 
@@ -10,11 +11,6 @@ static func phase(t):
 
 static func reverse(t):
 	return floori(t / V.PERIOD) % 2 == 1
-
-
-static func wave(t):
-	var x = 320 + (phase(t) - V.SURGE) * 520
-	return 1280 - x if reverse(t) else x
 
 
 static func rise(t):
@@ -42,26 +38,22 @@ static func advance(s, dt):
 			m.collapse(s, V.LANES[int(reverse(m.time))])
 
 
-static func in_surge(s, p, lead):
-	var t = s.machines.time
-	if not s.machines.on_floor(p.pos, s.floors[4]) or not p.ground:
-		return false
-	var gap = (p.pos.x - wave(t)) * (-1 if reverse(t) else 1)
-	return phase(t) >= V.SURGE - lead and gap >= -30 and gap <= 30 + lead * 520
-
-
-static func interact(s, p, predict):
-	if s.map == Maps.RAIN and in_surge(s, p, 0.0):
-		s.combat.launch(p, Vector2(-880 if reverse(s.machines.time) else 880, -250), 0.18)
-		p.launch_time = 0.18
-		p.warp = 1.4
-		if not predict:
-			s.emit("bank", p.pos, p.id)
+# Scale travel only inside the curtain. Keep stored dash and recoil impulses
+# intact, and preserve the vertical arc so a jump can reach the source ledge.
+static func travel_scale(s, p):
+	if s.machines.enabled and s.map == Maps.RAIN:
+		var body = s.hurtbox(p)
+		for curtain in V.FALLS:
+			if curtain.intersects(body):
+				return V.WET_SPEED
+	return 1.0
 
 
 static func evade(s, p):
+	if s.map == Maps.ERUPTION:
+		return Eruption.evade(s, p)
 	var m = s.machines
-	if s.map == Maps.RAIN and in_surge(s, p, 0.16):
+	if s.map == Maps.RAIN and p.ground and travel_scale(s, p) < 1:
 		return s.JUMP
 	if not p.ground:
 		return 0

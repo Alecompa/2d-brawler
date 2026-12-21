@@ -56,11 +56,11 @@ For the [Phase 4 review](design/phase4-review.md), play the five-round match aga
 
 ## Phase 7 review
 
-Run [Review Phase 7.command](../Review%20Phase%207.command) and open the [local dashboard](http://127.0.0.1:8747/). The first build uses Godot 4.7.2, Python 3 and FFmpeg. Pass `--rebuild` after art or timing changes. The ten six-second clips share one decision. On each variant, use **Show** to compare the original layout. Feedback and previous clips stay under `dist/phase7/`.
+Run [Review Phase 7.command](../Review%20Phase%207.command) and open the [local dashboard](http://127.0.0.1:8747/). The first build uses Godot 4.7.2, Python 3 and FFmpeg. The launcher refreshes stale arena clips. Use `--rebuild` to force a new capture. The ten six-second clips show the final tour. On each variant, use **Show** to compare the original layout. Feedback and previous clips stay under `dist/phase7/`.
 
-**Play the tour** starts the same match as [Play Phase 7.command](../Play%20Phase%207.command). Press Space or A to join three bots. Play ten rounds with a fixed camera, starting with the revised train and concert and ending with Dark Orbit. Ties continue into overtime. Close the game window before launching another drill.
+**Play the tour** starts the same match as [Play Phase 7.command](../Play%20Phase%207.command). Press Space or A to join three bots. Play ten rounds with the dynamic camera, starting with the revised train and concert and ending with Dark Orbit. Ties continue into overtime. Close the game window before launching another drill.
 
-- **Practice** on Midnight Express starts on the left roof. Stand still for one pass, then reset with F8. Run towards the approaching sign and press Down just before it reaches you. Try Down + Jump from the roof and wait on the running board for the return pass. Run past either bumper to check the rail knockout with toys on and off.
+- **Practice** on Midnight Express starts closer to the centre on the left roof. Run to either end to check horizontal tracking. Stand still for one pass, then reset with F8. Run towards the approaching sign and press Down just before it reaches you. Try Down + Jump from the roof and wait on the running board for the return pass. Run past either bumper to check the rail knockout with toys on and off.
 - **Practice** on Neon Concert starts beside the pink speaker. Walk right onto it, stop and watch the four bars. Ride up, then drop through on the descent. Mute Music with F4 and repeat. On the bottom floor watch for the DJ raising both paws. Leave the two vents before the burst. Switch to Dynamic in the pause menu and check the same cues.
 
 ## Arena picker
@@ -93,15 +93,15 @@ Turn **Rules → Arena toys** off to compare fixed routes without props, hazards
 | Petal Pass | Hit the red and gold seal to break the middle of the lower crossbeam. | The upper lintel and the two side approaches remain walkable. |
 | Cinder Pit | Watch for a flashing warning. Cross above a jet during its burst to launch upward. The sides alternate. | Break the upper cell on that side to leave a smoking vent. |
 | Orbit Nine | Jump through the beacons. Gravity in the blue zone falls to 43% for cats, arrows, explosives and thrown weapons. | Fast-fall to shorten the arc or aim from outside the zone. |
-| Midnight Express | Chevrons warn for 1.5 seconds before a sign sweeps the roof. Both ends drop onto lethal rails even with toys off. | Slide, drop to the running board or wait on a high catwalk. |
+| Midnight Express | Run together to pan, then split up to zoom out. Chevrons warn for 1.5 seconds before a sign sweeps the roof. Both ends drop onto lethal rails even with toys off. | Slide, drop to the running board or wait on a high catwalk. |
 | Neon Concert | Speakers move on beat four. Raised DJ paws give two seconds of warning before both bottom vents ignite for 0.3 seconds. | Jump just before ignition, step off the stripes or ride a speaker. |
 | Skyhook Construction | Board the yellow girder at the left dock. Follow the dotted line as the crane travels. | Jump off mid-crossing or take the fixed steps. |
-| Frozen Harbour | Stand on the middle floe until it cracks and drops after 0.85 seconds. | Escape to the quay or climb from the shelf below. |
+| Frozen Harbour | Stand on the middle floe below the neon icebreaker until it cracks and drops after 0.85 seconds. | Escape to the quay or climb from the shelf below. |
 | Storm Tower | The spark travels along the green strip before a shock at three seconds and every five seconds thereafter. | Jump or stand on a pink platform at discharge. |
-| Flood District | Grates sink at 2 and 2.8 seconds and return at 5.2 and 6 seconds. | Escape on the side steps. The bottom shelf remains solid. |
-| Rain Relay | The new lower crossing carries a wave from alternating drains. | Jump the crest or use the upper roofs. |
+| Flood District | Grates sink at 2 and 2.8 seconds. Submerged cats and projectiles feel 43% gravity. The air meter empties in 2.5 seconds, causing a knockout. | Jump from the bottom shelf to refill your air as soon as your torso clears the water. Land on the side steps. |
+| Rain Relay | Water pours off both inner balcony edges. Crossing either fall cuts horizontal travel to 45% without changing jump height. | Race a second cat on the dry lower route. Speed returns as soon as you leave the water. |
 | Snow Pass | A loaded bridge sags for 0.9 seconds before it sheds. | Jump to the steps or recover below. |
-| Eruption Pit | The central raft rises 210 units after the arrows appear. | Ride it to the crown or climb the rim. |
+| Eruption Pit | The raft rises 210 units. Two pairs of lava bombs arc to the marked inner and outer ledges. Flight and impact are lethal. | Ride the centre. Wait a quarter of a second after impact for a splash to cool before landing. |
 | Dark Orbit | A flashing half-ring marks which walkway retracts next. | Move to a solid outer pad or jump to the opposite half. |
 
 Flood grates follow the tide. Other broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.

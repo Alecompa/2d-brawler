@@ -115,9 +115,11 @@ static func stage(g, s):
 		for j in 4:
 			g.box(x + j, 158 + j, 2, 1, RED)
 			g.box(x + 7 - j, 158 + j, 2, 1, RED)
-	for i in [0, 4, 1]:
-		var f = s.floors[i]
-		carriage(g, f[0] / 4, (f[2] - f[0]) / 4, [1, 3, 0, 0, 2][i])
+	# The outer cars each span a spawn ledge and its roof extension.
+	for pair in [[6, 0, 1], [4, 4, 2], [1, 7, 3]]:
+		var left = s.floors[pair[0]][0]
+		var right = s.floors[pair[1]][2]
+		carriage(g, left / 4, (right - left) / 4, pair[2])
 	engine(g)
 	for y in [112, 149]:
 		g.box(62, y, 356, 2, g.INK)

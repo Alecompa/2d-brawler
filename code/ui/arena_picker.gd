@@ -22,10 +22,10 @@ const FEATURES = [
 	"Crane girder",
 	"Cracking ice",
 	"Live metal",
-	"Rising tide",
-	"Drain surge",
+	"Low G / air",
+	"Slow falls",
 	"Snow bridge",
-	"Lava raft",
+	"Lava bombs",
 	"Power cuts"
 ]
 

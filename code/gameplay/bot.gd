@@ -121,7 +121,7 @@ func defend(sim, p):
 		var gravity = (
 			930 if shot.thrown and shot.gun != Sim.Combat.BOOMERANG else 550 if shot.gun == 1 else 0
 		)
-		miss.y += 0.5 * gravity * sim.machines.gravity(sim, shot.pos.x) * t * t
+		miss.y += 0.5 * gravity * sim.machines.gravity(sim, shot.pos.x, shot.pos.y) * t * t
 		if absf(miss.x) <= 18 and absf(miss.y) <= 23:
 			eta = t
 			threat = shot

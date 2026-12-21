@@ -8,6 +8,13 @@ mkdir -p "$out"
 touch "$out/.gdignore"
 scenes=(train concert skyhook harbour storm flood rain snow eruption dark)
 rebuild=0
+# A previous review may already have all ten clips on this checkout.
+for source in assets/maps/*.gd code/{gameplay,rendering}/*.gd tools/{capture_phase7,*_clip}.gd; do
+    if [[ "$source" -nt "$out/train.gif" ]]; then
+        rebuild=1
+        break
+    fi
+done
 for scene in $scenes; do
     [[ -s "$out/$scene.gif" ]] || rebuild=1
 done

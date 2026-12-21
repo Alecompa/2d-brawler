@@ -2,6 +2,7 @@ extends SceneTree
 
 const Sim = preload("res://code/gameplay/match.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
+const Framing = preload("res://code/rendering/framing.gd")
 const Clip = preload("res://tools/train_clip.gd")
 const DT = 1.0 / 120
 var s = Sim.new()
@@ -41,7 +42,7 @@ func _initialize():
 			var run = Sim.RIGHT if seat % 2 == 0 else Sim.LEFT
 			if seat >= 2:
 				step(1, run | Sim.DOWN | Sim.JUMP)
-			step(125 if seat < 2 else 77, run)
+			step(91 if seat < 2 else 77, run)
 			check(runner.ground and runner.pos.distance_to(Vector2(960, 736)) < 18,
 				"Train crown from seat %d, toys %s, at %s" % [seat, toys, runner.pos])
 		for direction in [-1, 1]:
@@ -84,12 +85,31 @@ func _initialize():
 	s.stations.clear()
 	s.fixed_count = 0
 	Clip.setup(s)
+	var cam = Framing.new()
+	cam.update(s, DT, 4, false)
+	var initial = cam.zoom
+	var left = cam.center.x
+	var right = cam.center.x
+	var wide = initial
+	var avoided = true
 	var knocked = false
 	var slid = false
 	for i in 720:
 		s.tick(Clip.controls(s, i), DT)
+		if not s.done:
+			cam.update(s, DT, 4, false)
+			left = minf(left, cam.center.x)
+			right = maxf(right, cam.center.x)
+			wide = minf(wide, cam.zoom)
+		avoided = avoided and s.players[1].warp <= 0
 		knocked = knocked or s.players[0].warp > 0
 		slid = slid or s.players[1].slide > 0
-	check(knocked and slid and Clip.passed(s), "Clip demonstrates a slide and rail knockout")
+	print("Train follow x ", left, " to ", right, " zoom ", initial, " to ", wide)
+	check(initial > 1 and initial - wide > 0.2, "Close start opens up on separation")
+	check(left < 190 and right > 300, "Camera follows chase in both directions")
+	cam.dynamic = false
+	cam.update(s, DT, 4, false)
+	check(cam.offset == Vector2.ZERO and is_equal_approx(cam.zoom, 2.0 / 3), "Full train option")
+	check(knocked and slid and avoided and Clip.passed(s), "Clip demonstrates a slide and rail knockout")
 	print("Midnight Express: ", failures, " failures")
 	quit(failures)

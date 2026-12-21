@@ -4,7 +4,7 @@
 
 **One life. Four cats. Twenty layouts.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
 
-**Phase 7 · Review 2 is ready.** [Play Phase 7.command](Play%20Phase%207.command) starts a ten-round tour of the six new locations and four variants with three bots. Join with **Space** or **A**. For clips, solo drills and one feedback form, run [Review Phase 7.command](Review%20Phase%207.command) and visit the [local dashboard](http://127.0.0.1:8747/). See the [world expansion plan](docs/design/phase7-plan.md).
+**Phase 7 · World expansion is complete.** [Play Phase 7.command](Play%20Phase%207.command) starts a ten-round tour of the six new locations and four variants with three bots. Join with **Space** or **A**. For clips, solo drills and optional feedback, run [Review Phase 7.command](Review%20Phase%207.command) and visit the [local dashboard](http://127.0.0.1:8747/). See the [world expansion plan](docs/design/phase7-plan.md).
 
 **Phase 5 · Batch 3 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [weapon dashboard](http://127.0.0.1:8745/) to try the Magnet Gun, Gravity Cannon and charged Teleport Ball. Select an earlier batch to revisit its drills and approvals. [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
 

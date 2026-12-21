@@ -154,6 +154,7 @@ func next(chosen = -1):
 			wind = 0.0,
 			boost = 0.0,
 			warp = 0.0,
+			submerged = 0.0,
 			voice = 0.0,
 			watch = -1,
 			launch_time = 0.0,
@@ -361,6 +362,7 @@ func move_player(p, keys, dt, prediction = false):
 		p.respawn -= dt
 		if practice and p.respawn <= 0:
 			p.alive = true
+			p.submerged = 0.0
 			combat.clear_action(p)
 			p.guard = 0.0
 			p.slam = 0.0
@@ -398,7 +400,7 @@ func move_player(p, keys, dt, prediction = false):
 	var dash_ready = not p.spent
 	movement.advance(self, p, keys, press, dx, dt)
 	party.interact(self, p, prediction)
-	machines.interact(self, p, prediction)
+	machines.interact(self, p, prediction, dt)
 	if not p.alive:
 		return
 	if not prediction:

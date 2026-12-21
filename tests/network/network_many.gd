@@ -116,6 +116,8 @@ func _process(dt):
 				a.sim.machines.time = [1.5, 0, 2.8, 3.2, 3.3, 0, 2.65, 2.9][index]
 				if a.sim.map == Maps.HARBOUR:
 					a.sim.machines.collapse(a.sim, 6)
+				if a.sim.map == Maps.FLOOD:
+					a.sim.players[0].pos = Vector2(640, 648)
 				if a.sim.map == Maps.SNOW:
 					a.sim.machines.timers[5] = -0.75
 		if tested and t - ready_at > 8700 and a.mode != "over":
@@ -158,7 +160,10 @@ func _process(dt):
 			Maps.SKYHOOK:
 				if a.sim.floors[5][0] > 280:
 					visited[a.sim.map] = true
-			Maps.HARBOUR, Maps.FLOOD:
+			Maps.FLOOD:
+				if m.missing(6) and a.sim.players[0].submerged > 0.1:
+					visited[a.sim.map] = true
+			Maps.HARBOUR:
 				if m.missing(6) and not m.surfaces.has(a.sim.floors[6]):
 					visited[a.sim.map] = true
 			Maps.STORM, Maps.RAIN:

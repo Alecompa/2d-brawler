@@ -4,22 +4,20 @@ const Spec = preload("res://assets/maps/train.gd")
 
 
 static func setup(s):
-	s.players[0].pos = Vector2(1550, Spec.ROOF)
-	s.players[1].pos = Vector2(1060, Spec.ROOF)
-	for p in s.players:
-		p.ground = true
-		p.last_pos = p.pos
+	# Keep both cats on their actual starting ledges.
+	s.machines.time = 0.0
 
 
 static func controls(s, tick):
-	# Cat two runs into the sweep and slides under it. The stationary rider
-	# gets swept off the locomotive, clearing the running board.
-	var slide = 0
-	if tick >= 365 and tick < 466:
-		slide = s.LEFT
-		if tick >= 431:
-			slide |= s.DOWN
-	return [0, slide]
+	# Chase to the tail, then race to the cab. The second player doubles
+	# back under the low sign as the first gets swept onto the rails.
+	var lead = s.LEFT if tick < 75 else s.RIGHT if tick < 394 else 0
+	var chase = s.LEFT if tick < 170 else s.RIGHT if tick < 360 else 0
+	if tick >= 360 and tick < 574:
+		chase = s.LEFT
+		if tick >= 468:
+			chase |= s.DOWN
+	return [lead, chase]
 
 
 static func passed(s):

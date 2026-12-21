@@ -26,13 +26,15 @@ func _process(_delta):
 		for name in ARENAS:
 			if "--" + name in options:
 				game.open_lab(ARENAS[name])
+				if ARENAS[name] == Maps.TRAIN:
+					game.camera.dynamic = true
 				return false
 		game.roster.rotation = ARENAS.values()
 		for level in 3:
 			game.bots(1, level)
 		game.sim.party.fixed_rounds = true
 		game.sim.tune.Wins = ARENAS.size()
-		game.camera.dynamic = false
+		game.camera.dynamic = true
 		seed(707)
 		game.launch()
 	return false

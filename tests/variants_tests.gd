@@ -27,16 +27,23 @@ func step(n, keys = 0):
 func _initialize():
 	s.practice = true
 	var m = s.machines
-	for offset in [0, 6]:
-		var cat = start(Maps.RAIN, 640, 506)
-		m.time = offset + 3.45
-		check(Rules.evade(s, cat) == Sim.JUMP, "Bots see approaching surge")
-		step(20)
-		check(cat.warp > 0 and cat.v.x * (1 if offset == 0 else -1) > 0, "Surge direction")
-		cat = start(Maps.RAIN, 640, 506)
-		m.time = offset + 3.45
-		step(50, Sim.JUMP)
-		check(cat.warp <= 0, "Jump clears surge")
+	for direction in [-1, 1]:
+		var cat = start(Maps.RAIN, 640 - direction * 114, 506)
+		var keys = Sim.RIGHT if direction > 0 else Sim.LEFT
+		cat.v.x = direction * s.tune.Speed
+		var x = cat.pos.x
+		step(10, keys)
+		check(is_equal_approx(absf(cat.pos.x - x), 10 * s.tune.Speed * 0.45 / 120.0),
+			"Horizontal travel slows inside either waterfall")
+		check(cat.warp <= 0 and cat.ground, "No surge knockback")
+		step(40, keys)
+		check(Rules.travel_scale(s, cat) == 1, "Full speed on dry crossing")
+		cat.pos = Vector2(x, 366)
+		check(Rules.travel_scale(s, cat) == 1, "Balcony stays dry")
+		s.party.rules["Arena toys"] = false
+		cat = start(Maps.RAIN, x, 506)
+		check(Rules.travel_scale(s, cat) == 1, "Waterfall disabled with toys off")
+		s.party.rules["Arena toys"] = true
 	var p = start(Maps.SNOW, 640, 484)
 	step(58)
 	check(p.pos.y > 490 and p.ground, "Snow sags under rider")

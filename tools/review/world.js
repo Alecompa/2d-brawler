@@ -2,15 +2,15 @@ const statusLine = document.querySelector('#saved');
 const launch = document.querySelector('#launch');
 let timer;
 const arenas = [
-  ['train', 'Midnight Express', 'Exposed rails', 'Both ends of the train are open. Slide under the low sign or drop to the running board. A fall onto the rails is fatal.'],
+  ['train', 'Midnight Express', 'Follow camera', 'Start closer together. Chase a rival to either end and the view tracks you, widening as you split up. Slide under the low sign or drop to the running board. A fall onto the rails is fatal.'],
   ['concert', 'Neon Concert', 'DJ flame jets', 'The crowd dances along as the speakers trade places. When the DJ raises both paws, jump or leave the two striped floor vents before the flames erupt.'],
   ['skyhook', 'Skyhook Construction', 'Tower crane', 'Follow the dotted route to the next dock. Ride the girder across or climb the fixed steps to the crown.'],
-  ['harbour', 'Frozen Harbour', 'Cracking ice', 'A loaded floe fractures under your paws. Run for the quay or use the lower shelf while the ice refreezes.'],
+  ['harbour', 'Frozen Harbour', 'Cracking ice', 'Watch the ice beneath the neon ferry. A loaded floe fractures under your paws. Run for the quay or use the lower shelf while the ice refreezes.'],
   ['storm', 'Storm Tower', 'Live conductor', 'Watch the spark run along the green strip. Jump before the lightning strikes or wait on a pink platform.'],
-  ['flood', 'Flood District', 'Rising canal', 'The rising tide pulls the grates under. Climb the outer steps or wait on the bottom shelf until the canal drains.'],
-  ['rain', 'Rain Relay', 'Drain surge', 'Amber chevrons point down the new shortcut. Jump the wave and watch for the next one from the opposite end.', 'Sunset Relay'],
+  ['flood', 'Flood District', 'Breath limit', 'The tide pulls the grates under. Use the lighter gravity to jump clear. Surface within 2.5 seconds to refill your air.'],
+  ['rain', 'Rain Relay', 'Waterfalls', 'Water pours off both rooftops. Passing through slows you to 45% speed. Take the dry lower route to keep moving at full speed.', 'Sunset Relay'],
   ['snow', 'Snow Pass', 'Sagging bridge', 'The lower bridge sinks as its snow cracks. Jump to the shrine steps before it falls away.', 'Petal Pass'],
-  ['eruption', 'Eruption Pit', 'Lava raft', 'Twin vents give way to a central raft. Board when the arrows appear and ride up to the rim.', 'Cinder Pit'],
+  ['eruption', 'Eruption Pit', 'Lava bombs', 'Ride the middle of the raft. Four lava bombs arc onto the marked ledges. Dodge the flight and wait for the splashes to cool.', 'Cinder Pit'],
   ['dark', 'Dark Orbit', 'Power cuts', 'Watch the split power ring. The flashing half marks the next walkway to go dark. Cross early or retreat to the rim.', 'Orbit Nine']
 ];
 arenas.forEach(([key, title, rule, hint, base], i) => {
@@ -38,7 +38,7 @@ const note = document.querySelector('textarea');
 let item, record;
 function showDecision() {
   statusLine.textContent = record ? (record.state === 'approved' ? 'Tour approved' : 'Changes requested') +
-    ' · Saved locally ' + new Date(record.updated).toLocaleString() : 'Awaiting your review';
+    ' · Saved locally ' + new Date(record.updated).toLocaleString() : 'No further review needed.';
 }
 async function load() {
   const data = await (await fetch('/api/review')).json();

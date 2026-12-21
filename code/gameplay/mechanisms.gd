@@ -1,4 +1,5 @@
 extends RefCounted
+const Eruption = preload("res://code/gameplay/eruption.gd")
 const Districts = preload("res://code/gameplay/districts.gd")
 const Variants = preload("res://code/gameplay/variants.gd")
 const Concert = preload("res://code/gameplay/concert.gd")
@@ -293,7 +294,9 @@ func vent_phase(side):
 	return fposmod(time + side * 1.6, 3.2)
 
 
-func gravity(s, x):
+func gravity(s, x, y = -INF):
+	if enabled and s.map == Maps.FLOOD:
+		return Districts.gravity(s, y)
 	return 0.43 if enabled and s.map == Maps.ORBIT and x >= 480 and x <= 800 else 1.0
 
 
@@ -310,15 +313,18 @@ func fan_jump(s, p):
 	return 1.0
 
 
-func interact(s, p, predict):
+func interact(s, p, predict, dt):
+	if s.map == Maps.FLOOD:
+		Districts.breathe(s, p, dt, predict)
+		return
 	if not enabled or p.warp > 0:
 		return
 	if s.map == Maps.CONCERT:
 		Concert.interact(s, p, predict)
 	elif s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
 		Districts.interact(s, p, predict)
-	elif Maps.ORIGINAL.has(s.map):
-		Variants.interact(s, p, predict)
+	elif s.map == Maps.ERUPTION:
+		Eruption.interact(s, p, predict)
 	elif s.map == Maps.TRAIN:
 		Train.interact(s, p, predict)
 	elif s.map == 4 and p.ground and abs(p.v.x) > 40:

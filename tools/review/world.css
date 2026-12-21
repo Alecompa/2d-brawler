@@ -37,3 +37,4 @@ img{aspect-ratio:16/9}
 #launch:not(:empty){position:fixed;bottom:15px;left:4%;right:4%;width:fit-content;margin:auto;padding:12px 20px;background:#12132e;border:1px solid #ffcf74;border-radius:8px;pointer-events:none}
 button:disabled{opacity:.5}
 @media(max-width:740px){section{grid-template-columns:1fr}nav a:last-child{margin-left:0}}
+summary{cursor:pointer;color:#76efd6;margin-top:16px}
