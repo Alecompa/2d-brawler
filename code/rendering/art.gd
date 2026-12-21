@@ -128,7 +128,7 @@ func feint(p, pos, pal, debug_boxes):
 	return pos
 
 
-func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
+func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, expanded = false):
 	if p.get("flop", 0) > 0 and not celebrate:
 		return feint(p, pos, palette(COLORS[p.id]), debug_boxes)
 	movement_fx(p, pos, m)
@@ -243,7 +243,10 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		draw_line(hand, end, MINT, 1)
 		box(end.x - 2, end.y - 2, 4, 4, GOLD)
 	if p.swing > 0:
-		var angle = (1.0 - p.swing / 0.14) * 2.8 - 1.4
+		var duration = (
+			ReturnArt.Combat.BLADE_SECONDS if expanded and p.gun == ReturnArt.Combat.BLADE else 0.14
+		)
+		var angle = (1.0 - p.swing / duration) * 2.8 - 1.4
 		var aim = p.swing_dir.rotated(angle * d)
 		for j in 7:
 			var tip = hand + p.swing_dir.rotated((angle - 0.15 * j) * d) * 20

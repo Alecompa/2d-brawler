@@ -1,12 +1,21 @@
 # Phase 5 · Weapon playground
 
-**Batch 6 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+**Batch 7 is ready for final review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
 
-## Cat tricks · Batch 6 in review
+## Final pass · Batch 7
+
+All 18 Batch 6 items were approved without revision notes. The final candidate is on the Phase 5 branch. The [dashboard](http://127.0.0.1:8745/) opens on five new clips. Try **Playtest → Ten arenas** before deciding whether to merge.
+
+- **Expanded** is the branch default. **Original** keeps the ten existing weapons and disables all four tricks. Lobby rules apply to the entire match, including guests.
+- On the seven mixed arenas one opposite pair gets a featured weapon and the other gets regular gear. The pair changes with map and round. Refills alternate pools every eight seconds. Spawn dispensers on Petal Pass, Cinder Pit and Orbit Nine retain their themes.
+- A high crown can carry Gravity on rounds 2, 5, 8 and so on. Mixed arenas award Rocket on rounds 3, 6, 9 and so on. The 12-second refill restores the arena prize. Starting kits, training and party overrides are separate.
+- Compare the [final balance results](weapon-interactions.md#final-balance-pass) and [playtest notes](../playtesting.md#phase-5-weapon-tests). Automated checks cover bots, local inputs, host snapshots and two- and four-player loopback. Physical controllers and separate computers remain hands-on checks.
+
+## Cat tricks · Batch 6 approved
 
 Batch 5 received eight approvals and one revision request. The Magnet now needs 200 ms of uninterrupted proximity to one rival. A rising coil sound and filling bar give away the attempt. Leaving the ring cancels the steal without spending ammo. Free bombs still interrupt immediately.
 
-The [review dashboard](http://127.0.0.1:8745/) has ten GIFs and eight isolated cues. The [playtest guide](../playtesting.md#phase-5-weapon-tests) covers the four repeatable drills and the Magnet partner. Each trick has its own switch under **G**. The normal launcher keeps the original rules.
+Batch 6 on the [review dashboard](http://127.0.0.1:8745/) has ten GIFs and eight isolated cues. The [playtest guide](../playtesting.md#phase-5-weapon-tests) covers the four repeatable drills and the Magnet partner. Each trick has its own switch under **G**.
 
 | Trick | Preview default | Counter or trade-off |
 | --- | --- | --- |
@@ -15,11 +24,11 @@ The [review dashboard](http://127.0.0.1:8745/) has ten GIFs and eight isolated c
 | Playing dead | Down + Meow flattens the cat for up to 1.25 seconds. Momentum carries it forward. Release Meow or tap Jump after 160 ms to spring up. | The eye and tail twitch. Low hits and blasts remain dangerous, and recovery locks attacks for 150 ms. |
 | Lift crush | Sunset Relay warns for 500 ms before the car descends. Contact with a grounded cat inside the striped area counts as a crush by the operator. | Step outside the stripes. Riding up is safe. Turning off Arena toys also turns off the lift. |
 
-Compare the two catch clips with sound muted. Check whether the Magnet leaves enough time to escape and whether the lift alarm cuts through a four-cat fight. Keep the four tricks in preview pending that review.
+Compare the two catch clips with sound muted. Check whether the Magnet leaves enough time to escape and whether the lift alarm cuts through a four-cat fight.
 
 ## Matchups · Batch 5 reviewed
 
-Batch 4 received ten approvals and four change requests. The [dashboard](http://127.0.0.1:8745/) keeps those original clips and notes. Batch 5 shows the revised ledge shock, automatic magnet and lower bubble pop alongside the new counters. Review eight GIFs and one cue, then use **Playtest** to choose any two starting weapons. Compare the [practice drills](../playtesting.md#phase-5-weapon-tests) with a four-cat match. The regular launcher still uses the original ten weapons.
+Batch 4 received ten approvals and four change requests. The [dashboard](http://127.0.0.1:8745/) keeps those original clips and notes. Batch 5 shows the revised ledge shock, automatic magnet and lower bubble pop alongside the new counters. Review eight GIFs and one cue, then use **Playtest** to choose any two starting weapons. Compare the [practice drills](../playtesting.md#phase-5-weapon-tests) with a four-cat match.
 
 The [interaction report](weapon-interactions.md) covers 153 different pairs and 18 mirrors. Try Rocket and Katana against Tuna, Bubble and Gravity from both sides. Check whether a human can identify the escape in time and whether control weapons earn their slot in a crowded fight.
 
@@ -59,14 +68,14 @@ The approved Teleport Ball clip included a request to charge the throw for extra
 
 ## Return fire · Batch 1 approved
 
-Use the [playtest guide](../playtesting.md#phase-5-weapon-tests) and [local dashboard](http://127.0.0.1:8745/). The regular launcher keeps the ten-weapon pool. The preview launcher alternates the new pickups near spawns and preserves the contested prize. Both weapons leave the hand on Fire or Throw. Grab transfers the physical weapon to the catcher.
+Use the [playtest guide](../playtesting.md#phase-5-weapon-tests) and [local dashboard](http://127.0.0.1:8745/). Use **Original** for the ten-weapon pool and **Expanded** for the new pickups. Both weapons leave the hand on Fire or Throw. Grab transfers the physical weapon to the catcher.
 
 | Weapon | Behaviour to judge | Default settings |
 | --- | --- | --- |
 | Boomerang Blade | Flies out in amber, pauses and turns pink. The blade retraces its path to the launch point. The owner can move away, catch it or take the hit. | Speed 880, reach 440, turn 100 ms, shared catch window 125 ms |
 | Trash Can Lid | Blocks repeated frontal gunfire while held. Try a rear shot, a steep attack, melee or explosives to get past it. Catching the thrown lid gives the defender the shield. | Throw speed 1200 |
 
-The six GIFs use scripted inputs in the game simulation. Each pair of slow-motion clips shows a counter and a risk. Four isolated weapon cues accompany the two empty-weapon sounds from main. The three-bot match lets reviewers hear the mix during play. All 12 items were approved without revision notes. Both weapons remain available in preview play.
+The six GIFs use scripted inputs in the game simulation. Each pair of slow-motion clips shows a counter and a risk. Four isolated weapon cues accompany the two empty-weapon sounds from main. The three-bot match lets reviewers hear the mix during play. All 12 items were approved without revision notes. Both weapons are available in Expanded.
 
 ## First playtest
 
@@ -84,6 +93,7 @@ Build this first test around the existing Fire, Grab and Throw inputs. Keep the 
 | 4 · Arena hazards | Electric Tuna and Bubble Gun | A visible charge warns cats to leave the charged platform. A trapped cat can escape a rising bubble, and another player can burst it. |
 | 5 · Matchups | Pick both starters, swap them and compare with bot results | Shots rescue trapped cats, redirects preserve the right owner and only the landing platform sparks. |
 | 6 · Cat tricks | Perfect catch, head stomp, playing dead and lift crushes, one switch at a time | Compare each with the same encounter disabled. Watch for accidental activation, a misleading death pose, repeated stuns and ambiguous kill credit. |
+| 7 · Final review | Play through all ten arenas or swap sides in a custom duel | Check paired openings, power pickups, the cannon counter, Katana recovery and the Tuna slap against the [bot results](weapon-interactions.md#final-balance-pass). |
 
 Eight weapon candidates are enough for the first pass. Keep the Railgun and Decoy Cat in reserve. Drop or rework a candidate if players cannot identify a counter or it duplicates an existing weapon.
 

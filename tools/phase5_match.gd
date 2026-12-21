@@ -326,9 +326,12 @@ func _process(_delta):
 			if flag in options:
 				drill(DRILLS[flag])
 				return false
-		game.roster.rotation = [0, 7, Sim.LARGE]
+		var tour = "--tour" in options
+		# Cover every pickup before overtime, including the Orbit Nine high crown.
+		game.roster.rotation = [0, 1, 4, 2, 3, 7, 5, 9, 6, 8] if tour else [0, 7, Sim.LARGE]
+		game.sim.party.fixed_rounds = tour
 		for level in 3:
 			game.bots(1, level)
-		game.sim.tune.Wins = 3
+		game.sim.tune.Wins = 10 if tour else 3
 		game.launch()
 	return false

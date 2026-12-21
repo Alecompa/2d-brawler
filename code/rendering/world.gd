@@ -142,7 +142,8 @@ func _draw():
 				hitboxes,
 				sim.movement,
 				danger,
-				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
+				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"],
+				sim.combat.preview
 			)
 			if p.get("stun", 0) > 0:
 				for k in 3:
@@ -190,6 +191,10 @@ func _draw():
 				accessory(face + Vector2(0, -10), sim.party.skins[p.id], c)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)
+		if s.has("field"):
+			var spark = (Vector2.RIGHT.rotated(clock_time * 7 + s.uid) * 3).round()
+			box(pos.x + spark.x, pos.y + spark.y, 1, 1, GearArt.FIELD)
+			box(pos.x - spark.x, pos.y - spark.y, 1, 1, MINT)
 		if s.gun == ReturnArt.Combat.BOOMERANG:
 			ReturnArt.blade(self, s, pos)
 		elif s.gun == ReturnArt.Combat.LID:

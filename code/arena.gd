@@ -80,6 +80,10 @@ var muted: bool:
 		mixer.muted = value
 
 
+func _init():
+	sim.combat.preview = true
+
+
 func _ready():
 	bindings.setup(KEYS)
 	camera.dynamic = bindings.dynamic

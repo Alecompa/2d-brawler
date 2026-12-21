@@ -13,6 +13,7 @@ var last_map = -1
 
 func _initialize():
 	game = load("res://scenes/arena.tscn").instantiate()
+	game.sim.combat.preview = false
 	game.bindings.path = "user://phase4-controls.cfg"
 	game.mixer.settings_path = "user://phase4-audio.cfg"
 	root.add_child.call_deferred(game)

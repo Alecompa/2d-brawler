@@ -116,9 +116,13 @@ static func movable(sim, item):
 	return true
 
 
+static func field_reach(c, wind):
+	return c.values["Field dist"] * (0.7 + wind * 0.3)
+
+
 static func attract(sim, p, dt):
 	var c = sim.combat
-	var reach = c.values["Field dist"] * (0.55 + p.wind * 0.45)
+	var reach = field_reach(c, p.wind)
 	var core = center(p) + p.aim * 76
 	for q in sim.players:
 		if (
@@ -191,7 +195,7 @@ static func release(sim, p):
 		sim.loot.erase(item)
 		count += 1
 	for q in sim.players:
-		if p.id != q.id and q.alive and inside(p, center(q), 110 + p.wind * 130):
+		if p.id != q.id and q.alive and inside(p, center(q), 140 + p.wind * 130):
 			if q.bubble > 0:
 				c.Hazards.pop(sim, q)
 				continue

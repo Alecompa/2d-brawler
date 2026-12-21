@@ -106,6 +106,14 @@ CUES += [
     ("alarm", "Shaft warning", "Lift crush", "Two descending tones start half a second before the car comes down."),
     ("crush", "Heavy metal", "Lift crush", "A short metal impact over a low thud. Listen for it with the knockout sound in Lift practice."),
 ]
+TRICKS = {key for key, *_ in CLIPS + CUES} - RETURN_FIRE - ESCAPES - STOLEN_GEAR - HAZARDS - MATCHUPS
+CLIPS += [
+    ("opening-bell", "Two pairs, one rooftop", "Expanded set", "Both lower cats grab Electric Tuna while the upper pair get bows. Try Ten arenas in Playtest. Do both sides get a fair opening?"),
+    ("crown-race", "Claim the crown", "Rocket Launcher", "Rose takes the gold pickup on Twin Peaks and fires straight down in midair. Check the blast radius and the height of the jump."),
+    ("bank-shot", "Return to sender", "Gravity Cannon", "Each white pip is a captured pellet. Watch the green sparks on suspended shots, then the release. Can you read the count before the volley comes back?"),
+    ("short-swing", "A whisker short", "Katana", "Cyan holds just outside the lunge and punishes the miss. Try swapping sides in Playtest to judge the shorter window."),
+    ("live-wire", "Last cat grounded", "Electric Tuna", "The slap knocks Cyan back. Rose jumps before the floor discharges. Is there enough warning to escape after landing?"),
+]
 ITEMS = {
     key: (MEDIA / f"{key}.gif", "Motion", title, speed, note)
     for key, title, speed, note in CLIPS
@@ -116,7 +124,7 @@ ITEMS.update({
 })
 BATCHES = {1: RETURN_FIRE, 2: ESCAPES, 3: STOLEN_GEAR,
            4: HAZARDS, 5: MATCHUPS,
-           6: ITEMS.keys() - RETURN_FIRE - ESCAPES - STOLEN_GEAR - HAZARDS - MATCHUPS}
+           6: TRICKS, 7: ITEMS.keys() - TRICKS - RETURN_FIRE - ESCAPES - STOLEN_GEAR - HAZARDS - MATCHUPS}
 FRAMES = {key: 64 for key, *_ in CLIPS}
 SHEETS = {key: MEDIA / f"{key}-frames.png" for key in FRAMES}
 PAIRINGS = {}

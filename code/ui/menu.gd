@@ -195,7 +195,7 @@ func choices(g, screen):
 			return (
 				["Mode", "Victory", "Target", "Starting kit"]
 				+ g.sim.party.rules.keys()
-				+ ["Glitch pool"]
+				+ ["Glitch pool", "Game set"]
 				+ ([] if guest else ["Bot level"])
 				+ ["Back"]
 			)
@@ -283,6 +283,8 @@ func value(g, row):
 				if s.tune.Wins != 1
 				else "1 round" if party.fixed_rounds else "1 win"
 			)
+		"Game set":
+			return "Expanded" if s.combat.preview else "Original"
 		"Starting kit":
 			if party.variant == party.Variant.ARMS_RACE:
 				return "By score"
@@ -438,6 +440,12 @@ func act(g, row, d, device):
 			party.fixed_rounds = not party.fixed_rounds
 		"Target":
 			s.tune.Wins = posmod(s.tune.Wins - 1 + d, 15) + 1
+		"Game set":
+			s.combat.preview = not s.combat.preview
+			if not s.combat.available(s.starter):
+				s.starter = -1
+			if not s.combat.available(s.lab_weapon):
+				s.lab_weapon = 0
 		"Starting kit":
 			if party.variant != party.Variant.ARMS_RACE:
 				s.cycle_starter(d)
@@ -913,7 +921,7 @@ func row_text(g, screen, row):
 	var text = value(g, row)
 	if (
 		screen == "Rules"
-		and row in ["Mode", "Victory", "Target", "Starting kit", "Glitches"]
+		and row in ["Mode", "Victory", "Target", "Starting kit", "Glitches", "Game set"]
 		and g.net.role != "client"
 		and text not in ["By score", "Every round"]
 		and not (row == "Glitches" and g.sim.party.variant != 0)

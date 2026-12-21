@@ -169,6 +169,7 @@ func run():
 		p.alive and p.pos == p.home and not p.spent and not p.slide and not a.sim.done,
 		"Next tick respawn"
 	)
+	a.sim.combat.preview = false
 	key(a, KEY_G)
 	var m = a.sim.movement
 	check(a.movement_panel.opened, "Movement editor")

@@ -39,7 +39,7 @@ Try a live title fight, quick menu transitions, cats entering seat cards, loopin
 
 ## 5 · Weapons and universal tricks
 
-The [Phase 5 proposal](phase5-plan.md) selects eight candidates for review and describes their counters, drills and tests. The longer-term target is 25–30 distinct silhouettes. Use the existing throw, catch and steal rules wherever possible. Begin with readable projectiles, then tackle linked objects and unusual status effects.
+The [Phase 5 plan](phase5-plan.md) covers the eight weapons in the Expanded set and describes their counters, drills and tests. Decoy Cat, Railgun, Banana Peel and Mystery Box remain ideas. The longer-term target is 25–30 distinct silhouettes. Use the existing throw, catch and steal rules wherever possible. Begin with readable projectiles, then tackle linked objects and unusual status effects.
 
 | Prototype | Payoff and counterplay |
 | --- | --- |
@@ -56,7 +56,7 @@ The [Phase 5 proposal](phase5-plan.md) selects eight candidates for review and d
 | Banana Peel | Skid in the direction of travel. Owners can trip too. Jump the peel. |
 | Mystery Box | Clearly signal a random prize or catastrophe. Make the opening delay long enough to flee. |
 
-[Batch 6](phase5-plan.md) tests a **perfect catch** inside the existing catch window to empower one throw. A **head stomp** bounces the attacker and briefly stuns the target. **Playing dead** lets a live cat flop, slide and spring back up, with a tell and recovery time. The returning Sunset Relay lift can crush a grounded rival. Each trick has its own switch. Future experiments include juggling airborne weapons and rewarding a last-second wall kick.
+[Batch 6](phase5-plan.md) added a **perfect catch** inside the existing catch window to empower one throw. A **head stomp** bounces the attacker and briefly stuns the target. **Playing dead** lets a live cat flop, slide and spring back up, with a tell and recovery time. The returning Sunset Relay lift can crush a grounded rival. Each trick has its own switch. Future experiments include juggling airborne weapons and rewarding a last-second wall kick.
 
 ## 6 · Wardrobe and identity
 

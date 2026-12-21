@@ -12,6 +12,13 @@ On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.comm
 
 Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. The eight weapon drills use Claw Lab with seed 73 and automatically replace lost gear.
 
+**Batch 7 · Final review**
+
+- Open **Playtest → Ten arenas** or run `godot --path . --script tools/phase5_match.gd -- --tour`. The match has one bot of each level, ten rounds and overtime for a tie. Every weapon appears at least once. Look for the Rocket Launcher on Twin Peaks in round three and the Gravity Cannon on Orbit Nine in round eight.
+- In **Play duel**, select Katana and Blaster. Bait a lunge, step back and shoot during recovery. Use **⇄** to swap sides. Next try Gravity against Scatter and check the six indicators as you catch and release a volley.
+- Try **Tuna practice** and jump at the flash after the slap. Compare the warning with **Last cat grounded**. Does the struck player have a fair chance to escape?
+- Under **Bot balance results**, compare Batch 6 with the final build. Each row counts wins by starting kit. Batch 5 retains its earlier comparison. In the lobby compare **Rules → Game set → Original** and **Expanded** on the same rotation. The host controls this choice.
+
 **Batch 6 · Cat tricks**
 
 The four trick drills repeat every 3.4 seconds. Try each with and without its switch in **G**. Click the row name to toggle, drag the bar to tune or use the D-pad and **A**. Look for **Perfect ms**, **Stomp ms**, **Flop ms** and **Crush width**. The regular launcher hides these rows.
@@ -24,7 +31,7 @@ The four trick drills repeat every 3.4 seconds. Try each with and without its sw
 | Lift practice | Wait on the Sunset Relay stripes once. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
 | Magnet practice | Walk into range, leave when the tone starts, then approach again and stay close. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
 
-With Godot on your PATH, run `godot --path . --script tools/phase5_match.gd -- --catch`. Replace the final flag with `--stomp`, `--flop`, `--lift` or `--magnet` to change drills. Choose **Lobby** to use the preview in local or network matches.
+With Godot on your PATH, run `godot --path . --script tools/phase5_match.gd -- --catch`. Replace the final flag with `--stomp`, `--flop`, `--lift` or `--magnet` to change drills. Choose **Lobby** for local or network matches.
 
 **Batch 5 · Matchups**
 
@@ -58,8 +65,8 @@ With Godot on your PATH, run `godot --path . --script tools/phase5_match.gd -- -
 
 **All batches**
 
-- **Three bots** — Play first to three against Chill, Normal and Fierce. Test all eight prototypes on Sunset Relay, Petal Pass and Neon Canyon. Press **V** to adjust blade speed, reach, turn time or lid speed.
-- **Lobby** — Join friends locally or on LAN with this same branch on every device. The host enables preview pickups. Compare the marker and charge meter on both screens. Check who holds the stolen weapon and who gets credit after a redirected shot.
+- **Three bots** — Play first to three against Chill, Normal and Fierce. Try the changing pickups on Sunset Relay, Petal Pass and Neon Canyon. Press **V** to adjust blade speed, reach, turn time or lid speed.
+- **Lobby** — Join friends locally or on LAN with this same branch on every device. The host can change the game set. Compare the marker and charge meter on both screens. Check who holds the stolen weapon and who gets credit after a redirected shot.
 
 Pause any clip and use the frame slider to pinpoint a missed catch. Check **Sound FX** with headphones and compare the last round and empty trigger cues. Approve an item or request changes with a timing or mix note.
 

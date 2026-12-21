@@ -58,8 +58,14 @@ static func charging(g, sim, p, feet):
 			g.palette(tint)
 		)
 		return
+	var count = 0
+	for shot in sim.shots:
+		if shot.get("field", -1) == p.id:
+			count += 1
+	for i in sim.Combat.Gear.CAPACITY:
+		g.box(bar.x + i * 3, bar.y + 3, 2, 2, g.MILK if i < count else g.INK)
 	var core = (center + p.aim * 19).round()
-	var reach = sim.combat.values["Field dist"] * (0.55 + p.wind * 0.45) * 0.25
+	var reach = sim.Combat.Gear.field_reach(sim.combat, p.wind) * 0.25
 	for i in 12:
 		var t = 1 - fmod(i * 0.32 + clock * 1.7, 1.0)
 		var ray = p.aim.rotated(sin(i * 3.8) * 0.37)

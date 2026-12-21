@@ -21,9 +21,9 @@
 - [x] Draw two controller layouts with live buttons and verify remapped actions on the native pixel grid.
 - [x] Approve the local and guest lobby revisions and Controller A. All 64 current previews were approved.
 
-## Phase 5 · Batch 6 in review
+## Phase 5 · Final build in review
 
-The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The [review launcher](../Review%20Phase%205.command) enables these prototypes on the Phase 5 branch.
+The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The [review launcher](../Review%20Phase%205.command) opens the playable review. Regular matches on this branch use Expanded by default.
 
 - [x] Add a returning blade that anyone can catch and a shield that blocks frontal fire until thrown.
 - [x] Add sparring drills, bot reactions, host-controlled combat, return effects, sounds and tuning.
@@ -42,7 +42,10 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Record eight Batch 5 approvals and one revision. Add a 200 ms audible Magnet charge that cancels on separation.
 - [x] Add perfect catches, head stomps, playing dead and Sunset Relay lift crushes. Give each a preview switch, bot drill, review pair and distinct sounds.
 - [x] Verify the ten Batch 6 GIFs, eight cues, bot rounds, replays and multiplayer.
-- [ ] Review Cat tricks, compare human play with bot results and decide which prototypes enter regular play.
+- [x] Record all 18 Batch 6 approvals with no requested revisions.
+- [x] Add Expanded and Original game sets, paired pickups, rotating crowns and a ten-arena tour covering all 18 weapons.
+- [x] Tune Katana, Electric Tuna, Gravity Cannon and bot decisions. Verify 2,592 duels, 90 four-bot rounds, local play and multiplayer over loopback.
+- [ ] Review the five Batch 7 clips and compare the tour with human play before merging into main.
 
 ## Playable features
 
@@ -51,8 +54,8 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 | Multiplayer | Two to four seats, shared keyboard, gamepads, mixed local and LAN players, up to three bots with independent attack rates. Host authority, local prediction and reconnect-to-lobby flow. |
 | Lobby | Join by input, eight cats with equal hitboxes, eight colours, individual player cursors, controller tabs, remapping, a live controller diagram and saved preferences. |
 | Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, skippable final knockout, manual highlight replay, running match wins, point totals and streaks until lobby return. |
-| Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. |
-| Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Sparse dispensers, longer refills and crowned power pickups. |
+| Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. Expanded adds head stomps, playing dead, perfect catches and lift crushes. |
+| Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Expanded adds Boomerang Blade, Trash Can Lid, Rocket Launcher, Teleport Ball, Magnet Gun, Gravity Cannon, Electric Tuna and Bubble Gun. Paired dispensers and rotating crown pickups. |
 | Arenas | Ten [remastered arenas](playtesting.md#map-lab) with functional lifts, moving gear, portals, springs, fans, destructible sections, spills, collapsing stalls, vents, gravity zones and breakable props. Arena toys can be disabled. |
 | Party rules | Overcharge rewards tricks with three seconds of boosted movement and handling. Ghost cats fly, follow, emote and optionally nudge pickups. Six glitches include Moon Cats, Infinite Ammo, Sword Night, One Shot, Hyperdrive and Random Kit. |
 | Presentation | Twelve-pose run cycle, ear and tail reactions, grooming, ghost trails, muzzle flashes, spinning weapons, blinking fuses, shell casings, debris, slow-motion finishes and victory dances. Local impact accents and optional controller rumble. |
@@ -80,7 +83,7 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 
 - [ ] Downward pounce that disarms a target
 - [ ] Universal timed parry that sends a projectile back
-- [x] Play dead, slide off a ledge and spring up in the Phase 5 preview
+- [x] Play dead, slide off a ledge and spring up in Expanded
 - [ ] Throw loose props, fish and spent weapons as well as loaded equipment
 
 ### More weapons and gadgets

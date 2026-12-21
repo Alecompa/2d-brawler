@@ -48,15 +48,42 @@ func rack():
 		check(
 			s.loot.any(func(item): return item.gun == gun), "Training still stocks " + Sim.GUNS[gun]
 		)
+	var featured = []
 	for map in Sim.TRAINING:
-		s.start(2, 1, map)
-		check(s.stations[0].gun == C.TUNA and s.stations[1].gun == C.BUBBLE, "Preview seat weapons")
-		check(s.stations[s.Arenas.EXTRA[map][0]].gun in s.Arenas.PRIZES[map], "Crown untouched")
-		s.stations[0].wait = DT
-		frames(1)
-		check(s.stations[0].gun == C.BUBBLE, "Refill rotates")
-		s.next(map)
-		check(s.stations[0].gun == C.BUBBLE and s.stations[1].gun == C.MAGNET, "Round alternates")
+		s.start(4, 1, map)
+		for n in 12:
+			if n:
+				s.next(map)
+			var ledge = s.Arenas.EXTRA[map][0]
+			var crown = s.stations[ledge]
+			if n % 3 == 1 and s.floors[ledge][1] <= s.bounds.y * 0.36:
+				check(crown.gun == C.GRAVITY, "High crown")
+			elif n % 3 == 2 and s.mixed_map():
+				check(crown.gun == C.ROCKET, "Rocket crown")
+			else:
+				check(crown.gun in s.Arenas.PRIZES[map], "Standard crown")
+			s.refill(crown)
+			check(crown.gun in s.Arenas.PRIZES[map], "Power pickup expires on refill")
+			var special = 0
+			for i in 4:
+				var item = s.stations[i]
+				var gun = item.gun
+				if gun >= C.BOOMERANG:
+					special += 1
+					if gun not in featured:
+						featured.append(gun)
+				check(gun not in [C.ROCKET, C.GRAVITY], "Crown exclusivity")
+				check(gun == s.stations[i ^ 1].gun, "Opposite seats match")
+			check(special == (2 if s.mixed_map() else 0), "Two featured pickups or a themed pool")
+			for i in 4:
+				var item = s.stations[i]
+				var old = item.gun
+				s.refill(item)
+				if s.mixed_map():
+					check((item.gun >= C.BOOMERANG) != (old >= C.BOOMERANG), "Rotate to other pool")
+				else:
+					check(item.gun in s.Arenas.POOLS[map], "Keep themed pool")
+	check(featured.size() == 6, "All non-crown weapons in rotation")
 	s.starter = C.BOOMERANG
 	s.start(2, 1, 0)
 	s.tick([Sim.FIRE, 0], DT)

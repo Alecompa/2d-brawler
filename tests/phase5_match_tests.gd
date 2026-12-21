@@ -136,6 +136,46 @@ func run():
 	game.lobby()
 	_physics_process(1.0 / 120)
 	check(pairing.is_empty() and not s.practice, "Duel cannot leak into lobby")
+	game.bots(-1)
+	options.append("--tour")
+	waiting = true
+	_process(0)
+	check(game.devices.size() == 4 and s.party.fixed_rounds and s.tune.Wins == 10, "Tour settings")
+	var stock = {}
+	for i in Sim.TRAINING:
+		for item in s.loot:
+			stock[item.gun] = true
+		check(s.map == s.rotation[i] and s.rotation.count(s.map) == 1, "Tour map %d" % i)
+		s.next()
+	check(stock.size() == Sim.GUNS.size(), "All weapons appear on tour %s" % [stock.keys()])
+	game.lobby()
+	while game.devices.size() > 1:
+		game.bots(-1)
+	game.toggle_device(-1)
+	game.bots(1, 1)
+	game.bots(1, 2)
+	game.roster.rotation = [0]
+	s.starter = 0
+	game.launch()
+	game.mode = "play"
+	for down in [true, false]:
+		for code in [KEY_S, KEY_Z, KEY_PERIOD]:
+			var key = InputEventKey.new()
+			key.physical_keycode = code
+			key.keycode = code
+			key.pressed = down
+			Input.parse_input_event(key)
+		Input.flush_buffered_events()
+		game.step_game(1.0 / 120)
+		if down:
+			check(
+				(
+					game.devices == [-2, -1, -3, -3]
+					and s.players[0].flop > 0
+					and s.players[1].ammo == Sim.LOAD[0] - 1
+				),
+				"Two keyboards and two bots"
+			)
 	for sound in game.mixer.sounds.values():
 		sound.stop()
 	await create_timer(0.3).timeout

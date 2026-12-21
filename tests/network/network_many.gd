@@ -35,9 +35,9 @@ func run():
 	a.muted = true
 	start = Time.get_ticks_msec()
 	server = OS.get_cmdline_user_args()[0] == "host"
+	a.sim.combat.preview = server
 	n.address = "127.0.0.1"
 	if server:
-		a.sim.combat.preview = true
 		a.sim.party.variant = a.sim.party.Variant.CHAOS
 		a.sim.party.fixed_rounds = true
 		a.sim.tune.Wins = 7
@@ -130,6 +130,7 @@ func _process(dt):
 		a.ui.open("Rules")
 		a.ui.act(a, "Mode", 1, -2)
 		a.ui.act(a, "Target", 1, -2)
+		a.ui.act(a, "Game set", 1, -2)
 		saw_rules = (
 			a.sim.party.variant == a.sim.party.Variant.CHAOS
 			and a.sim.party.fixed_rounds

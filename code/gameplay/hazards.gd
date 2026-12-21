@@ -113,7 +113,7 @@ static func step(sim, s, dt):
 		if not s.has("slapped"):
 			s.slapped = true
 			sim.emit("bonk", dest, q.id)
-			c.launch(q, Vector2(signf(s.v.x) * 440, -270), 0.11)
+			c.launch(q, Vector2(signf(s.v.x) * 520, -310), 0.16)
 			s.v = Vector2(0, 180)
 		break
 	if tuna:

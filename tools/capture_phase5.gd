@@ -22,14 +22,16 @@ const Gear = preload("res://tools/gear_clips.gd")
 const Hazards = preload("res://tools/hazard_clips.gd")
 const Matchups = preload("res://tools/matchup_clips.gd")
 const Tricks = preload("res://tools/trick_clips.gd")
-const BATCHES = [null, Escapes, Gear, Hazards, Matchups, Tricks]
+const Final = preload("res://tools/final_clips.gd")
+const BATCHES = [null, Escapes, Gear, Hazards, Matchups, Tricks, Final]
 const CUES = [
 	["blade", "return", "block", "lid", "empty", "dry"],
 	["rocket", "detonate", "orb", "swap"],
 	["magnet", "snatch", "well", "burst"],
 	["sizzle", "shock", "bubble", "trap", "plink"],
 	["blop"],
-	["coil", "perfect", "riposte", "stomp", "flop", "spring", "alarm", "crush"]
+	["coil", "perfect", "riposte", "stomp", "flop", "spring", "alarm", "crush"],
+	[]
 ]
 var g
 

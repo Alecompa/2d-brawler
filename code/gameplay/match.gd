@@ -207,8 +207,13 @@ func next(chosen = -1):
 		var seed_index = round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12]
 		var g = prize() if gold else dispenser(seed_index)
 		if combat.preview and i < 4 and party.glitch != 3:
-			g = preview_gun(i + round_no - 1, g)
-		# A single high crown on eligible review rounds. Refills use the normal prize pool.
+			if map == TRAINING:
+				g = [Combat.TUNA, Combat.BUBBLE, Combat.MAGNET, Combat.ROCKET][i]
+				if not combat.available(g):
+					g = dispenser(seed_index)
+			elif mixed_map() and (i >> 1) == ((map + round_no - 1) % 2):
+				g = featured(g)
+		# A single high crown on eligible rounds. Refills use the normal prize pool.
 		if (
 			gold
 			and combat.preview
@@ -217,6 +222,14 @@ func next(chosen = -1):
 			and combat.available(Combat.GRAVITY)
 		):
 			g = Combat.GRAVITY
+		elif (
+			gold
+			and combat.preview
+			and round_no % 3 == 0
+			and mixed_map()
+			and combat.available(Combat.ROCKET)
+		):
+			g = Combat.ROCKET
 		var item = {
 			pos = Vector2(x, f[1] - 16),
 			gun = g,
@@ -254,31 +267,29 @@ func next(chosen = -1):
 		fixed_count = 0
 
 
-# Gravity is reserved for occasional high crowns, never a spawn dispenser.
-const PREVIEW_PICKUPS = [
-	Combat.TUNA,
-	Combat.BUBBLE,
-	Combat.MAGNET,
-	Combat.ROCKET,
-	Combat.BALL,
-	Combat.BOOMERANG,
-	Combat.LID
+# Spawn pairs alternate together. A fresh station cycles between the
+# arena's regular pool and its featured weapon. Named pools keep their theme.
+const FEATURES = [
+	Combat.TUNA, Combat.BALL, Combat.MAGNET, Combat.LID, Combat.BUBBLE, Combat.BOOMERANG
 ]
 
 
-func preview_gun(index, fallback):
-	var picks = PREVIEW_PICKUPS
-	for n in picks.size():
-		var gun = picks[posmod(index + n, picks.size())]
-		if combat.available(gun):
-			return gun
-	return fallback
+func mixed_map():
+	return map != TRAINING and not Arenas.POOLS.has(map)
+
+
+func featured(fallback):
+	var gun = FEATURES[(map + ((round_no - 1) >> 1)) % FEATURES.size()]
+	return gun if combat.available(gun) else fallback
 
 
 func refill(item):
 	var gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
-	if combat.preview and item.get("ledge", 4) < 4 and party.glitch != 3:
-		gun = preview_gun(PREVIEW_PICKUPS.find(item.gun) + 1, gun)
+	if combat.preview and mixed_map() and item.get("ledge", 4) < 4 and party.glitch != 3:
+		if item.gun < Combat.BOOMERANG:
+			gun = featured(gun)
+		else:
+			gun = dispenser(round_no - 1 + (item.ledge >> 1))
 	item.gun = gun
 	item.ammo = LOAD[gun]
 

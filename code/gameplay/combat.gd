@@ -87,6 +87,8 @@ const ROWS = {
 	"Float ms": [1600, 750, 2500, 50, "Bubble"]
 }
 
+const BLADE_SECONDS = 0.09
+# The expanded game set. Bare simulations opt in explicitly.
 var preview = false
 var values = {}
 var disabled = []
@@ -332,11 +334,11 @@ func fire(sim, p, predict = false):
 			return
 	elif g in [BLADE, BAT]:
 		p.attack = g
-		p.swing = 0.115 if preview and g == BLADE else 0.14
+		p.swing = BLADE_SECONDS if preview and g == BLADE else 0.14
 		p.swing_dir = p.aim
 		p.struck = 0
 		if g == BLADE:
-			launch(p, p.aim * values["Katana dash"], 0.105)
+			launch(p, p.aim * values["Katana dash"], 0.085 if preview else 0.105)
 		if not predict:
 			sim.emit("slash" if g == BLADE else "swing", origin + p.aim * 36, p.id)
 	elif not predict:
@@ -453,7 +455,7 @@ func melee(sim, p):
 	for q in sim.players:
 		if q == p or not q.alive or p.struck & (1 << q.id):
 			continue
-		if not in_arc(p, q.pos - Vector2(0, 22), (80 if preview else 92) if blade else 82):
+		if not in_arc(p, q.pos - Vector2(0, 22), (72 if preview else 92) if blade else 82):
 			continue
 		p.struck |= 1 << q.id
 		if q.bubble > 0:
@@ -466,7 +468,10 @@ func melee(sim, p):
 			q.hook = 0
 			sim.emit("bonk", q.pos, p.id)
 	for shot in sim.shots.duplicate():
-		if (shot.owner == p.id and shot.get("banks", 0) == 0) or not in_arc(p, shot.pos, 94):
+		if (
+			(shot.owner == p.id and shot.get("banks", 0) == 0)
+			or not in_arc(p, shot.pos, 76 if blade and preview else 94)
+		):
 			continue
 		if blade and (shot.gun in [2, STICKY] or shot.get("thrown", false)):
 			continue

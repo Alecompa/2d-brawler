@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 17
+const VERSION = 18
 const STEP = 1.0 / 120
 const REMOTE = -10
 const PLAYER_FIELDS = [
@@ -449,7 +449,8 @@ func publish():
 					if shot.gun in [2, 8, s.Combat.BALL, s.Combat.ROCKET, s.Combat.TUNA]
 					else 0
 				),
-				shot.target if shot.gun == s.Combat.BALL else shot.banks
+				shot.target if shot.gun == s.Combat.BALL else shot.banks,
+				shot.get("field", -1)
 			]
 		)
 	var state = [
@@ -632,6 +633,8 @@ func snapshot(data: Array):
 			life = row[6] * 0.01,
 			banks = 0 if row[3] == s.Combat.BALL else row[7]
 		}
+		if row[8] >= 0:
+			shot.field = row[8]
 		if shot.gun == s.Combat.BALL:
 			shot.target = row[7]
 		s.shots.append(shot)
