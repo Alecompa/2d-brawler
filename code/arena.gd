@@ -119,11 +119,13 @@ func _ready():
 	var party_game = ["--hot-potato", "--losers-pick", "--teams"].find_custom(func(flag): return flag in args)
 	if quick_lab or quick_claw:
 		roster.home.go(self, "input")
-	elif party_game >= 0:
+	elif party_game >= 0 or "--save-a-party" in args:
 		roster.toggle(self, pads.front() if not pads.is_empty() else -2)
 		roster.home.party = true
-		roster.home.game_type = party_game
+		roster.home.game_type = maxi(0, party_game)
 		roster.home.go(self, "lobby")
+		if "--save-a-party" in args:
+			ui.presets.begin(self)
 	Input.joy_connection_changed.connect(connection)
 	if DisplayServer.get_name() == "headless" and "--build-smoke" in OS.get_cmdline_user_args():
 		preload("res://code/build_smoke.gd").check.call_deferred(self)

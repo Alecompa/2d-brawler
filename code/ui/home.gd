@@ -38,8 +38,10 @@ func go(g, dest, at = 0):
 	cursor_index = at
 	g.roster.title = dest != "lobby"
 	if dest == "home":
+		g.ui.presets.leave_party(g)
 		party = false
 	if dest == "lobby" and playable() and versus_rotation == null:
+		g.ui.presets.enter_party(g)
 		versus_rotation = g.roster.rotation
 		g.roster.rotation = party_rotation
 	elif versus_rotation != null and (not playable() or (dest == "games" and not changing_game)):

@@ -37,3 +37,4 @@ run_case pick host2 guest2
 run_case pick host4 a4 b4 c4
 run_case teams host2 guest2
 run_case teams host4 a4 b4 c4
+run_case presets host client

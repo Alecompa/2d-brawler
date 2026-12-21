@@ -2,7 +2,7 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Solo challenges](phase9-plan.md) · [Playtests](../playtesting.md) · [More ideas](ideas.md)
 
-The [Claw Lab update](../playtesting.md#claw-lab) shipped before Phase 8. Hot Potato passed its first player review. Loser’s Pick passed player review. Batch 3 is ready for player review on the Phase 8 worktree. Use the source shortcuts for each iteration and wait for review before Batch 4 or merging.
+The [Claw Lab update](../playtesting.md#claw-lab) shipped before Phase 8. Hot Potato passed its first player review. Loser’s Pick passed player review. Teams passed player review. Batch 4 is ready for player review on the Phase 8 worktree. Use the source shortcuts for each iteration and wait for review before merging.
 
 **Proposal for review.** Start with one mode that friends can explain in a sentence. Make the second game easy to set up without making the first game harder to start. Keep Classic and existing lobby defaults intact. All timings below are starting values for playtests.
 
@@ -158,6 +158,32 @@ The review folder `dist/teams-review/` contains two in-game recordings from thos
 ## 4 · Save a party
 
 Offer three named local slots for the host’s rules, ordered arena rotation and weapon pool. Preview the changes before applying them. Keep player identities, bindings, progress and network addresses out of presets. Store versioned IDs, drop missing entries and fall back to the default pool if a list becomes empty. Guests receive the resolved rules. Test invalid saves, explicit overwrite, cancellation and restart.
+
+### Play Batch 4
+
+Double-click [Play Save a Party.command](../../Play%20Save%20a%20Party.command) on macOS. It opens the local slots directly from source with the first pad or WASD seated. All four shortcuts share the isolated `dist/party-profile/` directory. A fresh profile opens on Hot Potato with three empty slots. Reopening highlights the first readable slot and waits for **Apply**.
+
+1. Choose **Cat Select** or press **Esc / B**. For a different game use **Back** and choose a Party Night card. Try Teams with **T / X** for a different pairing, **Rules → Target** set to three, and Cinder Pit then Split Summit in **Arena**.
+2. In Teams and Loser’s Pick, **Rules → Weapon pool** toggles the optional weapons in the current game set. Blaster, Bow, Bomb and Scatter stay available. Disabling the starting kit clears it. Hot Potato keeps its chase rules and leaves weapon choices alone.
+3. Press **P**, click **Presets** or click the **right stick** in Party Night Cat Select. Move up or down for a slot and left or right for an action. **Save here** stores the current lobby. Type up to 12 letters, numbers, spaces or hyphens, then press **Enter**. With a pad use the on-screen keys, **A** to type, **X** to delete and **Start** to finish. Replacing an occupied slot needs a second choice that defaults to Cancel.
+4. Quit and reopen the shortcut. Use **[ / ]**, **LB / RB** or the arrow buttons to inspect the saved rules, arena order, weapons and cards. Gold highlights differences on the detail pages. **Apply** returns to Cat Select. Press **Space / Start** to play. Teams fills vacant places with bots. Returning to Home restores the previous Versus rules, kit and rotation.
+
+**Review** · Save a favourite setup, change the players and outfits, then restore it. Does everyone keep their own cat and controls? Can the next host explain the changes before pressing Apply?
+
+### Batch 4 work log
+
+Use three independent local files for the host. Store only the named mode, its rules and ordered IDs. Team assignments describe positions, so a new group inherits the sides while keeping its own players. Preview the resolved setup before Apply. Keep the existing 37 protocol 28 fields and the three mode tags. No slot data, names or new RPCs travel over LAN.
+
+Files `user://party-1.json` through `party-3.json` use version 1. Each write closes a temporary file before renaming it over the destination. An unreadable or newer slot cannot be loaded and needs explicit replacement. Ignore missing IDs and duplicates in order. If nothing survives, use shuffled arenas, the selected weapon set or all cards. The separate Classic-only flag preserves a deliberately empty deal. A missing starting kit becomes Empty.
+
+The host computer owns the files. A host may apply a slot while guests are seated. Returning from a network session restores the guest’s own lobby. The save and load cues use the Menus volume. The review folder `dist/preset-review/` holds both cues, the Save and Apply clips and verification logs.
+
+### Batch 4 checks and Phase 11 handoff
+
+- Godot 4.7.2 passed all 17 quick suites and all 62 affected suites. The latter included all four batches, graphics and ENet. Rechecked each source shortcut. With an isolated profile, one process saved Teams and another applied the slot and launched Cinder Pit with three bots and a six-win target.
+- Covered malformed and newer files, removed IDs, Classic-only cards, explicit replacement, cancellation, keyboard and pointer input, simulated stick, D-pad and shoulder navigation. Applied a two-keyboard Teams slot with two bots. A separate comparison started Classic, Arms Race and Chaos before and after each of the three saved party modes. All nine restored the previous rules, original weapon set, kit, map order, seats, looks and starting scores.
+- The ENet preset check switched a connected guest from Hot Potato to Teams with 50 ms delay and 10% loss. Both processes saw the arena order, friendly fire, sides, target, ghost rule, kit and weapon restrictions. The guest could not access host slots and recovered its setup after leaving. Earlier two- and four-process cases passed again. No change to snapshot fields, protocol 28, Steam or build tooling.
+- Try the saved setup with physical pads and two LAN computers. The existing three optional mode tags still need Phase 11 integration review. Use the local review page at `dist/preset-review/index.html`. No export, publication or merge.
 
 ## Release checks
 

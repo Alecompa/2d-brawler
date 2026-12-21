@@ -238,6 +238,9 @@ func switch_input(g, i, d):
 
 
 func click(g, pt):
+	if g.ui.presets.allowed(g) and g.ui.presets.BUTTON.has_point(pt):
+		g.ui.presets.begin(g)
+		return
 	var rows = actions(g)
 	for j in rows.size():
 		var rect = button_rect(rows.size(), j)
@@ -282,6 +285,9 @@ func handle(g, e, n, key):
 		return true
 	var m = g.ui
 	var guest = g.net.role == "client"
+	if (key == KEY_P or n == JOY_BUTTON_RIGHT_STICK) and m.presets.allowed(g):
+		m.presets.begin(g)
+		return true
 	if n == m.CANCEL and e is InputEventMouseButton:
 		if focus:
 			focus = false
@@ -559,6 +565,8 @@ func draw(g):
 	g.box(0, 0, 320, 21, g.INK)
 	var party_night = playable(g) or (home.party and not guest)
 	g.label("PARTY NIGHT" if party_night else "CAT SELECT", 160, 5, g.PINK if party_night else g.MINT, 2, true)
+	if g.ui.presets.allowed(g):
+		g.ui.presets.draw_button(g)
 	var status = "ONLINE" if guest else "HOST" if g.net.role == "host" else "LOCAL"
 	if guest and g.net.own < 0:
 		status = "CONNECTING"

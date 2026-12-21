@@ -23,6 +23,18 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	"ui_preset_save": [
+		["noise", 0, 27, 4100, 800, 0.13],
+		["triangle", 12, 72, 524, 524, 0.21],
+		["pulse", 74, 63, 784, 784, 0.09],
+		["sine", 115, 145, 1047, 1047, 0.16]
+	],
+	"ui_preset_load": [
+		["triangle", 0, 86, 988, 784, 0.18],
+		["triangle", 65, 87, 659, 659, 0.19],
+		["sine", 130, 165, 784, 784, 0.18],
+		["pulse", 130, 95, 392, 392, 0.09]
+	],
 	"team_swap": [
 		["triangle", 0, 68, 440, 660, 0.21],
 		["pulse", 42, 75, 880, 990, 0.10],

@@ -18,6 +18,7 @@ const KEYS = {
 }
 const PROFILES = ["Keyboard 1", "Keyboard 2", "Controller"]
 const FEEDBACK = {"Final replay": "auto_replay", "Hit effects": "impacts", "Rumble": "rumble"}
+var presets = preload("res://code/party_night/preset_menu.gd").new()
 var pool_parent = "Party"
 var page = ""
 var index = 0
@@ -170,6 +171,8 @@ func sync(g):
 				"Online friends",
 				"Party",
 				"Glitch pool",
+				"Weapon pool",
+				"Presets",
 				"Rules",
 				"Return to title?",
 				"Exit game?"
@@ -200,10 +203,10 @@ func choices(g, screen):
 				return ["Victory", "Target", "Arena toys", "Ghost cats", "Back"]
 			if g.roster.teams(g):
 				return ["Victory", "Target", "Friendly fire", "Starting kit", "Overcharge",
-					"Arena toys", "Ghost cats", "Ghost nudges", "Game set", "Back"]
+					"Arena toys", "Ghost cats", "Ghost nudges", "Game set", "Weapon pool", "Back"]
 			if g.roster.picking(g):
 				return ["Victory", "Target", "Starting kit", "Overcharge", "Arena toys",
-					"Ghost cats", "Ghost nudges", "Glitch pool", "Game set", "Back"]
+					"Ghost cats", "Ghost nudges", "Glitch pool", "Game set", "Weapon pool", "Back"]
 			return (
 				["Mode", "Victory", "Target", "Starting kit"]
 				+ g.sim.party.rules.keys()
@@ -256,6 +259,8 @@ func choices(g, screen):
 			return SteamMenu.rows(g, screen)
 		"Party":
 			return g.sim.party.rules.keys() + ["Glitch pool", "Back"]
+		"Weapon pool":
+			return g.sim.GUNS.slice(g.sim.Combat.DOUBLE, g.sim.combat.gun_count()) + ["Back"]
 		"Glitch pool":
 			return g.sim.party.MODES.slice(1) + ["Back"]
 		"Button mapping":
@@ -272,6 +277,8 @@ func choices(g, screen):
 func value(g, row):
 	var s = g.sim
 	var party = s.party
+	if page == "Weapon pool" and row in s.GUNS:
+		return flag(s.combat.enabled(row))
 	if row in FEEDBACK:
 		return flag(g.bindings.get(FEEDBACK[row]))
 	if page == "Debug text" and row in g.diagnostics.flags:
@@ -374,9 +381,10 @@ func back(g):
 		else:
 			open("Display")
 			index = choices(g, page).find("Debug text")
-	elif page == "Glitch pool":
+	elif page in ["Glitch pool", "Weapon pool"]:
+		var prev = page
 		open(pool_parent)
-		index = choices(g, page).find("Glitch pool")
+		index = choices(g, page).find(prev)
 	elif page == "Button mapping" and mapping_parent == "Controller guide":
 		open(mapping_parent)
 	elif page in ["Button mapping", "Controller guide", "Party", "Display"]:
@@ -444,10 +452,15 @@ func act(g, row, d, device):
 		pointer.clear()
 		return
 	if (
-		page in ["Rules", "Glitch pool", "Party"]
+		page in ["Rules", "Glitch pool", "Weapon pool", "Party"]
 		and g.net.role == "client"
-		and row not in ["Back", "Glitch pool"]
+		and row not in ["Back", "Glitch pool", "Weapon pool"]
 	):
+		return
+	if page == "Weapon pool" and row in s.GUNS:
+		s.toggle_combat(row)
+		if not s.combat.available(s.lab_weapon):
+			s.lab_weapon = 0
 		return
 	match row:
 		"Bot level":
@@ -499,7 +512,7 @@ func act(g, row, d, device):
 		"Starting kit":
 			if g.roster.playable(g) or party.variant != party.Variant.ARMS_RACE:
 				s.cycle_starter(d)
-		"Glitch pool":
+		"Glitch pool", "Weapon pool":
 			pool_parent = page
 			open(row)
 		"Play", "Rematch":
@@ -685,6 +698,9 @@ func handle(g, e):
 		return true
 	var n = CANCEL if go_back else nav(e)
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
+	if page == "Presets":
+		presets.handle(g, e, n, key)
+		return true
 	if page == "Connecting" and key in [KEY_N, KEY_F2]:
 		return false
 	if return_settings and not (g.audio_panel.opened or g.debug or g.net.panel or return_debug):
@@ -1011,6 +1027,9 @@ func draw(g):
 	var screen = page if page else base(g)
 	if not screen or screen == "Lobby":
 		return
+	if screen == "Presets":
+		presets.draw(g)
+		return
 	if screen == "Replay":
 		g.highlights.draw(g)
 		return
@@ -1025,7 +1044,7 @@ func draw(g):
 	var pages = tabs(g)
 	var selecting = screen in ["Arena", "Lab arena"]
 	var mapping = screen == "Button mapping"
-	var height = 10 if mapping or screen == "Rules" else 15
+	var height = 9 if screen == "Weapon pool" else 10 if mapping or screen == "Rules" else 15
 	var width = 202
 	var center_y = 91
 	var top = center_y - rows.size() * height / 2
@@ -1152,7 +1171,7 @@ func draw(g):
 		if (
 			screen == "Rules"
 			and g.net.role == "client"
-			and rows[index] not in ["Glitch pool", "Back"]
+			and rows[index] not in ["Glitch pool", "Weapon pool", "Back"]
 		):
 			tips.pop_front()
 		if screen == "Bots" and rows[index] == "Add bot":
