@@ -17,7 +17,7 @@
 
 ![Home menu with Versus, Party Night and Solo](docs/previews/home.png)
 
-**Solo** opens Claw Lab for training or Map Lab to explore a stage. Returning from a lab restores the local seats. Challenges and Arcade show previews. **Party Night** lets you browse Hot Potato, Loser's Pick and Teams, choose cats and preview the setup. These three games are still in development.
+**Solo** opens [Claw Lab](docs/playtesting.md#claw-lab) for training or Map Lab to explore a stage. In local Claw Lab, pause and change **Course** to compare Rail Yard and Deep Shaft. Pick **Partner** to practise catches or defence alone. Returning from a lab restores the local seats. Challenges and Arcade show previews. **Party Night** lets you browse Hot Potato, Loser's Pick and Teams, choose cats and preview the setup. These three games are still in development.
 
 ![Cat Select with a controller, WASD, a bot and an open seat](docs/previews/lobby.png)
 

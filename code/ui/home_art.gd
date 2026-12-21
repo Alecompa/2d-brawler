@@ -7,7 +7,7 @@ const DESCRIPTIONS = [
 	["Two cats on each side.", "Last team standing wins."]
 ]
 const PRACTICE = [
-	["Claw Lab", "Dash, wall jump and try", "every weapon. Instant retries."],
+	["Claw Lab", "Hit targets, ride lifts and", "try every weapon."],
 	["Map Lab", "Explore all 21 arenas.", "Reset lifts and traps at will."],
 	["Challenges", "Race your best ghost.", "Beat the clock for gold."],
 	["Arcade", "Fight through the city.", "Beat the rooftop boss."]

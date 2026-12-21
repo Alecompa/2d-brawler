@@ -59,7 +59,10 @@ static func ball_step(sim, shot, dt):
 	var p = sim.players[shot.owner]
 	if not p.alive or shot.get("cancelled", false):
 		return true
-	shot.pos = shot.pos.move_toward(shot.target, SPEED * dt)
+	var dest = shot.pos.move_toward(shot.target, SPEED * dt)
+	if sim.dojo.layout >= 0 and dest != shot.pos:
+		sim.dojo.strike(sim, shot, dest)
+	shot.pos = dest
 	if shot.pos == shot.target:
 		shot.v = Vector2.ZERO
 	if shot.life > 0:

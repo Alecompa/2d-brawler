@@ -97,6 +97,8 @@ static func step(sim, s, dt):
 	if tuna:
 		s.v.y += 1250 * dt * sim.machines.gravity(sim, s.pos.x, s.pos.y)
 	var dest = s.pos + s.v * dt
+	if sim.dojo.layout >= 0:
+		sim.dojo.strike(sim, s, dest)
 	for q in sim.players:
 		if not q.alive or q.id == s.owner:
 			continue

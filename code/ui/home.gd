@@ -35,6 +35,7 @@ func back(g):
 			g.ui.open("Exit game?")
 		"input":
 			g.quick_lab = false
+			g.quick_claw = false
 			go(g, "home", pending)
 		"games":
 			if changing_game:
@@ -92,6 +93,12 @@ func select(g, device):
 		if device == null or device < 0:
 			device = cursor_index - 2
 		go(g, "home", pending)
+		if g.quick_claw:
+			g.quick_claw = false
+			g.roster.toggle(g, device)
+			go(g, "solo")
+			g.train()
+			return
 		if g.quick_lab:
 			g.roster.toggle(g, device)
 			go(g, "solo", 1)

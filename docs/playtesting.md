@@ -136,6 +136,23 @@ Press controller **Back** to open tuning, then use **LB / RB** to cycle Tuning, 
 
 ## Claw Lab
 
+### Local course comparison
+
+Open **Pause → Course** with Esc or Start. Use left and right or click the arrows, then resume. Changing course or partner restarts the drill and keeps your selected weapon. **Lab camera** switches between Follow and Full map. Both layouts span 768 × 432 art pixels. Hosting a LAN session still uses the original course for protocol 26.
+
+| Course | Try this |
+| --- | --- |
+| Rail Yard | Start with the target on your right. Drop through to the armoury with Down + Jump. Sprint the bottom lane, ride a short lift and cross the top gaps with a dash. |
+| Deep Shaft | Jump up through the central racks, then cross to a side lift. Try the zigzag route against the outer wall and drop onto the moving platform above the racks. |
+
+**F8** resets the course. **F9** and **Shift + F9** cycle the first player's weapon unless F9 is bound to an action. Pause for the same controls on a pad. The [field guide](field-guide.md#claw-lab) covers scoring and refills.
+
+With one seat, try **Pause → Partner**. Pick **Dummy** for a stationary armed cat, **Pitch** to catch thrown blasters, or **Fire** for deflections and slides. Use **Off** to practise climbing without the second cat in the camera. For a live opponent, add a friend or bot in Cat Select.
+
+For direct launch run `godot --path . -- --claw-lab` or add `--deep-shaft` for the second layout. Choose the input to start.
+
+### Training controls
+
 Use **Solo → Claw Lab** for one player. For more fighters, choose **Versus**, join additional inputs, add bots or invite guests, then press **T** or controller **X** in Cat Select. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Pause and select **Lobby** to leave.
 
 | Drill | What to try |
@@ -167,9 +184,9 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 | Sticky | Fire at a cat, wall, platform or pickup. A trapped pickup transfers the grenade to the cat grabbing it. Watch the flash speed up as the fuse runs down. |
 | Grapple | Hold fire toward a wall or aim up at a ledge to reel in. Release to detach. Aim at a distant pickup to bring it to your feet, then grab it. The hook uses the weapon slot. |
 
-**Throw** with X, apostrophe or controller B to send your loaded weapon spinning. A direct hit knocks out a cat. Retrieve it with its remaining ammo. Fire with a bomb to light its fuse. Throwing the weapon passes the unlit pickup instead.
+**Throw** with F, O or controller RB to send your loaded weapon spinning. A direct hit knocks out a cat. Retrieve it with its remaining ammo. Fire with a bomb to light its fuse. Throwing the weapon passes the unlit pickup instead.
 
-**Grab** with E, comma or controller X just before a thrown weapon arrives. The default catch window is 125 ms. Grab beside an armed rival to steal their weapon. A 420 ms cooldown prevents an immediate steal back. Catching has priority over nearby loot.
+**Grab** with G, semicolon or controller Y just before a thrown weapon arrives. The default catch window is 125 ms. Grab beside an armed rival to steal their weapon. A 420 ms cooldown prevents an immediate steal back. Catching has priority over nearby loot.
 
 **Feedback** includes coloured sparks on contact, bouncing shell casings, sparks pushed by blasts, blinking fuses and floating knockout ghosts. Sparks % adjusts the burst count. In competitive rounds the final elimination locks the score and the host advances the scene at 25% speed for 450 ms by default. Slow ms adjusts the duration and Time % the speed. Training skips the finish.
 

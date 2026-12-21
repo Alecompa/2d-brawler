@@ -229,6 +229,8 @@ func crosses(rect: Rect2, a: Vector2, b: Vector2):
 
 
 func strike(sim, shot, dest):
+	if sim.dojo.layout >= 0:
+		return sim.dojo.strike(sim, shot, dest)
 	if not sim.party.rules["Arena toys"]:
 		return false
 	for i in props.size():
@@ -240,6 +242,9 @@ func strike(sim, shot, dest):
 
 
 func sweep(sim, p):
+	if sim.dojo.layout >= 0 and p.alive:
+		sim.dojo.sweep(sim, p)
+		return
 	if not sim.party.rules["Arena toys"] or not p.alive:
 		return
 	for i in props.size():
@@ -254,6 +259,9 @@ func sweep(sim, p):
 func blast(sim, point, owner, radius = -1):
 	if radius < 0:
 		radius = sim.tune["Blast radius"]
+	if sim.dojo.layout >= 0:
+		sim.dojo.blast(sim, point, radius, owner)
+		return
 	if not sim.party.rules["Arena toys"]:
 		return
 	for i in props.size():

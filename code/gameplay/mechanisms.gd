@@ -25,11 +25,13 @@ func reset(s):
 	operators = [-1, -1]
 	balance = 0.0
 	timers.clear()
-	base = s.MAPS[s.map]
+	base = s.dojo.decks() if s.dojo.layout >= 0 else s.MAPS[s.map]
 	enabled = s.party.rules["Arena toys"] and s.map != s.TRAINING
 	previous.clear()
 	movers.clear()
 	s.floors = base.duplicate(true)
+	if s.dojo.layout >= 0:
+		movers = range(s.dojo.Plans.DECKS[s.dojo.layout].size(), base.size())
 	if enabled:
 		if s.map == 0:
 			for x in Spec.SHAFT_X:
@@ -113,7 +115,9 @@ func place(s, i):
 	var f = s.floors[i]
 	# Vector2 stores single precision. Quantize the surface to that same
 	# precision so a rider cannot start a tick just below the floor.
-	if s.map == 0:
+	if s.dojo.layout >= 0:
+		s.dojo.place(s, i)
+	elif s.map == 0:
 		f[1] = Vector2(0, lift_y(lifts[i - base.size()])).y
 	elif s.map == Maps.LARGE:
 		f[1] = Vector2(0, base[i][1] + balance * (1 if i == 11 else -1)).y
@@ -208,9 +212,11 @@ func advance(s, dt, predict = false):
 			if s.map in [1, 3, Maps.LARGE] and i in [6, 11, 12]:
 				var f = base[i]
 				s.stations[i].pos = Vector2((f[0] + f[2]) * 0.5, f[1] - 16)
-	if not enabled:
+	if not enabled and s.dojo.layout < 0:
 		return
 	time += dt
+	if s.dojo.layout >= 0:
+		s.dojo.advance(time, dt)
 	if Spec.BRITTLE.has(s.map):
 		step_sections(s, dt, predict)
 	if s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:

@@ -11,6 +11,8 @@ var highlights = preload("res://code/ui/highlights.gd").new()
 var series = preload("res://code/gameplay/series.gd").new()
 var brains = []
 var crt = ColorRect.new()
+var quick_claw = "--claw-lab" in OS.get_cmdline_user_args()
+var claw_layout = 1 if "--deep-shaft" in OS.get_cmdline_user_args() else 0
 var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
 var collection = Closet.new()
 var wardrobe = preload("res://code/ui/wardrobe.gd").new()
@@ -121,7 +123,7 @@ func _ready():
 	crt.material.shader = preload("res://assets/shaders/crt.gdshader")
 	add_child(crt)
 	lobby()
-	if quick_lab:
+	if quick_lab or quick_claw:
 		roster.home.go(self, "input")
 	Input.joy_connection_changed.connect(connection)
 
@@ -156,6 +158,7 @@ func update_view(dt):
 	update_display()
 	var scale_factor = maxf(1, get_window().get_final_transform().get_scale().x)
 	var source = highlights.view if highlights.showing else self
+	world.bunker.select(source.sim.dojo.layout)
 	if world.game != source:
 		world.game = source
 		world.poses = Poses.new()
@@ -274,6 +277,8 @@ func lobby():
 	roster.home.restore(self)
 	collection.token = ""
 	series.reset()
+	if sim.dojo.layout >= 0:
+		camera.dynamic = bindings.dynamic
 	if sim.lab:
 		sim.lab = false
 		camera.dynamic = bindings.dynamic
@@ -332,6 +337,8 @@ func open_lab(index):
 
 func lab_equip(d):
 	var player = sim.players[0]
+	if sim.dojo.layout >= 0:
+		sim.lab_weapon = player.gun if player.gun >= 0 or d > 0 else 0
 	sim.lab_weapon = posmod(sim.lab_weapon + d, sim.combat.gun_count())
 	while not sim.combat.available(sim.lab_weapon):
 		sim.lab_weapon = posmod(sim.lab_weapon + d, sim.combat.gun_count())
@@ -351,9 +358,12 @@ func train():
 		camera.dynamic = bindings.dynamic
 	wardrobe.clear()
 	sim.practice = true
-	sim.start(devices.size(), randi())
-	sim.round_no = 0
-	sim.next(Sim.TRAINING)
+	# Keep protocol 26 training compatible until a layout is chosen.
+	sim.dojo.layout = claw_layout if net.role == "local" else -1
+	if devices.size() != 1 or net.role != "local":
+		sim.dojo.partner = 0
+	sim.start(devices.size() + int(sim.dojo.partner != 0), randi(), Sim.TRAINING)
+	sim.lab_weapon = sim.players[0].gun
 	reset_view()
 	mode = "play"
 	paused = false
@@ -469,6 +479,13 @@ func _input(e):
 		return
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
 	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
+	if sim.dojo.layout >= 0 and not debug and not paused:
+		if key == KEY_F8:
+			train()
+			return
+		if key == KEY_F9 and key not in bindings.maps[0] and key not in bindings.maps[1]:
+			lab_equip(-1 if e.shift_pressed else 1)
+			return
 	if sim.lab and not debug and not paused:
 		# Keep any existing custom keyboard binding ahead of lab shortcuts.
 		if devices[0] < 0 and key in bindings.maps[devices[0] + 2]:
@@ -989,7 +1006,7 @@ func menu():
 
 
 func seats():
-	box(0, 0, 320, 17, INK)
+	box(0, 0, devices.size() * 80 if sim.dojo.layout >= 0 else 320, 17, INK)
 	for i in 4:
 		var x = i * 80
 		if i >= devices.size():
@@ -1011,6 +1028,10 @@ func seats():
 			)
 		if not sim.practice:
 			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
+		elif sim.dojo.layout >= 0:
+			label("DASH", x + 34, 2, DIM if p.spent or not sim.movement.enabled("Dash") else c)
+			stamp([".rrr.", "r...r", "r.r.r", "r...r", ".rrr."], x + 32, 8, {"r": PINK})
+			label("%03d" % sim.dojo.hits[i], x + 39, 8, MILK)
 		elif sim.movement.enabled("Dash"):
 			label("DASH", x + 34, 5, DIM if p.spent else c)
 		if not p.alive:

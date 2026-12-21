@@ -79,6 +79,9 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 	var span = hi - lo
 	var margin = tuning.Margin
 	var cap = maxf(fit, tuning["Max zoom %"] * 0.01)
+	if sim.dojo.layout >= 0:
+		# Leave a full lane visible for leading targets and spotting landings.
+		cap = minf(cap, 1.0)
 	var wanted = clampf(minf((320 - 2 * margin) / span.x, (144 - 1.5 * margin) / span.y), fit, cap)
 	# Quarter levels frame the same view at every window size. Hysteresis
 	# avoids jumping between levels near a boundary.

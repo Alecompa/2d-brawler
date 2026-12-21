@@ -4,6 +4,12 @@
 
 Choose **Rules → Game set** before a match. **Expanded** adds eight weapons and four tricks to the original ten weapons. The host chooses the game set for all players. Distance and speed values below use simulation units. Four units equal one art pixel.
 
+## Claw Lab
+
+In local [Claw Lab](playtesting.md#claw-lab), each enabled weapon has its own station. Expanded stocks all 18 by default. A station refills in 1.5 seconds. Ammo and recoil work as in a match. Pause and change **Lab weapon** to give the first player a fresh weapon in place.
+
+Red bullseyes stay still. Pink ones follow dotted rails. A hit awards one mark on your HUD and the plate resets after 1.1 seconds. Blaster shots, arrows and pellets stop on contact, rockets explode, and returning weapons keep travelling. Melee, dashes and blasts also count. Practise stealing, trapping or catching with a partner. The targets have no inventory or player physics.
+
 ## Weapon rotation
 
 Four spawn stations draw from each map’s ordinary weapons. In Expanded, the opening crown is the only source of a featured weapon on the 18 layouts below. It refills from the original prize pool after 12 seconds. The high-impact Rocket and Gravity weapons have staggered three-round schedules. The six other specials appear on rounds 1 and 3 of each cycle. Kit choices, Arms Race, Chaos and training apply separately.

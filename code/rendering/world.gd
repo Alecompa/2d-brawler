@@ -3,10 +3,16 @@ extends "res://code/rendering/art.gd"
 const HazardArt = preload("res://code/rendering/hazard_art.gd")
 const GearArt = preload("res://code/rendering/gear_art.gd")
 const EscapeArt = preload("res://code/rendering/escape_art.gd")
+var bunker = preload("res://code/rendering/claw_lab.gd").new()
 var game
 var machines = preload("res://code/rendering/mechanisms.gd").new()
 var districts = preload("res://code/rendering/districts.gd").new()
 var props = preload("res://code/rendering/props.gd").new()
+
+
+func _ready():
+	bunker.show_behind_parent = true
+	add_child(bunker)
 
 
 func _draw():
@@ -19,7 +25,9 @@ func _draw():
 			for y in range(roundi(sim.bounds.y * 0.04), roundi(sim.bounds.y * 0.25), 12):
 				box(x, y, 2, 8, Color(MINT, 0.42))
 				box(x, y, 2, 2, MINT)
-	if sim.map == sim.TRAINING:
+	if sim.dojo.layout >= 0:
+		bunker.paint(self, sim, game.render_fraction(), hitboxes)
+	elif sim.map == sim.TRAINING:
 		for x in range(8, 320, 8):
 			box(x, 168, 1, 3 if x % 32 else 5, MINT)
 		for x in [126, 182]:

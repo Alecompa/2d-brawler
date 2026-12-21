@@ -24,9 +24,10 @@ const LARGE = Arenas.LARGE
 const MAPS = Arenas.MAPS
 const TRAINING = Arenas.TRAINING
 
+var dojo = preload("res://code/gameplay/claw_lab.gd").new()
 var bounds: Vector2:
 	get:
-		return Arenas.SIZES[map]
+		return dojo.Plans.SIZE * 4 if dojo.layout >= 0 else Arenas.SIZES[map]
 
 const GUNS = Combat.NAMES
 const LOAD = Combat.AMMO
@@ -117,6 +118,7 @@ func next(chosen = -1):
 	slow = 0.0
 	if not combat.available(starter):
 		starter = -1
+	dojo.reset(map == TRAINING)
 	machines.reset(self)
 	scenery.reset(self)
 	round_no += 1
@@ -192,6 +194,11 @@ func next(chosen = -1):
 		}
 		p.aim.x = p.face
 		players.append(p)
+	if dojo.layout >= 0:
+		if dojo.partner:
+			dojo.setup_partner(self)
+		dojo.stock(self)
+		return
 	for i in MAPS[map].size():
 		if map != TRAINING and i >= 4 and i not in Arenas.EXTRA[map]:
 			continue
@@ -282,6 +289,10 @@ func boxes_enabled():
 
 
 func refill(item):
+	if dojo.layout >= 0:
+		item.gun = combat.cycle(item.gun)
+		item.ammo = LOAD[item.gun]
+		return
 	var gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
 	if item.gun == Combat.BOX and map == Arenas.FREIGHT and boxes_enabled():
 		gun = Combat.BOX
@@ -299,6 +310,8 @@ func prize():
 
 
 func refill_delay(item):
+	if dojo.layout >= 0:
+		return 1.5
 	if map == TRAINING:
 		return 4.0
 	if item.gun == Combat.BOX:
@@ -552,7 +565,8 @@ func tick(inputs, dt):
 			if item.wait <= 0:
 				refill(item)
 	for p in players:
-		move_player(p, inputs[p.id], dt)
+		var keys = dojo.partner_input(self, dt) if dojo.partner and p.id == 1 else inputs[p.id]
+		move_player(p, keys, dt)
 	if combat.preview:
 		Tricks.contacts(self)
 		for p in players:

@@ -55,6 +55,8 @@ func next_round(sim):
 
 
 func kit(sim, seat):
+	if sim.dojo.layout >= 0 and (sim.scores.size() == 1 or sim.dojo.partner) and sim.starter < 0:
+		return 0
 	if sim.lab:
 		return sim.combat.cycle(sim.lab_weapon)
 	if variant == Variant.ARMS_RACE and sim.map != sim.TRAINING:
