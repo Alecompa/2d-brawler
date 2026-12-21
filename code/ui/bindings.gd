@@ -105,7 +105,7 @@ func setup(keys):
 				return
 			if i == 2 and not BUTTONS.has(code):
 				return
-			if i != 2 and (code == 0 or code in RESERVED):
+			if i != 2 and (code == 0 or (code in RESERVED and code != KEY_F5)):
 				return
 			used.append(code)
 	for i in 3:
@@ -113,6 +113,16 @@ func setup(keys):
 		var fresh = defaults[i]
 		if saved[i] == LEGACY[i] and not fresh.any(func(code): return code in other):
 			saved[i] = fresh.duplicate()
+	# F5 used to be bindable. Keep every other action, even when the new
+	# default for this action is already in use on the other keyboard.
+	for i in 2:
+		var action = saved[i].find(KEY_F5)
+		if action < 0:
+			continue
+		for key in [defaults[i][action]] + defaults[i] + defaults[1 - i]:
+			if key not in saved[0] and key not in saved[1]:
+				saved[i][action] = key
+				break
 	maps = saved
 
 

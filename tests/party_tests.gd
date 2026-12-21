@@ -85,6 +85,22 @@ func run():
 		legacy.maps[0] == custom[0] and legacy.maps[1] == custom[1] and legacy.maps[2] == legacy.PAD,
 		"Custom layouts stay and never share a key"
 	)
+	custom = readback.maps.duplicate(true)
+	custom[0][7] = KEY_F5
+	custom[1][9] = KEY_SHIFT
+	cfg.set_value("options", "maps", custom)
+	cfg.save(legacy.path)
+	legacy.setup(g.KEYS)
+	var replacement = legacy.maps[0][7]
+	check(
+		replacement not in legacy.RESERVED and replacement not in custom[0] + custom[1],
+		"Old F5 dash receives an unused key when P2 already uses Shift"
+	)
+	custom[0][7] = replacement
+	check(legacy.maps == custom, "F5 migration preserves other keys and swapped pad actions")
+	legacy.save()
+	legacy.setup(g.KEYS)
+	check(legacy.maps == custom and not legacy.bind(0, 7, KEY_F5), "F5 stays reserved on reload")
 	var jump = InputEventJoypadButton.new()
 	jump.device = 12
 	jump.button_index = JOY_BUTTON_X
@@ -96,11 +112,11 @@ func run():
 	jump.pressed = false
 	Input.parse_input_event(jump)
 	Input.flush_buffered_events()
-	var stick = InputEventJoypadMotion.new()
-	stick.device = 12
-	stick.axis = JOY_AXIS_LEFT_Y
 	var held = []
 	for value in [0.6, 0.45, 0.3, 0.45, 0.0]:
+		var stick = InputEventJoypadMotion.new()
+		stick.device = 12
+		stick.axis = JOY_AXIS_LEFT_Y
 		stick.axis_value = value
 		Input.parse_input_event(stick)
 		Input.flush_buffered_events()

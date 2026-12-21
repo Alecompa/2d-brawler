@@ -179,7 +179,7 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 - Try **Respawn** for continuous practice. **Kit** cycles the starting weapon. Both restart the round. Use **Restart** to reset the current arena. Use **Next** to test each layout.
 - Use **Hitboxes** to check damage areas and pickup range. Turn on **Debug text → Inputs** to check actions.
 - With **Ghost cats** on, fly after a knockout. Grab toggles spectating, Jump changes the followed player and Fire sends a heart. Enable **Ghost nudges** to bump loose gear with the emote. If simultaneous keyboard inputs disappear, try controllers to avoid keyboard rollover limits.
-- **Esc** closes the menu or pauses. **Start** toggles pause during play. **L** returns to the lobby while paused, tuning or after a match. **F4** opens the audio mixer. Use arrows to adjust levels or **Enter** to skip tracks. **M** toggles sound. **F11** toggles fullscreen.
+- **Esc** closes the menu or pauses. **Start** toggles pause during play. Choose **Lobby** from Pause or the podium to leave. Test that **L** stays on either screen and **B** resumes from Pause without leaving the match. **F4** opens the audio mixer. Use arrows to adjust levels or **Enter** to skip tracks. **M** toggles sound. **F11** toggles fullscreen.
 
 ## Camera and larger arenas
 

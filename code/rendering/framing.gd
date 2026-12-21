@@ -21,6 +21,7 @@ const RANGES = [
 var tuning = DEFAULTS.duplicate()
 var dynamic = true
 var center = MID
+var last_scale = 0.0
 var zoom = 1.0
 var goal = 1.0
 var fresh = true
@@ -86,9 +87,12 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 	# At the zoom cap there is no room for an upward threshold. Hold the
 	# current level until the spacing crosses the lower threshold instead.
 	var band = 0.16 / steps
-	if fresh or goal > cap or wanted < goal - band or level > goal:
+	# Hysteresis only applies while the display pixel grid stays the same.
+	var resized = not is_equal_approx(last_scale, scale_factor)
+	last_scale = scale_factor
+	if fresh or resized or goal > cap or wanted < goal - band or level > goal:
 		goal = level
-	if fresh:
+	if fresh or resized:
 		zoom = goal
 	var speed = tuning["Zoom speed"] * (2.5 if goal < zoom else 1.0)
 	zoom = lerpf(zoom, goal, 1 - exp(-speed * dt))

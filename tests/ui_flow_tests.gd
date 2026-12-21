@@ -4,6 +4,19 @@ var g
 var failures = 0
 
 
+# Record the actual button/action pairs drawn next to the controller.
+class GuideLabels extends "res://code/rendering/pixels.gd":
+	var pads = []
+	var bindings
+	var labels = []
+
+	func plate(_x, _y, _w, _h, _edge, _fill = INK):
+		pass
+
+	func label(s, _x, _y, _c = MILK, _z = 1, _center = false):
+		labels.append(s)
+
+
 func _initialize():
 	run.call_deferred()
 
@@ -238,7 +251,14 @@ func run():
 	)
 	ui.open("Controller guide")
 	var diagram = ui.guide_art.assignments(g.bindings)
-	check(diagram.RT == "Fire" and diagram.X == "Fire", "Shared fire triggers in the guide")
+	var guide = GuideLabels.new()
+	guide.bindings = g.bindings
+	ui.guide_art.wing(guide, ui.guide_art.RIGHT_WING, diagram, 232)
+	check(
+		guide.labels == ["RT", "Fire", "RB", "Throw", "Y", "Grab", "X", "Fire", "B", "Meow", "A", "Jump"],
+		"Guide displays both fire buttons separately from Throw"
+	)
+	guide.free()
 	g.bindings.bind(2, 4, JOY_BUTTON_Y)
 	g.bindings.bind(2, 6, JOY_BUTTON_RIGHT_STICK)
 	g.bindings.bind(2, 2, 100)

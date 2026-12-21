@@ -81,13 +81,12 @@ func run():
 	# The same close-up lands on whole display pixels at every window scale.
 	for p in sim.players:
 		p.pos = Vector2(640 + 380 * (2 * p.id - 1), 394)
-	for scale in [5, 6, 8, 12]:
-		cam.fresh = true
-		for frame in 30:
-			cam.update(sim, 1.0 / 60, scale, false)
+	# Resize a running window without resetting the camera between scales.
+	for scale in [4, 5, 6, 8, 12, 5, 4]:
+		cam.update(sim, 1.0 / 60, scale, false)
 		var pixels = cam.zoom * scale
 		check(
-			is_equal_approx(pixels, roundf(pixels)) and cam.zoom <= 1.25 and cam.zoom > 1.1,
+			is_equal_approx(pixels, floorf(scale * 1.25)) and cam.zoom == cam.goal,
 			"Crisp close-up at %dx, zoom %.3f" % [scale, cam.zoom]
 		)
 

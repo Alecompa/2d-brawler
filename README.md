@@ -63,15 +63,15 @@ Click **Wardrobe** on your card or press **C** for WASD, **K** for arrows or **L
 | Throw held weapon | F | O | RB |
 | Meow | E | P | B |
 
-The layout follows Duck Game's: Up aims and never jumps, and each player keeps a hand on movement and one on the action keys. Either Shift or either Ctrl works. A layout you remapped and saved before this change stays as you left it.
+Up aims. Either Shift or Ctrl key works for its assigned action. **F5** now opens movement tuning. If you previously used F5, that action moves to its default key or an unused key. Check **Settings → Button mapping** to see the replacement.
 
 In **Expanded**, tap Grab just before a thrown weapon lands for a faster return. Hold Down as you descend to stomp. Hold Down and press Meow to play dead, then release Meow to spring up. Step off the striped floor when a Sunset Relay lift flashes.
 
 Hold Fire or Throw with the **Boomerang Blade** or **Teleport Ball**. Release to launch. A tap keeps the normal distance. Hold for 0.7 seconds for twice the reach. The blade comes back to the release point and can hit you.
 
-The last shot ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
+The last shot from a gun ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
 
-Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** pauses local play. **F10** opens settings. For network play, the host controls the match and guests can open their own settings with Start.
+Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** pauses local play. Choose **Lobby** from Pause or the podium to leave. **F10** opens settings. For network play, the host controls the match and guests can open their own settings with Start.
 
 ![A rocket explodes over Sunset Relay](docs/previews/sunset.png)
 

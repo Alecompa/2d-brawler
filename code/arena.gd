@@ -493,9 +493,6 @@ func _input(e):
 	if btn == JOY_BUTTON_B and debug:
 		set_debug(false)
 		return
-	if (key == KEY_L or btn == JOY_BUTTON_B) and (paused or debug or mode == "over"):
-		lobby()
-		return
 	# Space is a jump key, so only Enter or Start leaves the podium.
 	if key in [KEY_ENTER, KEY_SPACE] or btn == JOY_BUTTON_START:
 		if mode == "over" and key != KEY_SPACE:
