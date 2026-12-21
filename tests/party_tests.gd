@@ -53,7 +53,7 @@ func run():
 	pad(m.OKAY)
 	pad(JOY_BUTTON_X)
 	check(
-		g.bindings.maps[2][4] == JOY_BUTTON_X and g.bindings.maps[2][5] == JOY_BUTTON_A,
+		g.bindings.maps[2][4] == JOY_BUTTON_X and g.bindings.maps[2][6] == JOY_BUTTON_A,
 		"Swap pad actions"
 	)
 	pad(m.UP, 5)
@@ -66,6 +66,41 @@ func run():
 	readback.path = g.bindings.path
 	readback.setup(g.KEYS)
 	check(readback.maps == g.bindings.maps, "Saved layout")
+	var legacy = preload("res://code/ui/bindings.gd").new()
+	legacy.path = "user://legacy-%d.cfg" % OS.get_process_id()
+	var cfg = ConfigFile.new()
+	cfg.set_value("options", "maps", legacy.LEGACY.duplicate(true))
+	cfg.save(legacy.path)
+	legacy.setup(g.KEYS)
+	check(
+		legacy.maps[0] == g.KEYS[0] and legacy.maps[1] == g.KEYS[1] and legacy.maps[2] == legacy.PAD,
+		"Untouched old layouts move to the new defaults"
+	)
+	var custom = legacy.LEGACY.duplicate(true)
+	custom[0][4] = KEY_P
+	cfg.set_value("options", "maps", custom)
+	cfg.save(legacy.path)
+	legacy.setup(g.KEYS)
+	check(
+		legacy.maps[0] == custom[0] and legacy.maps[1] == custom[1] and legacy.maps[2] == legacy.PAD,
+		"Custom layouts stay and never share a key"
+	)
+	custom = readback.maps.duplicate(true)
+	custom[0][7] = KEY_F5
+	custom[1][9] = KEY_SHIFT
+	cfg.set_value("options", "maps", custom)
+	cfg.save(legacy.path)
+	legacy.setup(g.KEYS)
+	var replacement = legacy.maps[0][7]
+	check(
+		replacement not in legacy.RESERVED and replacement not in custom[0] + custom[1],
+		"Old F5 dash receives an unused key when P2 already uses Shift"
+	)
+	custom[0][7] = replacement
+	check(legacy.maps == custom, "F5 migration preserves other keys and swapped pad actions")
+	legacy.save()
+	legacy.setup(g.KEYS)
+	check(legacy.maps == custom and not legacy.bind(0, 7, KEY_F5), "F5 stays reserved on reload")
 	var jump = InputEventJoypadButton.new()
 	jump.device = 12
 	jump.button_index = JOY_BUTTON_X
@@ -77,6 +112,16 @@ func run():
 	jump.pressed = false
 	Input.parse_input_event(jump)
 	Input.flush_buffered_events()
+	var held = []
+	for value in [0.6, 0.45, 0.3, 0.45, 0.0]:
+		var stick = InputEventJoypadMotion.new()
+		stick.device = 12
+		stick.axis = JOY_AXIS_LEFT_Y
+		stick.axis_value = value
+		Input.parse_input_event(stick)
+		Input.flush_buffered_events()
+		held.append(readback.mask(12) == Sim.DOWN)
+	check(held == [true, true, false, false, false], "Stick hysteresis for Down")
 	check(readback.bind(2, 7, 100) and readback.title(2, 7) == "LT", "Trigger assignment")
 	readback.reset(2)
 	check(readback.maps[2] == readback.PAD, "Restore pad")

@@ -81,6 +81,11 @@ func run():
 	)
 	pad(JOY_BUTTON_B)
 	pad(JOY_BUTTON_START)
+	key(KEY_ESCAPE)
+	key(KEY_L)
+	check(g.paused and g.mode == "ready", "P2 dash leaves Pause open")
+	pad(JOY_BUTTON_B)
+	check(not g.paused and g.mode == "ready", "Cancel resumes the match")
 	check(s.players[0].gun == 0 and s.players[1].gun == 0, "Arms Race starts with blasters")
 	finish(0)
 	check(s.players[0].gun == 1 and s.players[1].gun == 0, "Only the winner advances")
@@ -91,6 +96,12 @@ func run():
 		"Most wins beats final round winner"
 	)
 	key(KEY_SPACE)
+	check(g.mode == "over", "Jump key leaves the podium alone")
+	key(KEY_L)
+	check(g.mode == "over", "P2 dash leaves results open")
+	pad(JOY_BUTTON_B)
+	check(g.mode == "over", "Meow leaves results open")
+	key(KEY_ENTER)
 	check(
 		s.scores == [0, 0] and s.round_no == 1 and s.players[0].gun == 0 and party.fixed_rounds,
 		"Rematch keeps rules and resets scores"
@@ -103,7 +114,9 @@ func run():
 	check(s.round_no == 5 and g.mode == "ready", "Overtime continues through draws")
 	finish(1)
 	check(g.mode == "over" and s.champion() == 1, "Overtime winner")
-	g.lobby()
+	key(KEY_LEFT)
+	key(KEY_ENTER)
+	check(g.mode == "lobby", "Select Lobby explicitly from the podium")
 	click(200, 132)
 	check(g.ui.page == "Rules", "Pointer opens Rules")
 	key(KEY_RIGHT)

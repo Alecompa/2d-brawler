@@ -5,18 +5,18 @@ Use the same project version on all computers. Unzip it, import `project.godot` 
 1. On the host computer, press **H** in the lobby. The network panel shows local IPv4 addresses. Choose the host's Wi-Fi or Ethernet address for a shared LAN. Press **N** to close the panel.
 2. On each other computer, press **J** in the lobby. Type or paste the host IPv4 address without a port, then press **Enter**. Wait for the **YOU** seat. Each guest has one fighter and can press **1** for WASD, **2** for arrows, or **A** on a controller in the lobby.
 3. Hosting preserves all explicitly joined seats. A guest starts with the first local human input they joined with. Host controllers and bots still work. Each guest needs an open seat out of four. Remove bots with **-** if necessary.
-4. The host sets the map order in **Arena** and chooses **Rules** for the game mode, victory condition, target, game set, starting gear and party switches. Guests can review these settings in their lobby. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then **L** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
+4. The host sets the map order in **Arena** and chooses **Rules** for the game mode, victory condition, target, game set, starting gear and party switches. Guests can review these settings in their lobby. Press **Space** on the host once everyone has joined. The host controls pause, tuning, rematches and map changes. Use **Esc**, then choose **Lobby** on the host to return everyone to the lobby for new arrivals. A guest leaving mid-match is replaced by a bot. Remove that bot to reopen the seat.
 5. Press **N**, then **X** to leave or stop hosting. Closing the host ends the session for everyone.
 
 The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. In Diagnostics, LB/RB or up/down selects the control and left/right adjusts its value. B closes the panel. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
 
-Use **protocol 25** on every computer. Older builds disagree on the ID for Claw Lab and cannot display thrown prize boxes. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
+Use **protocol 26** on every computer. Older builds run with a different simulation: they keep the sky ceiling, slide without a rest, spend ammo the old way and stop cats instantly, so a mixed game would drift apart. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
 
 ## Profiles and training
 
 Each player can [edit their outfit](playtesting.md#wardrobe) while friends choose theirs. The host sees equipped pieces. Drafts stay local. Each computer credits its own saved profiles once per completed match. A guest who disconnects before the finish receives no credit. The replacement bot clears that outfit.
 
-After everyone joins, the host presses **T** or controller **X** for Claw Lab. Use **G** for movement or **V** for combat. Try throwing, catching and stealing weapons with a guest. Disconnect for solo Map Lab.
+After everyone joins, the host presses **T** or controller **X** for Claw Lab. Use **F5** for movement or **V** for combat. Try throwing, catching and stealing weapons with a guest. Disconnect for solo Map Lab.
 
 ## Playing from different homes
 

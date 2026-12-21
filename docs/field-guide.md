@@ -8,6 +8,8 @@ Choose **Rules → Game set** before a match. **Expanded** adds eight weapons an
 
 Four spawn stations draw from each map’s ordinary weapons. In Expanded, the opening crown is the only source of a featured weapon on the 18 layouts below. It refills from the original prize pool after 12 seconds. The high-impact Rocket and Gravity weapons have staggered three-round schedules. The six other specials appear on rounds 1 and 3 of each cycle. Kit choices, Arms Race, Chaos and training apply separately.
 
+Station weapons float above a gold pad. A dotted pad marks a station that is refilling. Gear that a cat drops or swaps away rests flat on the floor without a pad, so a pile of dropped weapons never looks like new stations.
+
 | Crown | Arenas | Rounds in each cycle |
 | --- | --- | --- |
 | Lid | Sunset Relay, Midnight Express | 1, 3 |
@@ -26,6 +28,20 @@ With Arena toys on, the host rolls a single reward on impact. Perfect catches an
 - **Switchyard** offers Magnet or Rocket and **Sky Market** offers Boomerang or Bubble. These Expanded opening boxes refill as ordinary crowns after 15 seconds.
 - **Lucky Freight** restocks both bays after 15 seconds. Expanded offers Rocket, Gravity, Boomerang or Tuna. Original offers Double, Scatter or Katana. Backup stations open four seconds into the round. Sword Night and One Shot override the boxes.
 
+## Ammo by kind
+
+Each weapon is used up the way its kind suggests. The HUD shows an infinity mark for gear that never runs out.
+
+| Kind | Weapons | Usage |
+| --- | --- | --- |
+| Guns | Blaster 9, Bow 6, Scatter 2, Double 2, Ricochet 6, Sticky 3, Rocket 3, Bubble 4 | Fixed load. An empty gun clicks and can still be thrown. |
+| Melee | Katana, Bat | Never runs out. |
+| Tool | Grapple | Never runs out. |
+| Throwable | Bomb | One use. Firing lights and throws the bomb itself, so the paw is empty afterwards. Throw passes the unlit bomb. |
+| Gadgets | Boomerang 1, Lid 1, Teleport Ball 1, Magnet 3, Gravity 1, Tuna 2 | Fixed charges. The Boomerang and Lid come back when caught. |
+
+**One Shot** still gives every weapon a single attack. **Infinite ammo** and Map Lab never spend ammo.
+
 ## Expanded arsenal
 
 | Weapon | Use and counter | Defaults |
@@ -41,7 +57,7 @@ With Arena toys on, the host rolls a single reward on impact. Perfect catches an
 
 ## Cat tricks
 
-Use **G** in Expanded to tune or disable each trick.
+Use **F5** in Expanded to tune or disable each trick.
 
 | Trick | Expanded default | Counter or trade-off |
 | --- | --- | --- |

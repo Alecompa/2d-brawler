@@ -196,7 +196,8 @@ func ownership():
 	for tick in 23:
 		s.tick([0, 0], DT)
 	check(
-		b.gun == C.HOOK and b.ammo == Sim.LOAD[C.HOOK] - 1 and a.gun == -1 and s.loot.size() == 2,
+		# The grapple never runs out, so the stolen hook keeps its full load.
+		b.gun == C.HOOK and b.ammo == Sim.LOAD[C.HOOK] and a.gun == -1 and s.loot.size() == 2,
 		"Grapple resolves once before steal"
 	)
 	check(stuck.has("pickup") and is_same(stuck.pickup, s.loot[0]), "Hook keeps loose attachment")

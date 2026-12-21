@@ -163,7 +163,9 @@ class TrickPartner:
 					return Sim.THROW if trick == "catch" else Sim.FIRE
 			"stomp":
 				var player = sim.players[0]
-				if p.pos.x <= player.pos.x + 10:
+				# Let go early enough to coast to a stop underneath.
+				var brake = sim.tune["Run accel"] * sim.movement.FRICTION
+				if p.pos.x - p.v.x * p.v.x / (2 * brake) <= player.pos.x + 10:
 					acted = true
 				elif not player.ground and player.pos.y < p.pos.y - 65:
 					return Sim.LEFT

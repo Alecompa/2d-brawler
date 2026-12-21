@@ -30,7 +30,7 @@ static func supported(sim, x, y):
 static func can_cross(sim, p, dir, gravity):
 	var jump = sim.tune.Jump * (1.2 if p.boost > 0 else 1.0) * sim.machines.fan_jump(sim, p)
 	var speed = sim.tune.Speed
-	var run_up = maxf(0, speed - p.v.x * dir) / sim.tune["Air accel"]
+	var run_up = maxf(0, speed - p.v.x * dir) / sim.tune["Run accel"]
 	for f in sim.machines.surfaces:
 		var distance = (f[0] - p.pos.x if dir > 0 else p.pos.x - f[2]) + MARGIN
 		if distance <= MARGIN:
@@ -48,6 +48,8 @@ static func guide(sim, p, keys):
 		return keys
 	var dir = int(bool(keys & Sim.RIGHT)) - int(bool(keys & Sim.LEFT))
 	var speed = sim.tune.Speed
+	# Bots brake by steering against their motion, like a player would.
+	var brake = sim.tune["Run accel"] * sim.movement.TURN
 	var gravity = sim.tune.Gravity * sim.machines.gravity(sim, p.pos.x, p.pos.y - 22)
 	if sim.party.glitch == 1:
 		gravity *= 0.5
@@ -57,7 +59,7 @@ static func guide(sim, p, keys):
 		if not supported(sim, p.pos.x, p.pos.y):
 			return (keys & ~(Sim.DOWN | Sim.DASH)) | Sim.JUMP
 	if p.ground:
-		var step = dir * (speed * STEP + speed * speed / (2 * 8200.0))
+		var step = dir * (speed * STEP + speed * speed / (2 * brake))
 		var x = p.pos.x + step
 		if keys & Sim.DOWN and keys & Sim.JUMP:
 			if supported(sim, x, p.pos.y + 2):
@@ -71,14 +73,14 @@ static func guide(sim, p, keys):
 			return keys
 		if not p.prev & Sim.JUMP and can_cross(sim, p, dir, gravity):
 			return (keys & ~Sim.DOWN) | Sim.JUMP
-		return steer(keys & ~Sim.JUMP, 0)
+		return steer(keys & ~Sim.JUMP, -signf(p.v.x) if absf(p.v.x) > 60 else 0.0)
 
-	var accel = sim.tune["Air accel"]
+	var accel = sim.tune["Run accel"]
 	var dash = sim.movement.values["Dash speed"] * sim.movement.values["Dash ms"] * 0.001
 	if p.boost > 0:
 		dash *= 1.35
 	if keys & Sim.DASH:
-		if supported(sim, p.pos.x + dir * (dash + speed * speed / (2 * accel)), p.pos.y):
+		if supported(sim, p.pos.x + dir * (dash + speed * speed / (2 * brake)), p.pos.y):
 			return keys
 		keys &= ~Sim.DASH
 	if p.v.y < -320:
@@ -86,10 +88,10 @@ static func guide(sim, p, keys):
 
 	# Check the descending crossing of each live ledge. Braking now may
 	# still carry us past a lip, so steer from the projected stop position.
-	var stop = p.pos.x + p.v.x * absf(p.v.x) / (2 * accel)
+	var stop = p.pos.x + p.v.x * absf(p.v.x) / (2 * brake)
 	# Include the run-out after touchdown if the stick will still be held.
 	var vx = move_toward(p.v.x, dir * speed, accel * STEP)
-	var x = p.pos.x + (p.v.x + vx) * STEP * 0.5 + vx * absf(vx) / (2 * accel)
+	var x = p.pos.x + (p.v.x + vx) * STEP * 0.5 + vx * absf(vx) / (2 * brake)
 	var best = INF
 	var target = 0.0
 	var recover = false

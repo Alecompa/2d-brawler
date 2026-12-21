@@ -99,6 +99,36 @@ func run():
 	step(p, Sim.RIGHT | Sim.DOWN | Sim.JUMP, 8)
 	check(p.v.x > 750 and p.v.y < 0 and p.slide == 0, "Slide jump carry")
 	p = player()
+	p.pos = Vector2(640, 216)
+	var peak = p.pos.y
+	for i in 120:
+		step(p, Sim.JUMP)
+		peak = minf(peak, p.pos.y)
+	check(216 - peak > 180 and p.ground, "Full jump from the highest ledge")
+	p = player()
+	p.pos = Vector2(100, 632)
+	step(p, Sim.RIGHT, 8)
+	step(p, Sim.RIGHT | Sim.DOWN)
+	step(p, Sim.RIGHT, 10)
+	var remaining = p.slide
+	step(p, Sim.RIGHT | Sim.DOWN)
+	check(p.slide > 0 and p.slide < remaining, "Down cannot refresh a slide")
+	step(p, Sim.RIGHT | Sim.DOWN, 30)
+	check(p.slide < 0 and p.v.x <= s.tune.Speed, "Holding Down ends the slide")
+	step(p, Sim.RIGHT)
+	step(p, Sim.RIGHT | Sim.DOWN)
+	check(p.slide <= 0, "Rest before the next slide")
+	step(p, Sim.RIGHT, 40)
+	step(p, Sim.RIGHT | Sim.DOWN)
+	check(p.slide > 0, "Slide again after the rest")
+	var sliding = 0
+	for i in 600:
+		step(p, Sim.RIGHT | (Sim.DOWN if i % 4 < 2 else 0))
+		if p.pos.x >= s.bounds.x - 17:
+			p.pos.x = 100
+		sliding += int(p.slide > 0)
+	check(sliding < 300, "Tapping Down cannot glide forever")
+	p = player()
 	s.movement.toggle("Momentum")
 	step(p, Sim.RIGHT, 8)
 	step(p, Sim.RIGHT | Sim.DOWN)
@@ -143,7 +173,7 @@ func run():
 	a.muted = true
 	a.train()
 	var inputs = []
-	for code in [KEY_W, KEY_R, KEY_UP, KEY_SEMICOLON]:
+	for code in [KEY_SPACE, KEY_SHIFT, KEY_CTRL, KEY_L]:
 		var input = InputEventKey.new()
 		input.physical_keycode = code
 		input.pressed = true
@@ -171,7 +201,7 @@ func run():
 		"Next tick respawn"
 	)
 	a.sim.combat.preview = false
-	key(a, KEY_G)
+	key(a, KEY_F5)
 	var m = a.sim.movement
 	check(a.movement_panel.opened, "Movement editor")
 	for i in a.movement_panel.row_count(m, false):
@@ -193,7 +223,7 @@ func run():
 	pad(a, JOY_BUTTON_B)
 	check(not a.debug, "Controller back")
 	a.sim.combat.preview = true
-	key(a, KEY_G)
+	key(a, KEY_F5)
 	var n = a.movement_panel.row_count(m, true)
 	for i in range(n - 4, n):
 		var y = roundi(29 + (i + 0.5) * 130 / n)
@@ -233,7 +263,9 @@ func run():
 	bot.v = Vector2.ZERO
 	bot.spent = false
 	bot.ground = false
+	bot.lock = 0.0
 	bot.gun = 0
+	bot.ammo = Sim.LOAD[0]
 	for cat in a.sim.players:
 		if cat != bot:
 			cat.alive = true

@@ -319,14 +319,14 @@ def controls():
     rows=[
         ("Action","Pad","WASD","Arrows"),
         ("Move","Stick / D-pad","A or D","Left or Right"),
-        ("Jump","A","W","Up"),
-        ("Dash in air","LB","R","Semicolon"),
+        ("Aim up","Up","W","Up"),
+        ("Jump","A","Space","Ctrl"),
+        ("Dash in air","LB","Shift","L"),
         ("Slide / dive","Down","S","Down"),
-        ("Aim up","Up","Q","Slash"),
-        ("Grab / catch","X","E","Comma"),
-        ("Fire","RT or RB","F","Period"),
-        ("Throw","B","X","Apostrophe"),
-        ("Meow","Y","Z","Right bracket")
+        ("Grab / drop","Y","G","Semicolon"),
+        ("Fire","X or RT","H","Apostrophe"),
+        ("Throw","RB","F","O"),
+        ("Meow","B","E","P")
     ]
     for j,row in enumerate(rows):
         y=245+17*j
@@ -334,7 +334,8 @@ def controls():
         for i,s in enumerate(row):
             type_at([29,156,246,336][i],y+12.5,s,12.1,"bold" if i==0 or not j else "regular",
                     PAPER if not j else INK,"left" if not i else "center")
-    lines(22,432,364,"In Settings, open Controller guide and press a button to light it up. Choose Button mapping to change a binding.",12.2,14,2)
+    type_at(22,428,"Let go early to coast. Tap the other way to brake.",12.7,"bold",TEAL)
+    lines(22,445,364,"Open Settings for the live Controller guide and Button mapping.",12.1,14,1)
     c.showPage()
 
 
@@ -369,22 +370,24 @@ def blade(x,y,angle,color):
 def weapons():
     inside(5,"EXPANDED RULES","What goes around...")
     label(22,106,"Boomerang Blade")
-    lines(22,124,363,"Tap Fire for a short toss. For twice the reach, hold Fire until fully charged, then let go. Throw works too. On the Teleport Ball, the same trick moves your landing spot.",12.8,15.2,3)
-    shot("blade-action-11",23,175,169)
-    shot("blade-action-23",215,175,169)
-    type_at(107,265,"1   GOLD ON THE WAY OUT",11,"bold",INK,"center")
-    type_at(299,265,"2   PINK ON THE WAY BACK",11,"bold",RED,"center")
-    pose(61,306,.66,9)
+    lines(22,124,363,"Tap Fire or Throw for a short toss. Hold for 0.7 seconds and release for twice the reach. Try it with the Teleport Ball too!",12.8,15.2,2)
+    shot("blade-action-11",23,153,169)
+    shot("blade-action-23",215,153,169)
+    type_at(107,243,"1   GOLD ON THE WAY OUT",11,"bold",INK,"center")
+    type_at(299,243,"2   PINK ON THE WAY BACK",11,"bold",RED,"center")
+    pose(61,282,.60,9)
     face(PINK,"fear")
     c.restoreState()
-    for y in [294,303,312]:
+    for y in [270,279,288]:
         shape(146,y,(166,y),edge=RED,wt=1.5)
-    blade(120,301,65,PINK)
-    lines(184,293,200,"It comes back to the spot you threw it from. Move aside or tap Grab as it reaches you. Yes, it can hit you too.",12.4,14.4,4)
-    shape(22,347,(386,347),wt=1)
+    blade(120,277,65,PINK)
+    lines(184,264,200,"It flies back to your starting spot. Step aside or tap Grab to catch it. Yes, it can hit you too!",12.4,14.4,4)
+    box(22,312,364,55,INK)
+    type_at(31,332,"AMMO",19,"title",SKY)
+    lines(84,327,296,"Scatter fires twice. At zero, throw the gun! Fire lights and tosses your only Bomb. Bat, Katana and Grapple last forever unless One Shot is on.",12,14,3,PAPER)
     shot("bubble-action-26",23,373,177)
-    label(217,371,"Bubble trouble")
-    lines(217,389,169,"Trapped in a bubble? Tap Jump three times to pop it. A shot can free you too, so be ready to dodge the next one.",12.3,14,5)
+    label(217,389,"Bubble trouble")
+    lines(217,406,169,"Tap Jump three times to pop the bubble. A shot can free you too. Dodge the next one!",12.3,14,4)
     c.showPage()
 
 
@@ -414,9 +417,9 @@ def delivery():
         paw(x,195,.8,17)
     star(270,110,11,GOLD)
     star(378,106,8,GOLD)
-    lines(22,246,364,"The two striped platforms restock prize boxes. Grab one with X on the pad or E on the WASD keys. Where should the prize land?",13.1,15.2,3)
+    lines(22,246,364,"The two striped platforms restock prize boxes. Grab one with Y on the pad or G on the WASD keys. Where should the prize land?",13.1,15.2,3)
     label(22,304,"Throw it!")
-    lines(22,322,205,"Press B on the pad or X on WASD. Fire works too. The box bursts on impact and drops a weapon anyone can grab. Aim at a nearby wall for first dibs.",12.5,15,5)
+    lines(22,322,205,"Press RB on the pad or F on WASD. Fire works too. The box bursts on impact and drops a weapon anyone can grab. Aim at a nearby wall for first dibs.",12.5,15,5)
     pose(277,355,.64,-21)
     face(PINK,"focus")
     c.restoreState()
@@ -471,7 +474,7 @@ def back():
         shape(22,y,(386,y),wt=1)
         type_at(31,y+20,"P"+str(i+1),12.7,"bold",TEAL)
     label(22,375,"Settle a dispute")
-    lines(22,395,362,"Choose Replay on the podium. Hold Left, Right, LB or RB to change clips. Release before stepping again. Pick Rematch to keep your highlights. Lobby clears them.",13,15.6,3)
+    lines(22,395,362,"On the podium, pick Replay. Hold Left, Right, LB or RB to switch clips. Release between steps. Rematch keeps your clips. Choose Lobby to leave and clear them.",13,15.6,3)
     box(0,454,408,38,INK)
     type_at(21,479,"FUSE CATS",19,"italic",PAPER)
     type_at(386,478,"FC  /  01     •     INSTRUCTION BOOKLET",11,"bold",SKY,"right")
@@ -492,7 +495,11 @@ if __name__ == "__main__":
     assert len(doc.pages) == 8
     for page, term in zip(doc.pages, ("FUSE", "seat", "Move", "Perfect", "Boomerang", "Grab", "Orbit", "Replay")):
         assert term in page.extract_text()
-    print("All eight pages have extractable text.")
+    controls_text = " ".join(doc.pages[2].extract_text().split())
+    delivery_text = " ".join(doc.pages[5].extract_text().split())
+    assert "Fire X or RT H Apostrophe" in controls_text and "Throw RB F O" in controls_text
+    assert "Y on the pad or G" in delivery_text and "RB on the pad or F" in delivery_text
+    print("All eight pages have extractable text. Controls and prize box bindings checked.")
 
     # A proof strip for the repository, rendered directly from the final PDF.
     with pdfium.PdfDocument(PDF) as proof:

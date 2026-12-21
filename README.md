@@ -50,26 +50,28 @@ Click **Wardrobe** on your card or press **C** for WASD, **K** for arrows or **L
 | Action | Keyboard 1 | Keyboard 2 | Controller |
 | --- | --- | --- | --- |
 | Move | A / D | ← / → | Stick or D-pad |
-| Jump | W | ↑ | A |
-| Air dash | R | Semicolon key | LB |
+| Aim up | W | ↑ | Stick or D-pad up |
+| Jump | Space | Right Ctrl | A |
+| Air dash | Left Shift | L | LB |
 | Slide while running | S | ↓ | Down |
 | Fast fall after the apex | Hold S | Hold ↓ | Hold down |
 | Wall cling | Hold toward wall | Hold toward wall | Hold toward wall |
-| Wall jump | W at wall | ↑ at wall | A at wall |
-| Drop through a ledge | S + W | ↓ + ↑ | Down + A |
-| Grab, swap, drop, steal or catch | E | Comma | X |
-| Fire, swing or grapple | F | Period | RT or RB |
-| Throw held weapon | X | Apostrophe | B |
-| Meow | Z | Right bracket | Y |
-| Aim up | Q | Slash | Stick or D-pad up |
+| Wall jump | Space at wall | Right Ctrl at wall | A at wall |
+| Drop through a ledge | S + Space | ↓ + Right Ctrl | Down + A |
+| Grab, swap, drop, steal or catch | G | Semicolon key | Y |
+| Fire, swing or grapple | H | Apostrophe | X or RT |
+| Throw held weapon | F | O | RB |
+| Meow | E | P | B |
+
+Up aims. Either Shift or Ctrl key works for its assigned action. **F5** now opens movement tuning. If you previously used F5, that action moves to its default key or an unused key. Check **Settings → Button mapping** to see the replacement.
 
 In **Expanded**, tap Grab just before a thrown weapon lands for a faster return. Hold Down as you descend to stomp. Hold Down and press Meow to play dead, then release Meow to spring up. Step off the striped floor when a Sunset Relay lift flashes.
 
 Hold Fire or Throw with the **Boomerang Blade** or **Teleport Ball**. Release to launch. A tap keeps the normal distance. Hold for 0.7 seconds for twice the reach. The blade comes back to the release point and can hit you.
 
-The last shot ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
+The last shot from a gun ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
 
-Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** pauses local play. **F10** opens settings. For network play, the host controls the match and guests can open their own settings with Start.
+Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** pauses local play. Choose **Lobby** from Pause or the podium to leave. **F10** opens settings. For network play, the host controls the match and guests can open their own settings with Start.
 
 ![A rocket explodes over Sunset Relay](docs/previews/sunset.png)
 
@@ -103,7 +105,7 @@ The podium shows each cat's round points, match award, match wins and total poin
 
 ## Development roadmap
 
-**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 25.
+**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 26.
 
 [Phase 8 · Party nights](docs/design/phase8-plan.md) is in planning. The first proposed playtest is Hot Potato, a chase where tagging another cat passes a ticking bomb. See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 

@@ -78,7 +78,7 @@ static func controls(name, t):
 				b = Sim.LEFT
 			if name == "coil-break" and t >= 46 and t < 86:
 				b = Sim.RIGHT
-			if name == "coil-lock" and t == 115:
+			if name == "coil-lock" and t == 122:
 				a = Sim.FIRE
 		"early-catch", "late-catch":
 			if t == 20:

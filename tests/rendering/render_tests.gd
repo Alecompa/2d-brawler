@@ -277,7 +277,8 @@ func run():
 	a.paused = false
 	var fighter = a.sim.players[0]
 	var last_x = a.screen_pos(fighter).x
-	for step in 45:
+	# Includes the run-up before full speed.
+	for step in 52:
 		a.sim.tick([2, 0, 0, 0], 1.0 / 120)
 		var pos = a.screen_pos(fighter)
 		check(

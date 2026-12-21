@@ -20,6 +20,19 @@ const ROWS = {
 	"Flop ms": [1250, 400, 2000, 50, "Flop"],
 	"Crush width": [84, 40, 84, 4, "Crush"]
 }
+# Seconds after a slide before Down can start another one.
+const SLIDE_REST = 0.3
+# Duck Game style inertia for running, the same on the ground and in the
+# air. Run accel reaches full speed in about 0.16 s. Letting go stops a cat
+# in about 0.19 s and steering the other way sheds speed much faster.
+const FRICTION = 0.83
+const TURN = 2.6
+# Speed above a run from knockback, recoil, a dash or a slide still bleeds
+# off at the original rates, so weapons keep their reach.
+const SHED = 8200.0
+const AIR_SHED = 3900.0
+# Terminal fall speed, about 22 body heights per second. Fast fall is separate.
+const MAX_FALL = 960.0
 var values = {}
 var disabled = []
 
@@ -58,6 +71,17 @@ func recoil(p, gun):
 	p.lock = 0.085 if gun in [3, 4] else 0.025
 
 
+static func horizontal_rate(tune, dx, vx, ground):
+	var accel = tune["Run accel"]
+	if absf(vx) > tune.Speed and dx * vx >= 0:
+		return SHED if ground else AIR_SHED
+	if dx == 0:
+		return accel * FRICTION
+	if dx * vx < 0:
+		return accel * TURN
+	return accel
+
+
 func wall_side(p, width):
 	if p.pos.x <= 16:
 		return -1
@@ -74,7 +98,14 @@ func advance(sim, p, keys, press, dx, dt):
 	p.dash = maxf(0, p.dash - dt) if enabled("Dash") else 0.0
 	if was_dashing and p.dash <= 0:
 		p.v.x = clampf(p.v.x, -t.Speed, t.Speed)
-	p.slide = maxf(0, p.slide - dt) if enabled("Slide") else 0.0
+	# A positive timer counts down a slide. A negative one counts down the rest
+	# after it, so tapping Down cannot chain slides into one endless glide.
+	if not enabled("Slide"):
+		p.slide = 0.0
+	elif p.slide > 0:
+		p.slide = -SLIDE_REST if p.slide <= dt else p.slide - dt
+	else:
+		p.slide = minf(0, p.slide + dt)
 	p.lock = maxf(0, p.lock - dt)
 	p.drop -= dt
 	p.buffer -= dt
@@ -106,6 +137,7 @@ func advance(sim, p, keys, press, dx, dt):
 		sim.emit("jump", p.pos, p.id)
 	if (
 		p.ground
+		and p.slide == 0
 		and press & sim.DOWN
 		and not keys & sim.JUMP
 		and dx
@@ -134,11 +166,11 @@ func advance(sim, p, keys, press, dx, dt):
 		):
 			p.v.y = -340
 		if p.slide <= 0 and p.lock <= 0:
-			var accel = 8200 if p.ground else t["Air accel"]
+			var rate = horizontal_rate(t, dx, p.v.x, p.ground)
 			# Preserve excess speed only while steering with the impulse.
 			if not p.ground and dx * p.v.x > t.Speed and enabled("Momentum"):
-				accel *= 1.0 - values["Carry %"] * 0.01
-			p.v.x = move_toward(p.v.x, dx * t.Speed, dt * accel)
+				rate *= 1.0 - values["Carry %"] * 0.01
+			p.v.x = move_toward(p.v.x, dx * t.Speed, dt * rate)
 		p.diving = not p.ground and down and p.v.y >= 0 and p.drop <= 0 and enabled("Fast fall")
 		p.v.y = minf(
 			(
@@ -150,7 +182,7 @@ func advance(sim, p, keys, press, dx, dt):
 					* (0.5 if sim.party.glitch == 1 else 1.0)
 				)
 			),
-			1250
+			MAX_FALL
 		)
 		if p.diving:
 			p.v.y = values["Fall speed"]
@@ -174,11 +206,9 @@ func advance(sim, p, keys, press, dx, dt):
 		p.v.x = 0
 		p.dash = 0.0
 		p.slide = 0.0
-	var ceiling = 122 * sim.bounds.y / 720
-	if dest.y < ceiling:
-		dest.y = ceiling
-		p.v.y = maxf(0, p.v.y)
-	var y = sim.land_y(p.pos, dest) if p.drop <= 0 and p.dash <= 0 else 10000
+	# The sky is open. Gravity brings every cat back, so a full jump from the
+	# highest ledge may pass behind the score strip without hitting a ceiling.
+	var y =sim.land_y(p.pos, dest) if p.drop <= 0 and p.dash <= 0 else 10000
 	p.ground = y < 10000
 	if p.ground:
 		if p.v.y > 420:

@@ -15,20 +15,11 @@ var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
 var collection = Closet.new()
 var wardrobe = preload("res://code/ui/wardrobe.gd").new()
 var roster = preload("res://code/ui/lobby.gd").new()
+# Default keyboard seats in action order: left, right, aim up, down, jump,
+# grab, fire, dash, throw and meow. Up aims and a separate key jumps.
 const KEYS = [
-	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X, KEY_Z],
-	[
-		KEY_LEFT,
-		KEY_RIGHT,
-		KEY_SLASH,
-		KEY_DOWN,
-		KEY_UP,
-		KEY_COMMA,
-		KEY_PERIOD,
-		KEY_SEMICOLON,
-		KEY_APOSTROPHE,
-		KEY_BRACKETRIGHT
-	]
+	[KEY_A, KEY_D, KEY_W, KEY_S, KEY_SPACE, KEY_G, KEY_H, KEY_SHIFT, KEY_F, KEY_E],
+	[KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_CTRL, KEY_SEMICOLON, KEY_APOSTROPHE, KEY_L, KEY_O, KEY_P]
 ]
 const LIMITS = [
 	[200, 820, 10],
@@ -441,7 +432,7 @@ func _input(e):
 			if movement_panel.opened and movement_panel.handle(self, e):
 				return
 			if (
-				(e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_G, KEY_V])
+				(e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_F5, KEY_V])
 				or (
 					debug
 					and e is InputEventJoypadButton
@@ -502,11 +493,9 @@ func _input(e):
 	if btn == JOY_BUTTON_B and debug:
 		set_debug(false)
 		return
-	if (key == KEY_L or btn == JOY_BUTTON_B) and (paused or debug or mode == "over"):
-		lobby()
-		return
+	# Space is a jump key, so only Enter or Start leaves the podium.
 	if key in [KEY_ENTER, KEY_SPACE] or btn == JOY_BUTTON_START:
-		if mode == "over":
+		if mode == "over" and key != KEY_SPACE:
 			launch()
 		elif mode != "lobby" and btn == JOY_BUTTON_START and not missing():
 			paused = not paused
@@ -1028,7 +1017,10 @@ func seats():
 			label("OUT", x + 56, 5, PINK)
 		elif p.gun >= 0:
 			weapon(Vector2(x + 59, 8), p.gun)
-			label(str(p.ammo), x + 71, 5, PINK if p.ammo == 0 else GOLD)
+			if sim.Combat.endless(sim, p.gun):
+				stamp([".##.##.", "#..#..#", ".##.##."], x + 69, 6, {"#": GOLD})
+			else:
+				label(str(p.ammo), x + 71, 5, PINK if p.ammo == 0 else GOLD)
 		else:
 			label("--", x + 59, 5, DIM)
 

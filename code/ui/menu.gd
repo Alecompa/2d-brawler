@@ -326,12 +326,13 @@ func flag(v):
 
 
 func back(g):
+	# A late Meow must not dismiss the podium. Leaving requires the Lobby row.
+	if page == "" and base(g) == "Awards":
+		return
 	g.play("ui_back")
 	if page == "":
 		if g.paused and not g.missing():
 			g.paused = false
-		elif g.mode == "over" and g.net.role != "client":
-			g.lobby()
 
 	elif page == "Debug text":
 		if return_debug:

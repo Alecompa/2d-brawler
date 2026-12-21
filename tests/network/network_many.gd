@@ -109,7 +109,7 @@ func _process(dt):
 			thrower.gun = a.sim.Combat.TUNA
 			a.sim.combat.projectile(a.sim, thrower, Vector2.DOWN * 200, 2.0)
 			var key = InputEventKey.new()
-			key.physical_keycode = KEY_F
+			key.physical_keycode = KEY_H
 			key.pressed = true
 			Input.parse_input_event(key)
 			thrower.pos = Vector2(220, 152)
@@ -265,7 +265,7 @@ func _process(dt):
 				saw_gap = true
 		if not tested:
 			var e = InputEventKey.new()
-			e.physical_keycode = KEY_F
+			e.physical_keycode = KEY_H
 			e.pressed = true
 			Input.parse_input_event(e)
 			tested = true

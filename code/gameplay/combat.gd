@@ -1,6 +1,7 @@
 extends RefCounted
 
 const SURFACE = 4  # Fighter indices 0 to 3 identify attached grenades.
+const BOMB = 2
 const DOUBLE = 4
 const RICO = 5
 const BLADE = 6
@@ -42,7 +43,11 @@ const NAMES = [
 	"Tuna",
 	"Bubble"
 ]
-const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1, 3, 1, 3, 1, 2, 4]
+# Usage follows the kind of weapon. Guns carry a fixed load and click when
+# empty. Melee weapons and the grapple never run out, so they hold a single
+# token. A bomb is thrown itself, so it leaves the paw empty.
+const AMMO = [9, 6, 1, 2, 2, 6, 1, 1, 3, 1, 1, 1, 3, 1, 3, 1, 2, 4]
+const ENDLESS = [BLADE, BAT, HOOK]
 const DELAY = [
 	0.16,
 	0.29,
@@ -116,6 +121,11 @@ func toggle(feature):
 		disabled.append(feature)
 	else:
 		disabled.erase(feature)
+
+
+# One shot keeps its single attack for every weapon.
+static func endless(sim, g):
+	return g in ENDLESS and sim.party.glitch != 4
 
 
 func gun_count():
@@ -370,11 +380,13 @@ func fire(sim, p, predict = false):
 	sim.movement.recoil(p, g)
 	if not predict:
 		sim.party.stats[p.id][0] += 1
-	if sim.party.glitch != 2 and not sim.lab:
+	if sim.party.glitch != 2 and not sim.lab and not endless(sim, g):
 		p.ammo -= 1
 	p.cd = DELAY[g]
 	p.kick = 0.09
-	if p.ammo == 0 and not predict:
+	if p.ammo == 0 and g == BOMB:
+		p.gun = -1
+	elif p.ammo == 0 and not predict:
 		sim.emit("empty", origin, p.id)
 
 

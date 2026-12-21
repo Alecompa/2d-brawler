@@ -38,7 +38,9 @@ func run():
 			low = minf(low, cam.zoom)
 			high = maxf(high, cam.zoom)
 			for p in sim.players:
-				if not p.alive or p.pos.y > sim.bounds.y * 0.87:
+				# The sky is open, so the top of a high jump may leave the stage.
+				# The camera stays inside the stage and frames everything below.
+				if not p.alive or p.pos.y > sim.bounds.y * 0.87 or p.pos.y < sim.bounds.y * 0.17:
 					continue
 				var pos = cam.offset + p.pos * 0.25 * cam.zoom
 				check(
@@ -76,6 +78,17 @@ func run():
 			p.pos = Vector2(640 + spread * (2 * p.id - 1), 394)
 		cam.update(sim, 1.0 / 60, 4, false)
 		check(cam.zoom == 1.25, "zoom oscillated near cap")
+	# The same close-up lands on whole display pixels at every window scale.
+	for p in sim.players:
+		p.pos = Vector2(640 + 380 * (2 * p.id - 1), 394)
+	# Resize a running window without resetting the camera between scales.
+	for scale in [4, 5, 6, 8, 12, 5, 4]:
+		cam.update(sim, 1.0 / 60, scale, false)
+		var pixels = cam.zoom * scale
+		check(
+			is_equal_approx(pixels, floorf(scale * 1.25)) and cam.zoom == cam.goal,
+			"Crisp close-up at %dx, zoom %.3f" % [scale, cam.zoom]
+		)
 
 	sim.start(2, 23)
 	sim.next(Sim.LARGE)

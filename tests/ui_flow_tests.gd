@@ -4,6 +4,19 @@ var g
 var failures = 0
 
 
+# Record the actual button/action pairs drawn next to the controller.
+class GuideLabels extends "res://code/rendering/pixels.gd":
+	var pads = []
+	var bindings
+	var labels = []
+
+	func plate(_x, _y, _w, _h, _edge, _fill = INK):
+		pass
+
+	func label(s, _x, _y, _c = MILK, _z = 1, _center = false):
+		labels.append(s)
+
+
 func _initialize():
 	run.call_deferred()
 
@@ -238,14 +251,21 @@ func run():
 	)
 	ui.open("Controller guide")
 	var diagram = ui.guide_art.assignments(g.bindings)
-	check(diagram.RT == "Fire" and diagram.RB == "Fire", "Shared fire triggers in the guide")
-	g.bindings.bind(2, 4, JOY_BUTTON_X)
+	var guide = GuideLabels.new()
+	guide.bindings = g.bindings
+	ui.guide_art.wing(guide, ui.guide_art.RIGHT_WING, diagram, 232)
+	check(
+		guide.labels == ["RT", "Fire", "RB", "Throw", "Y", "Grab", "X", "Fire", "B", "Meow", "A", "Jump"],
+		"Guide displays both fire buttons separately from Throw"
+	)
+	guide.free()
+	g.bindings.bind(2, 4, JOY_BUTTON_Y)
 	g.bindings.bind(2, 6, JOY_BUTTON_RIGHT_STICK)
 	g.bindings.bind(2, 2, 100)
 	diagram = ui.guide_art.assignments(g.bindings)
-	check(diagram.X == "Jump" and diagram.A == "Grab", "Guide follows swapped buttons")
+	check(diagram.Y == "Jump" and diagram.A == "Grab", "Guide follows swapped buttons")
 	check(diagram.RS == "Fire" and diagram.LT == "Aim up", "Guide shows stick clicks and LT")
-	check(not diagram.has("RT") and not diagram.has("RB"), "Guide drops unbound fire controls")
+	check(not diagram.has("RT") and not diagram.has("X"), "Guide drops unbound fire controls")
 	g.bindings.reset(2)
 	key(KEY_RIGHT)
 	check(ui.index == 1, "Horizontal guide follows arrows")

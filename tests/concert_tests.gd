@@ -68,7 +68,12 @@ func _initialize():
 			p = start(toys, (spawn[0] + spawn[2]) / 2, spawn[1])
 			var keys = Sim.RIGHT if seat % 2 == 0 else Sim.LEFT
 			step(32, keys)
-			step(85, keys | Sim.JUMP)
+			# The upper seats reach the crown on the way down from a full jump.
+			step(3, keys | Sim.JUMP)
+			for frame in 150:
+				step(1, keys | Sim.JUMP)
+				if p.ground:
+					break
 			check(p.ground and p.pos.y == 348, "Crown from seat %d, toys %s, at %s" % [seat, toys, p.pos])
 	check_pyro()
 	print("Neon Concert: ", failures, " failures")

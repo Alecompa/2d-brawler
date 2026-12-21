@@ -169,7 +169,7 @@ func run():
 	game.launch()
 	game.mode = "play"
 	for down in [true, false]:
-		for code in [KEY_S, KEY_Z, KEY_PERIOD]:
+		for code in [KEY_S, KEY_E, KEY_APOSTROPHE]:
 			var key = InputEventKey.new()
 			key.physical_keycode = code
 			key.keycode = code

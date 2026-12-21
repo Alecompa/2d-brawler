@@ -11,12 +11,17 @@ const DEFAULTS = {
 	"Jump lead": 8,
 	"Parallax %": 100
 }
+# Zoom levels per art pixel. A fixed count keeps the framing independent of
+# the display scale. At 4x, 8x and 12x every level lands on whole pixels.
+# Other scales round each level down to whole pixels so sprites stay crisp.
+const ZOOM_STEPS = 4.0
 const RANGES = [
 	[100, 175, 5], [8, 48, 2], [0, 28, 1], [1, 16, 1], [1, 12, 1], [0, 24, 1], [0, 150, 5]
 ]
 var tuning = DEFAULTS.duplicate()
 var dynamic = true
 var center = MID
+var last_scale = 0.0
 var zoom = 1.0
 var goal = 1.0
 var fresh = true
@@ -43,6 +48,14 @@ func update(sim, dt, scale_factor, lobby, alpha = 1.0):
 		offset = (offset * scale_factor).round() / scale_factor
 
 
+# A zoom between whole display pixels gives art pixels uneven widths, so a
+# sprite changes shape with the window. Small windows keep every level.
+static func crisp(level, fit, scale_factor):
+	if scale_factor <= 2 or level <= fit:
+		return level
+	return maxf(fit, floor(level * scale_factor + 0.001) / scale_factor)
+
+
 func follow(sim, size, fit, dt, scale_factor, alpha):
 	var lo = Vector2.INF
 	var hi = -Vector2.INF
@@ -67,15 +80,19 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 	var margin = tuning.Margin
 	var cap = maxf(fit, tuning["Max zoom %"] * 0.01)
 	var wanted = clampf(minf((320 - 2 * margin) / span.x, (144 - 1.5 * margin) / span.y), fit, cap)
-	# Favor whole display pixels. Hysteresis avoids jumping between levels near a boundary.
-	var steps = 4.0 if scale_factor <= 2 else scale_factor
-	var level = maxf(fit, floor(wanted * steps + 0.001) / steps)
+	# Quarter levels frame the same view at every window size. Hysteresis
+	# avoids jumping between levels near a boundary.
+	var steps = ZOOM_STEPS
+	var level = crisp(maxf(fit, floor(wanted * steps + 0.001) / steps), fit, scale_factor)
 	# At the zoom cap there is no room for an upward threshold. Hold the
 	# current level until the spacing crosses the lower threshold instead.
 	var band = 0.16 / steps
-	if fresh or goal > cap or wanted < goal - band or level > goal:
+	# Hysteresis only applies while the display pixel grid stays the same.
+	var resized = not is_equal_approx(last_scale, scale_factor)
+	last_scale = scale_factor
+	if fresh or resized or goal > cap or wanted < goal - band or level > goal:
 		goal = level
-	if fresh:
+	if fresh or resized:
 		zoom = goal
 	var speed = tuning["Zoom speed"] * (2.5 if goal < zoom else 1.0)
 	zoom = lerpf(zoom, goal, 1 - exp(-speed * dt))

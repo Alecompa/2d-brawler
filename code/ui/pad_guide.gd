@@ -3,6 +3,7 @@ extends RefCounted
 # Physical keys stay put when the player swaps actions in Bindings.
 const CROSS = ["UP", "LEFT", "RIGHT", "DOWN"]
 const FACE = ["Y", "X", "B", "A"]
+const RIGHT_WING = ["RT", "RB"] + FACE + ["RS"]
 const SHELL = Color("413875")
 const EDGE = Color("988dff")
 
@@ -86,21 +87,19 @@ func wing(g, keys, actions, x):
 	var step = mini(17, 91 / used.size())
 	var y = 76 - (used.size() - 1) * step / 2
 	for key in used:
-		var both = key == "RB" and g.bindings.rt
-		var hot = active(g, key) or (both and active(g, "RT"))
+		var hot = active(g, key)
 		var c = tint(g, key)
 		g.plate(x, y - 6, 64, 13, c if hot else SHELL, g.NAVY)
 		g.plate(x + 2, y - 4, 27, 9, c, c if not hot else g.INK)
 		var symbol = "↑←→↓"[CROSS.find(key)] if key in CROSS else key
-		g.label("RB/RT" if both else symbol, x + 15, y - 2, g.INK if not hot else c, 1, true)
+		g.label(symbol, x + 15, y - 2, g.INK if not hot else c, 1, true)
 		g.label(actions[key], x + 33, y - 2, g.GOLD if hot else g.MILK)
 		y += step
 
 
 func paws(g, actions):
 	wing(g, ["LT", "LB"] + CROSS + ["LS"], actions, 24)
-	var right = ["RB"] if g.bindings.rt else ["RT", "RB"]
-	wing(g, right + FACE + ["RS"], actions, 232)
+	wing(g, RIGHT_WING, actions, 232)
 	# Symmetric shoulders and tapered handles, on the 320 x 180 grid.
 	for side in [-1, 1]:
 		var x = 160 + side * 40

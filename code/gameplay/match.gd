@@ -35,7 +35,7 @@ var tune = {
 	"Speed": 470,
 	"Jump": 940,
 	"Gravity": 2350,
-	"Air accel": 3900,
+	"Run accel": 3000,
 	"Coyote ms": 85,
 	"Buffer ms": 110,
 	"Shot speed": 1100,

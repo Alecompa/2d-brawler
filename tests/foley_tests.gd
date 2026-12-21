@@ -67,10 +67,15 @@ func run():
 		sim.combat.fire(sim, p)
 		for event in sim.events:
 			game.effect(event)
-		check(
-			p.gun == gun and p.ammo == 0 and sounds.empty.playing and sounds[WEAPONS[gun]].playing,
-			sim.GUNS[gun] + " cue"
+		# Melee and the grapple never empty. A thrown bomb leaves the paw.
+		var spent = (
+			p.gun == gun and p.ammo == 1
+			if sim.Combat.endless(sim, gun)
+			else p.gun < 0
+			if gun == sim.Combat.BOMB
+			else p.gun == gun and p.ammo == 0 and sounds.empty.playing
 		)
+		check(spent and sounds[WEAPONS[gun]].playing, sim.GUNS[gun] + " cue")
 	sim.combat.preview = true
 	for key in [
 		"coil",

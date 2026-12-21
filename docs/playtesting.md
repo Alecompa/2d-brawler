@@ -36,13 +36,13 @@ Start on Outfit for a complete set. Mix parts without leaving the card. A locked
 
 Run `godot --headless --path . --script tools/weapon_sweep.gd` for all ordered starting pairs on Claw Lab and Sunset Relay. Save `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json`. The JSON report lists non-mirror wins in weapon order, timeouts and median fight length in ticks. Report the seed, seats, input tick, expected ownership, actual ammo and replay for a disputed outcome. The 175 checks in `tests/weapon_interactions_tests.gd` cover specific collisions that a duel can miss.
 
-Join with two players and open [Claw Lab](#claw-lab) with **T**. Use **V** and **K** to change the kit. For the lift, select Sunset Relay with Arena toys enabled. Press **G** in Expanded to tune the tricks. Compare the [weapon settings](field-guide.md#expanded-arsenal) and [interaction rulings](field-guide.md#rulings).
+Join with two players and open [Claw Lab](#claw-lab) with **T**. Use **V** and **K** to change the kit. For the lift, select Sunset Relay with Arena toys enabled. Press **F5** in Expanded to tune the tricks. Compare the [weapon settings](field-guide.md#expanded-arsenal) and [interaction rulings](field-guide.md#rulings).
 
 | Playtest | What to try | What to watch |
 | --- | --- | --- |
-| Perfect catch | Tap **E** or pad **X** just before the thrown blaster reaches you. Return with keyboard **X** or pad **B**. | A late catch chimes and glitters gold. Try catching earlier for a normal throw. |
-| Head stomp | Hold **W** or pad **A** to jump straight up. Have the other player step underneath, then hold **S** or D-pad Down. | Look for a rebound and short stun. Land normally to compare. |
-| Playing dead | Hold **S + Z** or Down + **Y** before the shot. Release Meow once it passes. | The cat stays alive, slides if moving and briefly cannot attack as it springs up. |
+| Perfect catch | Tap **G** or pad **Y** just before the thrown blaster reaches you. Return with keyboard **F** or pad **RB**. | A late catch chimes and glitters gold. Try catching earlier for a normal throw. |
+| Head stomp | Hold **Space** or pad **A** to jump straight up. Have the other player step underneath, then hold **S** or D-pad Down. | Look for a rebound and short stun. Land normally to compare. |
+| Playing dead | Hold **S + E** or Down + **B** before the shot. Release Meow once it passes. | The cat stays alive, slides if moving and briefly cannot attack as it springs up. |
 | Lift practice | Have a friend call the lift while you stand on the stripes. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
 | Magnet practice | Aim at an armed player. Have them retreat at the tone, then stay close on a second attempt. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
 
@@ -140,23 +140,23 @@ Use **Solo → Claw Lab** for one player. For more fighters, choose **Versus**, 
 
 | Drill | What to try |
 | --- | --- |
-| Dash gap | Jump from an upper ledge, then use R, the physical key immediately right of L on a US keyboard, or LB. You get one horizontal burst until you land. The DASH label dims while spent. Bullets can still hit you. |
+| Dash gap | Jump from an upper ledge, then press Left Shift, L for the arrow keys or pad LB. You get one horizontal burst until you land. The DASH label dims while spent. Bullets can still hit you. |
 | Wall route | Hold toward either striped boundary as you fall. Grip slows the descent briefly. Jump against the wall to launch away. A wall jump keeps the current dash charge. |
-| Slide jump | Run along the base and tap down to slide under level shots. Jump during the slide and keep steering forward to carry speed. From a normal stance, down and jump together still drop through a ledge. |
+| Slide jump | Run along the base and tap down to slide under level shots. A slide lasts about a quarter second and pressing Down again cannot extend it. Wait 0.3 seconds before the next one. Jump during the slide and keep steering forward to carry speed. From a normal stance, down and jump together still drop through a ledge. |
 | Fast fall | Hold down as you reach the top of a jump to dive to the next ledge. |
 | Recoil | Pick up Scatter or select it with Kit. Jump and fire away from your destination. Blaster and Bow have lighter kicks. Bomb throws have none. |
 
 ### Movement editor
 
-Open **G** or **Tab → Move**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
+Open **F5** or **Tab → Move**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
 
 On a controller, press **Back → Y**, select rows with up/down, adjust with left/right, toggle with **A** and close with **B**. Only the controller operating the editor is reserved. Other local players, bots and guests can keep moving. Button prompts follow the latest input.
 
-Speeds use simulation units per second and durations use milliseconds. **Carry** reduces air braking above run speed while steering forward. **Recoil** scales gun kick. **Echoes**, **Dust** and **Squash** control dash silhouettes, landing particles and the landing pose. Use the main tuning page for run speed, jump, gravity, air acceleration, coyote time and input buffering. Changes last for the session.
+Speeds use simulation units per second and durations use milliseconds. **Carry** reduces air braking above run speed while steering forward. **Recoil** scales gun kick. **Echoes**, **Dust** and **Squash** control dash silhouettes, landing particles and the landing pose. Use the main tuning page for run speed, jump, gravity, run acceleration, coyote time and input buffering. Run accel applies on the ground and in the air. Letting go stops a cat at 83% of that rate and steering the other way brakes at 2.6 times the rate. Changes last for the session.
 
 ## Combat
 
-Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or controller **Y** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **G** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
+Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or controller **Y** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **F5** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
 
 | Weapon | Try this |
 | --- | --- |
@@ -179,7 +179,7 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 - Try **Respawn** for continuous practice. **Kit** cycles the starting weapon. Both restart the round. Use **Restart** to reset the current arena. Use **Next** to test each layout.
 - Use **Hitboxes** to check damage areas and pickup range. Turn on **Debug text → Inputs** to check actions.
 - With **Ghost cats** on, fly after a knockout. Grab toggles spectating, Jump changes the followed player and Fire sends a heart. Enable **Ghost nudges** to bump loose gear with the emote. If simultaneous keyboard inputs disappear, try controllers to avoid keyboard rollover limits.
-- **Esc** closes the menu or pauses. **Start** toggles pause during play. **L** returns to the lobby while paused, tuning or after a match. **F4** opens the audio mixer. Use arrows to adjust levels or **Enter** to skip tracks. **M** toggles sound. **F11** toggles fullscreen.
+- **Esc** closes the menu or pauses. **Start** toggles pause during play. Choose **Lobby** from Pause or the podium to leave. Test that **L** stays on either screen and **B** resumes from Pause without leaving the match. **F4** opens the audio mixer. Use arrows to adjust levels or **Enter** to skip tracks. **M** toggles sound. **F11** toggles fullscreen.
 
 ## Camera and larger arenas
 
@@ -193,7 +193,7 @@ Press **F3** to open or close the camera panel. The host and local players can a
 | Sky Market | 480 × 270 | Suspended stalls, central high route and continuous street |
 | Neon Canyon | 640 × 360 | Two towers, a suspended bridge and a gap in the lower floor |
 
-**Max zoom** limits the close view. The camera favors whole display pixels at stable levels, so a small adjustment may keep the same level. **Margin** leaves room around players. **Dead zone** ignores small position changes. Higher **Pan speed** and **Zoom speed** respond faster. **Jump lead** adds upward framing during ascent. Set **Parallax** to 0 to lock the skyline. The camera can widen immediately to keep a respawning or fast-moving cat in view.
+**Max zoom** limits the close view. The camera zooms in quarter steps, and a small adjustment may keep the same level. Each step is rounded down to whole display pixels so sprites keep their shape at every window size. At 4×, 8× and 12× scale (720p, 1440p and 4K) nothing is rounded and the framing is identical. At 5× or 6× a close-up shows slightly more of the arena, for example 1.2× instead of 1.25×. **Margin** leaves room around players. **Dead zone** ignores small position changes. Higher **Pan speed** and **Zoom speed** respond faster. **Jump lead** adds upward framing during ascent. Set **Parallax** to 0 to lock the skyline. The camera can widen immediately to keep a respawning or fast-moving cat in view.
 
 ## Pixel rendering
 

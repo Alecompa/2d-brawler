@@ -65,13 +65,23 @@ func _draw():
 				label("KIT" if sim.party.toy_ready else "---", x, y - 12, GOLD, 1, true)
 	for i in sim.loot.size():
 		var item = sim.loot[i]
-		if item.wait > 0:
-			continue
 		var correction = Vector2.ZERO
 		var ledge = item.get("ledge", -1)
 		if ledge in sim.machines.movers:
 			correction = sim.machines.displacement(sim, ledge) * (1.0 - game.render_fraction())
 		var pos = ((item.pos - correction) * 0.25).round()
+		# Dropped gear rests on the floor. Only dispensers float on a gold pad,
+		# and an empty pad stays dim until it refills.
+		if not item.fixed:
+			box(pos.x - 4, pos.y + 3, 9, 1, Color(INK, 0.6))
+			weapon(pos + Vector2(0, 1), item.gun)
+			if hitboxes:
+				draw_circle(pos, 20, MINT, false, -1)
+			continue
+		if item.wait > 0:
+			for k in range(-5, 6, 2):
+				box(pos.x + k, pos.y + 3, 1, 1, DIM)
+			continue
 		var lift = round(lifts[i]) if i < lifts.size() else 3
 		var center = pos + Vector2(0, -lift + round(sin(clock_time * 4 + i * 1.7)))
 		box(pos.x - 5, pos.y + 3, 11, 1, GOLD)
