@@ -53,6 +53,10 @@ jobs:
           retention-days: 7
           if-no-files-found: error
           compression-level: 0
+      - name: Probe GodotSteam in a disposable editor and release project
+        if: github.event_name != 'pull_request' && github.ref_name == 'codex/phase-11-online-builds'
+        shell: bash
+        run: python3 tools/desktop/check_steam.py
 
   summary:
     needs: desktop
