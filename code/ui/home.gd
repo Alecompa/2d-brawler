@@ -106,7 +106,7 @@ func select(g, device):
 			return
 	match screen:
 		"challenges":
-			g.sprint.enter(g)
+			g.sprint.select_card(g)
 		"home":
 			if cursor_index >= 3:
 				g.ui.open("Settings" if cursor_index == 3 else "Exit game?")
@@ -148,7 +148,7 @@ func handle(g, e, n, key):
 	if n == g.ui.CANCEL:
 		back(g)
 		return
-	var bounds = art.rects(screen)
+	var bounds = g.sprint.card_buttons(g) if screen == "challenges" else art.rects(screen)
 	if e is InputEventMouse:
 		var click = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
 		var pt = g.source_point(e.position)

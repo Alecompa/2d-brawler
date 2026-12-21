@@ -2,19 +2,33 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
-**Batch 1 · Five-gate revision in review.** Choose **Solo → Challenges → Sunset Sprint → Play**. The first review covers one room with session bests. Saved runs, ghosts and splits wait for Batch 2.
+**Batch 2 · Personal ghost in review.** Choose **Solo → Challenges → Sunset Sprint → Play**. The five-gate revision and 4.00 s gold target are approved. Batch 3 starts after review of the saved rival.
 
 Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade keeps its separate preview on this branch.
 
+### Batch 2 playtest notes
+
+The race now shows just one button hint, **Restart**. The dash meter still reports readiness. The pause button remains clickable.
+
+1. Clear the course once, then restart. Your best run returns as a silent mint cat. When the routes overlap, only its checkered flag remains. A split appears beside the clock for 0.60 s after each gate. Minus means ahead, plus means behind and **Even** means tied.
+2. Return to Rooms. **Ghost on / off** appears beside Play once there is a compatible recording. The choice hides both the rival and splits for this profile until toggled again or the game closes. Timing and recording continue either way.
+3. Relaunch with the same profile to race the best again. Guest keeps a session best. A damaged track can leave a time without a ghost. A faster clean clear replaces it. **Not saved** means the new best is available in memory only.
+
+The [recorder](../../code/gameplay/challenges/recording.gd) uses 11 bytes per active tick, at most 79,200 bytes. The [Solo store](../../code/ui/challenges/records.gd) keeps the clear result, crossings including the bell, input masks and visual track under `user://solo/`. File names separate format, room, course revision, simulation revision, seed and profile. Bump the course revision for geometry changes and the simulation revision for movement or rules changes. The store verifies a temporary file before replacing the best and keeps a backup. Earlier generations stay separate. No migration from the in-memory Batch 1 times.
+
+**Batch 2 verification on Godot 4.7.2** · All 54 affected suites passed, including display and ENet loopback. The [room checks](../../tests/sprint_tests.gd) cover 231 assertions including 100 restarts, pause, controls, Guest, Arcade, both labs and restoring four seats. The [record checks](../../tests/sprint_records_tests.gd) cover 48 assertions including two profiles, interrupted saves, corrupt data and practice runs. The [graphics checks](../../tests/rendering/sprint_tests.gd) compare overlapping cats and reproduce identical wall-run tracks at simulated 30, 60 and 120 FPS. The isolated play shortcut reloaded the gold ghost across processes. Controllers were simulated. Physical pad feel and speaker balance still need a hands-on check.
+
+**Review focus** · Check whether the flag makes a tie readable, whether the split lasts long enough to glance at and whether you prefer the ghost enabled after a first clear. The course and sound cues are unchanged.
+
 ### Batch 1 playtest notes
 
-The first review found gold too easy on the three-gate course. Revision 2 adds a drop and a return across the lower roofs, moves the last gate to fifth place and tightens gold from 5.00 to 4.00 seconds. The existing map, movement, bell, retries and session records stay the same.
+The first review found gold too easy on the three-gate course. Revision 2 adds a drop and a return across the lower roofs, moves the last gate to fifth place and tightens gold from 5.00 to 4.00 seconds. The map, movement and bell stay the same.
 
 The checkerboard marks the start. Hold Jump and move right. The first fresh action starts the clock. Cross the numbered arches in order, then touch the bell above the right balcony. If you miss a gate, turn back toward the solid arch. Reach the bell by 60 seconds. The final ten seconds show the remaining time beside the clock.
 
-- Use the first local human's bindings. **Esc / Start** pauses. Pick **Resume**, **Retry** or **Rooms**. A missing pad pauses the race until you reconnect or leave.
-- During a run, **R** or controller **Back** resets immediately. A custom R binding takes priority. After a clear or fall, press **Enter / A** once to retry or **Esc / B** to return to the card. Release held inputs before starting again.
-- Each local profile and Guest keeps a separate best until the game closes. Only faster clears replace it. The comparison uses the previous best in ticks. Each displayed time or difference rounds up separately.
+- Use the first local human's bindings. **Esc / Start** pauses. Pick **Resume**, **Restart** or **Rooms**. A missing pad pauses the race until you reconnect or leave.
+- During a run, on pause or at the result, **R** or controller **Back** resets immediately. If R is bound to gameplay, use **F8**. After a clear or fall, press **Enter / A** once to retry or **Esc / B** to return to the card. Release held inputs before starting again.
+- Each local profile saves its best across launches. Guest keeps a separate best until the game closes. Only faster clears replace it. The comparison uses the previous best in ticks. Each displayed time or difference rounds up separately.
 - The race uses default movement on the original Sunset Relay ledges with a fixed camera, no equipment, lifts or destructible props. It leaves Versus tuning, scores and wardrobe progress alone.
 
 | [Scripted route](../../tests/fixtures/sprint.gd) | Gates at ticks | Finish | Display |
@@ -23,11 +37,11 @@ The checkerboard marks the start. Hold Jump and move right. The first fresh acti
 | Dash back under the balcony, slide through five and kick off the right wall | 51, 118, 216, 287, 380 | 436 | 3.64 s · Gold |
 | Jump late, double back for gate one, then finish | 137, 253, 364, 478, 613 | 675 | 5.63 s · Silver |
 
-The scripted wall run has 44 ticks of margin at the new 480-tick gold cutoff. The safe run takes exactly one second longer. The former straight route reaches only two gates. Check whether players spot the drop to three and read the change of direction at four without hearing the cues. Record first attempts and voluntary retries before finalising the targets.
+The scripted wall run has 44 ticks of margin at the approved 480-tick gold cutoff. The safe run takes exactly one second longer. The former straight route reaches only two gates. Check whether players spot the drop to three and read the change of direction at four without hearing the cues. Record first attempts and voluntary restarts during the pilot.
 
-Run `./tests/run.sh only sprint rendering/sprint foley` for focused checks. Set `FUSE_SPRINT_FILM=1` and add `--capture` for the four 30 FPS sequences. The review files stay in ignored `dist/`. Update the shared player guides at integration.
+Run `./tests/run.sh only sprint sprint_records rendering/sprint foley` for focused checks. Set `FUSE_SPRINT_FILM=1` and add `--capture` for the four 30 FPS sequences. The review files stay in ignored `dist/`. Update the shared player guides at integration.
 
-**Verification on Godot 4.7.2** · All 53 affected suites passed, including display and ENet loopback. The [headless suite](../../tests/sprint_tests.gd) covers 219 checks including 100 retries, medal and timeout boundaries, ties, misses, profile separation, held inputs, remaps, simulated controller disconnects, both labs, Arcade navigation and a four-seat Versus start. The [graphics suite](../../tests/rendering/sprint_tests.gd) reproduced the 436-tick wall finish at 30, 60 and 120 simulated frames per second. Checked the native grid, greyscale, CRT and muted cues. Physical controller feel, live speaker balance and first-time attempts still need review.
+**Batch 1 verification on Godot 4.7.2** · All 53 affected suites passed, including display and ENet loopback. The [headless suite](../../tests/sprint_tests.gd) covers 219 checks including 100 retries, medal and timeout boundaries, ties, misses, profile separation, held inputs, remaps, simulated controller disconnects, both labs, Arcade navigation and a four-seat Versus start. The [graphics suite](../../tests/rendering/sprint_tests.gd) reproduced the 436-tick wall finish at 30, 60 and 120 simulated frames per second. Checked the native grid, greyscale, CRT and muted cues. Physical controller feel, live speaker balance and first-time attempts still need review.
 
 ## 1 · Sunset Sprint
 
@@ -37,9 +51,9 @@ Run `./tests/run.sh only sprint rendering/sprint foley` for focused checks. Set 
 - **Read the course.** Neon cat ears frame each gate. The active arch lights its whiskers and gold rails. The chevrons under its number point toward the following target. Later gates have dotted rails. Passed gates fold into check marks. A missed gate stays active so the player can double back. Each gate sounds a higher note. The bell opens after gate five and rings on contact.
 - **Start.** Freeze the room on the start pad. Start the clock on the first movement or action input and apply that same input on tick one. Count active simulation ticks at 120 Hz. Pause freezes the room, timer and ghost together. No countdown on retry.
 - **Finish.** Sweep the cat’s movement through the gates so a dash cannot skip one. Resolve crossings in travel order, then by gate order for ties. Falling out of bounds or getting knocked out takes priority over a finish on the same tick. Accept a valid finish exactly on a deadline. Record the result once, before showing any celebration.
-- **Revision 2 targets.** Gold at 4 seconds, silver at 8 and bronze at 12. A slower finish still counts as a clear. Compare integer ticks inclusively and display hundredths, rounding up. Treat these numbers as hypotheses. Record a clean reference run and several first-time attempts before setting the final thresholds.
+- **Revision 2 targets.** Gold at 4 seconds, silver at 8 and bronze at 12. A slower finish still counts as a clear. Compare integer ticks inclusively and display hundredths, rounding up. Keep gold at 4.00 s during Batch 2. Compare more first attempts during the eight-room pilot.
 
-**First review** · One playable room through **Solo → Challenges**, with an immediate retry and a session best. Show a cold start, a missed gate, a recovery and a clean run. Share a GIF of both routes, isolated gate and bell cues, and the 320 × 180 room card and result screen. Ask where players looked after the first jump, whether they found Retry unaided and whether they chose another attempt. Hold the remaining rooms until the route and restart feel right.
+**First review** · One playable room through **Solo → Challenges**, with an immediate retry and a session best. Show a cold start, a missed gate, a recovery and a clean run. Share a GIF of both routes, isolated gate and bell cues, and the 320 × 180 room card and result screen. Ask where players looked after the first jump, whether they found Restart unaided and whether they chose another attempt. Hold the remaining rooms until the route and restart feel right.
 
 ## 2 · The Solo loop
 
@@ -48,9 +62,9 @@ Keep the four existing Solo entries in place. Replace only the Challenges previe
 | Screen | Main action | Other actions and return path |
 | --- | --- | --- |
 | Room list | Play the highlighted room | Toggle a compatible ghost. Back returns to Solo with Challenges focused. |
-| Attempt | Use existing movement and combat bindings | Start or Esc pauses. Pause offers Resume, Retry and Rooms. |
-| Failed attempt | Retry is focused | Show one reason such as “Missed delivery”. Back returns to the same room card. |
-| Clear | Retry is focused beside the time, medal and best difference | Next opens the next card and disappears on the last one. Back returns to the list. |
+| Attempt | Use existing movement and combat bindings | Start or Esc pauses. Pause offers Resume, Restart and Rooms. |
+| Failed attempt | Restart is focused | Show one reason such as “Missed delivery”. Back returns to the same room card. |
+| Clear | Restart is focused beside the time, medal and best difference | Next opens the next card and disappears on the last one. Back returns to the list. |
 
 Use the same focus order, pointer areas and live button prompts as the current menus. Ignore a held confirm, jump or fire until it is released after a transition. A single fresh confirm on either result screen resets the room by the next simulation tick. Avoid a replay, podium, reload or mandatory results delay.
 
@@ -106,7 +120,7 @@ For every batch provide a playable entry through the standard menu, a short capt
 ## Release checks
 
 - [ ] Replay seeded inputs for a clear, failure, tie and exact medal boundary in every room. Verify the same verdict and tick at 30, 60 and 120 rendered FPS.
-- [ ] Retry 100 times in one scene. Check for retained actors, growth in live objects, stale inputs, duplicate sounds, changed seeds or a drifting ghost.
+- [x] Restart 100 times in one scene in Sunset Sprint. Check for retained actors, growth in live objects, stale inputs, duplicate sounds, changed seeds or a drifting ghost.
 - [ ] Test keyboard, pointer, D-pad, stick, remaps, controller loss and reconnection. Check CRT, sound off and colour-independent cues on the 320 × 180 grid.
 - [ ] Enter from a couch with humans and bots, then switch between Challenges, both labs, Versus and Party Night when available. Check profile identity, saved loadouts, replay history, rotation and scores.
 - [ ] Add focused headless and rendering suites, update test selection, run the [release checks](../playtesting.md#automated-checks) and verify that normal match, bot and LAN behaviour is unchanged. Update player docs and the rulebook when the feature ships.

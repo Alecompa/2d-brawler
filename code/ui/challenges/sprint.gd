@@ -7,7 +7,9 @@ const ACTIONS = [Rect2(93, 103, 134, 16), Rect2(93, 123, 134, 16)]
 const RESUME = Rect2(93, 83, 134, 16)
 var art = preload("res://code/rendering/challenges/sprint.gd").new()
 var run = Attempt.new()
-var bests = {}
+var records = preload("res://code/ui/challenges/records.gd").new()
+var hidden = {}
+var rival = {}
 var profile = -1
 var previous = 0
 var couch
@@ -18,6 +20,25 @@ var finished_at = 0.0
 
 func human(g):
 	return g.devices.find_custom(func(id): return id != g.BOT)
+
+
+func card_profile(g):
+	var seat = human(g)
+	return g.collection.seats[seat] if seat >= 0 else -1
+
+
+func card_buttons(g):
+	if not records.playable(card_profile(g)):
+		return g.roster.home.art.rects("challenges")
+	return [Rect2(56, 139, 100, 15), Rect2(164, 139, 100, 15)]
+
+
+func select_card(g):
+	if g.roster.home.cursor_index == 1 and card_buttons(g).size() == 2:
+		var id = card_profile(g)
+		hidden[id] = not hidden.get(id, false)
+	else:
+		enter(g)
 
 
 func enter(g):
@@ -50,12 +71,16 @@ func retry(g):
 	silence(g)
 	focus = 0
 	g.paused = g.missing()
+	rival = {}
+	if not hidden.get(profile, false) and records.playable(profile):
+		rival = records.lookup(profile)
 	run.reset(g.sim, g.bindings.mask(g.devices[0]))
 	g.reset_view(true)
 
 
 func rooms(g):
 	silence(g)
+	rival = {}
 	g.sim = couch
 	couch = null
 	g.camera.dynamic = dynamic
@@ -80,16 +105,16 @@ func step(g, mask):
 	if g.paused or run.verdict != "":
 		return
 	var before = run.passed
+	run.practice = run.practice or g.debug
 	run.step(g.sim, mask)
 	if not run.ticks:
 		return
 	if run.verdict != "":
 		finished_at = g.clock_time
 		focus = 0
-		previous = bests.get(profile, 0)
+		previous = records.best(profile)
 		if run.verdict == "Clear":
-			if not previous or run.ticks < previous:
-				bests[profile] = run.ticks
+			records.submit(profile, run)
 		else:
 			g.play("sprint_miss")
 	for event in g.sim.events:
@@ -101,21 +126,21 @@ func step(g, mask):
 func options(g):
 	if g.missing():
 		return ["Rooms"]
-	return ["Resume", "Retry", "Rooms"] if g.paused else ["Retry", "Rooms"]
+	return ["Resume", "Restart", "Rooms"] if g.paused else ["Restart", "Rooms"]
 
 
 func shortcut(g):
 	var id = g.devices[0]
 	if id >= 0:
 		return "Back"
-	return "" if KEY_R in g.bindings.maps[id + 2] else "R"
+	return "F8" if KEY_R in g.bindings.maps[id + 2] else "R"
 
 
 func bounds(action):
 	match action:
 		"Resume":
 			return RESUME
-		"Retry":
+		"Restart":
 			return ACTIONS[0]
 	return ACTIONS[1]
 
@@ -126,7 +151,7 @@ func choose(g, action):
 		rooms(g)
 	elif not g.missing():
 		g.play("ui_pick")
-		if action == "Retry":
+		if action == "Restart":
 			retry(g)
 		else:
 			var directions = g.Sim.LEFT | g.Sim.RIGHT | g.Sim.UP | g.Sim.DOWN
@@ -152,11 +177,13 @@ func handle(g, e):
 	var click = e is InputEventMouseButton and e.pressed
 	var back = n == g.ui.CANCEL or (click and e.button_index == MOUSE_BUTTON_RIGHT)
 	click = click and e.button_index == MOUSE_BUTTON_LEFT
+	var physical = e.physical_keycode if key and e.physical_keycode else key
+	var reset = KEY_F8 if shortcut(g) == "F8" else KEY_R
+	if n == JOY_BUTTON_BACK or (g.devices[0] < 0 and physical == reset):
+		choose(g, "Restart")
+		return
 	if not g.paused and not run.verdict:
 		# B remains a gameplay binding during an attempt.
-		if n == JOY_BUTTON_BACK or (key == KEY_R and shortcut(g) == "R"):
-			choose(g, "Retry")
-			return
 		var pause_click = click and PAUSE.has_point(g.source_point(e.position))
 		if key == KEY_ESCAPE or n == JOY_BUTTON_START or pause_click:
 			pause(g)
@@ -183,8 +210,8 @@ func handle(g, e):
 
 
 func card(g):
-	var seat = human(g)
-	var best = bests.get(g.collection.seats[seat], 0) if seat >= 0 else 0
+	var id = card_profile(g)
+	var best = records.best(id)
 	var home = g.roster.home
 	g.box(0, 0, 320, 180, Color(g.INK, 0.77))
 	g.label("CHALLENGES", 160, 7, g.GOLD, 2, true)
@@ -198,18 +225,23 @@ func card(g):
 		g.label(Room.MEDALS[i], 191, y, c)
 		g.label(Attempt.time_text(Room.TARGETS[i]), 239, y, g.MILK)
 	g.box(172, 92, 96, 1, g.VIOLET)
-	g.label("Session best", 173, 99, g.MINT)
+	g.label(records.label_for(id), 173, 99, g.MINT)
 	g.label(Attempt.time_text(best) if best else "--.--", 239, 99, g.MINT)
 	g.label(Room.OBJECTIVE, 160, 116, g.MILK, 1, true)
-	home.art.button(g, home.art.rects("challenges")[0], "Play", true, g.GOLD, 2)
+	var buttons = card_buttons(g)
+	var actions = ["Play", "Ghost off" if hidden.get(id, false) else "Ghost on"]
+	var focus_index = mini(home.cursor_index, buttons.size() - 1)
+	for i in buttons.size():
+		home.art.button(g, buttons[i], actions[i], focus_index == i, g.GOLD if not i else g.MINT, 2)
 	var pad = g.ui.pad_active(g)
-	home.art.foot(g, [["A" if pad else "Enter","Play"], ["B" if pad else "Esc","Back"]])
+	var action = "Toggle ghost" if focus_index else "Play"
+	home.art.foot(g, [["A" if pad else "Enter", action], ["B" if pad else "Esc", "Back"]])
 
 
 func draw(g):
 	var home = g.roster.home
 	if not g.paused and not run.verdict:
-		art.hud(g, run, bests.get(profile, 0), shortcut(g))
+		art.hud(g, run, records.best(profile), shortcut(g))
 		home.art.button(g, PAUSE, "Pause", false, g.DIM)
 		return
 	g.box(0, 0, 320, 180, Color(g.INK, 0.64))

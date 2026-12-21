@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Attempt = preload("res://code/gameplay/challenges/attempt.gd")
+const Recording = Attempt.Recording
+const Pose = Recording.Pose
 const Room = Attempt.Room
 const METALS = [Color("ffdd51"), Color("c6eaff"), Color("ff9755")]
 const BELL = [
@@ -137,6 +139,8 @@ func course(g, run):
 			var shift = roundi(sin(g.clock_time * 10) * 2)
 			g.stamp(STAR, x - 2 + (14 + shift) * side, y - 3, {"x":g.GOLD})
 	bell(g, x, y, unlocked)
+	if not g.game.sprint.rival.is_empty() and not run.verdict:
+		ghost(g, g.game.sprint.rival.track, run.ticks)
 	if run.ticks == 0:
 		g.box(15, 126, 28, 4, g.INK)
 		for i in 9:
@@ -145,12 +149,57 @@ func course(g, run):
 			g.stamp(ARROW, 40 + 6 * i, 116, {"x":g.MILK if i == int(g.clock_time * 6) % 3 else g.GOLD})
 
 
+func ghost(g, track, tick):
+	var frame = Recording.sample(track, tick, g.game.render_fraction())
+	if frame.is_empty():
+		return
+	var near = frame.pos - g.game.screen_pos(g.game.sim.players[0])
+	var mint = Color(g.MINT, 0.8)
+	var shade = Color(g.NAVY, 0.58)
+	var light = Color(g.MILK, 0.94)
+	var low = frame.pose in [Pose.SLIDE, Pose.FLOP]
+	var top = -12 if low else -17
+	g.draw_set_transform(frame.pos, 0, Vector2(frame.face, 1))
+	# Keep the pennant when the routes coincide, leaving the live cat unobscured.
+	g.stamp(["#######", "#wwmmw#", "#mmwwm#", "#######", "m......", "m......"],
+		-4, top - 7, {"#":g.INK, "w":light, "m":mint})
+	if absf(near.x) >= 12 or absf(near.y) >= 16:
+		var step = 2 if frame.pose in [Pose.RUN_A, Pose.JUMP, Pose.DASH] else 0
+		if frame.pose == Pose.DASH:
+			for i in 3:
+				g.box(-16 + i * 2, -11 + i * 3, 8, 1, mint)
+		elif not low:
+			g.stamp(["mm....", ".m....", ".mm..m", "..mmmm"], -10, -7 - step, {"m":mint})
+		g.box(-5, top + 8, 10, -top - 9, shade)
+		g.box(-5 - step, -3, 4, 3, mint)
+		g.box(1 + step, -3 if frame.pose != Pose.CLING else -6, 4, 3, mint)
+		g.stamp(g.Sprites.HEAD, -6, top, {
+			"#":mint, "S":shade, "s":shade, "c":Color(g.MINT, 0.32), "w":light
+		})
+	g.draw_set_transform(Vector2.ZERO)
+
+
+func split(run, rival):
+	if rival.is_empty() or not run.passed or run.ticks - run.crossings.back() >= 72:
+		return ""
+	var delta = run.crossings.back() - rival.splits[run.passed - 1]
+	if not delta:
+		return "EVEN"
+	return ("+" if delta > 0 else "-") + Attempt.time_text(absi(delta))
+
+
 func hud(g, run, best, shortcut):
 	g.box(0, 0, 320, 17, g.INK)
 	g.label(Attempt.time_text(run.ticks), 6, 4, g.MILK, 2)
 	var left = Room.LIMIT - run.ticks
-	if left <= Room.HZ * 10:
+	var diff = split(run, g.sprint.rival)
+	if run.practice:
+		g.label("PRACTICE", 62, 6, g.PINK)
+	elif left <= Room.HZ * 10:
 		g.label(Attempt.time_text(left) + " LEFT", 62, 6, g.PINK)
+	elif diff:
+		var color = g.PINK if diff.begins_with("+") else g.GOLD if diff == "EVEN" else g.MINT
+		g.label("PB " + diff, 62, 6, color)
 	else:
 		g.label("BEST " + (Attempt.time_text(best) if best else "--.--"), 62, 6, g.MINT)
 	var total = Room.GATES.size()
@@ -162,29 +211,20 @@ func hud(g, run, best, shortcut):
 	g.label("DASH", 226, 6, g.MINT if ready else g.DIM)
 	for i in 3:
 		g.stamp(ARROW, 248 + 5 * i, 6, {"x":g.MINT if ready else g.VIOLET})
-	var layout = 2 if g.devices[0] >= 0 else g.devices[0] + 2
-	var jump = g.bindings.title(layout, 4)
-	var down = g.bindings.title(layout, 3)
 	g.box(0, 162, 320, 18, g.INK)
-	var prompts = [[jump, "Hold to jump"], [g.bindings.title(layout, 7), "Air dash"]]
-	if run.passed == 2:
-		prompts = [[down, "Fast fall"], [down + "+" + jump, "Drop through"]]
-	elif run.passed == 4:
-		prompts = [[jump, "Jump"], [down, "Slide"]]
-	elif run.passed == total:
-		prompts = [[jump, "Jump or kick off wall"]]
-	prompts.append([shortcut, "Retry"] if shortcut else ["Esc", "Pause / Retry"])
-	g.prompts(prompts, 166)
+	g.prompts([[shortcut, "Restart"]], 166)
 
 
 func result(g, run, previous, age):
-	var won = run.verdict == "Clear"
+	var won = run.verdict == "Clear" and not run.practice
 	var title = Attempt.medal(run.ticks) if won else run.verdict
+	if run.practice:
+		title = "Practice"
 	var rank = Room.MEDALS.find(title)
 	var c = METALS[rank] if rank >= 0 else g.MINT if won else g.PINK
 	if won:
 		# The result leaves the rooftop visible. Ring immediately even if the
-		# player chooses Retry before the second swing.
+		# player chooses Restart before the second swing.
 		var swing = roundi(3 * sin(age * 24) * exp(-4 * age))
 		bell(g, Room.BELL.x + swing, Room.BELL.y, true)
 		if age < 0.6:
@@ -211,5 +251,6 @@ func result(g, run, previous, age):
 		else:
 			line = ("New best  -" if delta < 0 else "Behind  +") + Attempt.time_text(absi(delta))
 	g.label(line, 160, 77, c, 1, true)
-	var best = run.ticks if won and (not previous or delta < 0) else previous
-	g.label("Session best  " + (Attempt.time_text(best) if best else "--.--"), 160, 89, g.MINT, 1, true)
+	var records = g.sprint.records
+	var best = records.best(g.sprint.profile)
+	g.label(records.label_for(g.sprint.profile) + "  " + (Attempt.time_text(best) if best else "--.--"), 160, 89, g.MINT, 1, true)

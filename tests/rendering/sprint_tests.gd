@@ -40,11 +40,62 @@ func movie(label, route):
 		serial += 1
 
 
+func compare_ghost():
+	var sprint = g.sprint
+	sprint.rooms(g)
+	var home = g.roster.home
+	await frame("ghost-card")
+	home.cursor_index = 1
+	home.select(g, -2)
+	await frame("ghost-off")
+	home.select(g, -2)
+	home.cursor_index = 0
+	home.select(g, -2)
+	var rival = sprint.rival
+	check(rival.get("ticks") == Routes.SAFE_TICKS, "Ghost follows saved safe run")
+	var masks = Routes.inputs(Routes.WALL)
+	for i in 156:
+		sprint.step(g, masks[i])
+		if i == 54:
+			# Freeze interpolation across the two readbacks as well as simulation.
+			var player = g.sim.players[0]
+			var last = player.last_pos
+			player.last_pos = player.pos
+			var overlap = await frame("overlap")
+			check(sprint.art.split(sprint.run, rival) == "EVEN", "Even first gate")
+			sprint.rival = {}
+			var solo = await frame("overlap-solo")
+			var foot = g.screen_pos(g.sim.players[0])
+			var body = Rect2i(Vector2i(foot) - Vector2i(7, 16), Vector2i(14, 16))
+			check(overlap.get_region(body).get_data() == solo.get_region(body).get_data(),
+				"Ghost never paints over the live cat")
+			player.last_pos = last
+			sprint.rival = rival
+	var ahead = await frame("ahead")
+	check(sprint.art.split(sprint.run, rival) == "-0.13", "Ahead of saved gate two")
+	sprint.rival = {}
+	var off = await frame("alone")
+	var foot = sprint.Attempt.Recording.sample(rival.track, 156, 1.0).pos
+	var area = Rect2i(Vector2i(foot) - Vector2i(7, 16), Vector2i(14, 16))
+	check(ahead.get_region(area).get_data() != off.get_region(area).get_data(), "Visible ghost")
+	check(sprint.art.split(sprint.run, {}) == "", "Hide split with ghost")
+	sprint.rival = rival
+	sprint.pause(g)
+	for i in 30:
+		sprint.step(g, masks[156])
+	check(sprint.run.ticks == 156 and sprint.run.recording.data.size() == 156 * sprint.Attempt.Recording.STRIDE,
+		"Pause freezes both recordings")
+	sprint.retry(g)
+
+
 func run():
 	g = load("res://scenes/arena.tscn").instantiate()
 	g.bindings.path = "user://sprint-%d.cfg" % OS.get_process_id()
+	g.sprint.records.folder = "user://sprint-render-%d" % OS.get_process_id()
 	root.add_child(g)
 	Capture.manual_frames(g)
+	g.set_process_input(false)
+	g.ui.pad_input = false
 	g.muted = true
 	var home = g.roster.home
 	home.go(g, "home", 2)
@@ -55,6 +106,7 @@ func run():
 	home.select(g, -2)
 	var card = await frame("card")
 	check(card.get_size() == Vector2i(320,180), "Native room card")
+	home.cursor_index = 0
 	home.select(g, -2)
 	var start = await frame("start")
 	check(start.get_data() != card.get_data(), "Room opens")
@@ -77,8 +129,11 @@ func run():
 		var result = await frame(pair[0] + "-result")
 		check(result.get_data() != start.get_data(), "Result overlay")
 		check(g.sprint.run.verdict == ("Fell off" if pair[0] == "fall" else "Clear"), pair[0])
+		if pair[0] == "safe":
+			await compare_ghost()
 	g.sprint.retry(g)
 	await frame("retry")
+	var reference = g.sprint.records.lookup(g.sprint.profile).track
 	for hz in [30, 60, 120]:
 		g.sprint.retry(g)
 		var masks = Routes.inputs(Routes.WALL)
@@ -88,7 +143,13 @@ func run():
 			for j in range(i, mini(i + stride, masks.size())):
 				g.sprint.step(g, masks[j])
 			await frame("", 1.0 / hz)
+		check(g.sprint.run.recording.data == reference, "Exact playback at %d" % hz)
 		check(g.sprint.run.ticks == Routes.WALL_TICKS and g.sprint.run.verdict == "Clear", "Wall at %d" % hz)
+	g.sprint.hidden[g.sprint.profile] = true
+	g.sprint.retry(g)
+	for mask in Routes.inputs(Routes.WALL):
+		g.sprint.step(g, mask)
+	check(g.sprint.rival.is_empty() and g.sprint.run.recording.data == reference, "Identical with ghost off")
 	g.sprint.retry(g)
 	g.sprint.pause(g)
 	await frame("pause", 0, true)

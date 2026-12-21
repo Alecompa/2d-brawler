@@ -1,9 +1,16 @@
 extends RefCounted
 
-const Room = preload("res://assets/challenges/sunset_sprint.gd")
+const Recording = preload("res://code/gameplay/challenges/recording.gd")
+const Room = Recording.Room
 # Collision uses simulation units. Players store their feet, sensors use centres.
 const BODY = Vector2(16, 24)
-var sensors = Room.sensors().map(func(rect): return Rect2(rect.position * 4, rect.size * 4))
+var course = Room.sensors().map(func(rect): return Rect2(rect.position * 4, rect.size * 4))
+var sensors = course.duplicate()
+var recording
+var practice = false
+var movement
+var combat
+var rules = preload("res://code/gameplay/party.gd").new().rules
 var ticks = 0
 var passed = 0
 var verdict = ""
@@ -26,15 +33,27 @@ static func medal(value):
 
 
 func reset(sim, held):
+	recording = Recording.new()
+	practice = false
+	sensors = course.duplicate()
 	ticks = 0
 	passed = 0
 	verdict = ""
 	blocked = held
 	crossings.clear()
+	# sim.practice bypasses Versus scoring even on record-eligible runs.
 	sim.practice = true
+	sim.tune = sim.DEFAULT_TUNE.duplicate()
+	sim.movement.reset()
+	sim.combat.reset()
+	movement = sim.movement.values.duplicate()
+	combat = sim.combat.values.duplicate()
+	sim.party.variant = 0
+	sim.party.glitch = 0
 	sim.combat.preview = true
-	sim.party.rules["Arena toys"] = false
-	sim.party.rules.Overcharge = false
+	rules["Arena toys"] = false
+	rules.Overcharge = false
+	sim.party.rules = rules.duplicate()
 	sim.start(1, Room.SEED, Room.ARENA)
 	sim.loot.clear()
 	sim.stations.clear()
@@ -92,6 +111,19 @@ func resolve(p, bottom):
 			verdict = "Time up"
 
 
+func standard(sim):
+	return (
+		sim.map == Room.ARENA and sim.rng.seed == Room.SEED
+		and sim.party.rules == rules and not sim.party.variant and not sim.party.glitch
+		and sim.tune == sim.DEFAULT_TUNE and sim.combat.preview
+		and sim.movement.values == movement and sim.movement.disabled.is_empty()
+		and sim.combat.values == combat and sim.combat.disabled.is_empty()
+		and sensors == course and passed == crossings.size()
+		and ticks * Recording.STRIDE == recording.data.size()
+		and sim.players[0].pos == Recording.position(recording.data, ticks)
+	)
+
+
 func step(sim, mask):
 	if verdict != "":
 		return
@@ -99,6 +131,8 @@ func step(sim, mask):
 	mask &= ~blocked
 	if ticks == 0 and mask == 0:
 		return
+	practice = practice or not standard(sim)
 	ticks += 1
 	sim.tick([mask], 1.0 / Room.HZ)
+	recording.append_tick(sim.players[0], mask)
 	resolve(sim.players[0], sim.bounds.y)
