@@ -1,7 +1,5 @@
-"""Build the Fuse Cats pocket booklet from the game's stills and original vector art."""
+"""Build the Fuse Cats pocket booklet from the game's stills and comic illustrations."""
 from pathlib import Path
-from math import cos, sin, tau
-from random import Random
 import os
 
 from PIL import Image
@@ -84,22 +82,6 @@ def lines(x, y, width, text, size=12.8, leading=15, max_lines=5, col=INK):
     return total
 
 
-def pose(x, y, scale=1, angle=0, flip=False):
-    c.saveState()
-    c.translate(x, y)
-    c.rotate(angle)
-    c.scale(-scale if flip else scale, scale)
-
-
-def star(x, y, r, fill=GOLD, points=4, inset=.32, edge=INK, wt=1.6):
-    pts = []
-    for i in range(points * 2):
-        a = i * tau / (points * 2)
-        d = r * (inset if i % 2 else 1)
-        pts.append((x + d*sin(a), y - d*cos(a)))
-    shape(*pts[0], *pts[1:], fill=fill, edge=edge, wt=wt)
-
-
 def screen(x, y, w, h, color, step=4, radius=.74):
     # Regular spot-colour screen. Offset alternate rows by half a cell.
     p = c.beginPath()
@@ -117,95 +99,36 @@ def shot(key, x, y, w):
         h = w * im.height / im.width
         box(x+1, y+1, w+3, h+3, INK)
         box(x-1, y-1, w+2, h+2, WHITE, INK, 1.4)
-        pose(x, y+h)
+        c.saveState()
+        c.translate(x, y+h)
         c.scale(1, -1)
         c.drawImage(ImageReader(im), 0, 0, width=w, height=h)
         c.restoreState()
     return h
 
 
-# A visor with animated eyes, folded ears, scarf and stitched seams.
-def face(color, mood="focus"):
-    dark = RED if color == PINK else TEAL
-    shape(-44,-1, (-43,-43), (-21,-27), (-10,-30,10,-30,23,-26),
-          (41,-43), (45,-8), (51,20,37,29,3,29), (-24,31,-50,20,-44,-1),
-          fill=color, wt=3.1)
-    shape(-39,-30, (-38,-16), (-29,-22), fill=PAPER, edge=None)
-    shape(37,-29, (37,-17), (30,-22), fill=PAPER, edge=None)
-    shape(-40,-5, (-42,12,-10,22,32,17), (22,30,-40,34,-40,-5), fill=dark,edge=None)
-    shape(-25,-20, (-16,-23,-10,-24,-4,-23), edge=WHITE,wt=3.6)
-    shape(4,-23, (7,-23), edge=WHITE,wt=3)
-    shape(-32,-7, (-30,-15,37,-15,42,-10), (48,-2,46,12,39,14),
-          (20,18,-22,14,-30,9), (-33,6,-34,-2,-32,-7), fill=INK)
-    shape(-29,-4, (-23,-8), (-15,-8), (-25,5), (-29,3), fill="#374173",edge=None)
-    for x in (-5,24):
-        if mood=="focus":
-            a = 1 if x < 0 else -1
-            shape(x-6*a,-7, (x+5*a,-1), (x+5*a,7), (x-6*a,7),fill=WHITE,edge=None)
-        elif mood=="joy":
-            shape(x-6,5,(x-5,-6,x+6,-6,x+6,5),wt=3.8,edge=WHITE)
-        elif mood=="fear":
-            c.ellipse(x-4,-9,x+5,9,**ink(WHITE))
-        else:
-            shape(x-5,-4,(x+5,6),wt=3,edge=WHITE)
-            shape(x-5,6,(x+5,-4),wt=3,edge=WHITE)
-    for y in [4,10]:
-        shape(-30,y,(-49,y+(y-7)*1.1),wt=2.2)
-        shape(40,y,(53,y+(y-7)*1.1),wt=2.2)
+# Each plate is drawn once at full resolution and reused through PDF clipping.
+# The inset keeps the narrow white gutter between panels outside the frame.
+PANELS = {
+    "moves": ("rival", "gamepad", "stomp", "return"),
+    "arenas": ("prize", "pitch", "slide", "winner"),
+}
 
 
-def boot(x, y, angle, color):
-    pose(x,y,1,angle)
-    shape(-11,-9, (9,-9), (8,-4), (26,-5,27,11,16,12),
-          (-12,10), (-11,-9),fill=color,wt=3)
-    shape(-10,6,(22,8),(18,13),(-12,11),fill=PAPER)
-    shape(2,-3,(0,1),wt=2)
+def panel(name, x, y, size):
+    sheet = next(key for key, names in PANELS.items() if name in names)
+    row, col = divmod(PANELS[sheet].index(name), 2)
+    cell = size / 0.98
+    box(x+3, y+3, size+1, size+1, INK)
+    c.saveState()
+    frame = c.beginPath()
+    frame.rect(x, y, size, size)
+    c.clipPath(frame, stroke=0)
+    c.translate(x - col*cell - cell*.01, y + (2-row)*cell - cell*.01)
+    c.scale(1, -1)
+    c.drawImage(str(HERE / "art" / (sheet + ".jpg")), 0, 0, 2*cell, 2*cell)
     c.restoreState()
-
-
-def paw(x,y,scale,angle):
-    pose(x,y,scale,angle)
-    shape(-12,-7, (-8,-17,0,-12,1,-11), (8,-15,12,-10,11,-6),
-          (19,-3,14,9,10,11), (5,15,-9,15,-12,9), (-15,5,-18,-3,-12,-7),
-          fill=PAPER,wt=2.6)
-    shape(-10,-5,(-5,-10,1,-5,0,1),(-6,2,-7,0,-8,6),wt=1.7)
-    shape(2,-10,(4,-6),wt=1.7)
-    shape(10,-6,(9,-3),wt=1.7)
-    c.restoreState()
-
-
-def leap(x, y, scale, angle, color, flip=False, mood="focus"):
-    pose(x,y,scale,angle,flip)
-    dark = RED if color == PINK else TEAL
-    scarf = SKY if color == PINK else GOLD
-    for stroke,w in [(INK,16),(color,10)]:
-        shape(-12,58,(-89,105,-58,22,-92,54),edge=stroke,wt=w)
-    shape(-91,53,(-89,51),edge=PAPER,wt=9)
-    shape(-5,62,(-30,84),(-60,79),(-58,61),(-37,66),(-18,50),fill=INK,wt=4)
-    boot(-61,70,88,dark)
-    shape(-9,55,(16,44),(40,62),(42,80),(22,83),(16,69),(-1,66), fill=INK,wt=4)
-    boot(34,80,-28,color)
-    shape(-20,25,(-40,31),(-65,16),(-56,35),(-67,37),(-29,46),(-11,34),fill=scarf,wt=3)
-    shape(-19,16, (-35,43), (-27,58), (9,66), (29,44), (21,19),fill=color,wt=3)
-    shape(-6,30,(14,33),(10,60),(-5,57),fill=PAPER)
-    shape(-17,27,(-45,29),(-54,46),(-43,57),(-25,40),fill=dark,wt=3)
-    paw(-48,47,.87,-5)
-    shape(18,34,(46,21),(56,36),(24,49),fill=color,wt=3)
-    shape(-31,20,(-5,28,12,29,27,22),(22,36),(4,42),(-21,32),fill=scarf,wt=3)
-    face(color,mood)
-    paw(52,23,1.42,24)
-    c.restoreState()
-
-
-def bomb(x,y,r):
-    pose(x,y,r/25,-19)
-    shape(1,-22,(-2,-43,26,-32,23,-46),wt=4)
-    box(-8,-30,16,11,INK)
-    dot(0,0,25,INK,PAPER,2)
-    shape(-18,-5,(-16,-13,-10,-16,-7,-16),edge=WHITE,wt=4)
-    star(23,-46,13,GOLD,7,.52)
-    dot(23,-46,4,WHITE)
-    c.restoreState()
+    box(x, y, size, size, None, INK, 1.6)
 
 
 def open_page(n,name,bg=PAPER):
@@ -238,48 +161,19 @@ def label(x,y,t,col=RED):
 
 
 def cover():
-    open_page(1,"Fuse Cats",INK)
-    box(0,31,W,H-86,PINK)
-    # Printed sunburst and a silhouette of the game's neon skyline.
-    for i in range(34):
-        a = tau*i/34
-        shape(210,282,(210+450*cos(a),282+450*sin(a)),
-              (210+450*cos(a+.085),282+450*sin(a+.085)),fill="#ff6648",edge=None)
-    dot(205,278,155,GOLD)
-    for y in range(311,439,13):
-        box(0,y,W,3+(y-311)*.045,PINK)
-    rng=Random(519)
-    for i in range(17):
-        x=i*25
-        y=int(307+rng.random()*90)
-        box(x,y,24,455-y,INK)
-        box(x+5,y-8,11,8,INK)
-        box(x+6,y-23,1,16,INK)
-        dot(x+6,y-24,2,PAPER)
-        for j in range(y+5,435,7):
-            box(x+3,j,rng.choice([6,16]),2,rng.choice([RED,TEAL,SKY]))
-    screen(0,125,62,47,RED,3,.6)
-    screen(351,125,61,72,RED,3,.6)
-    for x,y,r in [(24,204,10),(240,147,9),(386,228,8),(224,375,12),(160,333,10)]:
-        star(x,y,r,WHITE)
-    leap(119,202,1.15,12,SKY,False,"fear")
-    leap(291,276,1.32,-18,PINK,True)
-    bomb(82,365,33)
-    box(0,0,408,31,INK)
-    type_at(20,20,"FC  /  01",12,"bold",SKY)
-    type_at(388,20,"1 - 4 PLAYERS",12,"bold",PAPER,"right")
-    pose(0,24,1,-3)
-    shape(11,35,(395,35),(377,117),(0,117),fill=INK,wt=4)
-    for x,word,color in [(23,"FUSE",SKY),(205,"CATS",PINK)]:
-        for dy,inkcol in ((7,color),(0,PAPER)):
-            type_at(x,101+dy,word,78,"italic",inkcol)
+    open_page(1, "Fuse Cats", INK)
+    type_at(18, 19, "FUSE CATS    /    FC 01", 11, "bold", SKY)
+    type_at(390, 19, "1 - 4 PLAYERS", 11, "bold", PAPER, "right")
+    c.saveState()
+    c.translate(0, 438)
+    c.scale(1, -1)
+    c.drawImage(str(HERE / "art" / "cover.jpg"), 0, 0, W, W)
     c.restoreState()
-    box(0,433,W,59,INK)
-    box(0,436,W,3,SKY)
-    box(0,441,W,2,PINK)
-    type_at(204,477,"INSTRUCTION BOOKLET",32,"title",PAPER,"center")
-    for x in [57,351]:
-        star(x,466,10,GOLD)
+    box(0, 438, W, 3, SKY)
+    box(0, 443, W, 2, PINK)
+    type_at(204, 479, "INSTRUCTION BOOKLET", 32, "title", PAPER, "center")
+    for x in [20, 343]:
+        screen(x, 461, 47, 17, GOLD, 4, .94)
     c.showPage()
 
 
@@ -287,12 +181,10 @@ def join():
     inside(2,"GETTING STARTED","Pick your cat!")
     lines(22,99,356,"One life each. Grab a weapon and knock out your rivals. The last cat standing scores a point. First to five wins the match. You can change the goal in Rules.",14,17,3)
     shot("lobby",23,151,226)
-    pose(322,195,1.03,8,True)
-    face(SKY,"joy")
-    c.restoreState()
-    type_at(319,246,"Need a rival?",16,"italic",TEAL,"center")
-    type_at(319,263,"Pad Y opens Bots.",12,"bold",INK,"center")
-    type_at(319,276,"Key B adds a bot.",11,"regular",INK,"center")
+    panel("rival", 276, 149, 91)
+    type_at(321,260,"Need a rival?",15,"italic",TEAL,"center")
+    type_at(321,275,"Press Y for Bots.",11,"bold",INK,"center")
+    type_at(321,287,"Keyboard B adds a bot.",11,"regular",INK,"center")
     for n,(tag,body) in enumerate([
         ("Claim a seat","Choose Versus. Press A on your pad, 1 for WASD or 2 for arrows. Friends can join with their own controls."),
         ("Find your colour","Use left or right to pick a cat and up or down for colour. Click the left stick for Wardrobe. Costumes never change your speed."),
@@ -308,14 +200,10 @@ def join():
 
 def controls():
     inside(3,"DEFAULT CONTROLS","Paws on the pad")
-    shot("controller-guide",83,93,242)
-    for x,color,flip in [(45,PINK,False),(363,SKY,True)]:
-        pose(x,174,.57,15 if not flip else -15,flip)
-        face(color,"focus")
-        c.restoreState()
-        pose(x,202,.65,-10,flip)
-        paw(0,0,1.08,-20)
-        c.restoreState()
+    shot("controller-guide",23,92,245)
+    panel("gamepad", 282, 92, 102)
+    type_at(334, 214, "X OR RT TO FIRE", 11, "bold", RED, "center")
+    type_at(334, 227, "RB TO THROW", 11, "bold", TEAL, "center")
     rows=[
         ("Action","Pad","WASD","Arrows"),
         ("Move","Stick / D-pad","A or D","Left or Right"),
@@ -341,65 +229,40 @@ def controls():
 
 def tricks():
     inside(4,"EXPANDED RULES","Three dirty tricks")
-    lines(22,99,365,"Watch the pink cat in these pictures. In the lobby, press T for Claw Lab and trade places with a friend after each trick.",13,15,2)
-    for j,(key,title,body) in enumerate([
-        ("late-catch-20","Perfect catch","Tap Grab just before a thrown weapon hits. See those gold sparks? Your next throw goes faster. Send it straight back!"),
-        ("head-stomp-28","Head stomp","Hold Down as you land on a rival’s head. You bounce clear and they see stars. Use the extra height to reach a high ledge."),
-        ("fake-out-18","Play dead","Hold Down and Meow to flop beneath a passing bullet. Release Meow to spring up. Watch out for low shots!")
-    ]):
-        x1,x2=(23,208) if j!=1 else (217,22)
-        y=137+105*j-(5 if j==1 else 0)
-        w=168
-        if j==1:
-            w=155
-        shot(key,x1,y,w)
-        label(x2,y+13,title)
-        lines(x2,y+31,177,body,12.25,14.4,5)
+    lines(22,99,365,"Press T in the lobby to practise in Claw Lab. Watch the pink cat in the screenshots, then swap places with a friend.",13,15,2)
+    shot("late-catch-20",23,132,165)
+    label(205,145,"Perfect catch")
+    lines(205,163,180,"Tap Grab just before a thrown weapon hits. Gold sparks mean your next throw goes faster. Send it straight back!",12.2,14,5)
+
+    panel("stomp",23,231,104)
+    shot("head-stomp-28",141,231,135)
+    type_at(208,329,"HOLD DOWN",12,"bold",TEAL,"center")
+    label(290,246,"Head stomp")
+    lines(290,263,96,"Hold Down as you land on a rival’s head. They see stars. You bounce clear!",12.1,13.8,6)
+
+    shot("fake-out-18",23,362,165)
+    label(205,371,"Play dead")
+    lines(205,389,180,"Hold Down and Meow to flop beneath a passing bullet. Release Meow to spring up. Watch out for low shots!",12.2,14,5)
     c.showPage()
-
-
-def blade(x,y,angle,color):
-    pose(x,y,.9,angle)
-    shape(-26,12,(-21,-1,-5,-19,0,-18),(9,-14,22,1,25,11),
-          (17,12,7,0,0,0),(-8,0,-18,14,-26,12),fill=color,wt=2.5)
-    shape(-15,-4,(-8,2),edge=INK,wt=2)
-    shape(15,-4,(8,2),edge=INK,wt=2)
-    c.restoreState()
 
 
 def weapons():
     inside(5,"EXPANDED RULES","What goes around...")
-    label(22,106,"Boomerang Blade")
-    lines(22,124,363,"Tap Fire or Throw for a short toss. Hold for 0.7 seconds and release for twice the reach. Try it with the Teleport Ball too!",12.8,15.2,2)
-    shot("blade-action-11",23,153,169)
-    shot("blade-action-23",215,153,169)
-    type_at(107,243,"1   GOLD ON THE WAY OUT",11,"bold",INK,"center")
-    type_at(299,243,"2   PINK ON THE WAY BACK",11,"bold",RED,"center")
-    pose(61,282,.60,9)
-    face(PINK,"fear")
-    c.restoreState()
-    for y in [270,279,288]:
-        shape(146,y,(166,y),edge=RED,wt=1.5)
-    blade(120,277,65,PINK)
-    lines(184,264,200,"It flies back to your starting spot. Step aside or tap Grab to catch it. Yes, it can hit you too!",12.4,14.4,4)
-    box(22,312,364,55,INK)
-    type_at(31,332,"AMMO",19,"title",SKY)
-    lines(84,327,296,"Scatter fires twice. At zero, throw the gun! Fire lights and tosses your only Bomb. Bat, Katana and Grapple last forever unless One Shot is on.",12,14,3,PAPER)
-    shot("bubble-action-26",23,373,177)
+    panel("return",23,92,108)
+    label(147,109,"Boomerang Blade")
+    lines(147,126,237,"Tap Fire or Throw for a short toss. Hold for 0.7 seconds and release for twice the reach. Try it with the Teleport Ball too!",12.4,14,3)
+    lines(147,174,237,"The blade returns to the spot you threw it from. Step aside or tap Grab to catch it. Yes, it can hit you too!",12.4,14,3)
+    shot("blade-action-11",23,218,169)
+    shot("blade-action-23",215,218,169)
+    type_at(107,305,"1   GOLD ON THE WAY OUT",11,"bold",INK,"center")
+    type_at(299,305,"2   PINK ON THE WAY BACK",11,"bold",RED,"center")
+    box(22,316,364,50,INK)
+    type_at(31,347,"AMMO",19,"title",SKY)
+    lines(84,330,296,"Scatter fires twice. At zero, throw the gun! Fire lights and tosses your only Bomb. Bat, Katana and Grapple last forever unless One Shot is on.",12,14,3,PAPER)
+    shot("bubble-action-26",23,377,177)
     label(217,389,"Bubble trouble")
     lines(217,406,169,"Tap Jump three times to pop the bubble. A shot can free you too. Dodge the next one!",12.3,14,4)
     c.showPage()
-
-
-def parcel(x,y):
-    pose(x,y,1,13)
-    box(-27,-22,54,44,GOLD,INK,3)
-    box(-27,-12,54,30,"#e7772a",INK,2)
-    box(-26,5,52,5,GOLD)
-    box(-26,-20,52,4,WHITE)
-    box(-13,-22,26,44,RED,INK,2.4)
-    type_at(0,12,"?",37,"bold",PAPER,"center")
-    c.restoreState()
 
 
 def delivery():
@@ -409,25 +272,11 @@ def delivery():
     for y in (127,171):
         shape(116,y-2,(122,y-2),(122,y-5),(128,y),(122,y+5),
               (122,y+2),(116,y+2),fill=GOLD,edge=INK,wt=1.2)
-    pose(325,150,1,11,True)
-    face(SKY,"joy")
-    c.restoreState()
-    parcel(315,185)
-    for x in [282,338]:
-        paw(x,195,.8,17)
-    star(270,110,11,GOLD)
-    star(378,106,8,GOLD)
+    panel("prize", 260, 95, 124)
     lines(22,246,364,"The two striped platforms restock prize boxes. Grab one with Y on the pad or G on the WASD keys. Where should the prize land?",13.1,15.2,3)
-    label(22,304,"Throw it!")
-    lines(22,322,205,"Press RB on the pad or F on WASD. Fire works too. The box bursts on impact and drops a weapon anyone can grab. Aim at a nearby wall for first dibs.",12.5,15,5)
-    pose(277,355,.64,-21)
-    face(PINK,"focus")
-    c.restoreState()
-    paw(313,341,.77,30)
-    for k in range(3):
-        shape(296+k*9,309+k*8,(316+k*7,294+k*8),edge=INK,wt=2)
-    parcel(357,299)
-    star(369,340,9,GOLD)
+    panel("pitch", 23, 283, 104)
+    label(144,301,"Throw it!")
+    lines(144,320,240,"Press RB on the pad or F on WASD. Fire works too. The box bursts on impact and drops a weapon anyone can grab. Aim at a nearby wall for first dibs.",12.5,15,5)
     box(22,401,364,42,INK)
     type_at(32,427,"TIP",21,"title",SKY)
     lines(68,418,305,"Catch a flying box with Grab to keep it sealed. Then throw it where the other cat can’t reach it.",12.1,14,2,PAPER)
@@ -436,17 +285,18 @@ def delivery():
 
 def hazard():
     inside(7,"ARENA TOYS","Read the warning")
-    for j,(key,title,body) in enumerate([
-        ("train","Midnight Express","Chevrons flash before the low sign sweeps the roof. Slide under it, or press Down and Jump to drop onto the running board."),
-        ("concert","Neon Concert","When the DJ raises both paws, step away from the floor vents. Ride the moving speaker to get above the flames."),
-        ("dark-orbit","Dark Orbit","A flashing bridge is about to shatter. Run to a fixed platform before the asteroid hits. Watch the other bridge next!")
-    ]):
-        y=97+106*j
-        shot(key,23,y,158)
-        label(198,y+15,title)
-        lines(198,y+34,185,body,12.4,14,5)
-    type_at(22,430,"Still learning the route?",14,"italic",TEAL)
-    type_at(22,446,"Choose Solo, then Map Lab. F8 resets the stage.",12.7)
+    panel("slide", 23, 93, 124)
+    shot("train",162,93,222)
+    label(22,245,"Midnight Express")
+    lines(157,238,229,"When the chevrons flash, slide under the sign or press Down and Jump to drop onto the running board.",12,13,3)
+    for x,key,title,body in [
+        (23,"concert","Neon Concert","When the DJ raises both paws, get off the vents. Ride the moving speaker above the flames."),
+        (211,"dark-orbit","Dark Orbit","A flashing bridge is about to shatter. Run to a fixed ledge before the asteroid hits.")
+    ]:
+        shot(key,x,274,172)
+        label(x,391,title)
+        lines(x,406,174,body,11.8,13,3)
+    type_at(22,449,"Practise in Solo / Map Lab. F8 resets the stage.",12.3,"italic",TEAL)
     c.showPage()
 
 
@@ -456,12 +306,8 @@ def back():
     box(0,105,W,5,PINK)
     type_at(22,28,"FUSE CATS    /    MATCH RECORD",11,"bold",SKY)
     type_at(22,79,"Keep score!",52,"title",PAPER)
-    pose(324,66,1.09,-7,True)
-    face(PINK,"joy")
-    c.restoreState()
-    star(263,50,12)
-    star(381,74,9)
-    lines(22,139,364,"One column per match. Write each cat’s final score in the grid and circle the winner of each match. Who can win three in a row?",13,15.4,3)
+    panel("winner", 273, 10, 112)
+    lines(22,147,364,"One column per match. Write each cat’s final score in the grid and circle the winner of each match. Who can win three in a row?",13,15.4,2)
     box(22,193,364,23,INK)
     type_at(32,209,"PLAYER",12,"bold",PAPER)
     box(22,216,364,124,WHITE,INK,1)

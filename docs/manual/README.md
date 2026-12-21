@@ -6,7 +6,9 @@ Open the PDF in single-page mode on a phone, or use your printer’s booklet set
 
 ## Rebuild
 
-[booklet.py](booklet.py) draws the visor cats, title, skyline, bomb, boomerang and prize boxes as vector artwork. The instructional text stays selectable. It uses [game screenshots](../previews/) and six native Godot frames in [frames](frames/). All source art and frames needed to rebuild the PDF are checked in.
+[booklet.py](booklet.py) combines the comic illustrations with six [game screenshots](../previews/) and six [action frames](frames/) captured in Godot. The instructions, control table and scorecard remain selectable. The artwork was generated with ImageGen using the original Fuse Cats cover as the character reference. Rebuilding the booklet works offline.
+
+The [cover](art/cover.jpg) fills the square between the two title bands. [Moves](art/moves.jpg) and [Arenas](art/arenas.jpg) each contain four illustrations. The PDF clips each sheet to one panel at a time, reading across the top row first. Keep the gutters centred if you replace a sheet. The gameplay images are separate from these illustrations so they can be updated independently.
 
 1. Use Python 3 with `reportlab`, `Pillow`, `pypdf` and `pypdfium2`.
 2. Point `FUSE_FONTS` to a directory with `BebasNeue-Bold.ttf`, `SourceSans3-SemiBold.ttf`, `SourceSans3-Black.ttf` and `SourceSans3-BlackItalic.ttf`. The default is `/Library/Fonts`. The PDF embeds subsets of [Bebas Neue](https://github.com/dharmatype/Bebas-Neue) and [Source Sans 3](https://github.com/adobe-fonts/source-sans).
@@ -14,7 +16,7 @@ Open the PDF in single-page mode on a phone, or use your printer’s booklet set
 
 ## Reference shelf
 
-The design draws on these digitized manual pages in Nintendo’s collections. All art and game captures in this booklet are from Fuse Cats. No pages, character art or instructions were reproduced from the references.
+These digitized manuals from Nintendo’s collections informed the page layouts. The illustrations and game captures depict Fuse Cats.
 
 | Reference | What guided the design |
 | --- | --- |
