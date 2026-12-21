@@ -1,0 +1,353 @@
+extends SceneTree
+
+const Attempt = preload("res://code/gameplay/challenges/attempt.gd")
+const Routes = preload("res://tests/fixtures/sprint.gd")
+const S = Routes.S
+const Room = Attempt.Room
+const DT = 1.0 / Room.HZ
+var failures = 0
+var checks = 0
+var g
+
+
+func _initialize():
+	run.call_deferred()
+
+
+func check(ok, label):
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(label)
+
+
+func key(code, pressed = true):
+	var e = InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = pressed
+	g._input(e)
+
+
+func click(x, y):
+	var e = InputEventMouseButton.new()
+	e.position = Vector2(x, y)
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	g._input(e)
+
+
+func pad(code):
+	var e = InputEventJoypadButton.new()
+	e.device = 10
+	e.button_index = code
+	e.pressed = true
+	g._input(e)
+
+
+func hold(code, pressed, controller = false):
+	var e
+	if controller:
+		e = InputEventJoypadButton.new()
+		e.device = 10
+		e.button_index = code
+	else:
+		e = InputEventKey.new()
+		e.physical_keycode = code
+	e.pressed = pressed
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+func timing():
+	var a = Attempt.new()
+	var s = S.new()
+	check(Room.valid(), "Route metadata")
+	check(Attempt.time_text(1) == "0.01" and Attempt.time_text(7) == "0.06", "Ceiling")
+	for i in 3:
+		var t = Room.TARGETS[i]
+		check(Attempt.medal(t) == Room.MEDALS[i], "Inclusive medal")
+		check(Attempt.medal(t + 1) != Room.MEDALS[i], "No rounding into medal")
+	check(Attempt.medal(1441) == "Clear", "Unmedalled clear")
+	for hz in [30, 60, 120]:
+		for sample in [[Routes.SAFE,316], [Routes.WALL,289], [Routes.RECOVER,421], [Routes.FALL,56]]:
+			a.reset(s, 0)
+			var masks = Routes.inputs(sample[0])
+			@warning_ignore("integer_division")
+			var batch = Room.HZ / hz
+			for i in range(0, masks.size(), batch):
+				for j in range(i, mini(i + batch, masks.size())):
+					a.step(s, masks[j])
+			check(a.ticks == sample[1], "Tick %d at %d Hz, got %d" % [sample[1], hz, a.ticks])
+			if sample[0] == Routes.FALL:
+				check(a.verdict == "Fell off", "Drop through the lowest floor")
+			else:
+				check(a.passed == 4 and a.verdict == "Clear", "Complete route")
+		for target in Room.TARGETS + [Room.LIMIT]:
+			a.reset(s, 0)
+			for i in target - 316:
+				a.step(s, S.UP)
+			for mask in Routes.inputs(Routes.SAFE):
+				a.step(s, mask)
+			check(a.verdict == "Clear" and a.ticks == target, "Finish exactly at %d" % target)
+	a.reset(s, 0)
+	for i in Room.LIMIT + 10:
+		a.step(s, S.UP)
+	check(a.ticks == Room.LIMIT and a.verdict == "Time up", "Timeout once")
+	a.reset(s, S.JUMP | S.FIRE)
+	a.step(s, S.JUMP | S.FIRE)
+	check(a.ticks == 0 and s.elapsed == 0, "Held actions blocked")
+	a.step(s, 0)
+	a.step(s, S.JUMP)
+	check(a.ticks == 1 and s.players[0].v.y < 0, "First jump applied on tick one")
+	check(not s.done and s.loot.is_empty() and not s.machines.enabled and s.scenery.props.is_empty(), "Empty practice room")
+
+
+func sensors():
+	var a = Attempt.new()
+	var s = S.new()
+	a.reset(s, 0)
+	var p = s.players[0]
+	p.last_pos = Vector2(0, 100)
+	p.pos = Vector2(400, 100)
+	var early = Rect2(80, 60, 1, 60)
+	var late = Rect2(160, 60, 1, 60)
+	a.sensors = [late, early, early, late]
+	a.resolve(p, 720)
+	check(a.passed == 1, "Cannot collect an out-of-order gate on the same sweep")
+	p.last_pos = p.pos
+	p.pos = Vector2(0, 100)
+	a.resolve(p, 720)
+	check(a.passed == 3, "Double back through coincident sensors in gate order")
+	p.last_pos = p.pos
+	p.pos = Vector2(400, 100)
+	p.alive = false
+	a.resolve(p, 720)
+	check(a.verdict == "Knocked out" and a.passed == 3, "KO beats finish")
+	a.verdict = ""
+	p.alive = true
+	a.resolve(p, 99)
+	check(a.verdict == "Fell off" and a.passed == 3, "Bounds beat finish")
+
+
+func play(route):
+	for mask in Routes.inputs(route):
+		g.sprint.step(g, mask)
+
+
+func couch():
+	var home = g.roster.home
+	g.bots(1, 2)
+	g.toggle_device(-1)
+	g.bots(1, 0)
+	g.toggle_device(-2)
+	g.collection.bind_seat(g, 1, 3)
+	g.collection.looks[1] = [1,0,0,0,0,0,0]
+	g.sim.party.skins[1] = 5
+	g.sim.party.colors = [2,3,1,0]
+	g.sim.party.variant = 2
+	g.sim.tune.Speed = 300
+	g.sim.scores[2] = 7
+	g.roster.rotation = [4,2,1]
+	g.series.games = 3
+	var couch_sim = g.sim
+	var roster = [g.devices, g.collection.seats, g.collection.looks, g.sim.party.skins,
+		g.sim.party.colors, g.sim.party.bot_levels, g.collection.profiles].duplicate(true)
+	click(260, 100)
+	click(47, 110)
+	check(home.screen == "challenges", "Solo card")
+	for role in ["host", "client"]:
+		g.net.role = role
+		g.sprint.enter(g)
+		check(g.mode == "lobby" and home.reserved.is_empty(), "Local only")
+	g.net.role = "local"
+	click(160, 146)
+	check(g.mode == "sprint" and g.devices == [-1] and g.sprint.profile == 3, "First human identity")
+	check(g.sim.party.skins[0] == 5 and g.collection.looks[0][0] == 1 and g.COLORS[0] == g.PALETTE[3], "Borrow look")
+	check(g.sim.tune.Speed == 470 and not g.camera.dynamic and g.sim.party.glitch == 0, "Fixed settings")
+	for i in 120:
+		g.step_game(DT)
+	var a = g.sprint.run
+	check(a.ticks == 0, "Idle pad")
+	key(KEY_F5)
+	check(not g.debug and not g.movement_panel.opened, "No tuning")
+	g.bindings.bind(1, 4, KEY_R)
+	hold(KEY_R, true)
+	g.step_game(DT)
+	check(a.ticks == 1 and g.sim.players[0].v.y < 0, "Remap wins over retry shortcut")
+	hold(KEY_R, false)
+	click(300, 8)
+	var at = g.sim.players[0].pos
+	for i in 60:
+		g.step_game(DT)
+	check(g.paused and a.ticks == 1 and g.sim.players[0].pos == at, "Pause freezes world and clock")
+	key(KEY_ESCAPE)
+	g.step_game(DT)
+	check(not g.paused and a.ticks == 2, "Resume")
+	key(KEY_ESCAPE)
+	click(141, 110)
+	check(not g.paused and a.ticks == 0, "Pause retry")
+	play(Routes.SAFE)
+	check(g.sprint.bests == {3:316} and g.sprint.previous == 0, "First best")
+	for i in 20:
+		g.step_game(DT)
+	check(a.ticks == 316 and g.sprint.previous == 0, "Record once")
+	key(KEY_ENTER)
+	play(Routes.SAFE)
+	check(g.sprint.previous == 316 and g.sprint.bests[3] == 316, "Tie")
+	click(150, 110)
+	play(Routes.WALL)
+	check(g.sprint.previous == 316 and g.sprint.bests[3] == 289, "New best")
+	key(KEY_ENTER)
+	play(Routes.RECOVER)
+	check(g.sprint.bests[3] == 289, "Slow clear leaves best")
+	var count = Performance.get_monitor(Performance.OBJECT_COUNT)
+	for i in 100:
+		key(KEY_ENTER)
+		check(a.ticks == 0 and a.passed == 0 and not a.verdict and g.sim.rng.seed == Room.SEED
+			and g.sim.players.size() == 1 and g.sim.players[0].prev == 0
+			and g.sparks.is_empty() and g.rings.is_empty() and g.sim.events.is_empty()
+			and g.sim.shots.is_empty() and g.sim.players[0].pos == Room.SPAWN * 4, "Clean retry %d" % i)
+		play(Routes.FALL)
+	check(Performance.get_monitor(Performance.OBJECT_COUNT) <= count + 2, "No live object growth")
+	check(g.sprint.bests == {3:289} and g.collection.ticks == 0 and g.series.games == 3, "No match credit")
+	key(KEY_ESCAPE)
+	check(home.screen == "challenges" and g.sim == couch_sim and g.camera.dynamic, "Rooms restores camera")
+	check([g.devices, g.collection.seats, g.collection.looks, g.sim.party.skins, g.sim.party.colors,
+		g.sim.party.bot_levels, g.collection.profiles] == roster, "Couch intact")
+	check(g.sim.scores[2] == 7 and g.sim.tune.Speed == 300 and g.sim.party.variant == 2 and g.roster.rotation == [4,2,1], "Rules and scores intact")
+	key(KEY_ESCAPE)
+	check(home.screen == "solo" and home.cursor_index == 2, "Challenges focused")
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	check(home.screen == "arcade", "Arcade still opens")
+	key(KEY_ESCAPE)
+	click(50, 50)
+	check(g.sim.dojo.active and g.devices == [-1], "Claw Lab")
+	g.lobby()
+	click(50, 72)
+	key(KEY_ENTER)
+	check(g.sim.lab and g.devices == [-1], "Map Lab")
+	g.lobby()
+	check(g.devices == roster[0], "Both labs restore seats")
+	key(KEY_ESCAPE)
+	key(KEY_RIGHT)
+	key(KEY_ENTER)
+	g.launch()
+	check(g.mode == "ready" and g.sim.players.size() == 4, "Four-seat Versus starts")
+
+
+func controller():
+	g.free()
+	fresh()
+	g.connection(10, true)
+	var stick = InputEventJoypadMotion.new()
+	stick.device = 10
+	stick.axis = JOY_AXIS_LEFT_X
+	stick.axis_value = -0.9
+	g._input(stick)
+	pad(JOY_BUTTON_A)
+	pad(JOY_BUTTON_DPAD_DOWN)
+	pad(JOY_BUTTON_DPAD_DOWN)
+	pad(JOY_BUTTON_A)
+	check(g.roster.home.screen == "challenges", "Stick and D-pad navigation")
+	g.collection.bind_seat(g, 0, -1)
+	hold(JOY_BUTTON_A, true, true)
+	if g.mode != "sprint":
+		# Headless input may only update the polled state.
+		pad(JOY_BUTTON_A)
+	g.step_game(DT)
+	check(g.mode == "sprint" and g.sprint.run.ticks == 0, "Held confirm cannot start attempt")
+	hold(JOY_BUTTON_A, false, true)
+	g.step_game(DT)
+	hold(JOY_BUTTON_A, true, true)
+	g.step_game(DT)
+	hold(JOY_BUTTON_A, false, true)
+	check(g.sim.players[0].v.y < 0, "Fresh pad jump")
+	pad(JOY_BUTTON_BACK)
+	check(g.sprint.run.ticks == 0, "Instant pad retry")
+	g.bindings.bind(2, 4, JOY_BUTTON_Y)
+	hold(JOY_BUTTON_Y, true, true)
+	g.step_game(DT)
+	check(g.sim.players[0].v.y < 0, "Remapped pad jump")
+	hold(JOY_BUTTON_Y, false, true)
+	pad(JOY_BUTTON_BACK)
+	g.connection(10, false)
+	check(g.paused and g.sprint.options(g) == ["Rooms"], "Lost pad")
+	g.connection(10, true)
+	pad(JOY_BUTTON_START)
+	check(not g.paused and g.sprint.profile == -1, "Guest reconnect")
+	play(Routes.WALL)
+	check(g.sprint.bests == {-1:289}, "Guest session best")
+	pad(JOY_BUTTON_A)
+	check(g.sprint.run.ticks == 0, "One press after clear")
+	g.connection(10, false)
+	click(156, 132)
+	check(g.mode == "lobby" and g.devices.is_empty() and g.roster.home.screen == "challenges", "Exit disconnected")
+
+
+func keyboard():
+	g.free()
+	fresh()
+	key(KEY_LEFT)
+	key(KEY_ENTER)
+	key(KEY_DOWN)
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	key(KEY_ENTER)
+	check(g.mode == "sprint" and g.devices == [-2], "Keyboard from cold start")
+	hold(KEY_D, true)
+	g.step_game(DT)
+	check(g.sim.players[0].v.x > 0, "First frame right")
+	key(KEY_R)
+	g.step_game(DT)
+	check(not g.sprint.run.ticks, "R retries, held direction cannot start")
+	hold(KEY_D, false)
+	g.step_game(DT)
+	g.muted = false
+	play(Routes.SAFE)
+	for cue in Room.CUES:
+		check(g.mixer.sounds[cue].playing, "Cue played: " + cue)
+	key(KEY_ENTER)
+	for cue in Room.CUES:
+		check(not g.mixer.sounds[cue].playing, "Cue stopped: " + cue)
+	g.muted = true
+	play(Routes.WALL)
+	for cue in Room.CUES:
+		check(not g.mixer.sounds[cue].playing, "Cue muted: " + cue)
+	key(KEY_ESCAPE)
+	g.collection.bind_seat(g, 0, 1)
+	key(KEY_ENTER)
+	play(Routes.SAFE)
+	check(g.sprint.bests == {0:289, 1:316}, "Separate session records")
+	key(KEY_ENTER)
+	g._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(g.paused, "Focus loss pauses")
+	key(KEY_DOWN)
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	check(g.mode == "lobby" and g.devices == [-2], "Keyboard pause exit")
+
+
+func fresh():
+	g = load("res://scenes/arena.tscn").instantiate()
+	g.bindings.path = "user://sprint-%d.cfg" % OS.get_process_id()
+	root.add_child(g)
+	g.set_physics_process(false)
+	g.set_process(false)
+	g.muted = true
+
+
+func run():
+	timing()
+	sensors()
+	fresh()
+	couch()
+	controller()
+	keyboard()
+	for sound in g.mixer.sounds.values():
+		sound.stop()
+	g.free()
+	await create_timer(0.25).timeout
+	print("Sprint: %d checks, %d failures" % [checks, failures])
+	quit(failures)

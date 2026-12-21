@@ -2,9 +2,30 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
-**Proposal for review.** Open Solo, pick a room and make your first attempt in a few seconds. After a near miss, one button gets you moving again. After a clear, race the cat that just beat your best time.
+**Batch 1 ready for playtesting.** Choose **Solo → Challenges → Sunset Sprint → Play**. The first review covers one room with session bests. Saved runs, ghosts and splits wait for Batch 2.
 
-Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Keep Arcade as a preview for Phase 10. Its longer run, rivals and bosses can reuse the room system later.
+Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade keeps its separate preview on this branch.
+
+### Batch 1 playtest notes
+
+The checkerboard marks the start. Hold Jump and move right. The first fresh action starts the clock. Cross the numbered arches in order, then touch the bell above the right balcony. If you miss a gate, turn back toward the solid arch. Reach the bell by 60 seconds. The final ten seconds show the remaining time beside the clock.
+
+- Use the first local human's bindings. **Esc / Start** pauses. Pick **Resume**, **Retry** or **Rooms**. A missing pad pauses the race until you reconnect or leave.
+- During a run, **R** or controller **Back** resets immediately. A custom R binding takes priority. After a clear or fall, press **Enter / A** once to retry or **Esc / B** to return to the card. Release held inputs before starting again.
+- Each local profile and Guest keeps a separate best until the game closes. Only faster clears replace it. The comparison uses the previous best in ticks. Each displayed time or difference rounds up separately.
+- The race uses default movement on the original Sunset Relay ledges with a fixed camera, no equipment, lifts or destructible props. It leaves Versus tuning, scores and wardrobe progress alone.
+
+| [Scripted route](../../tests/fixtures/sprint.gd) | Gates at ticks | Finish | Display |
+| --- | --- | --- | --- |
+| Hold two jumps, run through three and jump back left | 51, 133, 271 | 316 | 2.64 s |
+| Dash over the centre, fast fall, slide and kick off the right wall | 51, 118, 221 | 289 | 2.41 s |
+| Jump late, double back for gate one, then finish | 137, 253, 391 | 421 | 3.51 s |
+
+These runs use scripted inputs. First-time player data is still needed. All three earn gold at the proposed **5 / 8 / 12 s** cutoffs. Leave the targets provisional until several people try the room. Record their first times, where they looked after jump one, whether they found Retry unaided and whether they chose another lap. Compare a muted run with the three rising notes and the finish bell.
+
+Run `./tests/run.sh only sprint rendering/sprint foley` for focused checks. Set `FUSE_SPRINT_FILM=1` and add `--capture` for the four 30 FPS sequences. The review files stay in ignored `dist/`. Update the shared player guides at integration.
+
+**Verification on Godot 4.7.2** · All 53 affected suites passed, including display and ENet loopback. The [headless suite](../../tests/sprint_tests.gd) covers 209 checks including 100 retries, medal and timeout boundaries, ties, misses, profile separation, held inputs, remaps, simulated controller disconnects, both labs, Arcade navigation and a four-seat Versus start. The [graphics suite](../../tests/rendering/sprint_tests.gd) reproduced the 289-tick wall finish at 30, 60 and 120 simulated frames per second. Checked the native grid, greyscale, CRT and muted cues. Physical controller feel, live speaker balance and first-time attempts still need review.
 
 ## 1 · Sunset Sprint
 

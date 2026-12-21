@@ -23,6 +23,33 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	"sprint_1": [
+		["triangle", 0, 164, 515, 523, 0.30],
+		["pulse", 0, 58, 1046, 1046, 0.105],
+		["sine", 46, 151, 1046, 1046, 0.12]
+	],
+	"sprint_2": [
+		["triangle", 0, 164, 650, 659, 0.30],
+		["pulse", 0, 58, 1318, 1318, 0.105],
+		["sine", 46, 151, 1318, 1318, 0.12]
+	],
+	"sprint_3": [
+		["triangle", 0, 164, 774, 784, 0.30],
+		["pulse", 0, 58, 1568, 1568, 0.105],
+		["sine", 46, 151, 1568, 1568, 0.12]
+	],
+	"sprint_bell": [
+		["noise", 0, 24, 15200, 640, 0.12],
+		["sine", 0, 810, 1047, 1046, 0.27],
+		["sine", 0, 486, 2095, 2093, 0.12],
+		["sine", 0, 184, 2847, 2840, 0.09],
+		["triangle", 38, 460, 523, 523, 0.13],
+		["sine", 143, 672, 1568, 1568, 0.14]
+	],
+	"sprint_miss": [
+		["triangle", 0, 140, 392, 330, 0.22],
+		["pulse", 96, 182, 262, 196, 0.14]
+	],
 	"unbox":
 	[
 		["noise", 0, 54, 14000, 540, 0.19],

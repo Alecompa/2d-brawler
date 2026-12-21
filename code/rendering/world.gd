@@ -44,6 +44,8 @@ func _draw():
 		districts.paint(self, sim)
 	machines.paint(self, sim)
 	props.paint(self, sim, hitboxes)
+	if game.mode == "sprint":
+		game.sprint.art.course(self, game.sprint.run)
 	for spot in sim.party.toys(sim):
 		var x = roundi(spot.x * 0.25)
 		var y = roundi(spot.y * 0.25)

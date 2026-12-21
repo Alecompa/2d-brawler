@@ -16,6 +16,7 @@ var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
 var collection = Closet.new()
 var wardrobe = preload("res://code/ui/wardrobe.gd").new()
 var roster = preload("res://code/ui/lobby.gd").new()
+var sprint = preload("res://code/ui/challenges/sprint.gd").new()
 # Default keyboard seats in action order: left, right, aim up, down, jump,
 # grab, fire, dash, throw and meow. Up aims and a separate key jumps.
 const KEYS = [
@@ -253,6 +254,9 @@ func connection(id, connected):
 			net.say("PAD LOST   A REJOIN OR 1 / 2 KEYS")
 		return
 	if not connected and devices.has(id):
+		if mode == "sprint":
+			sprint.pause(self)
+			return
 		if mode == "lobby":
 			remove_seat(devices.find(id))
 			lobby()
@@ -261,6 +265,9 @@ func connection(id, connected):
 
 
 func lobby():
+	if mode == "sprint":
+		sprint.rooms(self)
+		return
 	roster.home.restore(self)
 	collection.token = ""
 	series.reset()
@@ -286,9 +293,9 @@ func lobby():
 	reset_view()
 
 
-func reset_view():
+func reset_view(keep_history = false):
 	impact = Impact.new()
-	if sim.round_no <= 1:
+	if not keep_history and sim.round_no <= 1:
 		highlights.reset(series.games > 0 and mode != "lobby")
 	net.reset_round()
 	surface.size = Vector2i(sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
@@ -389,6 +396,8 @@ func toggle_device(id):
 
 func _notification(what):
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if mode == "sprint":
+			sprint.pause(self)
 		highlights.library.cancel()
 	if (
 		what == NOTIFICATION_APPLICATION_FOCUS_OUT
@@ -415,6 +424,9 @@ func _input(e):
 		ui.pad_input = true
 	elif e is InputEventKey and e.pressed or e is InputEventMouseButton and e.pressed:
 		ui.pad_input = false
+	if mode == "sprint":
+		sprint.handle(self, e)
+		return
 	if highlights.automatic and mode == "over":
 		if highlights.skip(e):
 			highlights.automatic = false
@@ -533,6 +545,9 @@ func _physics_process(dt):
 
 
 func step_game(dt):
+	if mode == "sprint":
+		sprint.step(self, controls(devices[0]))
+		return
 	for i in devices.size():
 		if devices[i] == BOT:
 			brains[i].level = bot_level(i)
@@ -775,7 +790,7 @@ func hud():
 
 # Interpolate simulation samples before rounding once to the virtual display.
 func render_fraction():
-	return Engine.get_physics_interpolation_fraction() if mode == "play" and not paused else 1.0
+	return Engine.get_physics_interpolation_fraction() if mode in ["play", "sprint"] and not paused else 1.0
 
 
 func screen_pos(body):
@@ -783,6 +798,9 @@ func screen_pos(body):
 
 
 func _draw():
+	if mode == "sprint":
+		sprint.draw(self)
+		return
 	if highlights.showing:
 		highlights.draw(self)
 		return

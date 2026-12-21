@@ -9,7 +9,7 @@ const DESCRIPTIONS = [
 const PRACTICE = [
 	["Claw Lab", "Hit targets, ride lifts and", "try every weapon."],
 	["Map Lab", "Explore all 21 arenas.", "Reset lifts and traps at will."],
-	["Challenges", "Race your best ghost.", "Beat the clock for gold."],
+	["Challenges", "Run Sunset Sprint.", "Beat the clock for gold."],
 	["Arcade", "Fight through the city.", "Beat the rooftop boss."]
 ]
 
@@ -164,7 +164,7 @@ func picker(g, m):
 	g.label("SOLO" if solo else "PARTY NIGHT",160,7,c,2,true)
 	g.label("PRACTICE" if solo else "COMING SOON",14,30,g.MINT)
 	if solo:
-		g.label("COMING SOON",14,92,g.DIM)
+		g.label("SOLO MODES",14,92,g.DIM)
 	for row in bounds.size():
 		var title = m.SOLO[row] if solo else m.PARTY[row]
 		button(g,bounds[row],title,row==i,g.VIOLET,2)
@@ -177,30 +177,29 @@ func picker(g, m):
 		g.label(desc[j],228,109+9*j,g.MILK,1,true)
 	var info = "4 PLAYERS" if i==2 else "2-4 PLAYERS"
 	if solo:
-		info = ["FREE PRACTICE","21 ARENAS","TIME TRIALS","CITY RUN"][i]
+		info = ["FREE PRACTICE","21 ARENAS","TIME TRIAL","COMING SOON"][i]
 	g.label(info,228,134,g.DIM,1,true)
 	var pad = g.ui.pad_active(g)
-	var action = "Select" if not solo else ["Train","Choose map","Preview","Preview"][i]
+	var action = "Select" if not solo else ["Train","Choose map","Rooms","Preview"][i]
 	var prompts = [["A" if pad else "Enter",action],["B" if pad else "Esc","Back"]]
 	foot(g,prompts)
 
 
 func preview(g, m):
 	var p = m.screen == "preview"
-	var idx = m.game_type if p else 3 if m.screen=="challenges" else 4
-	var titles = ["Hot Potato","Loser's Pick","Teams","Challenges","Arcade"]
+	var idx = m.game_type if p else 3
+	var titles = ["Hot Potato","Loser's Pick","Teams","Arcade"]
 	var lines = [
 		["Dash into another cat to pass the bomb.","The seven second fuse keeps burning."],
 		["First cat out chooses one card.","The twist lasts one round."],
 		["Two pairs. One point for the surviving team.","Bring four players or fill seats with bots."],
-		["Dash through the gates in Sunset Relay.","Earn medals and chase your best ghost."],
 		["Climb from Switchyard to the rooftops.","Beat your rival and face the final boss."]
 	]
 	g.box(0,0,320,180,Color(g.INK,0.80))
 	g.plate(40,23,240,136,g.PINK if p else g.GOLD,g.INK)
 	g.label("MODE PREVIEW" if p else "COMING SOON",160,30,g.DIM,1,true)
 	g.label(titles[idx],160,42,g.MILK,2,true)
-	scene(g,160,80,[1,3,4,6,7][idx])
+	scene(g,160,80,[1,3,4,7][idx])
 	for j in 2:
 		g.label(lines[idx][j],160,109+j*9,g.MILK,1,true)
 	if p:
@@ -223,6 +222,8 @@ func draw(g, m):
 			home(g,m)
 		"solo", "games":
 			picker(g,m)
+		"challenges":
+			g.sprint.card(g)
 		_:
 			preview(g,m)
 	if m.screen != "home":

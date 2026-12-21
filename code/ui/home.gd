@@ -61,7 +61,7 @@ func leave_cards(g):
 # Practice borrows the first human without changing any saved profile or
 # displacing the rest of the roster. Restore before checking for unplugged pads.
 func borrow_seat(g):
-	if screen != "solo" or g.devices.size() < 2:
+	if screen not in ["solo", "challenges"] or g.devices.size() < 2:
 		return
 	var i = g.devices.find_custom(func(id): return id != g.BOT)
 	if i < 0:
@@ -105,6 +105,8 @@ func select(g, device):
 			g.open_lab(0)
 			return
 	match screen:
+		"challenges":
+			g.sprint.enter(g)
 		"home":
 			if cursor_index >= 3:
 				g.ui.open("Settings" if cursor_index == 3 else "Exit game?")

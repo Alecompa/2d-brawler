@@ -71,7 +71,7 @@ func home_paths():
 	var seats = g.devices.duplicate()
 	click(260, 100)
 	click(50, 115)
-	check(home.screen == "challenges", "Challenge preview")
+	check(home.screen == "challenges", "Challenge room card")
 	key(KEY_ESCAPE)
 	click(70, 50)
 	check(g.mode == "play" and g.devices == [-1] and g.sim.practice, "Solo uses first human")
