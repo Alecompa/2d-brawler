@@ -40,17 +40,30 @@ func movie(label, route):
 		serial += 1
 
 
+func click_at(point):
+	var event = InputEventMouseButton.new()
+	event.position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	g.set_process_input(true)
+	event.pressed = true
+	root.push_input(event, true)
+	event.pressed = false
+	root.push_input(event, true)
+	g.set_process_input(false)
+
+
 func compare_ghost():
 	var sprint = g.sprint
 	sprint.rooms(g)
 	var home = g.roster.home
 	await frame("ghost-card")
-	home.cursor_index = 1
-	home.select(g, -2)
+	click_at(Vector2(251, 146))
 	await frame("ghost-off")
-	home.select(g, -2)
-	home.cursor_index = 0
-	home.select(g, -2)
+	click_at(Vector2(251, 146))
+	click_at(Vector2(292, 12))
+	check(home.screen == "solo" and home.cursor_index == 2, "Back with ghost available")
+	click_at(Vector2(65, 110))
+	click_at(Vector2(160, 146))
 	var rival = sprint.rival
 	check(rival.get("ticks") == Routes.SAFE_TICKS, "Ghost follows saved safe run")
 	var masks = Routes.inputs(Routes.WALL)
@@ -106,8 +119,13 @@ func run():
 	home.select(g, -2)
 	var card = await frame("card")
 	check(card.get_size() == Vector2i(320,180), "Native room card")
-	home.cursor_index = 0
-	home.select(g, -2)
+	click_at(Vector2(292, 12))
+	check(home.screen == "solo", "Top Back on fresh card")
+	click_at(Vector2(292, 12))
+	check(home.screen == "home", "Top Back from Solo")
+	click_at(Vector2(260, 100))
+	click_at(Vector2(47, 110))
+	click_at(Vector2(160, 146))
 	var start = await frame("start")
 	check(start.get_data() != card.get_data(), "Room opens")
 	var film = Capture.enabled() and OS.get_environment("FUSE_SPRINT_FILM") == "1"
@@ -129,6 +147,9 @@ func run():
 		var result = await frame(pair[0] + "-result")
 		check(result.get_data() != start.get_data(), "Result overlay")
 		check(g.sprint.run.verdict == ("Fell off" if pair[0] == "fall" else "Clear"), pair[0])
+		click_at(Vector2(222, 15))
+		var times = await frame(pair[0] + "-times")
+		check(g.sprint.tab == 1 and times.get_data() != result.get_data(), "My times")
 		if pair[0] == "safe":
 			await compare_ghost()
 	g.sprint.retry(g)

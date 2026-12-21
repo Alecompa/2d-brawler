@@ -215,6 +215,86 @@ func hud(g, run, best, shortcut):
 	g.prompts([[shortcut, "Restart"]], 166)
 
 
+func split_table(g, run, prior):
+	g.label("Gate", 170, 35, g.MINT, 1, true)
+	g.label("Leg", 195, 35, g.MINT, 1, true)
+	g.label("Total", 220, 35, g.MINT, 1, true)
+	g.label("Old PB", 247, 35, g.MINT, 1, true)
+	g.label("+/-", 276, 35, g.MINT, 1, true)
+	g.box(157, 44, 134, 1, g.VIOLET)
+	var last = 0
+	for i in Room.GATES.size() + 1:
+		var y = 51 + i * 13
+		var bell_row = i == Room.GATES.size()
+		var tick = run.crossings[i] if i < run.crossings.size() else 0
+		var best = prior[i] if i < prior.size() else 0
+		if bell_row:
+			g.plate(157, y - 3, 134, 11, g.VIOLET, g.NAVY)
+		elif i % 2:
+			g.box(157, y - 3, 134, 11, g.NAVY)
+		g.label("Bell" if bell_row else str(i + 1), 170, y, g.GOLD if bell_row else g.MILK, 1, true)
+		g.label(Attempt.time_text(tick - last) if tick else "-", 195, y, g.DIM, 1, true)
+		g.label(Attempt.time_text(tick) if tick else "-", 220, y, g.MILK, 1, true)
+		g.label(Attempt.time_text(best) if best else "-", 247, y, g.DIM, 1, true)
+		var diff = "-"
+		var color = g.DIM
+		if tick and best:
+			var delta = tick - best
+			diff = "Even" if not delta else ("+" if delta > 0 else "-") + Attempt.time_text(absi(delta))
+			color = g.GOLD if not delta else g.PINK if delta > 0 else g.MINT
+		g.label(diff, 276, y, color, 1, true)
+		last = tick
+	if run.crossings.is_empty():
+		g.label("No gates reached", 224, 135, g.DIM, 1, true)
+	elif prior.is_empty():
+		g.label("No previous best", 224, 135, g.DIM, 1, true)
+	else:
+		g.label("- Ahead", 193, 135, g.MINT, 1, true)
+		g.label("+ Behind", 255, 135, g.PINK, 1, true)
+
+
+func leaderboard(g, run):
+	var sprint = g.sprint
+	var db = sprint.records
+	var ranks = db.times(sprint.profile)
+	var current = run.verdict == "Clear" and not run.practice
+	g.label("Rank", 170, 35, g.MINT, 1, true)
+	g.label("Medal", 203, 35, g.MINT, 1, true)
+	g.label("Time", 241, 35, g.MINT, 1, true)
+	g.label("Gap", 276, 35, g.MINT, 1, true)
+	g.box(157, 44, 134, 1, g.VIOLET)
+	for i in db.TOP:
+		var y = 52 + i * 15
+		var tick = ranks[i] if i < ranks.size() else 0
+		var selected = current and run.ticks == tick
+		if selected:
+			g.plate(157, y - 4, 134, 13, g.MINT, g.NAVY)
+			g.label(">", 161, y, g.MINT)
+		elif i % 2:
+			g.box(157, y - 3, 134, 11, g.NAVY)
+		g.label(str(i + 1), 170, y, g.MILK if tick else g.DIM, 1, true)
+		if not tick:
+			g.label("--.--", 241, y, g.DIM, 1, true)
+			continue
+		var title = Attempt.medal(tick)
+		var rank = Room.MEDALS.find(title)
+		var metal = METALS[rank] if rank >= 0 else g.MINT
+		if rank >= 0:
+			medal(g, 183, y + 1, metal)
+		g.label(title, 203, y, metal, 1, true)
+		g.label(Attempt.time_text(tick), 241, y, g.MINT if selected else g.MILK, 1, true)
+		var gap = "+" + Attempt.time_text(tick - ranks[0]) if i else "Best"
+		g.label(gap, 276, y, g.DIM if i else g.GOLD, 1, true)
+	var note = "Guest top 5" if sprint.profile < 0 else "Personal top 5"
+	if db.board_unsaved.has(sprint.profile):
+		note = "Times not saved"
+	elif ranks.is_empty():
+		note = "Finish to set a time"
+	elif current:
+		note = "> This run    " + note if run.ticks in ranks else "Outside top 5"
+	g.label(note, 224, 135, g.MINT, 1, true)
+
+
 func result(g, run, previous, age):
 	var won = run.verdict == "Clear" and not run.practice
 	var title = Attempt.medal(run.ticks) if won else run.verdict
@@ -223,24 +303,29 @@ func result(g, run, previous, age):
 	var rank = Room.MEDALS.find(title)
 	var c = METALS[rank] if rank >= 0 else g.MINT if won else g.PINK
 	if won:
-		# The result leaves the rooftop visible. Ring immediately even if the
-		# player chooses Restart before the second swing.
+		# Keep the celebration outside the score sheet.
 		var swing = roundi(3 * sin(age * 24) * exp(-4 * age))
-		bell(g, Room.BELL.x + swing, Room.BELL.y, true)
+		bell(g, 306 + swing, 42, true)
 		if age < 0.6:
 			for i in 8:
 				var ray = Vector2.RIGHT.rotated(TAU * i / 8)
-				var tip = Room.BELL + (ray * (9 + age * 32)).round()
+				var tip = Vector2(306, 42) + (ray * (9 + age * 32)).round()
 				g.stamp(STAR, tip.x - 2, tip.y - 2, {"x":c if i % 2 else g.MILK})
 		for i in 28:
-			var x = (1 if i % 2 else -1) * (92 + posmod(17 * i, 64))
+			var x = (1 if i % 2 else -1) * (141 + posmod(17 * i, 18))
 			var y = posmod(roundi(age * (32 + i)) + i * 37, 160)
 			g.box(160 + x, y, 2, 3, [g.PINK, g.MINT, c][i % 3])
-	g.label(title, 160, 35, c, 2, true)
+	g.plate(22, 22, 276, 129, g.MINT)
+	g.box(151, 31, 1, 110, g.VIOLET)
+	if g.sprint.tab == 0:
+		split_table(g, run, g.sprint.prior_splits)
+	else:
+		leaderboard(g, run)
+	g.label(title, 87, 35, c, 2, true)
 	if rank >= 0:
-		for x in [118, 202]:
+		for x in [48, 126]:
 			medal(g, x, 38, c)
-	g.label(Attempt.time_text(run.ticks), 160, 53, g.MILK, 3, true)
+	g.label(Attempt.time_text(run.ticks), 87, 53, g.MILK, 3, true)
 	var delta = run.ticks - previous
 	var line = "Gates %d / %d" % [run.passed, Room.GATES.size()]
 	if won:
@@ -250,7 +335,7 @@ func result(g, run, previous, age):
 			line = "Best matched"
 		else:
 			line = ("New best  -" if delta < 0 else "Behind  +") + Attempt.time_text(absi(delta))
-	g.label(line, 160, 77, c, 1, true)
+	g.label(line, 87, 77, c, 1, true)
 	var records = g.sprint.records
 	var best = records.best(g.sprint.profile)
-	g.label(records.label_for(g.sprint.profile) + "  " + (Attempt.time_text(best) if best else "--.--"), 160, 89, g.MINT, 1, true)
+	g.label(records.label_for(g.sprint.profile) + "  " + (Attempt.time_text(best) if best else "--.--"), 87, 89, g.MINT, 1, true)

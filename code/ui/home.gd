@@ -4,6 +4,7 @@ const CATEGORIES = ["Versus", "Party Night", "Solo"]
 const PARTY = ["Hot Potato", "Loser's Pick", "Teams"]
 const SOLO = ["Claw Lab", "Map Lab", "Challenges", "Arcade"]
 const RETURN = Rect2(271, 5, 42, 14)
+var back_hover = false
 var art = preload("res://code/ui/home_art.gd").new()
 var screen = "home"
 var cursor_index = 0
@@ -16,6 +17,7 @@ var reserved = []
 
 
 func go(g, dest, at = 0):
+	back_hover = false
 	screen = dest
 	cursor_index = at
 	g.roster.title = dest != "lobby"
@@ -145,14 +147,17 @@ func select(g, device):
 func handle(g, e, n, key):
 	if e is InputEventKey and e.echo:
 		return
-	if n == g.ui.CANCEL:
+	var solo_menu = screen in ["solo", "challenges", "input"]
+	if n == g.ui.CANCEL or (solo_menu and n == JOY_BUTTON_BACK):
 		back(g)
 		return
 	var bounds = g.sprint.card_buttons(g) if screen == "challenges" else art.rects(screen)
 	if e is InputEventMouse:
 		var click = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
 		var pt = g.source_point(e.position)
-		if click and screen != "home" and RETURN.has_point(pt):
+		var hit = RETURN.grow(3) if solo_menu else RETURN
+		back_hover = screen != "home" and hit.has_point(pt)
+		if click and back_hover:
 			back(g)
 			return
 		for i in bounds.size():
@@ -162,6 +167,8 @@ func handle(g, e, n, key):
 					select(g, null)
 				break
 		return
+	if n >= 0 or key:
+		back_hover = false
 	if key in [KEY_1, KEY_2]:
 		keyboard = -2 if key == KEY_1 else -1
 		if screen == "input":

@@ -2,7 +2,7 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
-**Batch 2 · Personal ghost in review.** Choose **Solo → Challenges → Sunset Sprint → Play**. The five-gate revision and 4.00 s gold target are approved. Batch 3 starts after review of the saved rival.
+**Batch 2 · Splits and personal times in review.** Choose **Solo → Challenges → Sunset Sprint → Play**. The five-gate revision and 4.00 s gold target are approved. Batch 3 starts after review of the saved rival.
 
 Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade keeps its separate preview on this branch.
 
@@ -11,14 +11,16 @@ Claw Lab stays the place to learn a move. Map Lab stays the place to experiment 
 The race now shows just one button hint, **Restart**. The dash meter still reports readiness. The pause button remains clickable.
 
 1. Clear the course once, then restart. Your best run returns as a silent mint cat. When the routes overlap, only its checkered flag remains. A split appears beside the clock for 0.60 s after each gate. Minus means ahead, plus means behind and **Even** means tied.
-2. Return to Rooms. **Ghost on / off** appears beside Play once there is a compatible recording. The choice hides both the rival and splits for this profile until toggled again or the game closes. Timing and recording continue either way.
-3. Relaunch with the same profile to race the best again. Guest keeps a session best. A damaged track can leave a time without a ghost. A faster clean clear replaces it. **Not saved** means the new best is available in memory only.
+2. **Splits** opens automatically on every result. Each row gives the leg time, total time, previous personal best at that gate and signed difference. A first clear shows your own times. A fall keeps the rows you reached. A new best still compares with the old run. This table works even with the ghost off.
+3. Click **My times** or use Left / Right, A / D, brackets, Tab or LB / RB. Your five fastest distinct clears appear in tick order with medals and the gap to first place. A pointer marks this run when it ranks. Ties share one row. Up / Down selects Restart or Rooms on either tab. Enter / A still restarts immediately by default.
+4. Return to Rooms. Play stays centered. Click the small **Ghost on / off** button beside it or move right and confirm. It appears once there is a compatible recording. This choice hides the rival and live comparisons for the session. The upper Back button returns to Solo with Challenges focused. Esc / B and controller Back also work on the card.
+5. Relaunch with the same profile to race the best again. Guest keeps a session best. A damaged track can leave a time without a ghost. A faster clean clear replaces it. **Not saved** means the new best is available in memory only.
 
-The [recorder](../../code/gameplay/challenges/recording.gd) uses 11 bytes per active tick, at most 79,200 bytes. The [Solo store](../../code/ui/challenges/records.gd) keeps the clear result, crossings including the bell, input masks and visual track under `user://solo/`. File names separate format, room, course revision, simulation revision, seed and profile. Bump the course revision for geometry changes and the simulation revision for movement or rules changes. The store verifies a temporary file before replacing the best and keeps a backup. Earlier generations stay separate. No migration from the in-memory Batch 1 times.
+The [recorder](../../code/gameplay/challenges/recording.gd) uses 11 bytes per active tick, at most 79,200 bytes. The [Solo store](../../code/ui/challenges/records.gd) keeps the clear result, crossings including the bell, input masks and visual track under `user://solo/`. File names separate format, room, course revision, simulation revision, seed and profile. Bump the course revision for geometry changes and the simulation revision for movement or rules changes. The store verifies a temporary file before replacing the best and keeps a backup. Earlier generations stay separate. The compact `.times` file holds up to five ranked tick counts. An existing best seeds the list. Losing the list leaves the ghost and its time intact. Guest saves neither file.
 
-**Batch 2 verification on Godot 4.7.2** · All 54 affected suites passed, including display and ENet loopback. The [room checks](../../tests/sprint_tests.gd) cover 231 assertions including 100 restarts, pause, controls, Guest, Arcade, both labs and restoring four seats. The [record checks](../../tests/sprint_records_tests.gd) cover 48 assertions including two profiles, interrupted saves, corrupt data and practice runs. The [graphics checks](../../tests/rendering/sprint_tests.gd) compare overlapping cats and reproduce identical wall-run tracks at simulated 30, 60 and 120 FPS. The isolated play shortcut reloaded the gold ghost across processes. Controllers were simulated. Physical pad feel and speaker balance still need a hands-on check.
+**Batch 2 verification on Godot 4.7.2** · All 54 affected suites passed, including display and ENet loopback. The [room checks](../../tests/sprint_tests.gd) cover 250 assertions including 100 restarts, pause, controls, Guest, Arcade, both labs and restoring four seats. The [record checks](../../tests/sprint_records_tests.gd) cover 62 assertions including two profiles, interrupted saves, corrupt data and practice runs. The [graphics checks](../../tests/rendering/sprint_tests.gd) send pointer events through the viewport to Back, Ghost, Play and My times, compare overlapping cats and reproduce identical wall-run tracks at simulated 30, 60 and 120 FPS. The isolated play shortcut reloaded the gold ghost across processes. Controllers were simulated. Physical pad feel and speaker balance still need a hands-on check.
 
-**Review focus** · Check whether the flag makes a tie readable, whether the split lasts long enough to glance at and whether you prefer the ghost enabled after a first clear. The course and sound cues are unchanged.
+**Review focus** · A second interface review led to the same tabs as Settings, a fixed Play target and a smaller ghost toggle. Check whether the cumulative times are clear and whether the leaderboard makes another restart inviting. The course and sound cues are unchanged.
 
 ### Batch 1 playtest notes
 
@@ -63,8 +65,8 @@ Keep the four existing Solo entries in place. Replace only the Challenges previe
 | --- | --- | --- |
 | Room list | Play the highlighted room | Toggle a compatible ghost. Back returns to Solo with Challenges focused. |
 | Attempt | Use existing movement and combat bindings | Start or Esc pauses. Pause offers Resume, Restart and Rooms. |
-| Failed attempt | Restart is focused | Show one reason such as “Missed delivery”. Back returns to the same room card. |
-| Clear | Restart is focused beside the time, medal and best difference | Next opens the next card and disappears on the last one. Back returns to the list. |
+| Failed attempt | Restart is focused | Show the reason and any completed splits. Back returns to the same room card. |
+| Clear | Restart is focused beside the time, medal and best difference. Switch between Splits and My times. | Next opens the next card and disappears on the last one. Back returns to the list. |
 
 Use the same focus order, pointer areas and live button prompts as the current menus. Ignore a held confirm, jump or fire until it is released after a transition. A single fresh confirm on either result screen resets the room by the next simulation tick. Avoid a replay, podium, reload or mandatory results delay.
 

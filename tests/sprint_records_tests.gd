@@ -97,6 +97,42 @@ func saves(safe, wall):
 		"Failed update preserves existing file")
 
 
+func leaderboard(safe, wall):
+	var db = store()
+	db.submit(4, safe)
+	check(store().times(4) == [556], "Seed leaderboard from existing best alone")
+	var file = db.path(4)
+	var bytes = FileAccess.get_file_as_bytes(file)
+	var sim = Routes.S.new()
+	var a = Attempt.new()
+	for wait in [7, 42, 3, 5, 6, 9, 3]:
+		a.reset(sim, 0)
+		for i in wait:
+			a.step(sim, Routes.S.UP)
+		for mask in Routes.inputs(Routes.SAFE):
+			a.step(sim, mask)
+		db.submit(4, a)
+	check(store().times(4) == [556, 559, 561, 562, 563], "Top five unique times sorted and capped")
+	check(FileAccess.get_file_as_bytes(file) == bytes, "Ranking slower runs never rewrites best")
+	db.submit(4, wall)
+	db.submit(4, wall)
+	check(store().times(4) == [436, 556, 559, 561, 562], "Faster clear displaces only the slowest")
+	check(store().times(5).is_empty(), "No other player's times")
+	db.submit(-1, wall)
+	db.submit(-1, safe)
+	check(db.times(-1) == [436, 556] and store().times(-1).is_empty(), "Guest leaderboard never saved")
+	var sidecar = file + ".times"
+	var data = FileAccess.get_file_as_bytes(sidecar)
+	check(db.read_times(5, sidecar).is_empty(), "Wrong profile leaderboard")
+	put(sidecar, data.slice(0, 7))
+	check(store().times(4) == [436] and store().playable(4), "Truncated list preserves best and ghost")
+	put(sidecar, data)
+	DirAccess.make_dir_absolute(sidecar + ".tmp")
+	db.submit(4, finish([[Routes.S.UP, 2]] + Routes.WALL))
+	check(db.board_unsaved.has(4) and FileAccess.get_file_as_bytes(sidecar) == data,
+		"Failed leaderboard save leaves previous list intact")
+
+
 func guards():
 	var a = Attempt.new()
 	var sim = Routes.S.new()
@@ -129,6 +165,7 @@ func run():
 	var safe = finish(Routes.SAFE)
 	var wall = finish(Routes.WALL)
 	saves(safe, wall)
+	leaderboard(safe, wall)
 	guards()
 	var bad = wall.recording.data.duplicate()
 	bad.encode_float(0, NAN)

@@ -5,6 +5,9 @@ const Room = Recording.Room
 const FORMAT = 1
 # Bump when rules or physics change the meaning of recorded inputs.
 const SIM_REVISION = 1
+const TOP = 5
+var boards = {}
+var board_unsaved = {}
 var folder = "user://solo"
 var cache = {}
 var unsaved = {}
@@ -108,16 +111,82 @@ func write_run(profile, record):
 	return DirAccess.rename_absolute(tmp, file) == OK
 
 
+# Store only ranked ticks in a sidecar. A slower clear never rewrites the
+# best's recording, and a legacy .run is sufficient to seed the board.
+func times(profile):
+	if not boards.has(profile):
+		var first = best(profile)
+		var ranks = [first] if first else []
+		if first and profile >= 0:
+			for tick in read_times(profile, path(profile) + ".times"):
+				if tick > first and ranks.size() < TOP:
+					ranks.append(tick)
+		boards[profile] = ranks
+	return boards[profile]
+
+
+func read_times(profile, file):
+	if not FileAccess.file_exists(file):
+		return []
+	var src = FileAccess.open(file, FileAccess.READ)
+	var header = (identity(profile) + ":Times").to_ascii_buffer()
+	if not src or src.get_buffer(header.size()) != header:
+		return []
+	var size = src.get_length() - src.get_position() - 4
+	if size < 2 or size > TOP * 2 or size % 2:
+		return []
+	var data = src.get_buffer(size)
+	if src.get_32() != hash(data):
+		return []
+	var ranks = []
+	for at in range(0, size, 2):
+		var tick = data.decode_u16(at)
+		if tick < Room.GATES.size() + 1 or tick > Room.LIMIT or (ranks and tick <= ranks.back()):
+			return []
+		ranks.append(tick)
+	return ranks
+
+
+func write_times(profile, ranks):
+	var file = path(profile) + ".times"
+	var tmp = file + ".tmp"
+	var dst = FileAccess.open(tmp, FileAccess.WRITE)
+	if not dst:
+		return false
+	var data = PackedByteArray()
+	data.resize(2 * ranks.size())
+	for i in ranks.size():
+		data.encode_u16(i * 2, ranks[i])
+	dst.store_buffer((identity(profile) + ":Times").to_ascii_buffer())
+	dst.store_buffer(data)
+	dst.store_32(hash(data))
+	dst.close()
+	return read_times(profile, tmp) == ranks and DirAccess.rename_absolute(tmp, file) == OK
+
+
 func submit(profile, run):
 	if run.verdict != "Clear" or run.practice:
 		return
-	var prior = best(profile)
-	if prior and run.ticks >= prior:
+	var ranks = times(profile)
+	if run.ticks in ranks or (ranks.size() == TOP and run.ticks > ranks.back()):
 		return
 	if run.crossings.size() != Room.GATES.size() + 1 or run.crossings.back() != run.ticks:
 		return
 	if not Recording.valid(run.recording.data, run.ticks):
 		return
+	ranks.insert(ranks.bsearch(run.ticks), run.ticks)
+	if ranks.size() > TOP:
+		ranks.pop_back()
+	if ranks[0] == run.ticks:
+		save_best(profile, run)
+	if profile >= 0 and ranks.size() > 1:
+		if not unsaved.has(profile) and write_times(profile, ranks):
+			board_unsaved.erase(profile)
+		else:
+			board_unsaved[profile] = true
+
+
+func save_best(profile, run):
 	var record = {
 		ticks = run.ticks, splits = run.crossings.duplicate(), track = run.recording.data
 	}

@@ -2,6 +2,9 @@ extends RefCounted
 
 const Attempt = preload("res://code/gameplay/challenges/attempt.gd")
 const Room = Attempt.Room
+const Sheets = preload("res://code/ui/sheets.gd")
+const TABS = ["Splits", "My times"]
+const RESULT_ACTIONS = [Rect2(34, 103, 106, 16), Rect2(34, 123, 106, 16)]
 const PAUSE = Rect2(283, 2, 34, 13)
 const ACTIONS = [Rect2(93, 103, 134, 16), Rect2(93, 123, 134, 16)]
 const RESUME = Rect2(93, 83, 134, 16)
@@ -12,6 +15,8 @@ var hidden = {}
 var rival = {}
 var profile = -1
 var previous = 0
+var prior_splits = []
+var tab = 0
 var couch
 var dynamic
 var focus = 0
@@ -28,9 +33,10 @@ func card_profile(g):
 
 
 func card_buttons(g):
-	if not records.playable(card_profile(g)):
-		return g.roster.home.art.rects("challenges")
-	return [Rect2(56, 139, 100, 15), Rect2(164, 139, 100, 15)]
+	var buttons = g.roster.home.art.rects("challenges")
+	if records.playable(card_profile(g)):
+		buttons.append(Rect2(222, 140, 60, 13))
+	return buttons
 
 
 func select_card(g):
@@ -70,6 +76,8 @@ func silence(g):
 func retry(g):
 	silence(g)
 	focus = 0
+	tab = 0
+	prior_splits = []
 	g.paused = g.missing()
 	rival = {}
 	if not hidden.get(profile, false) and records.playable(profile):
@@ -112,7 +120,9 @@ func step(g, mask):
 	if run.verdict != "":
 		finished_at = g.clock_time
 		focus = 0
+		# Compare with the pre-finish record even if the player hid the ghost.
 		previous = records.best(profile)
+		prior_splits = records.lookup(profile).get("splits", [])
 		if run.verdict == "Clear":
 			records.submit(profile, run)
 		else:
@@ -137,6 +147,8 @@ func shortcut(g):
 
 
 func bounds(action):
+	if run.verdict:
+		return RESULT_ACTIONS[0 if action == "Restart" else 1]
 	match action:
 		"Resume":
 			return RESUME
@@ -157,6 +169,33 @@ func choose(g, action):
 			var directions = g.Sim.LEFT | g.Sim.RIGHT | g.Sim.UP | g.Sim.DOWN
 			run.blocked = g.bindings.mask(g.devices[0]) & ~directions
 			g.paused = false
+
+
+func switch_tab(g, index):
+	var next = posmod(index, TABS.size())
+	if tab != next:
+		tab = next
+		g.play("ui_move")
+
+
+func result_input(g, e, n, key, click):
+	if n in [g.ui.LEFT, JOY_BUTTON_LEFT_SHOULDER] or key == KEY_BRACKETLEFT:
+		switch_tab(g, tab - 1)
+	elif n in [g.ui.RIGHT, JOY_BUTTON_RIGHT_SHOULDER] or key in [KEY_BRACKETRIGHT, KEY_TAB]:
+		switch_tab(g, tab + 1)
+	elif click:
+		var pt = g.source_point(e.position)
+		for i in TABS.size():
+			if Sheets.rect(i, TABS.size()).has_point(pt):
+				switch_tab(g, i)
+				return true
+		if pt.y < 22 and (absf(pt.x - 29) <= 7 or absf(pt.x - 294) <= 7):
+			switch_tab(g, tab + (-1 if pt.x < 160 else 1))
+		else:
+			return false
+	else:
+		return false
+	return true
 
 
 func handle(g, e):
@@ -193,6 +232,10 @@ func handle(g, e):
 	if back or (g.paused and n == JOY_BUTTON_START):
 		choose(g, "Resume" if g.paused and not g.missing() else "Rooms")
 		return
+	if key in g.roster.WASD:
+		n = g.roster.WASD[key]
+	if run.verdict and result_input(g, e, n, key, click):
+		return
 	if e is InputEventMouse:
 		for i in rows.size():
 			if bounds(rows[i]).has_point(g.source_point(e.position)):
@@ -200,8 +243,6 @@ func handle(g, e):
 				if click:
 					choose(g, rows[i])
 				return
-	if key in g.roster.WASD:
-		n = g.roster.WASD[key]
 	if n in [g.ui.OKAY, JOY_BUTTON_START] or key == KEY_SPACE:
 		choose(g, rows[focus])
 	elif n in [g.ui.UP, g.ui.DOWN, g.ui.LEFT, g.ui.RIGHT]:
@@ -232,10 +273,13 @@ func card(g):
 	var actions = ["Play", "Ghost off" if hidden.get(id, false) else "Ghost on"]
 	var focus_index = mini(home.cursor_index, buttons.size() - 1)
 	for i in buttons.size():
-		home.art.button(g, buttons[i], actions[i], focus_index == i, g.GOLD if not i else g.MINT, 2)
+		home.art.button(g, buttons[i], actions[i], focus_index == i, g.GOLD if not i else g.MINT, 2 if not i else 1)
 	var pad = g.ui.pad_active(g)
 	var action = "Toggle ghost" if focus_index else "Play"
-	home.art.foot(g, [["A" if pad else "Enter", action], ["B" if pad else "Esc", "Back"]])
+	var prompts = [["A" if pad else "Enter", action], ["B" if pad else "Esc", "Back"]]
+	if buttons.size() > 1:
+		prompts.push_front(["←/→", "Select"])
+	home.art.foot(g, prompts)
 
 
 func draw(g):
@@ -245,17 +289,21 @@ func draw(g):
 		home.art.button(g, PAUSE, "Pause", false, g.DIM)
 		return
 	g.box(0, 0, 320, 180, Color(g.INK, 0.64))
-	g.plate(72, 26, 176, 121, g.MINT if g.paused else g.GOLD)
+	var pad = g.ui.pad_active(g)
 	if g.paused:
+		g.plate(72, 26, 176, 121, g.MINT)
 		g.label("Paused", 160, 39, g.MILK, 2, true)
 		g.label(Attempt.time_text(run.ticks), 160, 56, g.GOLD, 2, true)
 		if g.missing():
 			g.label("Reconnect controller", 160, 93, g.PINK, 1, true)
 	else:
 		art.result(g, run, previous, g.clock_time - finished_at)
+		Sheets.draw(g, TABS, tab, pad)
 	var rows = options(g)
 	for i in rows.size():
 		home.art.button(g, bounds(rows[i]), rows[i], focus == i, g.VIOLET, 2)
-	var pad = g.ui.pad_active(g)
 	var cancel = "Resume" if g.paused and not g.missing() else "Rooms"
-	home.art.foot(g, [["A" if pad else "Enter", rows[focus]], ["B" if pad else "Esc", cancel]])
+	var prompts = [["A" if pad else "Enter", rows[focus]], ["B" if pad else "Esc", cancel]]
+	if run.verdict:
+		prompts.push_front(["LB/RB" if pad else "←/→", "Tabs"])
+	home.art.foot(g, prompts)

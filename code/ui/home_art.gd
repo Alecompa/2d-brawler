@@ -216,7 +216,7 @@ func draw(g, m):
 			for i in 2:
 				button(g,rects("input")[i],["1 WASD","2 ARROWS"][i],m.cursor_index==i,g.VIOLET,2)
 			g.label("Or press A on your controller",160,117,g.MILK,1,true)
-			button(g,m.RETURN,"Back",false,g.VIOLET)
+			button(g,m.RETURN,"Back",m.back_hover,g.VIOLET)
 			return
 		"home":
 			home(g,m)
@@ -227,4 +227,4 @@ func draw(g, m):
 		_:
 			preview(g,m)
 	if m.screen != "home":
-		button(g,m.RETURN,"Back",false,g.VIOLET)
+		button(g,m.RETURN,"Back",m.back_hover,g.VIOLET)
