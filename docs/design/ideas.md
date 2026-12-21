@@ -1,6 +1,6 @@
 # Fuse Cats idea backlog
 
-[Roadmap](../roadmap.md) · [Party nights plan](phase8-plan.md) · [Current mechanics](../field-guide.md)
+[Roadmap](../roadmap.md) · [Party nights plan](phase8-plan.md) · [Solo challenges plan](phase9-plan.md) · [Current mechanics](../field-guide.md)
 
 These are candidates for playtesting. Keep one clear idea per arena or ruleset. Try one example with friends before adding a full set.
 
@@ -69,18 +69,7 @@ Also try a 30-second Crown Chase, a team friendly-fire award, grenade starts and
 
 ## 9–10 · Solo, arcade and co-op
 
-A room stores a seed, spawn, loadout, geometry, trigger sequence, objective and medal thresholds. Use instant retries and record inputs for local best ghosts tied to the room version. Build eight examples before scaling toward 50–100.
-
-| Room | Objective |
-| --- | --- |
-| Nine Seconds | Eliminate three enemies within nine seconds. |
-| Bullet Ballet | Survive a projectile pattern without attacking. |
-| Delivery Cat | Carry a live bomb across the course before the fuse ends. |
-| One Arrow | Line up three targets with one shot. |
-| Return to Sender | Win using only reflected projectiles. |
-| Floor Is Lava | Finish without touching the ground. |
-| Cat Burglar | Steal every weapon without killing anyone. |
-| Speedrun | Chain dashes, slides and wall jumps through a timed course. |
+The [Phase 9 plan](phase9-plan.md) covers all eight pilot rooms, starting with Sunset Sprint. Test whether players choose to retry them before considering a larger library of 50–100 rooms.
 
 Reuse those systems for daily seeds, time trials, weapon mastery, escalating survival waves and boss rush. A 20–30 minute arcade run introduces rivals, special conditions and mini-bosses every few rooms, ending against a giant corporate robot cat atop a collapsing skyscraper. Record time, score and rank. Design two-player cooperative versions around shared rescues and complementary routes.
 

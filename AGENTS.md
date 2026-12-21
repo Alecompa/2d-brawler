@@ -1,6 +1,6 @@
 # Fuse Cats contributor guide
 
-Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls and [the roadmap](docs/roadmap.md) for planned work. Check the current branch and working tree before changing anything. Keep the [active plan](docs/design/phase8-plan.md), [field guide](docs/field-guide.md) and relevant playtest notes current as mechanics change.
+Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls and [the roadmap](docs/roadmap.md) for planned work. Check the current branch and working tree before changing anything. Follow the [parallel development plan](docs/roadmap.md#parallel-development) when working on [Phase 8](docs/design/phase8-plan.md) or [Phase 9](docs/design/phase9-plan.md). Keep the relevant plan, [field guide](docs/field-guide.md) and playtest notes current as mechanics change.
 
 ## Where a change belongs
 
