@@ -1,7 +1,12 @@
 extends RefCounted
 
 const Attempt = preload("res://code/gameplay/challenges/attempt.gd")
-const Room = Attempt.Room
+const Routes = Attempt.Routes
+const Records = preload("res://code/ui/challenges/records.gd")
+const PREV = Rect2(13, 30, 21, 21)
+const NEXT = Rect2(286, 30, 21, 21)
+var room_index = 0
+var room = Routes.Sprint
 const Sheets = preload("res://code/ui/sheets.gd")
 const TABS = ["Splits", "My times"]
 const RESULT_ACTIONS = [Rect2(34, 103, 106, 16), Rect2(34, 123, 106, 16)]
@@ -10,7 +15,8 @@ const ACTIONS = [Rect2(93, 103, 134, 16), Rect2(93, 123, 134, 16)]
 const RESUME = Rect2(93, 83, 134, 16)
 var art = preload("res://code/rendering/challenges/sprint.gd").new()
 var run = Attempt.new()
-var records = preload("res://code/ui/challenges/records.gd").new()
+var records = Records.new()
+var stores = [records, Records.new(Routes.Lava), Records.new(Routes.Delivery)]
 var hidden = {}
 var rival = {}
 var profile = -1
@@ -32,6 +38,34 @@ func card_profile(g):
 	return g.collection.seats[seat] if seat >= 0 else -1
 
 
+func switch_room(g, delta):
+	if couch != null:
+		return
+	room_index = posmod(room_index + delta, Routes.ROOMS.size())
+	room = Routes.ROOMS[room_index]
+	stores[room_index].folder = records.folder
+	records = stores[room_index]
+	run = Attempt.new(room)
+	g.roster.home.cursor_index = 0
+	g.play("ui_move")
+
+
+func room_input(g, e, n, key):
+	if n in [g.ui.UP, JOY_BUTTON_LEFT_SHOULDER] or key in [KEY_W, KEY_BRACKETLEFT]:
+		switch_room(g, -1)
+	elif n in [g.ui.DOWN, JOY_BUTTON_RIGHT_SHOULDER] or key in [KEY_S, KEY_BRACKETRIGHT]:
+		switch_room(g, 1)
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		var pt = g.source_point(e.position)
+		if PREV.has_point(pt) or NEXT.has_point(pt):
+			switch_room(g, -1 if PREV.has_point(pt) else 1)
+		else:
+			return false
+	else:
+		return false
+	return true
+
+
 func card_buttons(g):
 	var buttons = g.roster.home.art.rects("challenges")
 	if records.playable(card_profile(g)):
@@ -48,7 +82,7 @@ func select_card(g):
 
 
 func enter(g):
-	if g.net.role != "local" or not Room.valid() or couch != null:
+	if g.net.role != "local" or not Routes.valid(room) or couch != null:
 		return
 	var seat = human(g)
 	if seat < 0:
@@ -69,7 +103,7 @@ func enter(g):
 
 
 func silence(g):
-	for cue in Room.CUES + ["sprint_miss"]:
+	for cue in room.CUES + Routes.EXTRA_CUES + ["sprint_miss"]:
 		g.mixer.sounds[cue].stop()
 
 
@@ -117,6 +151,8 @@ func step(g, mask):
 	run.step(g.sim, mask)
 	if not run.ticks:
 		return
+	if run.route.cue:
+		g.play(run.route.cue)
 	if run.verdict != "":
 		finished_at = g.clock_time
 		focus = 0
@@ -126,11 +162,11 @@ func step(g, mask):
 		if run.verdict == "Clear":
 			records.submit(profile, run)
 		else:
-			g.play("sprint_miss")
+			g.play({"Lava!":"lava_burn", "Fuse out":"courier_out"}.get(run.verdict, "sprint_miss"))
 	for event in g.sim.events:
 		g.effect(event)
 	for i in range(before, run.passed):
-		g.play(Room.CUES[i])
+		g.play(room.CUES[i])
 
 
 func options(g):
@@ -256,19 +292,22 @@ func card(g):
 	var home = g.roster.home
 	g.box(0, 0, 320, 180, Color(g.INK, 0.77))
 	g.label("CHALLENGES", 160, 7, g.GOLD, 2, true)
+	g.label("%d / %d" % [room_index + 1, Routes.ROOMS.size()], 220, 10, g.MINT)
 	g.plate(31, 25, 258, 107, g.VIOLET)
-	g.label(Room.TITLE, 160, 33, g.MILK, 2, true)
+	home.art.button(g, PREV, "<", false, g.MINT, 2)
+	home.art.button(g, NEXT, ">", false, g.MINT, 2)
+	g.label(room.TITLE, 160, 33, g.MILK, 2, true)
 	art.thumbnail(g, 50, 52)
 	for i in 3:
 		var y = 55 + i * 13
 		var c = art.METALS[i]
 		art.medal(g, 179, y, c)
-		g.label(Room.MEDALS[i], 191, y, c)
-		g.label(Attempt.time_text(Room.TARGETS[i]), 239, y, g.MILK)
+		g.label(room.MEDALS[i], 191, y, c)
+		g.label(Attempt.time_text(room.TARGETS[i]), 239, y, g.MILK)
 	g.box(172, 92, 96, 1, g.VIOLET)
 	g.label(records.label_for(id), 173, 99, g.MINT)
 	g.label(Attempt.time_text(best) if best else "--.--", 239, 99, g.MINT)
-	g.label(Room.OBJECTIVE, 160, 116, g.MILK, 1, true)
+	g.label(room.OBJECTIVE, 160, 116, g.MILK, 1, true)
 	var buttons = card_buttons(g)
 	var actions = ["Play", "Ghost off" if hidden.get(id, false) else "Ghost on"]
 	var focus_index = mini(home.cursor_index, buttons.size() - 1)
@@ -279,6 +318,7 @@ func card(g):
 	var prompts = [["A" if pad else "Enter", action], ["B" if pad else "Esc", "Back"]]
 	if buttons.size() > 1:
 		prompts.push_front(["←/→", "Select"])
+	prompts.push_front(["LB/RB" if pad else "↑/↓", "Room"])
 	home.art.foot(g, prompts)
 
 

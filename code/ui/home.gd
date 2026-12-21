@@ -151,6 +151,8 @@ func handle(g, e, n, key):
 	if n == g.ui.CANCEL or (solo_menu and n == JOY_BUTTON_BACK):
 		back(g)
 		return
+	if screen == "challenges" and g.sprint.room_input(g, e, n, key):
+		return
 	var bounds = g.sprint.card_buttons(g) if screen == "challenges" else art.rects(screen)
 	if e is InputEventMouse:
 		var click = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT

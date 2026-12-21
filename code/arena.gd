@@ -134,7 +134,7 @@ func update_display():
 	# Keep 320x180 HUD coordinates but give the world access to physical pixels.
 	var display_mode = (
 		Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		if crt.visible or (mode != "lobby" and (camera.dynamic or sim.map >= Sim.MEDIUM))
+		if crt.visible or (mode not in ["lobby", "sprint"] and (camera.dynamic or sim.map >= Sim.MEDIUM))
 		else Window.CONTENT_SCALE_MODE_VIEWPORT
 	)
 

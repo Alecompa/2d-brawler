@@ -23,6 +23,43 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	"lava_switch": [
+		["noise", 0, 52, 4200, 280, 0.15],
+		["triangle", 0, 112, 220, 196, 0.29],
+		["pulse", 68, 94, 659, 659, 0.12],
+		["triangle", 132, 210, 986, 988, 0.29]
+	],
+	"lava_burn": [
+		["noise", 0, 365, 10200, 380, 0.17],
+		["triangle", 0, 228, 230, 48, 0.32],
+		["sine", 76, 158, 315, 80, 0.22]
+	],
+	"courier_box": [
+		["triangle", 0, 87, 390, 392, 0.30],
+		["triangle", 58, 90, 587, 587, 0.29],
+		["sine", 111, 178, 784, 784, 0.26]
+	],
+	"courier_tick": [
+		["pulse", 0, 57, 880, 880, 0.13],
+		["triangle", 0, 86, 440, 436, 0.24]
+	],
+	"courier_drop": [
+		["noise", 0, 70, 4300, 350, 0.15],
+		["triangle", 0, 132, 370, 168, 0.32],
+		["triangle", 98, 134, 220, 104, 0.29]
+	],
+	"courier_post": [
+		["noise", 0, 48, 5000, 700, 0.12],
+		["triangle", 0, 134, 523, 523, 0.31],
+		["triangle", 94, 156, 659, 659, 0.28],
+		["triangle", 186, 230, 784, 784, 0.31],
+		["sine", 274, 375, 1046, 1046, 0.24]
+	],
+	"courier_out": [
+		["pulse", 0, 121, 659, 622, 0.14],
+		["pulse", 121, 122, 392, 370, 0.14],
+		["triangle", 230, 263, 247, 110, 0.29]
+	],
 	"sprint_1": [
 		["triangle", 0, 164, 515, 523, 0.30],
 		["pulse", 0, 58, 1046, 1046, 0.105],

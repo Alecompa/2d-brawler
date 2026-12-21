@@ -19,6 +19,7 @@ const GATES = [
 const BELL = Vector2(261, 42)
 const GATE_SIZE = Vector2(18, 24)
 const BELL_SIZE = Vector2(18, 18)
+const SPLITS = ["1", "2", "3", "4", "5", "Bell"]
 const CUES = ["sprint_1", "sprint_2", "sprint_3", "sprint_4", "sprint_5", "sprint_bell"]
 
 

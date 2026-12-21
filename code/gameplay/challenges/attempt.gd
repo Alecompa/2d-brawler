@@ -4,8 +4,11 @@ const Recording = preload("res://code/gameplay/challenges/recording.gd")
 const Room = Recording.Room
 # Collision uses simulation units. Players store their feet, sensors use centres.
 const BODY = Vector2(16, 24)
-var course = Room.sensors().map(func(rect): return Rect2(rect.position * 4, rect.size * 4))
-var sensors = course.duplicate()
+const Routes = preload("res://code/gameplay/challenges/routes.gd")
+var route = Routes.new()
+var room
+var course
+var sensors
 var recording
 var practice = false
 var movement
@@ -18,6 +21,12 @@ var blocked = 0
 var crossings = []
 
 
+func _init(definition = Room):
+	room = definition
+	course = room.sensors().map(func(rect): return Rect2(rect.position * 4, rect.size * 4))
+	sensors = course.duplicate()
+
+
 static func time_text(value):
 	@warning_ignore("integer_division")
 	var hundredths = (value * 100 + Room.HZ - 1) / Room.HZ
@@ -25,15 +34,16 @@ static func time_text(value):
 	return "%d.%02d" % [hundredths / 100, hundredths % 100]
 
 
-static func medal(value):
-	for i in Room.TARGETS.size():
-		if value <= Room.TARGETS[i]:
-			return Room.MEDALS[i]
+static func medal(value, definition = Room):
+	for i in definition.TARGETS.size():
+		if value <= definition.TARGETS[i]:
+			return definition.MEDALS[i]
 	return "Clear"
 
 
 func reset(sim, held):
 	recording = Recording.new()
+	recording.limit = room.LIMIT
 	practice = false
 	sensors = course.duplicate()
 	ticks = 0
@@ -54,14 +64,15 @@ func reset(sim, held):
 	rules["Arena toys"] = false
 	rules.Overcharge = false
 	sim.party.rules = rules.duplicate()
-	sim.start(1, Room.SEED, Room.ARENA)
+	sim.start(1, room.SEED, room.ARENA)
+	route.reset(sim, room)
 	sim.loot.clear()
 	sim.stations.clear()
 	sim.fixed_count = 0
 	sim.scenery.props.clear()
 	sim.scenery.power_cells.clear()
 	var p = sim.players[0]
-	p.pos = Room.SPAWN * 4
+	p.pos = room.SPAWN * 4
 	p.last_pos = p.pos
 	p.home = p.pos
 	p.buffer = -1.0
@@ -89,7 +100,9 @@ static func contact(a, b, rect):
 func resolve(p, bottom):
 	if verdict != "":
 		return
-	if p.pos.y > bottom:
+	if room == Routes.Lava and p.pos.y >= room.LAVA * 4:
+		verdict = "Lava!"
+	elif p.pos.y > bottom:
 		verdict = "Fell off"
 	elif not p.alive:
 		verdict = "Knocked out"
@@ -98,29 +111,36 @@ func resolve(p, bottom):
 		var previous = 0.0
 		# Only the next sensor can count. An earlier contact with a later
 		# sensor is a miss. Equal fractions credit both in route order.
-		while passed < sensors.size():
+		while passed < sensors.size() and route.can_progress(self, p):
 			var t = contact(p.last_pos - offset, p.pos - offset, sensors[passed])
+			# A dropped box can ride the conveyor past a timing line.
+			# Catch up at most one split per tick after the runner retrieves it.
+			if room == Routes.Delivery and passed in [1, 2] and p.pos.x >= sensors[passed].position.x:
+				t = 0.0
 			if t == INF or t < previous:
 				break
 			previous = t
 			crossings.append(ticks)
 			passed += 1
+			if room == Routes.Delivery:
+				route.carrying = true
+				break
 		if passed == sensors.size():
 			verdict = "Clear"
-		elif ticks >= Room.LIMIT:
-			verdict = "Time up"
+		elif ticks >= room.LIMIT:
+			verdict = "Fuse out" if room == Routes.Delivery else "Time up"
 
 
 func standard(sim):
 	return (
-		sim.map == Room.ARENA and sim.rng.seed == Room.SEED
+		sim.map == room.ARENA and sim.rng.seed == room.SEED
 		and sim.party.rules == rules and not sim.party.variant and not sim.party.glitch
 		and sim.tune == sim.DEFAULT_TUNE and sim.combat.preview
 		and sim.movement.values == movement and sim.movement.disabled.is_empty()
 		and sim.combat.values == combat and sim.combat.disabled.is_empty()
 		and sensors == course and passed == crossings.size()
 		and ticks * Recording.STRIDE == recording.data.size()
-		and sim.players[0].pos == Recording.position(recording.data, ticks)
+		and sim.players[0].pos == Recording.position(recording.data, ticks, room)
 	)
 
 
@@ -133,6 +153,9 @@ func step(sim, mask):
 		return
 	practice = practice or not standard(sim)
 	ticks += 1
-	sim.tick([mask], 1.0 / Room.HZ)
+	var last = sim.players[0].pos
+	route.advance(sim, self, mask)
+	sim.tick([mask], 1.0 / room.HZ)
+	sim.players[0].last_pos = last
 	recording.append_tick(sim.players[0], mask)
 	resolve(sim.players[0], sim.bounds.y)

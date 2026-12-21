@@ -2,9 +2,26 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
-**Batch 2 · Splits and personal times in review.** Choose **Solo → Challenges → Sunset Sprint → Play**. The five-gate revision and 4.00 s gold target are approved. Batch 3 starts after review of the saved rival.
+**Batch 3 · Routes in review.** Batch 2 is approved. Choose **Solo → Challenges**. All three courses are open. Click the arrows by the room name, use Up / Down, W / S, brackets or LB / RB. Play stays centered. Left / Right selects Ghost when available. Rooms returns to your selected course.
 
 Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade keeps its separate preview on this branch.
+
+### Batch 3 playtest notes
+
+- **Floor Is Lava** uses Cinder Pit with a challenge-only set of ledges. The lower orange line is lethal from the first tick. Ride the striped lifts or dash over the shafts. Touch the switch on the right, then climb back to the paw door at the upper left. The lifts move in opposite phases on a 300-tick cycle, stop during pause and reset on every restart. The four splits mark the outbound crossing, switch, return crossing and exit.
+- **Delivery Cat** uses Lucky Freight. Jump to the parcel on the left. Touch it to collect, then take the lower conveyor or jump and dash across the gap to the teal bay. Touch the upper-right chute while carrying the box. The nine-second fuse starts on the first input. Fire or Throw drops the parcel, which can fall onto the belt. Stay near it to collect again after 90 ticks (0.75 s). The fuse keeps running. The last three seconds have warning tones. The four splits mark pickup, crossing the belt, the sorting bay and the chute. A delivery on tick 1,080 counts.
+- Both rooms reuse Restart, Splits, My times, the personal ghost and Guest rules. Room identity separates boards and recordings. Existing Sunset Sprint saves retain their file names and format. The original Cinder Pit and Lucky Freight map data are unchanged.
+
+| Room | Gold | Silver | Bronze | Scripted results at 120 Hz |
+| --- | --- | --- | --- | --- |
+| Floor Is Lava | 4.00 s | 6.00 s | 10.00 s | Lift 615 ticks (5.13 s), double skip 442 (3.69 s), lava contact 68 (0.57 s) |
+| Delivery Cat | 2.60 s | 4.00 s | 6.50 s | Belt 336 ticks (2.80 s), gap 294 (2.45 s), dropped and recovered 387 (3.23 s) |
+
+**Review focus** · Are the lift arrows readable and the switch easy to find? Can players discover both routes? Does the gap jump feel worth its 42-tick advantage? The two gold margins are 38 and 18 ticks. Keep the targets provisional until hands-on review.
+
+[Recorded inputs](../../tests/fixtures/routes.gd) · [Simulation and controls](../../tests/challenge_routes_tests.gd) · [Graphics](../../tests/rendering/challenge_routes_tests.gd). Use `./tests/run.sh only challenge_routes rendering/challenge_routes sprint sprint_records rendering/sprint foley --capture` with `FUSE_ROUTES_FILM=1` and `FUSE_SPRINT_FILM=1` for motion captures. The source shortcuts and dashboard stay under ignored `dist/`.
+
+**Batch 3 verification on Godot 4.7.2** · The 110 route checks cover seven input sequences, pause and restart during lift travel and the fuse, a last-tick delivery, ghost reloads and seat restoration. The six focused suites passed with native captures. After correcting the viewport, 54 of 56 affected suites passed directly, including Arcade, both labs and ENet loopback. The general renderer timed out and Sprint playback diverged at 120 FPS during a display stall. Both passed on capture retries. A later Sprint display run timed out again and passed with `--disable-vsync --fixed-fps 60`. Check on a live display before integration. The room shortcut reloaded both boards in a separate process. The offline dashboard played 11 clips and 15 cue buttons, switched results tabs and exported 1920 × 1080 frames. Controller inputs were simulated. Physical pad feel and speaker balance still need review.
 
 ### Batch 2 playtest notes
 
@@ -88,7 +105,7 @@ Each room teaches one idea. The eight include Sunset Sprint. The locations below
 | Batch | Room and setting | Objective and failure | What to compare |
 | --- | --- | --- | --- |
 | 1 | **Sunset Sprint** · Sunset Relay | Five gates, then the bell. Recover from missed gates. | Safe jumps versus the wall-kick route. |
-| 3 | **Floor Is Lava** · Cinder Pit | Reach the exit across lifts and ledges. Touching the marked lower floor ends the run. | A patient route and a risky shortcut. |
+| 3 | **Floor Is Lava** · Cinder Pit | Flip the switch, then cross back to the exit. Touching the marked lower floor ends the run. | A patient route and a risky shortcut. |
 | 3 | **Delivery Cat** · Lucky Freight | Carry a ticking parcel to the chute before its fuse expires. Dropping it costs time. | The long conveyor route versus a gap jump. |
 | 4 | **One Arrow** · Petal Pass | Thread one arrow through three moving rings. An arrow lost before the third ring ends the run. | Aim from a standstill or jump into alignment. |
 | 4 | **Bullet Ballet** · Neon Concert | Dodge a scripted barrage. Lock attacks and telegraph each lane on the beat. | Survive 8, 12 or 16 seconds for bronze, silver or gold. |

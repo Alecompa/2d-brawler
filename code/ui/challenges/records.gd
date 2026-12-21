@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Recording = preload("res://code/gameplay/challenges/recording.gd")
-const Room = Recording.Room
+var room = Recording.Room
 const FORMAT = 1
 # Bump when rules or physics change the meaning of recorded inputs.
 const SIM_REVISION = 1
@@ -14,9 +14,13 @@ var unsaved = {}
 
 
 # Each generation has a separate name. Old courses stay archived in place.
+func _init(definition = Recording.Room):
+	room = definition
+
+
 func identity(profile):
 	return "v%d-%s-r%d-s%d-%d-p%d" % [
-		FORMAT, Room.ID, Room.REVISION, SIM_REVISION, Room.SEED, profile
+		FORMAT, room.ID, room.REVISION, SIM_REVISION, room.SEED, profile
 	]
 
 
@@ -56,12 +60,12 @@ func read_run(file, profile):
 	if not FileAccess.file_exists(file):
 		return {}
 	var src = FileAccess.open(file, FileAccess.READ)
-	if not src or src.get_length() > Room.LIMIT * Recording.STRIDE + 512:
+	if not src or src.get_length() > room.LIMIT * Recording.STRIDE + 512:
 		return {}
 	var header = (identity(profile) + ":Clear").to_ascii_buffer()
 	if src.get_buffer(header.size()) != header:
 		return {}
-	var size = (Room.GATES.size() + 1) * 2
+	var size = (room.SPLITS.size()) * 2
 	if src.get_length() - src.get_position() < size + 4:
 		return {}
 	var times = src.get_buffer(size)
@@ -71,7 +75,7 @@ func read_run(file, profile):
 	var last = 0
 	for i in range(0, size, 2):
 		var tick = times.decode_u16(i)
-		if tick <= last or tick > Room.LIMIT:
+		if tick <= last or tick > room.LIMIT:
 			return {}
 		splits.append(tick)
 		last = tick
@@ -80,7 +84,7 @@ func read_run(file, profile):
 	if src.get_length() - src.get_position() == bytes + 4:
 		var checksum = src.get_32()
 		var track = src.get_buffer(bytes)
-		if hash(track) == checksum and Recording.valid(track, last):
+		if hash(track) == checksum and Recording.valid(track, last, room):
 			result.track = track
 	return result
 
@@ -141,7 +145,7 @@ func read_times(profile, file):
 	var ranks = []
 	for at in range(0, size, 2):
 		var tick = data.decode_u16(at)
-		if tick < Room.GATES.size() + 1 or tick > Room.LIMIT or (ranks and tick <= ranks.back()):
+		if tick < room.SPLITS.size() or tick > room.LIMIT or (ranks and tick <= ranks.back()):
 			return []
 		ranks.append(tick)
 	return ranks
@@ -165,14 +169,14 @@ func write_times(profile, ranks):
 
 
 func submit(profile, run):
-	if run.verdict != "Clear" or run.practice:
+	if run.room != room or run.verdict != "Clear" or run.practice:
 		return
 	var ranks = times(profile)
 	if run.ticks in ranks or (ranks.size() == TOP and run.ticks > ranks.back()):
 		return
-	if run.crossings.size() != Room.GATES.size() + 1 or run.crossings.back() != run.ticks:
+	if run.crossings.size() != room.SPLITS.size() or run.crossings.back() != run.ticks:
 		return
-	if not Recording.valid(run.recording.data, run.ticks):
+	if not Recording.valid(run.recording.data, run.ticks, room):
 		return
 	ranks.insert(ranks.bsearch(run.ticks), run.ticks)
 	if ranks.size() > TOP:

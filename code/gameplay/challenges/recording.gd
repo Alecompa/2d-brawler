@@ -6,6 +6,7 @@ const Room = preload("res://assets/challenges/sunset_sprint.gd")
 const STRIDE = 11
 enum Pose { IDLE, RUN_A, RUN_B, JUMP, FALL, DASH, SLIDE, CLING, FLOP }
 const LEFT = 128
+var limit = Room.LIMIT
 var data = PackedByteArray()
 
 
@@ -27,7 +28,7 @@ static func pose(p):
 
 func append_tick(p, mask):
 	var at = data.size()
-	if at >= Room.LIMIT * STRIDE:
+	if at >= limit * STRIDE:
 		return
 	data.resize(at + STRIDE)
 	data.encode_float(at, p.pos.x)
@@ -36,25 +37,25 @@ func append_tick(p, mask):
 	data[at + 10] = pose(p) | (LEFT if p.face < 0 else 0)
 
 
-static func position(track, tick):
+static func position(track, tick, room = Room):
 	if tick == 0:
-		return Room.SPAWN * 4
+		return room.SPAWN * 4
 	var at = (tick - 1) * STRIDE
 	return Vector2(track.decode_float(at), track.decode_float(at + 4))
 
 
-static func sample(track, tick, alpha):
+static func sample(track, tick, alpha, room = Room):
 	if tick <= 0 or tick * STRIDE > track.size():
 		return {}
-	var pos = position(track, tick - 1).lerp(position(track, tick), alpha)
+	var pos = position(track, tick - 1, room).lerp(position(track, tick), alpha)
 	var code = track[tick * STRIDE - 1]
 	return {pos = (pos * 0.25).round(), face = -1 if code & LEFT else 1, pose = code & 127}
 
 
-static func valid(track, ticks):
-	if ticks <= 0 or ticks > Room.LIMIT or track.size() != ticks * STRIDE:
+static func valid(track, ticks, room = Room):
+	if ticks <= 0 or ticks > room.LIMIT or track.size() != ticks * STRIDE:
 		return false
-	var bounds = preload("res://assets/maps/arenas.gd").SIZES[Room.ARENA]
+	var bounds = preload("res://assets/maps/arenas.gd").SIZES[room.ARENA]
 	for i in ticks:
 		var pos = position(track, i + 1)
 		if not pos.is_finite() or pos.x < 0 or pos.x > bounds.x or absf(pos.y) > bounds.y:
