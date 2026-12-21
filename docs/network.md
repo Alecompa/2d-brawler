@@ -10,7 +10,7 @@ Use the same project version on all computers. Unzip it, import `project.godot` 
 
 The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. In Diagnostics, LB/RB or up/down selects the control and left/right adjusts its value. B closes the panel. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
 
-Use **protocol 25** on every computer. Older builds disagree on the ID for Claw Lab and cannot display thrown prize boxes. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
+Use **protocol 26** on every computer. Older builds run with a different simulation: they keep the sky ceiling, slide without a rest, spend ammo the old way and stop cats instantly, so a mixed game would drift apart. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
 
 ## Profiles and training
 

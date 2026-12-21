@@ -105,7 +105,7 @@ The podium shows each cat's round points, match award, match wins and total poin
 
 ## Development roadmap
 
-**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 25.
+**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 26.
 
 [Phase 8 · Party nights](docs/design/phase8-plan.md) is in planning. The first proposed playtest is Hot Potato, a chase where tagging another cat passes a ticking bomb. See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 
