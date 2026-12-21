@@ -76,6 +76,18 @@ func run():
 			p.pos = Vector2(640 + spread * (2 * p.id - 1), 394)
 		cam.update(sim, 1.0 / 60, 4, false)
 		check(cam.zoom == 1.25, "zoom oscillated near cap")
+	# The same close-up lands on whole display pixels at every window scale.
+	for p in sim.players:
+		p.pos = Vector2(640 + 380 * (2 * p.id - 1), 394)
+	for scale in [5, 6, 8, 12]:
+		cam.fresh = true
+		for frame in 30:
+			cam.update(sim, 1.0 / 60, scale, false)
+		var pixels = cam.zoom * scale
+		check(
+			is_equal_approx(pixels, roundf(pixels)) and cam.zoom <= 1.25 and cam.zoom > 1.1,
+			"Crisp close-up at %dx, zoom %.3f" % [scale, cam.zoom]
+		)
 
 	sim.start(2, 23)
 	sim.next(Sim.LARGE)

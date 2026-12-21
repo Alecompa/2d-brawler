@@ -193,7 +193,7 @@ Press **F3** to open or close the camera panel. The host and local players can a
 | Sky Market | 480 × 270 | Suspended stalls, central high route and continuous street |
 | Neon Canyon | 640 × 360 | Two towers, a suspended bridge and a gap in the lower floor |
 
-**Max zoom** limits the close view. The camera favors whole display pixels at stable levels, so a small adjustment may keep the same level. **Margin** leaves room around players. **Dead zone** ignores small position changes. Higher **Pan speed** and **Zoom speed** respond faster. **Jump lead** adds upward framing during ascent. Set **Parallax** to 0 to lock the skyline. The camera can widen immediately to keep a respawning or fast-moving cat in view.
+**Max zoom** limits the close view. The camera zooms in quarter steps, and a small adjustment may keep the same level. Each step is rounded down to whole display pixels so sprites keep their shape at every window size. At 4×, 8× and 12× scale (720p, 1440p and 4K) nothing is rounded and the framing is identical. At 5× or 6× a close-up shows slightly more of the arena, for example 1.2× instead of 1.25×. **Margin** leaves room around players. **Dead zone** ignores small position changes. Higher **Pan speed** and **Zoom speed** respond faster. **Jump lead** adds upward framing during ascent. Set **Parallax** to 0 to lock the skyline. The camera can widen immediately to keep a respawning or fast-moving cat in view.
 
 ## Pixel rendering
 
