@@ -1,20 +1,22 @@
 # Playtesting Fuse Cats
 
-## Quick start
+[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Tours and dashboards](../tools/launchers/README.md)
 
-Launch [Review Phase 4.command](../Review%20Phase%204.command) on macOS and open the [local dashboard](http://127.0.0.1:8744/). Choose **Playtest** and select **One round** for a quick finish, **Lobby** for normal joining or **Five rounds** for the soundtrack tour. Press **Space**, **2** or controller **A** at the title. The tour and single round add three bots automatically.
+## Combined checks
 
-With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- --one-round`. Replace `--one-round` with `--lobby` or omit both trailing arguments for the tour. Use `godot --path .` for standard preferences.
+1. Join with two different inputs. Equip different outfits, add two bots and choose a rotation that includes Midnight Express, Neon Concert and Snow Pass. Play **Expanded**, then **Original**. Check that the eight extra weapons and four tricks are only available in Expanded.
+2. With the pointer, keys and a pad, open each lobby tab. Check focus after returning from Settings, then unplug a controller while editing a card. Confirm another player can still navigate. Open diagnostics, the mixer and the movement and combat editors. Adjust one value in each and reset it.
+3. Repeat with a [guest](network.md) and add network delay. Compare ammo, charges, the colour of the player who gets credit, the position of moving gear and the score. Skip a replay on one screen. Both players should reach the same next round.
 
-## Phase 6 wardrobe drills
+![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
-**Phase 6 is complete.** All eight outfits and the per-player editor were approved together with the grey locked previews and unlock chime. Use these drills after changes to the lobby, match results or LAN snapshots.
+Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 180 four-bot rounds, 3,600 replay frames, 1,545 combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](design/weapon-interactions.md#reproduce-the-checks) separately. Use two physical controllers and separate computers for the hands-on checks.
+
+## Wardrobe
 
 ![Two simultaneous edits in Cat Select. P1 can equip Tabby while P2 previews the locked Live Wire outfit.](previews/wardrobe.png)
 
-Run [Review Phase 6.command](../Review%20Phase%206.command) and open [the collection](http://127.0.0.1:8746/). Select a look for its [real unlock goal](design/phase6-plan.md#collection). Pause the loop and drag to inspect a frame. The dashboard and its shortcuts use disposable wardrobe profiles.
-
-Select **Try lobby cards** or run [Try Lobby Cards.command](../Try%20Lobby%20Cards.command). Two temporary players start inside their cards. P1 has all items and starts on Tabby fur with the Night Market outfit. P2 previews a locked Live Wire with six minutes and 38 attacks. Switch P1’s fur while P2 browses outfits. Equip P1, then change P1’s cat while P2 keeps mixing. Check that the open card keeps its choices when a different player joins or leaves.
+See the [unlock goals](design/phase6-plan.md#collection). Use a separate profile to test saving progress. The wardrobe dashboard offers a short unlock match with a temporary profile.
 
 | Input | Open | Change category | Change item | Equip | Cancel |
 | --- | --- | --- | --- | --- | --- |
@@ -25,45 +27,14 @@ Select **Try lobby cards** or run [Try Lobby Cards.command](../Try%20Lobby%20Car
 
 Start on Outfit for a complete set. Mix parts without leaving the card. A locked item stays grey and shows progress. Switch category to return to the last owned choice. Voice plays a sample. Victory previews the pose. Use Profile to change local saves. Guest is temporary and each saved profile belongs to one seat at a time.
 
-Press **Unlock chime** for the isolated sound. In the short match listen for one chime as the crown lifts after the replay. Lower the Menus level to zero and check that another unlock stays silent.
-
-Choose **Try all looks** or **Play unlock match**, then join with Space or controller A. Close one preview before starting the other. Both use temporary profiles. For persistence drills use the normal launcher with a separate test profile.
-
 1. **Track a friend.** Give four seats the same cat and outfit with different colours. Cross at centre, slide, reverse and fire near a crown pickup. At maximum zoom out, identify each seat before and after the crossing. Repeat with follow camera and CRT. Flag the first frame where a player, weapon or warning becomes unclear.
 2. **Try before earning.** Join two local profiles and a temporary Guest. Preview a locked set, back out, then equip a starter. Check keyboard, pointer and controller. Remove the middle seat and confirm the remaining players keep their looks. Restart and check saved choices.
 3. **Check the gates.** Play the unlock match. The temporary profile has already met the 50-attack goal and needs one tick of play to reach ten minutes. Finish against three bots, even with a loss. Check the Live Wire notice, return to the lobby and equip the set. In a regular game verify that a replay, abandoned match and lab drill leave progress unchanged. Each completed rematch should advance the counter once.
 4. **Compare machines.** With three loopback guests, equip mixed sets, contend for one colour and start a match. Compare host and guest looks during play, highlights and podium under simulated loss. Disconnect one guest before completion. Only connected saved profiles receive credit, once each. Switch a guest from WASD to arrows before leaving. Confirm their equipped look returns to the original local seat. Rejoin and check for stale gear. Repeat on separate computers when available.
 
-### Wardrobe regression checks
+## Weapon drills
 
-Run `./tests/run.sh all` for the headless, graphics and loopback suites. The wardrobe tests cover simultaneous keyboard input, pointer selection, simulated pads, both unlock gates, save recovery safeguards, replay appearance and seeded gameplay parity. The loopback test uses three guests. After generating the review assets, run `python3 -B tools/review/test_review.py --phase6` for the dashboard.
-
-**Hands-on follow-up.** Try two physical pads at once, repeat the LAN drill on separate computers and play a fresh profile over several sessions to judge the 10–120 minute progression. In the regular game, only finished matches bank active round time and feats. A saved player can earn progress against bots and on a loss. Check that the reward stays available after restarting, with the old selection still equipped. Steam achievements remain future work.
-
-### Playing across phases
-
-Use the same protocol 23 build on every computer. Run `./Play\ Phase\ 5.command --lobby` from the integration checkout. Equip a mixed set and choose Midnight Express or Neon Concert. Try a bubble capture or a charged platform, then finish the match. Check the outfit during the effect, in the replay and on the podium. Return to the lobby and confirm that the equipped pieces stayed with the player. In Flood District, try a Bubble Gun capture below the waterline and throw Electric Tuna underwater. A bubble lifts the cat but the air meter keeps draining until the cat surfaces. The fish falls at 43% gravity. The regular launcher keeps its original weapon pool.
-
-The wardrobe graphics test saves `phase6-flood.png` in the Godot user data folder. Check the air bar above the player tag and the three bubble escape dots below it.
-
-The expansion replay test rotates all 18 starters and eight looks through the ten new layouts. It checks recorded surfaces, outfits, weapons, bubbles and breath against live play every quarter second. The snapshot test checks both players’ gear and looks across all 324 weapon pairings. The three-guest test combines mixed outfits with weapon effects, moving platforms, arena changes and a return to the original local seat. Run the review tests separately with `--phase5`, `--phase6` and `--phase7` after generating each dashboard’s assets.
-
-## Phase 5 weapon tests
-
-On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.command) and open [the weapon dashboard](http://127.0.0.1:8745/). The first run needs Godot 4 and Python 3 with Pillow to make the GIFs. Use `./"Review Phase 5.command" --rebuild` to regenerate the latest batch after art or sound changes. Earlier batches rebuild only if media is missing. The server stores decisions by revision in `dist/phase5/feedback.json`, separately from Phase 4.
-
-Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. The eight weapon drills use Claw Lab with seed 73 and automatically replace lost gear.
-
-**Batch 7 · Final review**
-
-- Open **Playtest → Ten arenas** or run `godot --path . --script tools/phase5_match.gd -- --tour`. The match has one bot of each level, ten rounds and overtime for a tie. Every weapon appears at least once. Look for the Rocket Launcher on Twin Peaks in round three and the Gravity Cannon on Orbit Nine in round eight.
-- In **Play duel**, select Katana and Blaster. Bait a lunge, step back and shoot during recovery. Use **⇄** to swap sides. Next try Gravity against Scatter and check the six indicators as you catch and release a volley.
-- Try **Tuna practice** and jump at the flash after the slap. Compare the warning with **Last cat grounded**. Does the struck player have a fair chance to escape?
-- Under **Bot balance results**, compare Batch 6 with the final build. Each row counts wins by starting kit. Batch 5 retains its earlier comparison. In the lobby compare **Rules → Game set → Original** and **Expanded** on the same rotation. The host controls this choice.
-
-**Batch 6 · Cat tricks**
-
-The four trick drills repeat every 3.4 seconds. Try each with and without its switch in **G**. Click the row name to toggle, drag the bar to tune or use the D-pad and **A**. Look for **Perfect ms**, **Stomp ms**, **Flop ms** and **Crush width**. The regular launcher hides these rows.
+Use the [combat dashboard](../tools/launchers/README.md) or run `godot --path . --script tools/phase5_match.gd -- --catch`. Replace the flag with `--stomp`, `--flop`, `--lift` or `--magnet`. Press **G** in Expanded to tune the tricks. Compare the [weapon settings](design/phase5-plan.md) and [interaction rulings](design/weapon-interactions.md#rulings).
 
 | Playtest | What to try | What to watch |
 | --- | --- | --- |
@@ -73,71 +44,12 @@ The four trick drills repeat every 3.4 seconds. Try each with and without its sw
 | Lift practice | Wait on the Sunset Relay stripes once. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
 | Magnet practice | Walk into range, leave when the tone starts, then approach again and stay close. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
 
-With Godot on your PATH, run `godot --path . --script tools/phase5_match.gd -- --catch`. Replace the final flag with `--stomp`, `--flop`, `--lift` or `--magnet` to change drills. Choose **Lobby** for local or network matches.
+## Sound, replay and ammo
 
-**Batch 5 · Matchups**
-
-- Under **Playtest**, choose **You** and **Bot**, then **Play duel**. Start with Magnet against Gravity. Walk toward the charging cannon without pressing Fire. Try the reverse with **⇄**. Both kits reset after a KO. From a terminal use `godot --path . --script tools/phase5_match.gd -- --duel 14 15`.
-- Try Bat against Tuna and knock the fish off the lit platform. In a group, free a trapped teammate with one Scatter shot, then try a separate follow-up shot. Compare the new **Bubble blop** with Batch 4 at the same volume.
-- Expand **Bot balance results** to compare starting weapons [before and after tuning](design/weapon-interactions.md). Earlier batches keep their original clips. All playable drills use current rules.
-
-**Batch 4 · Arena hazards**
-
-- **Tuna practice** — Fire along the floor with **F** or **RT**. Hold **W** or controller **A** when the warning bar turns pink. The partner tries to jump on alternate charges. Stay grounded once to check the self-KO.
-- **Bubble practice** — Shoot the partner and watch the three dots. Wait for the return shot and tap **W** or **A** three times to get out early. Hold the button instead to see the full lift. In a three-player game, fire a blaster through another cat’s bubble to free it.
-- **Revisions** — Walk backward into range in Magnet practice. In Gravity practice the drill replaces the empty cannon. In **Three bots**, look for the single charge on top of Petal Pass in round two.
-- Open combat tuning with **V**. Change **Shock ms** or **Float ms** and compare the warning and escape windows. [Track interactions](design/weapon-interactions.md) separately from clip approvals.
-
-**Batch 3 · Stolen gear**
-
-- **Magnet practice** — Stay close for 200 ms without firing to take the partner’s weapon. Fire it back with **F** or **RT** before the magnet returns after two seconds. On the next attempt, let the bomb enter the ring. Check that the fuse keeps ticking.
-- **Gravity practice** — Hold **F** or **RT** just before the partner fires. Watch for the loose weapon and incoming shot near the muzzle. Release to send them back or hold through the automatic discharge. Adjust the reach of either new weapon with **V**.
-- **Charged ball** — Compare a tap with holding **F** or **RT** for 0.7 seconds. **X** on keyboard or controller **B** also charges the throw. Release when the marker reaches the landing spot. Try holding aim up and releasing both controls together.
-
-**Batch 2 · Escapes**
-
-- **Rocket practice** — Fire horizontally, then try a second shot at the partner with the bat. Hold **W** or controller **A** to jump. Near the apex press **S + F** or **Down + RT**. Repeat close to the ground to see the self-KO risk.
-- **Ball practice** — Use **F** or **RT**. Watch the violet brackets and countdown, then turn around and throw back toward the partner. Check that the marker moves when the bat hits the ball. During a match, recover the ball where you left it.
-- Both partners try to bat every second shot within reach. Use **V** for missile speed and swap delay, **G** for recoil strength.
-
-**Batch 1 · Return fire**
-
-- **Blade practice** — Fire horizontally with **F** or **RT**. The partner jumps. Tap **E** or controller **X** just before the pink blade reaches you. Repeat without catching, then move out of its path.
-- **Lid practice** — Face the shooter and listen for the block. Turn away for the next shot. Throw with **X** on keyboard or **B** on controller. Check that the shield disappears from your paws until you get it back.
-
-**All batches**
-
-- **Three bots** — Play first to three against Chill, Normal and Fierce. Try the changing pickups on Sunset Relay, Petal Pass and Neon Canyon. Press **V** to adjust blade speed, reach, turn time or lid speed.
-- **Lobby** — Join friends locally or on LAN with this same branch on every device. The host can change the game set. Compare the marker and charge meter on both screens. Check who holds the stolen weapon and who gets credit after a redirected shot.
-
-Pause any clip and use the frame slider to pinpoint a missed catch. Check **Sound FX** with headphones and compare the last round and empty trigger cues. Approve an item or request changes with a timing or mix note.
-
-## Phase 4 checks
-
-In [Batch 4](design/phase4-review.md), compare Heavy Lifting frames 7 and 8. Both eyes should move together and remain two pixels tall across the loop.
-
-1. Choose **Playtest → Lobby**. Join with two pads and keys **1** and **2**. Change each cat and colour independently. Open the menu on one pad while the other seats edit their cards. Remove a middle player and check that each marker follows its device.
-2. Check the bottom row in Cat Select. **W/S** should change the WASD player’s colour and **↑/↓** should change the arrow player’s colour. The card hints should disappear if the only player is steering the menu. Click the lower edge of Arena and check that the gap above it does nothing.
-3. Try **LB/RB**, **[ / ]** and clicking the tab controls. Compare **B**, **Esc** and right click for back. Open the controller guide. Swap Jump and Grab, move Fire to a stick click and check that the old trigger shortcut disappears. Reset the pad, cancel a remap and adjust a mixer slider. Compare the guest view with the host.
-4. Choose **Playtest → One round**. Watch the final hit on Petal Pass and skip the replay with Enter, a click or pad A. Check that the podium plays once, the scores stay fixed and **Replay** still works. Repeat with Final replay and Hit effects off in **Settings → Display**. Turn on Rumble with two pads and verify that only the affected seat vibrates.
-
-Try the eight cat calls and check the Voices slider. Finish a match with four players to see all podium places. Compare a muted finish, a full fanfare and a quick rematch. Check that the normal track returns each time.
-
-For the [Phase 4 review](design/phase4-review.md), play the five-round match against three bots. In Sky Market, Switchyard and Orbit Nine, compare music and ambience independently with **F4**. In Cinder Pit, check that only the shortest fuse ticks and accelerates before detonation. Verify that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
-
-## Replay and ammo checks
+Try the [music tour](design/phase4-review.md) and mute individual channels with **F4**. Check that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
 
 - Finish two rounds on different maps. On the podium choose Replay. A quick tap should leave the loop alone. Hold a direction for 0.45 seconds to step once, then release. Try both mouse targets, D-pad, shoulders and keyboard. Rematch and revisit the earlier game. Lobby clears the archive.
 - Empty a Double. Listen for both shots and then the descending double click. Hold Fire through cooldown and check for silence, then press again for one dry click. Throw the empty Double, catch it and verify zero ammo. Grab a fresh pickup. Repeat with Weapons muted and on a guest.
-
-## Phase 7 review
-
-Run [Review Phase 7.command](../Review%20Phase%207.command) and open the [local dashboard](http://127.0.0.1:8747/). The first build uses Godot 4.7.2, Python 3 and FFmpeg. The launcher refreshes stale arena clips. Use `--rebuild` to force a new capture. The Dark Orbit clip covers a full nine-second pass. The other nine clips last six seconds each. On each variant, use **Show** to compare the original layout. Feedback and previous clips stay under `dist/phase7/`.
-
-**Play the tour** starts the same match as [Play Phase 7.command](../Play%20Phase%207.command). Press Space or A to join three bots. Play ten rounds with the dynamic camera, starting with the revised train and concert and ending with Dark Orbit. Ties continue into overtime. Close the game window before launching another drill.
-
-- **Practice** on Midnight Express starts closer to the centre on the left roof. Run to either end to check horizontal tracking. Stand still for one pass, then reset with F8. Run towards the approaching sign and press Down just before it reaches you. Try Down + Jump from the roof and wait on the running board for the return pass. Run past either bumper to check the rail knockout with toys on and off.
-- **Practice** on Neon Concert starts beside the pink speaker. Walk right onto it, stop and watch the four bars. Ride up, then drop through on the descent. Mute Music with F4 and repeat. On the bottom floor watch for the DJ raising both paws. Leave the two vents before the burst. Switch to Dynamic in the pause menu and check the same cues.
 
 ## Arena picker
 
@@ -155,11 +67,11 @@ Solo Map Lab opens on the first pick or a random map under **All arenas**. The p
 
 Launch [Play Map Lab.command](../Play%20Map%20Lab.command) on macOS and choose a keyboard or pad. In the regular game, join alone, leave bots out, choose **Arena** and press **Start / Space**. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
 
-Turn **Rules → Arena toys** off to compare fixed routes without props, hazards or special traversal. The switch is shared with the host's **Settings → Party** page. Claw Lab stays a separate movement course.
+Turn **Rules → Arena toys** off to compare fixed routes. Falling onto the rails in Midnight Express is still lethal. The switch is shared with the host's **Settings → Party** page. Claw Lab stays a separate movement course.
 
 | Arena | What to try | How to counter it |
 | --- | --- | --- |
-| Sunset Relay | Stand on the glowing lift arrows by the outer doors. A car rises from street level, pauses at each hallway and carries you onto the roof. | Jump out early or drop through. The car retracts empty. In the Phase 5 preview its descent can crush a cat standing on the stripes. The spring still works. |
+| Sunset Relay | Stand on the glowing lift arrows by the outer doors. A car rises from street level, pauses at each hallway and carries you onto the roof. | Jump out early or drop through. The car retracts empty. In Expanded, its descent can crush a cat standing on the stripes. The spring still works. |
 | Split Summit | Ride the centre cable car across the gap. Its drone and dispenser move with it. | Wait for the return trip or use the lower portals. |
 | High Voltage | Jump from the marked fan grates for 34% more takeoff speed. | Break the cell on the same ledge. The fan stops and its arrows go dark. |
 | Switchyard | Ride the freight shuttle. Hit the red bolt on either upper corner container with a weapon, dash or explosion. | Jump to another route before the deck drops. |

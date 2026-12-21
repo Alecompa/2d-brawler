@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -eu
-cd "${0:A:h}"
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+cd "${0:A:h}/../.."
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 export GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 out=dist/phase7
 mkdir -p "$out"

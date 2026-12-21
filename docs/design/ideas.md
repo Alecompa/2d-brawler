@@ -10,7 +10,7 @@ The [feature list](../roadmap.md) records the first seven songs, victory theme, 
 
 ### Original score
 
-Aim for 12–16 pieces. Give each a memorable hook and leave room around shots and countdowns. The two existing tracks establish the palette. Keep random listening available while testing location-based cues.
+Aim for 12–16 pieces. Give each a memorable hook and leave room around shots and countdowns. The seven existing tracks establish the palette. Keep random listening available while testing location-based cues.
 
 | Situation | Musical brief |
 | --- | --- |
@@ -56,15 +56,17 @@ The [Phase 5 plan](phase5-plan.md) covers the eight weapons in the Expanded set 
 | Banana Peel | Skid in the direction of travel. Owners can trip too. Jump the peel. |
 | Mystery Box | Clearly signal a random prize or catastrophe. Make the opening delay long enough to flee. |
 
-[Batch 6](phase5-plan.md) added a **perfect catch** inside the existing catch window to empower one throw. A **head stomp** bounces the attacker and briefly stuns the target. **Playing dead** lets a live cat flop, slide and spring back up, with a tell and recovery time. The returning Sunset Relay lift can crush a grounded rival. Each trick has its own switch. Future experiments include juggling airborne weapons and rewarding a last-second wall kick.
+[Expanded](phase5-plan.md) adds a **perfect catch** inside the existing catch window to empower one throw. A **head stomp** bounces the attacker and briefly stuns the target. **Playing dead** lets a live cat flop, slide and spring back up, with a tell and recovery time. The returning Sunset Relay lift can crush a grounded rival. Each trick has its own switch. Future experiments include juggling airborne weapons and rewarding a last-second wall kick.
 
 ## 6 · Wardrobe and identity
 
-Local profiles remember tabby, calico, tuxedo, orange, hairless or cybernetic fur. Try a samurai helmet, cardboard crown, ramen bowl, space helmet, glasses, eyepatch, moustache or cyber-eye. Layer bomber jackets, hoodies, kimono or space suits over the body. Add fluffy, robot, lightning or flaming tails. Preserve player colour in every outfit.
+The [wardrobe](phase6-plan.md) implements eight presets, five mixable visual slots, voices and celebrations. The following list includes further options. Local profiles remember tabby, calico, tuxedo, orange, hairless or cybernetic fur. Try a samurai helmet, cardboard crown, ramen bowl, space helmet, glasses, eyepatch, moustache or cyber-eye. Layer bomber jackets, hoodies, kimono or space suits over the body. Add fluffy, robot, lightning or flaming tails. Preserve player colour in every outfit.
 
 Let players pick deep, tiny, robotic or dramatic voices and breakdance, nap, groom or flex on the podium. Try pixel bursts, feathers, smoke and ascending ghosts on elimination. Store personal bests, mastery badges, portraits, music, costume achievements, secret feats and trophies locally. Keep all competitive maps, weapons and mechanics immediately playable.
 
 ## 7 · Places with a single rule
+
+[The arena guide](../playtesting.md#map-lab) describes the live mechanics. This list also includes ideas for future locations and variations.
 
 | Location | Landmark and drill |
 | --- | --- |
@@ -81,7 +83,7 @@ Let players pick deep, tiny, robotic or dramatic voices and breakdance, nap, gro
 | Neon Concert | Ride beat-driven platforms. Light bars communicate the rhythm when muted. |
 | Alien Experiment | Escape tractor beams through portals and timed gravity reversals. |
 
-Variants could add rain or blackouts in the city, snow at the shrine, eruptions in the pit and failing lights on an abandoned space station. Preserve contrast and preview the active rule.
+Rain Relay, Snow Pass, Eruption Pit and Dark Orbit are playable. Future variants could add city blackouts or failing space station lights. Preserve contrast and preview the active rule.
 
 ## 8 · Party nights
 

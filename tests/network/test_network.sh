@@ -8,7 +8,7 @@ if [ -z "${GODOT:-}" ]; then
         GODOT=/Applications/Godot.app/Contents/MacOS/Godot
     fi
 fi
-logs=$(mktemp -d)
+logs=$(mktemp -d "${FUSE_TEST_HOME:-${TMPDIR:-/tmp}}/network.XXXXXXXX")
 echo "Network test logs in $logs"
 run_case() {
     script=$1

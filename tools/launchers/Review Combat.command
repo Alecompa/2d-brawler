@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -eu
-cd "${0:A:h}"
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+cd "${0:A:h}/../.."
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 export GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 mkdir -p dist/phase5
 touch dist/phase5/.gdignore
@@ -17,8 +17,12 @@ for n, keys in BATCHES.items():
 PYTHON
 )
 if [[ -n "$flags" ]]; then
-    python3 -c "import PIL" || { echo "Install Pillow in your Python 3 environment to package GIFs."; exit 1; }
+    py="${PYTHON:-python3}"
+    if ! "$py" -c 'import PIL' 2>/dev/null; then
+        py=python
+        "$py" -c 'import PIL' || { echo "Set PYTHON to a Python 3 interpreter with Pillow."; exit 1; }
+    fi
     "$GODOT" --path . --audio-driver Dummy --fixed-fps 25 --script tools/capture_phase5.gd -- ${(f)flags}
-    python3 -B tools/build_phase5.py ${(f)flags}
+    "$py" -B tools/build_phase5.py ${(f)flags}
 fi
 exec python3 -B tools/review/server.py --phase5
