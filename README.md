@@ -26,7 +26,7 @@ Before joining Cat Select, press **↑ / W** or push the **left stick up** to hi
 
 ![Home menu with Versus, Party Night and Solo](docs/previews/home.png)
 
-**Solo** opens [Claw Lab](#claw-lab) for training or [Map Lab](docs/playtesting.md#map-lab) to explore a stage. Returning from a lab restores the local seats. Challenges and Arcade show previews.
+**Solo** opens [Claw Lab](#claw-lab), [Map Lab](docs/playtesting.md#map-lab) and [Arcade](docs/field-guide.md#arcade). In **The Last Delivery**, choose your path at three forks, duel Zip and deliver the sunrise to unlock Night Shift. On macOS, [Play Arcade.command](Play%20Arcade.command) starts the campaign with a separate playtest profile.
 
 ![Cat Select with a controller, WASD, a bot and an open seat](docs/previews/lobby.png)
 
@@ -143,7 +143,7 @@ In a Steam or LAN match, tap **Select / View / Back** or **Tab** to toggle the p
 
 **Phase 8 adds [Party Night](docs/design/phase8-plan.md)** with Hot Potato, Loser’s Pick, Teams and three saved setups. Use the same game revision on all LAN computers. Older protocol 28 builds lack the Party Night modes.
 
-[Solo challenges](docs/design/phase9-plan.md) and [Arcade](docs/design/phase10-plan.md) are in development. [Phase 11](docs/design/phase11-plan.md) adds private Steam invitation tests alongside [local and LAN play](docs/network.md).
+[Solo challenges](docs/design/phase9-plan.md) are in development. [Phase 11](docs/design/phase11-plan.md) adds private Steam invitation tests alongside [local and LAN play](docs/network.md).
 
 See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 

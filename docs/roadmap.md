@@ -16,7 +16,7 @@
 
 **[Claw Lab](playtesting.md#claw-lab)** is available in Solo and Versus. Its 22 targets, three weapon racks, lifts and underground firing lane support up to four seats including bots and [LAN guests on protocol 28](network.md). The [release checks](playtesting.md#combined-checks) cover bots, local controls, weapon interactions, snapshots, replay, graphics and loopback multiplayer.
 
-**[Party Night](field-guide.md#party-night)** is playable from source. Choose Hot Potato, Loser’s Pick or Teams and save up to three host setups. Use the same revision on every LAN machine. Earlier builds lack the new modes. Solo still opens Claw Lab and Map Lab.
+**[Party Night](field-guide.md#party-night)** is playable from source. Choose Hot Potato, Loser’s Pick or Teams and save up to three host setups. Use the same revision on every LAN machine. Earlier builds lack the new modes.
 
 ## Milestones
 
@@ -24,14 +24,14 @@
 | --- | --- | --- |
 | [8 · Party nights](design/phase8-plan.md) | Complete in source | Hot Potato, Loser’s Pick, Sun vs Moon teams and saved host setups. [Playtest all four](playtesting.md#party-night). |
 | [9 · Solo challenges](design/phase9-plan.md) | Planning | Sunset Sprint with instant retries and medals, followed by a personal-best ghost. Test eight rooms across five batches before scaling up. |
-| [10 · Arcade](design/phase10-plan.md) | Planning | A three-stop run with a route choice and a rival. Expand toward a 20–30 minute city run with a mini-boss and a rooftop finale. |
+| [10 · Arcade](design/phase10-plan.md) | Complete in source | [The Last Delivery](field-guide.md#arcade) has eight stops, branching routes, two bosses, local records and an unlockable Night Shift. |
 | [11 · Friend playtests and release](design/phase11-plan.md) | Batch 2 in friend review | Six desktop downloads per release and invite-only Steam lobbies. Follow with reconnects, Steam Playtest distribution, accessibility and clean installs. |
 
 Keep the 320 × 180 art grid, shared screen and equal competitive hitboxes. Each new mechanic needs a readable warning, a counter and a solo drill. Update this page at the end of each reviewed batch.
 
 ## Parallel development
 
-Use one chat and linked worktree per phase. Party Night, Solo challenges and Arcade can start while Phase 11 awaits a two-account Steam playtest. Keep the primary checkout on `main` for shared changes.
+Use one chat and linked worktree per phase. Keep the primary checkout on `main` for shared changes.
 
 | Phase and plan | Local branch | First independent review |
 | --- | --- | --- |
@@ -64,26 +64,9 @@ Use one chat and linked worktree per phase. Party Night, Solo challenges and Arc
 - **Before merge** · Run `./tests/run.sh all` on the combined candidate. Use `soak` for major or balance changes. Review shared menu focus, snapshot versions, test selection and export contents. A green build does not verify physical pads or Steam invitations.
 - **Combined session** · Seat two humans and two bots, play Hot Potato, retry a challenge, exit Arcade mid-run, visit both labs and launch Classic. Check seats, profiles, loadouts, replays, rotation and scoring. From a fresh install test LAN, a Steam invite across two networks, a rematch, a guest reconnect and offline fallback.
 
-### Starter messages for the four chats
-
-**8 · Party Night**
-
-> Work in `codex/phase-8-party-nights`. Read AGENTS.md, docs/roadmap.md and docs/design/phase8-plan.md. Implement only Batch 1, Hot Potato. Use existing ENet, coordinate snapshot changes with Phase 11 and leave the Steam transport untouched. Test bots, local play and LAN. Bring a playable build, GIFs, audio cues and results for review before Batch 2 or merging.
-
-**9 · Solo challenges**
-
-> Work in `codex/phase-9-solo-challenges`. Read AGENTS.md, docs/roadmap.md and docs/design/phase9-plan.md. Implement only Batch 1, Sunset Sprint. Preserve the Arcade path and both labs. Test retries, timing, controls and restored seats. Bring a playable build, GIFs, audio cues and results for review before Batch 2 or merging.
-
-**10 · Arcade**
-
-> Work in `codex/phase-10-arcade`. Read AGENTS.md, docs/roadmap.md and docs/design/phase10-plan.md. Implement only Batch 1, the three-stop Arcade run with a route choice and rival. Use existing arenas and bots. Leave Challenges and networking untouched. Test both routes and exits. Bring a playable build, captures, sounds and results for review before Batch 2 or merging.
-
-**11 · Friend playtests and release**
-
-> Work in `codex/phase-11-online-builds`. Read AGENTS.md, docs/roadmap.md, docs/design/phase11-plan.md and docs/design/steam-playtest.md. Review the two-account Steam 480 test before expanding the scope. Verify invitation, seat assignment, Classic, rematch and return to LAN. Resolve issues from the playtest and coordinate protocol changes with Party Night. Begin mixed couch and online recovery after Batch 2 approval.
-
 ## Next playtests
 
+- [ ] Collect [Arcade player feedback](playtesting.md#open-player-feedback) and compare the Solo records screens after Phase 9 lands.
 - [ ] Run [Party Night](playtesting.md#party-night) with two physical pads and on separate LAN computers. Include all three modes in the four-player Steam test after Phase 11 verifies Classic invitations.
 - [ ] Compare how often players run out of ammo on the three larger maps and the smaller arenas. Track whether a player can hold a crown spawn for the entire round.
 - [ ] Check the mix on real speakers and try opt-in rumble on a knockout, catch and bat hit.

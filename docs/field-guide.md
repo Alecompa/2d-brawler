@@ -1,6 +1,6 @@
 # Fuse Cats field guide
 
-[Controls](../README.md#default-controls) · [Party Night](#party-night) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
+[Controls](../README.md#default-controls) · [Party Night](#party-night) · [Arcade](#arcade) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
 
 In Cat Select, an input without a seat can press **Up** for **Back**, then **Right** for **Exit**. Once seated, Up and Down change colour. Press **A** on the controller or **Enter** on the keyboard to focus the menu first.
 
@@ -37,6 +37,24 @@ In Loser’s Pick and Teams, **Rules → Weapon pool** lets the host toggle opti
 3. Preview any saved party with the bracket keys, **LB / RB** or the arrow buttons. Gold shows changes on the detail pages. **Apply** returns to Cat Select with the saved game, rules, arena order and any weapon, card or team choices.
 
 The three slots live on the host’s computer. Team assignments follow seat positions. Players keep their own profiles, progress, outfits, controls and network settings. LAN guests receive the applied rules. [Try a party with friends](playtesting.md#party-night).
+
+## Arcade
+
+Choose **Solo → Arcade** for **The Last Delivery**. Win eight stops to free the sunrise. Pick a route at each fork. Your choice determines the next fight and the starting weapon for the showdown that follows.
+
+| After | Pick one of two offers | Next showdown |
+| --- | --- | --- |
+| Switchyard | Lucky Freight gives a bat. Sky Market gives a bow. | Beat Zip twice on Midnight Express. Drop through the roof to dodge the sign. |
+| Train | Orbit Nine gives a blaster, Storm Tower a scatter gun and Frozen Harbour a double. | Evade Clamp’s striped landing zone. Shoot the mint latch from below or ride the arm. |
+| Crane | Neon Canyon gives a blaster, Neon Concert a scatter gun and Petal Pass a katana. | Beat Zip in one round at Split Summit. |
+
+On the roof, get out of the Postmaster’s striped column. Jump onto the sign for the scanner sweep. Shoot the parcel when the hatch opens. Move inward when a wing flashes. Both refills stay on the center deck. **Crane lab** and **Roof lab** offer practice without affecting your delivery.
+
+**Retry or save.** Day starts with two retries. Restarting a stop costs one. At any of the seven breaks, choose **Save + quit**. On a fork, press Down to reach it. Resume with A on the pad you want to use. Resuming consumes the ticket, so save again before quitting. Leaving mid-fight abandons the run. Guest saves and records last only until the game closes.
+
+**Scores.** Each stamp earns 1,000 points plus 250 for a first try. A win adds 500 per unused retry. S requires no retries and a 2–0 train win. A allows a lost exchange. B means retrying one stop, C two different stops. Select **Records** with X or Tab to compare your best delivery per route by score, then rank, then active time. **Same route** repeats the ticket. **New run** deals new offers.
+
+**Night Shift.** Finish Day to unlock Hard and the Sunrise Courier outfit in Arcade. Press Up from Start to change shifts and Right from the shift button to change outfits. Night gives one retry. Zip brings the weapon you left behind, Clamp always slams twice and the Postmaster adds an early sweep.
 
 ## Claw Lab
 
