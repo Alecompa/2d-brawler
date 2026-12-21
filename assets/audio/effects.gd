@@ -23,6 +23,19 @@ const PRESETS = [
 # is the chip clock. Voices share the cue's fixed gain so layers can answer
 # each other without bringing quiet tails up to full volume.
 const CUES = {
+	"card_deal": [
+		["noise", 0, 40, 10000, 850, 0.16],
+		["triangle", 0, 92, 520, 620, 0.21],
+		["triangle", 55, 96, 660, 780, 0.21],
+		["triangle", 110, 125, 785, 930, 0.23]
+	],
+	"card_lock": [
+		["noise", 0, 35, 8200, 510, 0.16],
+		["triangle", 0, 105, 392, 392, 0.22],
+		["pulse", 28, 104, 784, 784, 0.12],
+		["sine", 65, 175, 1175, 1175, 0.21],
+		["triangle", 100, 148, 1568, 1568, 0.12]
+	],
 	"handoff": [
 		["noise", 0, 17, 8400, 920, 0.13],
 		["triangle", 0, 74, 560, 880, 0.29],

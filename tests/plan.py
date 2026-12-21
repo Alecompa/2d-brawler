@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess
 
-QUICK = set("gameplay movement combat weapon_interactions tricks lobby ui_flow rules weapon_snapshots steam hot_potato hot_lobby".split())
+QUICK = set("gameplay movement combat weapon_interactions tricks lobby ui_flow rules weapon_snapshots steam hot_potato hot_lobby losers_pick pick_lobby".split())
 SOAK = set("arena_soak bot mechanisms expansion_replay camera gameplay sweep".split())
 RUNNER = "runner"
 NETWORK = "network"
@@ -52,7 +52,8 @@ GROUPS = {
 def groups(path):
     name = Path(path).stem
     if path.startswith("code/party_night/"):
-        return "hot_potato hot_lobby rendering/hot_potato network replay sound"
+        return ("hot_potato hot_lobby rendering/hot_potato losers_pick pick_lobby "
+                "rendering/losers_pick network replay sound")
     if path.startswith("tests/fixtures/"):
         if name in {"escape_clips", "gear_clips", "hazard_clips", "matchup_clips",
                     "trick_clips", "final_clips", "combat_drills"}:

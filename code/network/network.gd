@@ -313,6 +313,8 @@ func disconnected(id):
 		game.remove_seat(i)
 		game.lobby()
 	else:
+		if game.sim.pick.active:
+			game.sim.pick.departed |= 1 << i
 		if game.sim.potato.active and game.mode in ["ready", "play"]:
 			game.sim.potato.departed |= 1 << i
 		game.devices[i] = game.BOT
@@ -394,6 +396,8 @@ func client_tick():
 	var keys = 0 if pad == null else game.controls(pad)
 	if game.paused or game.mode != "play":
 		keys = 0
+	if not game.paused and game.mode == "pick" and game.sim.pick.picker == own:
+		keys = game.cards.command
 	serial += 1
 	pending[serial] = keys
 	pending.erase(serial - 241)
@@ -604,19 +608,22 @@ func snapshot(data: Array):
 	if game.mode == "over" and state[Wire.MODE] != "over":
 		game.collection.notice = ""
 		game.collection.unlock_pending = false
+	# A deal has fresh input history but belongs to the round just recorded.
+	var dealing = state[Wire.MODE] == "pick" and s.round_no == state[Wire.ROUND] and s.map == state[Wire.MAP] and s.pick.active
 	s.round_no = state[Wire.ROUND]
 	s.combat.preview = state[Wire.EXPANDED]
 	if changed:
 		pending.clear()
 		serial = 0
 		outbox.clear()
-		s.map = state[Wire.MAP]
-		s.dojo.active = training
-		s.dojo.partner = 0
-		s.dojo.reset(training)
-		s.machines.reset(s)
-		s.scenery.reset(s)
-		game.reset_view()
+		if not dealing:
+			s.map = state[Wire.MAP]
+			s.dojo.active = training
+			s.dojo.partner = 0
+			s.dojo.reset(training)
+			s.machines.reset(s)
+			s.scenery.reset(s)
+			game.reset_view()
 	if game.mode == "ready" and state[Wire.MODE] == "play":
 		game.play("round")
 	game.mode = state[Wire.MODE]

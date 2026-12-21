@@ -21,16 +21,24 @@ func hot():
 	return party and game_type == 0
 
 
+func picking():
+	return party and game_type == 1
+
+
+func playable():
+	return hot() or picking()
+
+
 func go(g, dest, at = 0):
 	screen = dest
 	cursor_index = at
 	g.roster.title = dest != "lobby"
 	if dest == "home":
 		party = false
-	if dest == "lobby" and hot() and versus_rotation == null:
+	if dest == "lobby" and playable() and versus_rotation == null:
 		versus_rotation = g.roster.rotation
 		g.roster.rotation = party_rotation
-	elif versus_rotation != null and (not hot() or (dest == "games" and not changing_game)):
+	elif versus_rotation != null and (not playable() or (dest == "games" and not changing_game)):
 		party_rotation = g.roster.rotation
 		g.roster.rotation = versus_rotation
 		versus_rotation = null

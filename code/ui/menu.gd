@@ -81,7 +81,7 @@ func tabs(g):
 		and not g.roster.title
 		and page in ["Bots", "Arena", "Rules", "Settings", "Network"]
 	):
-		if g.roster.home.party and not g.roster.hot(g) and g.net.role == "local":
+		if g.roster.home.party and not g.roster.playable(g) and g.net.role == "local":
 			return ["Bots", "Arena", "Settings"]
 		return (
 			(["Bots"] if g.net.role != "client" else []) + ["Arena", "Rules", "Settings", "Network"]
@@ -89,7 +89,7 @@ func tabs(g):
 	if page in ["Display", "Button mapping", "Controller guide", "Party"]:
 		return (
 			["Display", "Button mapping", "Controller guide"]
-			+ ([] if g.net.role == "client" or g.roster.hot(g) else ["Party"])
+			+ ([] if g.net.role == "client" or g.roster.playable(g) else ["Party"])
 		)
 	return []
 
@@ -198,6 +198,9 @@ func choices(g, screen):
 		"Rules":
 			if g.roster.hot(g):
 				return ["Victory", "Target", "Arena toys", "Ghost cats", "Back"]
+			if g.roster.picking(g):
+				return ["Victory", "Target", "Starting kit", "Overcharge", "Arena toys",
+					"Ghost cats", "Ghost nudges", "Glitch pool", "Game set", "Back"]
 			return (
 				["Mode", "Victory", "Target", "Starting kit"]
 				+ g.sim.party.rules.keys()
@@ -237,7 +240,7 @@ func choices(g, screen):
 		"Settings":
 			var items = ["Audio", "Display", "Button mapping", "Controller guide"]
 			if not guest:
-				items += ["Tuning"] if g.roster.hot(g) else ["Party", "Tuning"]
+				items += ["Tuning"] if g.roster.playable(g) else ["Party", "Tuning"]
 			items += ["Camera"] + ([] if guest else ["Bot level"]) + ["Back"]
 			return items
 		"Display":
@@ -245,7 +248,7 @@ func choices(g, screen):
 				["CRT", "Fullscreen", "Dynamic camera"] + FEEDBACK.keys() + ["Debug text", "Back"]
 			)
 		"Network", "Connecting", "Steam invite", "Online friends":
-			if screen == "Network" and g.roster.hot(g) and g.net.role == "local":
+			if screen == "Network" and g.roster.playable(g) and g.net.role == "local":
 				return ["Host LAN", "Join LAN", "Diagnostics", "Back"]
 			return SteamMenu.rows(g, screen)
 		"Party":
@@ -300,7 +303,7 @@ func value(g, row):
 		"Game set":
 			return "Expanded" if s.combat.preview else "Original"
 		"Starting kit":
-			if party.variant == party.Variant.ARMS_RACE:
+			if not g.roster.picking(g) and party.variant == party.Variant.ARMS_RACE:
 				return "By score"
 			return "Empty" if s.starter < 0 else s.GUNS[s.starter]
 		"Glitch pool":
@@ -486,7 +489,7 @@ func act(g, row, d, device):
 			if not s.combat.available(s.lab_weapon):
 				s.lab_weapon = 0
 		"Starting kit":
-			if party.variant != party.Variant.ARMS_RACE:
+			if g.roster.picking(g) or party.variant != party.Variant.ARMS_RACE:
 				s.cycle_starter(d)
 		"Glitch pool":
 			pool_parent = page

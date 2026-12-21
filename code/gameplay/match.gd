@@ -10,6 +10,7 @@ const FIRE = 64
 const DASH = 128
 const THROW = 256
 const MEOW = 512
+var pick = preload("res://code/party_night/losers_pick.gd").new()
 var potato = preload("res://code/party_night/hot_potato.gd").new()
 var party = preload("res://code/gameplay/party.gd").new()
 const Combat = preload("res://code/gameplay/combat.gd")
@@ -74,6 +75,7 @@ var scenery = preload("res://code/gameplay/scenery.gd").new()
 func start(count, seed_value, first = -1, stages = []):
 	rotation = stages.duplicate()
 	rng.seed = seed_value
+	pick.clear()
 	party.start(count)
 	scores.resize(count)
 	scores.fill(0)
@@ -381,6 +383,7 @@ func kill(p, source = -1, kind = ""):
 			party.stats[source][4] += 1
 		if kind == "return":
 			party.stats[source][3] += 1
+	pick.eliminated(p.id)
 	p.alive = false
 	combat.clear_action(p)
 	p.stun = 0.0
@@ -606,6 +609,8 @@ func resolve_round():
 	for p in players:
 		if p.alive:
 			if survivor >= 0:
+				if pick.out_of_shots(self):
+					done = true
 				return
 			survivor = p.id
 	done = true

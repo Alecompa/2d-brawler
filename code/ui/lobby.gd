@@ -34,6 +34,7 @@ var action = 0
 var selecting_color = {}
 var remote_colors = 0
 var remote_hot = false
+var remote_pick = false
 var hover = -1
 
 
@@ -105,10 +106,18 @@ func hot(g):
 	return remote_hot if g.net.role == "client" else home.hot()
 
 
+func picking(g):
+	return remote_pick if g.net.role == "client" else home.picking()
+
+
+func playable(g):
+	return hot(g) or picking(g)
+
+
 func actions(g):
-	if hot(g) and g.net.role == "host":
+	if playable(g) and g.net.role == "host":
 		return ["Play", "Bots", "Arena", "Rules", "Settings", "Network", "Back", "Exit"]
-	if home.party and not home.hot() and g.net.role == "local":
+	if home.party and not home.playable() and g.net.role == "local":
 		return ["Play", "Train", "Bots", "Arena", "Settings", "Back", "Exit"]
 	return (
 		["Arena", "Rules", "Settings", "Network", "Back", "Exit"]
@@ -139,7 +148,7 @@ func activate(g, row, d):
 	elif row == "Train" and home.party:
 		home.changing_game = true
 		home.go(g, "games", home.game_type)
-	elif row == "Play" and home.party and not home.hot():
+	elif row == "Play" and home.party and not home.playable():
 		home.go(g, "preview")
 	elif row == "Play" and can_explore(g):
 		g.bots(1)
@@ -381,7 +390,7 @@ func handle(g, e, n, key):
 		g.bots(1)
 	elif key in [KEY_MINUS, KEY_KP_SUBTRACT]:
 		g.bots(-1)
-	elif home.party and not home.hot() and key in [KEY_H, KEY_J]:
+	elif home.party and not home.playable() and key in [KEY_H, KEY_J]:
 		return true
 	else:
 		return false
@@ -526,7 +535,7 @@ func draw(g):
 	var guest = g.net.role == "client"
 	g.box(0, 0, 320, 180, Color(g.INK, 0.37))
 	g.box(0, 0, 320, 21, g.INK)
-	var party_night = hot(g) or (home.party and not guest)
+	var party_night = playable(g) or (home.party and not guest)
 	g.label("PARTY NIGHT" if party_night else "CAT SELECT", 160, 5, g.PINK if party_night else g.MINT, 2, true)
 	var status = "ONLINE" if guest else "HOST" if g.net.role == "host" else "LOCAL"
 	if guest and g.net.own < 0:
@@ -547,10 +556,12 @@ func draw(g):
 		if rotation.is_empty():
 			stage = "Split Summit" if g.devices.size() >= 3 else "Sunset Relay"
 		summary = "Hot Potato   /   %s   /   %s" % [g.sim.goal_label(), stage]
+	elif picking(g):
+		summary = "Loser's Pick   /   %s   /   %s" % [g.sim.goal_label(), rotation_label(g)]
 	elif party_night:
 		summary = home.PARTY[home.game_type] + "   /   " + rotation_label(g)
 	g.label(summary, 160, STRIP_Y + 19, g.GOLD, 1, true)
-	var play_text = "Preview" if party_night and not hot(g) else "VS Bot" if can_explore(g) else "Play"
+	var play_text = "Preview" if party_night and not playable(g) else "VS Bot" if can_explore(g) else "Play"
 	for i in rows.size():
 		var r = button_rect(rows.size(), i)
 		var row = rows[i]

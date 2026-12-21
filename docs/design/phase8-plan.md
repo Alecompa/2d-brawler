@@ -2,7 +2,7 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Solo challenges](phase9-plan.md) · [Playtests](../playtesting.md) · [More ideas](ideas.md)
 
-The [Claw Lab update](../playtesting.md#claw-lab) shipped before Phase 8. Batch 1 is playable on the Phase 8 worktree. Review Hot Potato before starting Batch 2 or merging.
+The [Claw Lab update](../playtesting.md#claw-lab) shipped before Phase 8. Hot Potato passed its first player review. Batch 2 is ready for playtesting on the Phase 8 worktree. Use the source shortcuts for each iteration and wait for review before Batch 3 or merging.
 
 **Proposal for review.** Start with one mode that friends can explain in a sentence. Make the second game easy to set up without making the first game harder to start. Keep Classic and existing lobby defaults intact. All timings below are starting values for playtests.
 
@@ -39,7 +39,7 @@ The host owns the carrier, remaining ticks, return lock and elimination order. R
 ### Batch 1 work log
 
 - Started from the shared `aebcb1f` baseline. Use the existing host tick, seat order and match scoring. Run the chase without changing the saved Versus rules.
-- **Phase 11 handoff** · Preserve all 37 protocol 28 slots and all RPCs. Only Hot Potato adds a tagged trailing sample. The existing length guard rejects this mode on older clients. Keep the Steam adapter, version assignment, build metadata and CI on the shared baseline. Confirm the extension with Phase 11 before integration.
+- **Phase 11 handoff** · Preserve all 37 protocol 28 slots and all RPCs. Hot Potato adds a tagged trailing sample only in that mode. The existing length guard rejects this mode on older clients. Keep the Steam adapter, version assignment, build metadata and CI on the shared baseline. Confirm the extension with Phase 11 before integration.
 
 ### Play the candidate
 
@@ -81,6 +81,45 @@ The optional final slot is `["hot-potato/1", sample]`. In Cat Select the sample 
 Offer the first eliminated cat three compatible cards between Classic rounds. Try Moon Cats, One Shot and Hyperdrive from the existing glitch pool. Give the picker five seconds. A timeout, disconnected picker or empty pool keeps the base rules. A bot makes a seeded choice. Apply one card for one round, then clear it. Skip the prompt after the final round. The host offers and validates the choices. Show the same three icons and selection timer on every machine.
 
 **Review** · Time the gap between rounds, try a last-tick selection and confirm that no card survives a rematch. Drop the prompt if it repeatedly slows down the group.
+
+### Play Batch 2
+
+Double-click [Play Losers Pick.command](../../Play%20Losers%20Pick.command) on macOS and press **Start / Space** to face a bot. Quit and reopen the same shortcut to play the latest source. Both shortcuts use the isolated `dist/party-profile/` saves. For regular entry choose **Party Night → Loser's Pick**. Add a second keyboard with **2**, join with pads or use **Network → Host LAN / Join LAN** with this revision on all computers.
+
+- The opener uses Classic combat and the selected rotation. After a round, the first cat out gets five seconds to change **only the next round**. Move with left/right and confirm with Jump. Defaults for P1 are **A/D and Space**. A controller uses the stick, D-pad or shoulders and **A**. A mouse click also locks a card on the picker's machine.
+- The first hand offers **Moon Cats** (half gravity), **One Shot** (one bullet each) and **Hyperdrive** (30% faster). Later deals draw up to three distinct cards from **Rules → Glitch pool**. The other options are Infinite ammo, Sword Night and Random Kit. Disabling Katana removes Sword Night. Smaller pools produce smaller hands.
+- A timeout, empty pool or departing picker leaves Classic in effect. A bot makes a seeded choice after 0.7 seconds. A local pad unplug still pauses for reconnection. Match winners skip the deal. A rematch starts fresh. Returning to Versus restores its variant and automatic glitch schedule.
+
+### Pacing trial
+
+Measured at 120 Hz from the result screen to the first playable frame, including Ready. The clock stops during a host pause. The deal replaces 0.4 seconds of the usual result hold. Confirming adds a 36-tick reveal and starts the next round without waiting out the timer.
+
+| Trial | Ticks | Gap |
+| --- | ---: | ---: |
+| Classic comparison | 278 | 2.32 s |
+| Immediate choice | 267 | 2.23 s |
+| Bot choice | 351 | 2.93 s |
+| Five-second timeout | 830 | 6.92 s |
+| Choice on the final tick | 866 | 7.22 s |
+| Empty pool | 230 | 1.92 s |
+
+Try choosing immediately, then wait out a deal. Does the group enjoy watching the choice, or does the pause feel long? The review page in `dist/pick-review/index.html` includes the scripted picks, a seeded four-bot One Shot replay and both audio cues.
+
+### One Shot playtest
+
+The first bot trial covered all six cards, both two- and four-cat matches and all three difficulty levels. All three four-cat One Shot rounds reached the 60-second cutoff on Split Summit. The survivors had fired their bullets and thrown their empty pistols. No more weapons could spawn.
+
+For this candidate, **Loser's Pick only** calls a scoreless **DRAW / NO SHOTS** when multiple cats survive without any remaining ammunition, possible throws, projectiles or pickups. A last throw can still win. The first elimination still earns the deal. With no eliminations the next round returns to Classic. Versus One Shot keeps its existing rules.
+
+All 36 seeded rounds then finished within 10.27 seconds. The previously stalled rounds took 4.33, 3.18 and 1.77 seconds. Review the draw in the four-bot capture. These trials used Sunset Relay for duels and Split Summit for four cats, one seed per combination.
+
+### Batch 2 verification and Phase 11 handoff
+
+- All 14 quick suites and all 57 affected suites passed on Godot 4.7.2 after the draw change. Checks include the source launcher timing probe (run separately), keyboard and mouse controls, simulated pads, last-tick selection, timeout, empty pool, rematch, playback of the recorded rule, CRT and four-seat rendering. Test logs and media stay in the ignored review folder.
+- Loser's Pick uses the optional final slot `["losers-pick/1", sample]`. Cat Select sends an empty sample. During a match the sample contains the first eliminated seat, ordered cards, cursor, ticks left, chosen rule and reveal ticks. The regular glitch field carries the applied rule and replay frames store that rule.
+- The host starts a fresh input generation on the deal. Only the picker's seat can submit an absolute slot and confirm bit through the existing input channel. The host checks eligibility and accepts a command through tick 600. A LAN command must reach the host by that deadline.
+- The 37 base protocol 28 slots and RPCs are unchanged. A baseline `aebcb1f` guest rejected the Loser's Pick host with **GAME VERSION MISMATCH** and restored its local seat. Confirm the optional tags with Phase 11 before integration. Steam transport and release tooling remain unchanged.
+- Separate ENet processes with 50 ms delay and 10% packet loss exercised a guest picking One Shot, the replicated cursor and reveal, a two-seat rematch and a four-seat picker disconnect with bot replacement. Physical controllers and separate computers still need a hands-on check.
 
 ## 3 · Two against two
 

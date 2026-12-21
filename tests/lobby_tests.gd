@@ -57,6 +57,7 @@ func home_paths():
 	click(200, 89)
 	check(home.screen == "games" and g.devices == [-1], "Party keyboard choice")
 	key(KEY_DOWN)
+	key(KEY_DOWN)
 	key(KEY_ENTER)
 	key(KEY_SPACE)
 	check(home.screen == "preview" and g.mode == "lobby", "Future games stay in preview")

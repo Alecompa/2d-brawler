@@ -4,6 +4,7 @@ extends RefCounted
 # Bump VERSION for any incompatible wire change.
 const VERSION = 28
 const Arenas = preload("res://assets/maps/arenas.gd")
+const Pick = preload("res://code/party_night/losers_pick.gd")
 const Potato = preload("res://code/party_night/hot_potato.gd")
 enum {
 	PROTOCOL, GENERATION, CLOCK, MODE, PAUSED, MAP, ROUND, SCORES, WINNER, PRACTICE,
@@ -151,9 +152,11 @@ static func pack(game, generation, clock, events):
 	if game.mode == "lobby":
 		state[PARTY].append(game.roster.color_mask(game.devices))
 	# Keep the entire Classic wire unchanged. An older reader rejects
-	# the extra slot on length before it can enter a weaponless match.
+	# the extra slot on length before it enters a Party Night session.
 	if s.potato.active or (game.mode == "lobby" and game.roster.hot(game)):
 		state.append([Potato.TAG, s.potato.snapshot()])
+	elif s.pick.active or (game.mode == "lobby" and game.roster.picking(game)):
+		state.append([Pick.TAG, s.pick.snapshot()])
 	return state
 
 
@@ -161,12 +164,17 @@ static func compatible(state):
 	if not state is Array or state.size() not in [COUNT, COUNT + 1] or state[PROTOCOL] != VERSION:
 		return false
 	if state.size() == COUNT:
-		return true
+		return state[MODE] != "pick"
 	var tail = state[COUNT]
-	return (
-		tail is Array and tail.size() == 2 and tail[0] == Potato.TAG
-		and state[DEVICES] is Array and state[MAP] != Arenas.TRAINING and not state[PRACTICE]
-		and Potato.valid(tail[1], state[DEVICES].size(), state[MODE] == "lobby")
+	if not tail is Array or tail.size() != 2 or not state[DEVICES] is Array:
+		return false
+	if state[MAP] == Arenas.TRAINING or state[PRACTICE]:
+		return false
+	var count = state[DEVICES].size()
+	if tail[0] == Pick.TAG:
+		return Pick.valid(tail[1], count, state[MODE])
+	return tail[0] == Potato.TAG and state[MODE] != "pick" and Potato.valid(
+		tail[1], count, state[MODE] == "lobby"
 	)
 
 
@@ -180,7 +188,9 @@ static func restore_values(target, values):
 
 static func restore_round(game, state):
 	var s = game.sim
-	game.roster.remote_hot = state.size() > COUNT
+	game.roster.remote_hot = state.size() > COUNT and state[COUNT][0] == Potato.TAG
+	game.roster.remote_pick = state.size() > COUNT and state[COUNT][0] == Pick.TAG
+	s.pick.restore(state[COUNT][1] if game.roster.remote_pick else [])
 	s.potato.restore(state[COUNT][1] if game.roster.remote_hot else [])
 	s.scores = state[SCORES]
 	s.winner = state[WINNER]

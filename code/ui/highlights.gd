@@ -50,6 +50,7 @@ func record(g):
 	return {
 		map = s.map,
 		potato = s.potato.snapshot(),
+		glitch = s.party.glitch,
 		looks = g.collection.looks.duplicate(true),
 		skins = s.party.skins.duplicate(),
 		clock = g.clock_time,

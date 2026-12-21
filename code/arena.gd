@@ -1,4 +1,6 @@
 extends "res://code/rendering/art.gd"
+const Cards = preload("res://code/party_night/cards.gd")
+var cards = Cards.new()
 const PotatoDisplay = preload("res://code/party_night/display.gd")
 const PotatoCues = preload("res://code/party_night/cues.gd")
 var potato_cues = PotatoCues.new()
@@ -113,9 +115,10 @@ func _ready():
 	lobby()
 	if quick_lab or quick_claw:
 		roster.home.go(self, "input")
-	elif "--hot-potato" in OS.get_cmdline_user_args():
+	elif "--hot-potato" in OS.get_cmdline_user_args() or "--losers-pick" in OS.get_cmdline_user_args():
 		roster.toggle(self, pads.front() if not pads.is_empty() else -2)
 		roster.home.party = true
+		roster.home.game_type = int("--losers-pick" in OS.get_cmdline_user_args())
 		roster.home.go(self, "lobby")
 	Input.joy_connection_changed.connect(connection)
 	if DisplayServer.get_name() == "headless" and "--build-smoke" in OS.get_cmdline_user_args():
@@ -260,6 +263,8 @@ func connection(id, connected):
 			net.say("PAD LOST   A REJOIN OR 1 / 2 KEYS")
 		return
 	if not connected and devices.has(id):
+		if sim.pick.active:
+			sim.pick.departed |= 1 << devices.find(id)
 		if mode == "lobby":
 			remove_seat(devices.find(id))
 			lobby()
@@ -268,6 +273,8 @@ func connection(id, connected):
 
 
 func lobby():
+	sim.pick.active = false
+	roster.remote_pick = false
 	sim.potato.active = false
 	roster.remote_hot = false
 	roster.home.restore(self)
@@ -296,6 +303,7 @@ func lobby():
 
 
 func reset_view():
+	cards = Cards.new()
 	potato_cues = PotatoCues.new()
 	impact = Impact.new()
 	if sim.round_no <= 1:
@@ -346,7 +354,7 @@ func lab_equip(d):
 
 
 func train():
-	if roster.hot(self):
+	if roster.playable(self):
 		return
 	roster.home.borrow_seat(self)
 	if net.role == "client" or devices.is_empty() or missing():
@@ -373,6 +381,7 @@ func launch():
 	wardrobe.clear()
 	collection.begin()
 	sim.potato.active = roster.hot(self)
+	sim.pick.active = roster.picking(self)
 	var first = -1
 	if sim.potato.active and roster.rotation.is_empty():
 		first = 1 if devices.size() >= 3 else 0
@@ -409,7 +418,7 @@ func _notification(what):
 	if (
 		what == NOTIFICATION_APPLICATION_FOCUS_OUT
 		and net.role == "local"
-		and mode in ["play", "ready"]
+		and mode in ["play", "ready", "pick"]
 	):
 		paused = true
 
@@ -424,6 +433,9 @@ func source_point(point):
 
 
 func _input(e):
+	if mode == "pick" and not paused and not debug and not net.panel and not audio_panel.opened and ui.page.is_empty():
+		if cards.handle(self, e):
+			return
 	if (
 		e is InputEventJoypadButton and e.pressed
 		or e is InputEventJoypadMotion and abs(e.axis_value) > 0.65
@@ -549,6 +561,13 @@ func _physics_process(dt):
 
 
 func step_game(dt):
+	if mode == "pick":
+		if not paused:
+			var id = devices[sim.pick.picker]
+			var command = net.remote_keys(id) if id <= net.REMOTE else cards.command
+			if sim.pick.advance(sim, command, id == BOT):
+				next_round()
+		return
 	for i in devices.size():
 		if devices[i] == BOT:
 			brains[i].level = bot_level(i)
@@ -575,7 +594,7 @@ func step_game(dt):
 			effect(event)
 		if sim.done:
 			mode = "result"
-			timer = 1.45
+			timer = 1.05 if sim.pick.active and sim.champion() < 0 else 1.45
 	elif mode == "result":
 		sim.finish_frame(dt)
 		timer -= dt
@@ -584,16 +603,25 @@ func step_game(dt):
 				series.record(sim.scores, sim.champion())
 				collection.finish(self)
 				mode = "over"
+			elif sim.pick.offer(sim):
+				mode = "pick"
+				net.reset_round()  # Discard late combat inputs before accepting a card.
 			else:
-				sim.next()
-				reset_view()
-				mode = "ready"
-				timer = 1.4 if sim.party.glitch else 0.85
-				if sim.party.glitch:
-					play("warp")
+				next_round()
+
+
+func next_round():
+	sim.next()
+	reset_view()
+	mode = "ready"
+	timer = 1.4 if sim.party.glitch and not sim.pick.active else 0.85
+	if sim.party.glitch and not sim.pick.active:
+		play("warp")
 
 
 func _process(dt):
+	if mode == "pick" and not paused:
+		cards.update(self)
 	if sim.potato.active and mode in ["play", "result"] and not paused:
 		for sound in potato_cues.sample(sim.potato):
 			play(sound)
@@ -686,6 +714,7 @@ func restart_round(index):
 	elif sim.done and sim.winner >= 0:
 		sim.scores[sim.winner] -= 1
 	sim.round_no -= 1
+	sim.pick.clear()
 	sim.next(index)
 	reset_view()
 	mode = "play"
@@ -776,7 +805,15 @@ func hud():
 		var w = 10 + goal.length() * 4
 		plate(160 - w / 2, 168, w, 10, VIOLET)
 		label(goal, 160, 171, GOLD, 1, true)
-	if mode == "ready" and sim.party.glitch:
+	if sim.pick.active and sim.party.glitch and mode in ["ready", "play"]:
+		var card = sim.party.glitch
+		var text = Cards.TITLES[card]
+		var width = 8 + text.length() * 4
+		plate(5, 168, width, 10, Cards.tint(self, card))
+		label(text, 9, 171, Cards.tint(self, card))
+		if mode == "ready":
+			banner(text, Cards.HELP[card], Cards.tint(self, card))
+	elif mode == "ready" and sim.party.glitch:
 		for i in 8:
 			box(
 				posmod(roundi(clock_time * 370) + i * 81, 320),
@@ -799,6 +836,10 @@ func hud():
 		var winner = (
 			"DRAW" if w < 0 else ("B%d WINS" if devices[w] == BOT else "P%d WINS") % (w + 1)
 		)
+		if w < 0 and sim.pick.out_of_shots(sim) and sim.players.any(func(p): return p.alive):
+			winner = "DRAW / NO SHOTS"
+		if sim.pick.active and sim.champion() < 0 and sim.pick.picker >= 0:
+			upcoming = "FIRST OUT   " + PotatoDisplay.seat(self, sim.pick.picker)
 		if sim.potato.active and not sim.potato.out.is_empty():
 			upcoming = PotatoDisplay.result(self, sim.potato)
 		banner(winner, upcoming, COLORS[w] if w >= 0 else MILK)
@@ -820,6 +861,9 @@ func _draw():
 		return
 	if mode == "lobby":
 		roster.draw(self)
+	elif mode == "pick":
+		seats()
+		cards.draw(self)
 	else:
 		# Labels stay readable at every zoom level.
 		for p in sim.players:
