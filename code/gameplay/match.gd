@@ -12,6 +12,7 @@ const THROW = 256
 const MEOW = 512
 var party = preload("res://code/gameplay/party.gd").new()
 const Combat = preload("res://code/gameplay/combat.gd")
+const Tricks = preload("res://code/gameplay/tricks.gd")
 var combat = Combat.new()
 var slow = 0.0
 var movement = preload("res://code/gameplay/movement.gd").new()
@@ -152,6 +153,12 @@ func next(chosen = -1):
 			ammo = 1 if party.glitch == 4 else LOAD[kit] if kit >= 0 else 0,
 			charge = 0,
 			wind = 0.0,
+			magnet_target = -1,
+			perfect = false,
+			stun = 0.0,
+			stomp_guard = 0.0,
+			flop = 0.0,
+			rise = 0.0,
 			bubble = 0.0,
 			wiggles = 0,
 			boost = 0.0,
@@ -348,7 +355,11 @@ func kill(p, source = -1, kind = ""):
 		if kind == "return":
 			party.stats[source][3] += 1
 	p.alive = false
-	p.wind = 0.0
+	combat.clear_action(p)
+	p.stun = 0.0
+	p.stomp_guard = 0.0
+	p.flop = 0.0
+	p.rise = 0.0
 	p.bubble = 0.0
 	p.wiggles = 0
 	for shot in shots:
@@ -376,7 +387,8 @@ func move_player(p, keys, dt, prediction = false):
 	p.land = maxf(0, p.land - dt)
 	var press = keys & ~p.prev
 	p.prev = keys
-	party.before(self, p, keys, press, dt, prediction)
+	var flop = combat.preview and Tricks.starts_flop(self, p, keys, press)
+	party.before(self, p, keys, press & ~MEOW if flop else press, dt, prediction)
 	p.launch_time = maxf(0, p.launch_time - dt)
 	if not p.alive:
 		p.respawn -= dt
@@ -404,6 +416,10 @@ func move_player(p, keys, dt, prediction = false):
 		Combat.Hazards.float_cat(self, p, press, dt, prediction)
 		return
 	machines.carry(self, p)
+	var restrained = combat.preview and Tricks.restrict(self, p, keys, press, flop, dt, prediction)
+	if restrained:
+		keys = 0
+		press = 0
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))
 	if dx:
 		p.face = dx
@@ -440,6 +456,8 @@ func move_player(p, keys, dt, prediction = false):
 	):
 		kill(p)
 		return
+	if restrained:
+		return
 	if (
 		p.gun in [Combat.BALL, Combat.GRAVITY]
 		and p.ammo > 0
@@ -463,7 +481,7 @@ func move_player(p, keys, dt, prediction = false):
 
 
 func hurtbox(p):
-	var height = 18 if p.slide > 0 else 44
+	var height = 18 if p.slide > 0 or p.get("flop", 0) > 0 else 44
 	return Rect2(p.pos - Vector2(17, height), Vector2(34, height))
 
 
@@ -517,9 +535,10 @@ func tick(inputs, dt):
 	for p in players:
 		move_player(p, inputs[p.id], dt)
 	if combat.preview:
+		Tricks.contacts(self)
 		for p in players:
 			if p.gun == Combat.MAGNET:
-				Combat.Gear.magnet(self, p)
+				Combat.Gear.magnet(self, p, dt)
 	for p in players:
 		combat.melee(self, p)
 		if p.dash > 0 or p.swing > 0:

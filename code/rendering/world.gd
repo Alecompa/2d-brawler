@@ -144,6 +144,22 @@ func _draw():
 				danger,
 				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
 			)
+			if p.get("stun", 0) > 0:
+				for k in 3:
+					var spin = p.stun * 22 + k * TAU / 3
+					var star = head + Vector2(roundi(9 * cos(spin)), -20 + roundi(3 * sin(spin)))
+					stamp([".c.", "cwc", ".c."], star.x - 1, star.y - 1, palette(GOLD))
+			if p.get("perfect", false):
+				var hand = head + Vector2(9 * p.face, -6)
+				for k in 2:
+					var spin = clock_time * 7 + k * PI
+					var gem = hand + Vector2(roundi(7 * cos(spin)), roundi(6 * sin(spin)))
+					stamp(
+						["..c..", "..w..", "cwwwc", "..w..", "..c.."],
+						gem.x - 2,
+						gem.y - 2,
+						palette(GOLD)
+					)
 			if p.get("bubble", 0) > 0:
 				HazardArt.shell(self, head - Vector2(0, 6), p)
 			if (
@@ -152,15 +168,25 @@ func _draw():
 				and p.cd <= 0
 				and p.guard <= 0
 				and p.bubble <= 0
+				and p.flop <= 0
+				and p.stun <= 0
+				and p.rise <= 0
 			):
 				GearArt.passive(
 					self,
 					head - Vector2(0, 3 if p.slide > 0 else 6),
 					sim.combat.values["Magnet dist"]
 				)
+			if p.magnet_target >= 0 and p.magnet_target < sim.players.size():
+				GearArt.link(
+					self,
+					head - Vector2(0, 6),
+					game.screen_pos(sim.players[p.magnet_target]) - Vector2(0, 6),
+					p.wind
+				)
 			if p.get("wind", 0) > 0.06 and p.gun in [sim.Combat.GRAVITY, sim.Combat.BALL]:
 				GearArt.charging(self, sim, p, head)
-			if p.slide <= 0 and game.mode == "play":
+			if p.slide <= 0 and p.get("flop", 0) <= 0 and game.mode == "play":
 				accessory(face + Vector2(0, -10), sim.party.skins[p.id], c)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)

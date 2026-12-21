@@ -4,7 +4,7 @@
 
 **One life. Four cats. Ten arenas.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
 
-**Phase 5 · Batch 5 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [weapon dashboard](http://127.0.0.1:8745/) for eight matchup clips and the revised bubble pop. Choose **Playtest → Play duel** to face a bot with any pair of starting weapons. [See the balance results](docs/design/weapon-interactions.md). Select an earlier batch to revisit its drills and approvals. [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
+**Phase 5 · Batch 6 is ready for review on this branch.** Run [Review Phase 5.command](Review%20Phase%205.command) and open the [review dashboard](http://127.0.0.1:8745/). Choose **Playtest** for [perfect catches, head stomps, playing dead, lift crushes and the revised Magnet](docs/playtesting.md#phase-5-weapon-tests). Select Batch 5 for custom weapon duels and [balance results](docs/design/weapon-interactions.md). [Play Phase 5.command](Play%20Phase%205.command) starts a first-to-three match with three bots. The regular launcher keeps the original weapon pool.
 
 **Phase 4 is live.** Five new chiptunes join the shuffle. Each cat has a voice, close calls make ears twitch and the last knockout gets a skippable replay.
 
@@ -44,6 +44,8 @@ In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc**
 | Throw held weapon | X | Apostrophe | B |
 | Meow | Z | Right bracket | Y |
 | Aim up | Q | Slash | Stick or D-pad up |
+
+In the Phase 5 preview, tap Grab just before a thrown weapon lands for a faster return. Hold Down as you descend to stomp. Hold Down and press Meow to play dead, then release Meow to spring up. Step off the striped floor when a Sunset Relay lift flashes.
 
 The last shot ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
 

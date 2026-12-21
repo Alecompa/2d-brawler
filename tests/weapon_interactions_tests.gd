@@ -138,7 +138,7 @@ func fields():
 			"trap":
 				C.Hazards.trap(s, a)
 			"disarm":
-				C.Gear.magnet(s, b)
+				C.Gear.magnet(s, b, C.Gear.LATCH_TIME)
 			"ko":
 				s.kill(a)
 		check(
@@ -157,7 +157,8 @@ func fields():
 func ownership():
 	for gun in Sim.GUNS.size():
 		setup(C.MAGNET, gun, 90)
-		s.tick([0, 0], DT)
+		for tick in 24:
+			s.tick([0, 0], DT)
 		var taken = gun not in [1, C.BAT, C.MAGNET, C.TUNA]
 		check(
 			(b.gun == -1) == taken and a.ammo == (Sim.LOAD[gun] if taken else 3),
@@ -192,6 +193,8 @@ func ownership():
 	stuck.stuck = C.SURFACE
 	stuck.pickup = s.loot[0]
 	s.tick([Sim.FIRE, 0], DT)
+	for tick in 23:
+		s.tick([0, 0], DT)
 	check(
 		b.gun == C.HOOK and b.ammo == Sim.LOAD[C.HOOK] - 1 and a.gun == -1 and s.loot.size() == 2,
 		"Grapple resolves once before steal"

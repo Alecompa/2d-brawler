@@ -31,14 +31,17 @@ def check():
         by_id = {i["id"]: i for i in items}
         assert request()["phase"] == server.PHASE
         if server.PHASE == 5:
-            assert len(items) == len(by_id) == 56
+            assert len(items) == len(by_id) == 74
             assert sum(i["batches"] == [1] for i in items) == 12
             assert sum(i["batches"] == [2] for i in items) == 10
             assert sum(i["batches"] == [3] for i in items) == 11
-            assert sum(i["frames"] == 64 for i in items) == 36
-            assert sum(i["group"] == "Sound FX" for i in items) == 20
+            assert sum(i["frames"] == 64 for i in items) == 46
+            assert sum(i["group"] == "Sound FX" for i in items) == 28
             assert sum(i["batches"] == [4] for i in items) == 14
             assert sum(i["batches"] == [5] for i in items) == 9
+            assert sum(i["batches"] == [6] for i in items) == 18
+            for name in ("catch", "stomp", "flop", "lift"):
+                assert server.MODES[name] == ["--" + name]
             report = request()["report"]
             assert len(report["weapons"]) == 18 and report["duels"] == 2592
             for i, row in enumerate(report["wins"]):

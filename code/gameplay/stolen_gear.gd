@@ -2,6 +2,7 @@ extends RefCounted
 
 const WIND_TIME = 0.85
 const CAPACITY = 6
+const LATCH_TIME = 0.2
 
 
 static func center(p):
@@ -19,9 +20,21 @@ static func magnetic(c, gun):
 
 # Resolve after every player has acted. A grab, catch or throw on this tick
 # gets priority. The host spends a charge only on actual contact.
-static func magnet(sim, p):
+static func magnet(sim, p, dt = 1.0 / 120):
 	var c = sim.combat
-	if not p.alive or p.gun != c.MAGNET or p.ammo <= 0 or p.cd > 0 or p.guard > 0 or p.bubble > 0:
+	if (
+		not p.alive
+		or p.gun != c.MAGNET
+		or p.ammo <= 0
+		or p.cd > 0
+		or p.guard > 0
+		or p.bubble > 0
+		or p.stun > 0
+		or p.flop > 0
+		or p.rise > 0
+	):
+		p.wind = 0.0
+		p.magnet_target = -1
 		return
 	var start = center(p)
 	var reach = c.values["Magnet dist"]
@@ -45,6 +58,16 @@ static func magnet(sim, p):
 			if distance <= reach:
 				reach = distance
 				target = q
+	# Bombs interrupt the coil immediately. A different target starts a fresh charge.
+	if target:
+		if p.magnet_target != target.id:
+			p.magnet_target = target.id
+			p.wind = 0.0
+		p.wind += dt / LATCH_TIME
+		if p.wind < 0.99999:
+			return
+	p.wind = 0.0
+	p.magnet_target = -1
 	if not pulled and not target:
 		return
 	p.cd = c.DELAY[c.MAGNET]

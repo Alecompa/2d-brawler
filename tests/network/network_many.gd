@@ -12,6 +12,7 @@ var saw_break = false
 var saw_motion = false
 var saw_return = false
 var saw_steal = false
+var saw_coil = false
 var saw_tuna = false
 var saw_trap = false
 var saw_field = false
@@ -144,6 +145,8 @@ func _process(dt):
 		if a.sim.map == 3:
 			if a.sim.players[0].gun == a.sim.Combat.GRAVITY and a.sim.players[0].wind > 0.1:
 				saw_field = true
+			if a.sim.players[1].magnet_target == 2 and a.sim.players[1].wind > 0:
+				saw_coil = true
 			var got_gun = a.sim.players[1].gun == a.sim.Combat.RICO and a.sim.players[1].ammo == 4
 			if got_gun and a.sim.players[2].gun == -1:
 				for item in a.sim.loot:
@@ -204,6 +207,8 @@ func _process(dt):
 			saw_break,
 			" motion ",
 			saw_motion,
+			" coil ",
+			saw_coil,
 			" passive steal ",
 			saw_steal,
 			" field ",
@@ -228,6 +233,7 @@ func _process(dt):
 					and saw_podium
 					and saw_return
 					and saw_field
+					and saw_coil
 					and saw_steal
 					and saw_tuna
 					and saw_trap

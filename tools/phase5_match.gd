@@ -14,6 +14,8 @@ const DRILLS = {
 var game
 var options = OS.get_cmdline_user_args()
 var pairing = []
+const TRICKS = ["catch", "stomp", "flop", "lift"]
+var trick = ""
 var waiting = "--lobby" not in options
 
 
@@ -149,6 +151,70 @@ class Partner:
 		return 0
 
 
+# Training partners issue ordinary inputs. Every attempt starts from the
+# same positions with the current movement and combat tuning still applied.
+class TrickPartner:
+	var level = 0
+	var trick
+	var acted = false
+
+	func _init(name):
+		trick = name
+
+	func controls(sim, p, _dt):
+		if acted or not p.alive:
+			return 0
+		match trick:
+			"catch", "flop":
+				if sim.elapsed >= 0.9:
+					acted = true
+					return Sim.THROW if trick == "catch" else Sim.FIRE
+			"stomp":
+				var player = sim.players[0]
+				if p.pos.x <= player.pos.x + 10:
+					acted = true
+				elif not player.ground and player.pos.y < p.pos.y - 65:
+					return Sim.LEFT
+		return 0
+
+
+func trick_drill(name):
+	game.bots(1, 0)
+	trick = name
+	reset_trick()
+
+
+func reset_trick():
+	var s = game.sim
+	var lift = trick == "lift"
+	s.practice = true
+	s.start(2, 73, 0 if lift else Sim.TRAINING)
+	s.loot.clear()
+	s.stations.clear()
+	s.fixed_count = 0
+	if lift:
+		s.machines.restore(s, [3.4, [3.4, 0.0], 0.0, {}])
+		s.machines.operators[0] = 1
+	for p in s.players:
+		p.gun = -1
+		p.pos = Vector2(460 + p.id * 340, 632)
+		if lift:
+			p.pos = Vector2(120, 366) if p.id == 0 else Vector2(316, 222)
+		elif trick == "stomp":
+			p.pos = Vector2(590 + p.id * 100, 632)
+		elif p.id == 1 or trick == "flop":
+			p.gun = 0
+		p.ammo = Sim.LOAD[p.gun] if p.gun >= 0 else 0
+		p.home = p.pos
+		p.last_pos = p.pos
+		p.face = 1 - 2 * p.id
+		p.aim = Vector2(p.face, 0)
+	game.reset_view()
+	game.brains[1] = TrickPartner.new(trick)
+	game.mode = "play"
+	game.paused = false
+
+
 func _initialize():
 	game = load("res://scenes/arena.tscn").instantiate()
 	game.bindings.path = "user://phase5-controls.cfg"
@@ -223,6 +289,17 @@ func reset_duel():
 
 
 func _physics_process(_dt):
+	if not trick.is_empty():
+		var arena = 0 if trick == "lift" else Sim.TRAINING
+		if (
+			game.mode != "play"
+			or not game.sim.practice
+			or game.sim.map != arena
+			or not game.brains[1] is TrickPartner
+		):
+			trick = ""
+		elif not game.paused and game.sim.elapsed >= 3.4:
+			reset_trick()
 	if not pairing.is_empty():
 		if game.mode != "play" or not game.sim.practice or game.sim.map != Sim.TRAINING:
 			pairing.clear()
@@ -234,6 +311,10 @@ func _physics_process(_dt):
 func _process(_delta):
 	if waiting and game.is_node_ready() and not game.roster.title and not game.devices.is_empty():
 		waiting = false
+		for name in TRICKS:
+			if "--" + name in options:
+				trick_drill(name)
+				return false
 		var idx = options.find("--duel")
 		if idx >= 0 and idx + 2 < options.size():
 			var a = options[idx + 1].to_int()

@@ -1,8 +1,23 @@
 # Phase 5 · Weapon playground
 
-**Batch 5 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
+**Batch 6 is ready for review on `codex/phase-5-playground`.** [Roadmap](roadmap.md) · [Weapon ideas](ideas.md#5--weapons-and-universal-tricks) · [Current combat controls](../../README.md#default-controls)
 
-## Matchups · Batch 5 in review
+## Cat tricks · Batch 6 in review
+
+Batch 5 received eight approvals and one revision request. The Magnet now needs 200 ms of uninterrupted proximity to one rival. A rising coil sound and filling bar give away the attempt. Leaving the ring cancels the steal without spending ammo. Free bombs still interrupt immediately.
+
+The [review dashboard](http://127.0.0.1:8745/) has ten GIFs and eight isolated cues. The [playtest guide](../playtesting.md#phase-5-weapon-tests) covers the four repeatable drills and the Magnet partner. Each trick has its own switch under **G**. The normal launcher keeps the original rules.
+
+| Trick | Preview default | Counter or trade-off |
+| --- | --- | --- |
+| Perfect catch | A Grab in the final 45 ms before predicted contact grants one 45% faster throw. Gold sparks mark the caught weapon. | Earlier grabs still catch within the normal 125 ms window. Swapping the weapon loses the bonus. |
+| Head stomp | Hold Down while descending onto a head to rebound and stun the other cat for 175 ms. | Step out from under the dive. The victim has 650 ms of extra protection from repeat stomps after the stun. |
+| Playing dead | Down + Meow flattens the cat for up to 1.25 seconds. Momentum carries it forward. Release Meow or tap Jump after 160 ms to spring up. | The eye and tail twitch. Low hits and blasts remain dangerous, and recovery locks attacks for 150 ms. |
+| Lift crush | Sunset Relay warns for 500 ms before the car descends. Contact with a grounded cat inside the striped area counts as a crush by the operator. | Step outside the stripes. Riding up is safe. Turning off Arena toys also turns off the lift. |
+
+Compare the two catch clips with sound muted. Check whether the Magnet leaves enough time to escape and whether the lift alarm cuts through a four-cat fight. Keep the four tricks in preview pending that review.
+
+## Matchups · Batch 5 reviewed
 
 Batch 4 received ten approvals and four change requests. The [dashboard](http://127.0.0.1:8745/) keeps those original clips and notes. Batch 5 shows the revised ledge shock, automatic magnet and lower bubble pop alongside the new counters. Review eight GIFs and one cue, then use **Playtest** to choose any two starting weapons. Compare the [practice drills](../playtesting.md#phase-5-weapon-tests) with a four-cat match. The regular launcher still uses the original ten weapons.
 
@@ -25,7 +40,7 @@ Eight approvals and three change requests were saved. The original queue keeps t
 
 | Weapon | What to look for | Defaults |
 | --- | --- | --- |
-| Magnet Gun | Walking within the dotted ring automatically takes the closest eligible weapon and its remaining rounds. Bats, bows, tuna, empty weapons and other magnets stay put. Nearby free bombs and stickies take priority, including thrown gear. Ownership and live fuses stay intact. | Three contacts, radius 112 (28 art pixels), recovery 420 ms |
+| Magnet Gun | Stay close for 200 ms to take the nearest eligible weapon and its remaining rounds. Bats, bows, tuna, empty weapons and other magnets stay put. Nearby free bombs and stickies take priority, including thrown gear. Ownership and live fuses stay intact. | Three contacts, radius 112 (28 art pixels), recovery 420 ms |
 | Gravity Cannon | Hold Fire to pull rivals and loose gear toward the muzzle and suspend up to six bullets, arrows or pellets. Release to launch the bundle and push nearby rivals. A rear attack or a live bomb gets through. | One charge, maximum range 420, automatic release after 850 ms |
 | Teleport Ball revision | Hold Fire or Throw to extend the marker. Release to commit. A tap keeps the original distance. | Range 360–720, full charge in 700 ms |
 
@@ -68,11 +83,11 @@ Build this first test around the existing Fire, Grab and Throw inputs. Keep the 
 | 3 · Stolen gear | Magnet Gun and Gravity Cannon | A bomb can intercept a disarm. A charging cannon pulls gear into view and gives another player time to flank. Check ownership after release. |
 | 4 · Arena hazards | Electric Tuna and Bubble Gun | A visible charge warns cats to leave the charged platform. A trapped cat can escape a rising bubble, and another player can burst it. |
 | 5 · Matchups | Pick both starters, swap them and compare with bot results | Shots rescue trapped cats, redirects preserve the right owner and only the landing platform sparks. |
-| 6 · Optional tricks (proposed) | Perfect catch, head stomp, playing dead and lift crushes, one switch at a time | Compare each with the same encounter disabled. Watch for accidental activation, a misleading death pose, repeated stuns and ambiguous kill credit. |
+| 6 · Cat tricks | Perfect catch, head stomp, playing dead and lift crushes, one switch at a time | Compare each with the same encounter disabled. Watch for accidental activation, a misleading death pose, repeated stuns and ambiguous kill credit. |
 
 Eight weapon candidates are enough for the first pass. Keep the Railgun and Decoy Cat in reserve. Drop or rework a candidate if players cannot identify a counter or it duplicates an existing weapon.
 
-## First implementation brief
+## Original implementation brief
 
 1. **Flight.** Give the blade one outward trip and one return. Try a short spin and two different tones at the turn. Use shape and motion so direction stays readable with sound off. Compare a return to the launch point with a return toward the moving owner.
 2. **Ownership.** Start with one blade per pickup. A successful grab transfers that blade. A missed catch leaves one recoverable pickup after the return. Test a full inventory, an owner falling off the map, deflection, a simultaneous grab and a round reset. Each outcome must account for exactly one blade.

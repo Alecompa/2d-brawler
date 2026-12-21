@@ -3,6 +3,7 @@ const Spec = preload("res://assets/maps/mechanisms.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 var time = 0.0
 var lifts = [0.0, 0.0]
+var operators = [-1, -1]
 var balance = 0.0
 # Negative timers warn before breaking. Positive timers count down to repair.
 var timers = {}
@@ -16,6 +17,7 @@ var base = []
 func reset(s):
 	time = 0.0
 	lifts = [0.0, 0.0]
+	operators = [-1, -1]
 	balance = 0.0
 	timers.clear()
 	base = s.MAPS[s.map]
@@ -202,14 +204,24 @@ func advance(s, dt, predict = false):
 						and p.pos.y >= 366
 						and abs(p.pos.x - Spec.SHAFT_X[side]) <= 42
 					):
+						operators[side] = p.id
 						lifts[side] = dt
 						if not predict:
 							s.emit("bank", p.pos, p.id)
 						break
 			else:
 				lifts[side] += dt
+				if (
+					s.combat.preview
+					and s.movement.enabled("Crush")
+					and not predict
+					and lifts[side] - dt < 3.85
+					and lifts[side] >= 3.85
+				):
+					s.emit("alarm", Vector2(Spec.SHAFT_X[side], 222))
 				if lifts[side] > 6.1:
 					lifts[side] = 0.0
+					operators[side] = -1
 		rebuild(s)
 	elif s.map == Maps.LARGE:
 		var target = 132.0 * (int(occupied(s, 11)) - int(occupied(s, 12)))

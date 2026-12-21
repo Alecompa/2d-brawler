@@ -9,6 +9,7 @@ static func release(sim, p, predict):
 	if not predict:
 		var speed = combat.values["Blade speed" if blade else "Lid speed"]
 		var velocity = p.aim * speed
+		velocity *= sim.Tricks.return_speed(sim, p)
 		if not blade:
 			velocity.y -= 95
 		var shot = combat.projectile(sim, p, velocity, 1.25)
@@ -66,7 +67,12 @@ static func step(sim, shot, dt):
 # tunnel through. Bombs, melee and steep dive shots bypass the guard.
 static func blocked(sim, p, shot, dest):
 	var travel = dest - shot.pos
-	if p.ammo <= 0 or -p.face * travel.x <= absf(travel.y):
+	if (
+		p.get("flop", 0) > 0
+		or p.get("stun", 0) > 0
+		or p.ammo <= 0
+		or -p.face * travel.x <= absf(travel.y)
+	):
 		return false
 	var center = p.pos + Vector2(p.face * 26, -10 if p.slide > 0 else -22)
 	var shield = Rect2(center - Vector2(6, 26), Vector2(12, 52))

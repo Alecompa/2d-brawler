@@ -10,7 +10,21 @@ With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- -
 
 On the preview branch, start [Review Phase 5.command](../Review%20Phase%205.command) and open [the weapon dashboard](http://127.0.0.1:8745/). The first run needs Godot 4 and Python 3 with Pillow to make the GIFs. Use `./"Review Phase 5.command" --rebuild` to regenerate the latest batch after art or sound changes. Earlier batches rebuild only if media is missing. The server stores decisions by revision in `dist/phase5/feedback.json`, separately from Phase 4.
 
-Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. The eight drills use Claw Lab with seed 73 and automatically replace lost gear.
+Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **A**. Close the game window before launching another mode. The eight weapon drills use Claw Lab with seed 73 and automatically replace lost gear.
+
+**Batch 6 · Cat tricks**
+
+The four trick drills repeat every 3.4 seconds. Try each with and without its switch in **G**. Click the row name to toggle, drag the bar to tune or use the D-pad and **A**. Look for **Perfect ms**, **Stomp ms**, **Flop ms** and **Crush width**. The regular launcher hides these rows.
+
+| Playtest | What to try | What to watch |
+| --- | --- | --- |
+| Perfect catch | Tap **E** or pad **X** just before the thrown blaster reaches you. Return with keyboard **X** or pad **B**. | A late catch chimes and glitters gold. Try catching earlier for a normal throw. |
+| Head stomp | Hold **W** or **A** to jump straight up. Let the partner step underneath, then hold **S** or D-pad Down. | Look for a rebound and short stun. Land normally to compare. |
+| Playing dead | Hold **S + Z** or Down + **Y** before the shot. Release Meow once it passes. | The cat stays alive, slides if moving and briefly cannot attack as it springs up. |
+| Lift practice | Wait on the Sunset Relay stripes once. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
+| Magnet practice | Walk into range, leave when the tone starts, then approach again and stay close. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
+
+With Godot on your PATH, run `godot --path . --script tools/phase5_match.gd -- --catch`. Replace the final flag with `--stomp`, `--flop`, `--lift` or `--magnet` to change drills. Choose **Lobby** to use the preview in local or network matches.
 
 **Batch 5 · Matchups**
 
@@ -27,7 +41,7 @@ Choose **Playtest**, pick a mode and join with **Space**, **2** or controller **
 
 **Batch 3 · Stolen gear**
 
-- **Magnet practice** — Walk close without firing to take the partner’s weapon. Fire it back with **F** or **RT** before the magnet returns after two seconds. On the next attempt, let the bomb enter the ring. Check that the fuse keeps ticking.
+- **Magnet practice** — Stay close for 200 ms without firing to take the partner’s weapon. Fire it back with **F** or **RT** before the magnet returns after two seconds. On the next attempt, let the bomb enter the ring. Check that the fuse keeps ticking.
 - **Gravity practice** — Hold **F** or **RT** just before the partner fires. Watch for the loose weapon and incoming shot near the muzzle. Release to send them back or hold through the automatic discharge. Adjust the reach of either new weapon with **V**.
 - **Charged ball** — Compare a tap with holding **F** or **RT** for 0.7 seconds. **X** on keyboard or controller **B** also charges the throw. Release when the marker reaches the landing spot. Try holding aim up and releasing both controls together.
 
@@ -87,7 +101,7 @@ Turn **Rules → Arena toys** off to compare fixed routes without props, hazards
 
 | Arena | What to try | How to counter it |
 | --- | --- | --- |
-| Sunset Relay | Stand on the glowing lift arrows by the outer doors. A car rises from street level, pauses at each hallway and carries you onto the roof. | Jump out early or drop through. The car retracts empty. The spring still works. |
+| Sunset Relay | Stand on the glowing lift arrows by the outer doors. A car rises from street level, pauses at each hallway and carries you onto the roof. | Jump out early or drop through. The car retracts empty. In the Phase 5 preview its descent can crush a cat standing on the stripes. The spring still works. |
 | Split Summit | Ride the centre cable car across the gap. Its drone and dispenser move with it. | Wait for the return trip or use the lower portals. |
 | High Voltage | Jump from the marked fan grates for 34% more takeoff speed. | Break the cell on the same ledge. The fan stops and its arrows go dark. |
 | Switchyard | Ride the freight shuttle. Hit the red bolt on either upper corner container with a weapon, dash or explosion. | Jump to another route before the deck drops. |

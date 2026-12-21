@@ -23,7 +23,22 @@ func view():
 func inventory(s):
 	var rows = [s.combat.preview, s.winner, s.scores, s.fixed_count, s.stations.keys()]
 	for p in s.players:
-		rows.append([p.id, p.alive, p.gun, p.ammo, p.bubble > 0, p.wind > 0])
+		rows.append(
+			[
+				p.id,
+				p.alive,
+				p.gun,
+				p.ammo,
+				p.bubble > 0,
+				p.wind > 0,
+				p.magnet_target,
+				roundi(1000 * p.stun),
+				roundi(1000 * p.stomp_guard),
+				roundi(1000 * p.flop),
+				roundi(1000 * p.rise),
+				p.perfect
+			]
+		)
 	for item in s.loot:
 		rows.append([item.fixed, item.gun, item.ammo, item.wait > 0])
 	for shot in s.shots:
@@ -62,6 +77,22 @@ func run():
 					if inventory(s) != inventory(guest.sim):
 						push_error("Snapshot mismatch %d vs %d at %d" % [left, right, tick])
 						failures += 1
+	const Clips = preload("res://tools/trick_clips.gd")
+	for name in Clips.TICKS:
+		Clips.stage(s, name)
+		host.net.generation += 1
+		for i in Clips.TICKS[name]:
+			s.tick(Clips.controls(name, i), 1.0 / 120)
+			if i % 2 == 0:
+				host.net.clock += 2
+				host.net.publish()
+				guest.net.snapshot(host.net.outbox.pop_front()[2])
+				if inventory(s) != inventory(guest.sim):
+					push_error("Trick snapshot mismatch %s at %d" % [name, i])
+					failures += 1
+					break
+			if s.done:
+				break
 	print("Weapon snapshots: ", guest.net.received, " received, ", failures, " failures")
 	host.net.role = "local"
 	guest.net.role = "local"

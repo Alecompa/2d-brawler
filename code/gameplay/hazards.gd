@@ -73,6 +73,9 @@ static func float_cat(sim, p, press, dt, predict):
 
 static func trap(sim, p):
 	sim.combat.clear_action(p)
+	p.flop = 0.0
+	p.rise = 0.0
+	p.stun = 0.0
 	p.bubble = sim.combat.values["Float ms"] * 0.001
 	p.wiggles = 0
 	p.ground = false

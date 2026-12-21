@@ -13,6 +13,22 @@ static func passive(g, center, reach):
 		g.box(dot.x, dot.y, 1, 1, g.MINT if i % 2 else PULSE)
 
 
+static func link(g, start, end, progress):
+	for i in 6:
+		var t = fposmod(progress * 1.7 + i / 6.0, 1.0)
+		var dot = end.lerp(start, t).round()
+		g.box(
+			dot.x,
+			dot.y + (i % 2 * 2 - 1) * roundi(3 * (1 - progress)),
+			2,
+			1,
+			g.MILK if i % 2 else PULSE
+		)
+	var bar = start - Vector2(9, 18)
+	g.box(bar.x - 1, bar.y - 1, 20, 4, g.INK)
+	g.box(bar.x, bar.y, roundi(18 * progress), 2, g.GOLD if progress > 0.72 else PULSE)
+
+
 static func charging(g, sim, p, feet):
 	var ball = p.gun == sim.Combat.BALL
 	var tint = g.MINT if ball else FIELD

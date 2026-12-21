@@ -21,7 +21,7 @@
 - [x] Draw two controller layouts with live buttons and verify remapped actions on the native pixel grid.
 - [x] Approve the local and guest lobby revisions and Controller A. All 64 current previews were approved.
 
-## Phase 5 · Batch 5 in review
+## Phase 5 · Batch 6 in review
 
 The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The [review launcher](../Review%20Phase%205.command) enables these prototypes on the Phase 5 branch.
 
@@ -39,7 +39,10 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 - [x] Apply four Batch 4 requests alongside ten approvals. Limit the shock to one platform, automate the close-range magnet and lower the bubble pop.
 - [x] Run the [weapon interaction pass](design/weapon-interactions.md) with all 18 starters, tune bots and combat, and check replays and multiplayer.
 - [x] Add a duel picker, bot results, eight GIFs and one revised cue to Batch 5.
-- [ ] Review Matchups, compare human play with bot results and decide which prototypes enter regular play.
+- [x] Record eight Batch 5 approvals and one revision. Add a 200 ms audible Magnet charge that cancels on separation.
+- [x] Add perfect catches, head stomps, playing dead and Sunset Relay lift crushes. Give each a preview switch, bot drill, review pair and distinct sounds.
+- [x] Verify the ten Batch 6 GIFs, eight cues, bot rounds, replays and multiplayer.
+- [ ] Review Cat tricks, compare human play with bot results and decide which prototypes enter regular play.
 
 ## Playable features
 
@@ -77,7 +80,7 @@ The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidat
 
 - [ ] Downward pounce that disarms a target
 - [ ] Universal timed parry that sends a projectile back
-- [ ] Cat reflexes to flatten, play dead, slide off a ledge and spring up
+- [x] Play dead, slide off a ledge and spring up in the Phase 5 preview
 - [ ] Throw loose props, fish and spent weapons as well as loaded equipment
 
 ### More weapons and gadgets

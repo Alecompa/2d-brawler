@@ -16,7 +16,7 @@ PHASE = 5 if "--phase5" in sys.argv else 4
 if PHASE == 5:
     from phase5_catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
     REPORT = json.loads(Path(__file__).with_name("weapon_report.json").read_text())
-    MODES = {"tuna": ["--tuna"], "bubble": ["--bubble"], "magnet": ["--magnet"], "gravity": ["--gravity"], "rocket": ["--rocket"], "ball": ["--ball"], "blade": ["--blade"], "lid": ["--lid"], "match": [], "lobby": ["--lobby"]}
+    MODES = {"catch": ["--catch"], "stomp": ["--stomp"], "flop": ["--flop"], "lift": ["--lift"], "tuna": ["--tuna"], "bubble": ["--bubble"], "magnet": ["--magnet"], "gravity": ["--gravity"], "rocket": ["--rocket"], "ball": ["--ball"], "blade": ["--blade"], "lid": ["--lid"], "match": [], "lobby": ["--lobby"]}
 else:
     from catalog import BATCHES, DIST, FRAMES, ITEMS, PAIRINGS, ROOT, SHEETS
     MODES = {"tour": [], "lobby": ["--lobby"], "quick": ["--one-round"]}

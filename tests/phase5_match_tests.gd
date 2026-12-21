@@ -97,6 +97,34 @@ func run():
 		game.lobby()
 		game.bots(-1)
 		check(not s.practice and s.starter == -1, "Drill exits cleanly")
+	for name in TRICKS:
+		trick_drill(name)
+		var seen = []
+		for i in 310:
+			var keys = 0
+			if name == "catch" and i == 139:
+				keys = Sim.GRAB
+			if name == "catch" and i == 180:
+				keys = Sim.THROW
+			if name == "stomp":
+				keys = Sim.JUMP if i < 50 else Sim.DOWN
+			if name == "flop" and i >= 90 and i < 170:
+				keys = Sim.DOWN | Sim.MEOW
+			var partner = game.brains[1].controls(s, s.players[1], 1.0 / 120)
+			s.tick([keys, partner], 1.0 / 120)
+			for event in s.events:
+				seen.append(event[0])
+		var target = {"catch": "riposte", "stomp": "stomp", "flop": "spring", "lift": "crush"}
+		check(target[name] in seen, "Trick partner %s %s" % [name, seen])
+		if name == "flop":
+			check("ko" not in seen and "fire" in seen, "Flop clears partner shot")
+		s.elapsed = 3.5
+		_physics_process(1.0 / 120)
+		check(s.elapsed == 0 and s.players[0].alive and s.shots.is_empty(), "Drill resets")
+		game.lobby()
+		_physics_process(1.0 / 120)
+		check(trick.is_empty() and not s.practice, "Trick cleanup")
+		game.bots(-1)
 	duel(Sim.Combat.MAGNET, Sim.Combat.GRAVITY)
 	check(s.players[1].gun == Sim.Combat.GRAVITY and game.devices.size() == 2, "Custom duel starts")
 	s.kill(s.players[0])

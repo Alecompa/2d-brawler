@@ -129,6 +129,8 @@ func cycle(index):
 
 
 func clear_action(p):
+	p.magnet_target = -1
+	p.perfect = false
 	p.wind = 0.0
 	p.swing = 0.0
 	p.hook = 0.0
@@ -173,7 +175,7 @@ func grab(sim, p):
 			if not shot.thrown or (shot.owner == p.id and shot.get("banks", 0) == 0):
 				continue
 			if shot.pos.distance_to(center) < 65:
-				catch_weapon(sim, p, shot)
+				catch_weapon(sim, p, shot, true)
 				sim.shots.erase(shot)
 				return
 			if shot.v == Vector2.ZERO:
@@ -225,12 +227,16 @@ func grab(sim, p):
 		sim.emit("grab", p.pos, p.id)
 
 
-func catch_weapon(sim, p, shot):
+func catch_weapon(sim, p, shot, direct = false):
+	var perfect = sim.combat.preview and sim.Tricks.timed_catch(sim, p, shot, direct)
 	loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)
 	clear_action(p)
 	p.gun = shot.gun
 	p.ammo = shot.ammo
 	p.guard = 0.3
+	p.perfect = perfect
+	if perfect:
+		sim.emit("perfect", p.pos - Vector2(0, 28), p.id)
 	sim.party.reward(sim, p, 35)
 	sim.emit("catch", shot.pos, p.id)
 
@@ -263,11 +269,9 @@ func toss(sim, p):
 	if p.gun in [BOOMERANG, LID]:
 		ReturnFire.release(sim, p, false)
 		return
+	var speed = values["Throw speed"] * (1.35 if p.boost > 0 else 1.0)
 	var shot = projectile(
-		sim,
-		p,
-		p.aim * values["Throw speed"] * (1.35 if p.boost > 0 else 1.0) + Vector2(0, -95),
-		1.25
+		sim, p, p.aim * speed * sim.Tricks.return_speed(sim, p) + Vector2(0, -95), 1.25
 	)
 	shot.thrown = true
 	shot.ammo = p.ammo
