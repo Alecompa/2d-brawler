@@ -513,7 +513,7 @@ func advance_shot(sim, s, dt):
 		return Escapes.ball_step(sim, s, dt)
 	if s.gun == ROCKET and not s.thrown:
 		return Escapes.rocket_step(sim, s, dt)
-	var gravity = sim.machines.gravity(sim, s.pos.x)
+	var gravity = sim.machines.gravity(sim, s.pos.x, s.pos.y)
 	var thrown = s.get("thrown", false)
 	var bomb = not thrown and s.gun in [2, STICKY]
 	var blade = s.gun == BOOMERANG

@@ -136,6 +136,11 @@ func _process(dt):
 				a.sim.machines.time = [1.5, 0, 2.8, 3.2, 3.3, 0, 2.65, 2.9][index]
 				if a.sim.map == Maps.HARBOUR:
 					a.sim.machines.collapse(a.sim, 6)
+				if a.sim.map == Maps.FLOOD:
+					a.sim.players[0].pos = Vector2(640, 648)
+					a.sim.Combat.Hazards.trap(a.sim, a.sim.players[0])
+				if a.sim.map == Maps.DARK:
+					a.sim.players[0].pos = Vector2(450, 524)
 				if a.sim.map == Maps.SNOW:
 					a.sim.machines.timers[5] = -0.75
 		if tested and t - ready_at > 8700 and a.mode != "over":
@@ -190,7 +195,14 @@ func _process(dt):
 			Maps.SKYHOOK:
 				if a.sim.floors[5][0] > 280:
 					visited[a.sim.map] = true
-			Maps.HARBOUR, Maps.FLOOD:
+			Maps.FLOOD:
+				var swimmer = a.sim.players[0]
+				if (
+					m.missing(6) and swimmer.submerged > 0.1 and swimmer.bubble > 0
+					and a.collection.looks[n.own] == MIXED and a.sim.combat.preview
+				):
+					visited[a.sim.map] = true
+			Maps.HARBOUR:
 				if m.missing(6) and not m.surfaces.has(a.sim.floors[6]):
 					visited[a.sim.map] = true
 			Maps.STORM, Maps.RAIN:
@@ -203,7 +215,7 @@ func _process(dt):
 				if a.sim.floors[9][1] < 544:
 					visited[a.sim.map] = true
 			Maps.DARK:
-				if m.missing(9):
+				if m.missing(9) and not a.sim.players[0].alive and not m.surfaces.has(a.sim.floors[9]):
 					visited[a.sim.map] = true
 		if a.sim.map == 3:
 			if a.sim.players[0].gun == a.sim.Combat.GRAVITY and a.sim.players[0].wind > 0.1:

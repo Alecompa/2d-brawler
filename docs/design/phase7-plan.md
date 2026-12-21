@@ -1,16 +1,23 @@
 # Phase 7 · World expansion
 
-**Review 2 ready on `codex/phase-7-world-expansion`.** [Roadmap](roadmap.md) · [Location ideas](ideas.md#7--places-with-a-single-rule) · [Map Lab](../playtesting.md#map-lab) · [Network guide](../network.md)
+**Integrated on `codex/phases-5-7-integration` from `codex/phase-7-world-expansion`.** [Roadmap](roadmap.md) · [Location ideas](ideas.md#7--places-with-a-single-rule) · [Map Lab](../playtesting.md#map-lab) · [Network guide](../network.md)
 
 Six new locations take the rotation from ten to **sixteen distinct arenas**. Four remixes then bring the picker to **twenty playable layouts**. Keep Claw Lab separate. Every layout is available immediately. Each teaches one rule through a landmark visible in the 160 × 90 preview and a warning that works with sound off.
 
-[Open Review 2](http://127.0.0.1:8747/) · [Launch instructions and drills](../playtesting.md#phase-7-review)
+[Open the final tour](http://127.0.0.1:8747/) · [Launch instructions and drills](../playtesting.md#phase-7-review)
 
 **Review 1 feedback applied.** Midnight Express now spans 1920 × 1080 simulation units. At full width both ends of the train and both exposed rail sections are visible. Crossing the rail line eliminates a cat even with toys off. Neon Concert adds a dancing animal crowd, a DJ who raises both paws for two seconds and two lethal floor jets. The four-pulse speaker rhythm stays independent of the music.
 
-**Review 2 ready.** One ten-round tour visits IDs 10–19 with three bots and a fixed camera. Each layout has a practice shortcut. Four comparisons switch between an original still and a variant clip. One decision covers all ten. Approval is pending.
+**Review 2 feedback applied.** All ten layouts remain in the rotation. The tour visits IDs 10–19 with three bots and a dynamic camera. Each layout has a practice shortcut. Four comparisons switch between an original still and a variant clip. Both feedback rounds are complete.
 
-**Checks.** Godot 4.7.2 passed the headless, graphics and loopback suites. The arena tests exercise four starting positions with toys on and off. Three guests restored all ten layouts, including a girder in transit, a sagging bridge and missing surfaces. The first review and its original clips remain in the local archive. Physical pads, separate computers and opening balance with human players remain for hands-on testing.
+- Midnight Express brings the roof starts closer together and leads the chase left or right. Zoom widens as players split up. Two sleeper coaches trail a diesel locomotive. Catwalk arrows warn of the passing sign.
+- Frozen Harbour adds a neon waterfront, an illuminated icebreaker and reflections behind the ice.
+- Flood District applies 43% gravity underwater. Surfacing refills the air meter. Continuous submersion for 2.5 seconds causes a knockout.
+- Rain Relay pours water from the two inner balconies. Crossing a waterfall cuts horizontal travel to 45% until clear.
+- Eruption Pit sends four lethal lava bombs onto marked ledges. Stay in the middle of the rising raft or dodge the arcs and short-lived splashes.
+- Dark Orbit brings the planet closer as its rings rotate. Two asteroid strikes destroy the lower bridges, which rebuild after four seconds each.
+
+**Checks.** Godot 4.7.2 passed the headless, graphics and loopback suites. The arena tests exercise four starting positions with toys on and off. Three guests restored all ten layouts, including a girder in transit, a sagging bridge and missing surfaces. Both reviews and their clips remain in the local archive. Physical pads, separate computers and opening balance with human players remain for hands-on testing.
 
 ## Two reviews for the whole phase
 
@@ -28,13 +35,13 @@ Prepare one local review page with a single feedback box per review, isolated pr
 - [x] Keep original competitive IDs 0–9. Insert new entries before Claw Lab, derive `TRAINING` from the last entry and audit literal limits, theme lookups, lab cycling, gallery captures and tests. Allocate IDs in the order below. Keep all indexed tables aligned. Register entries only when playable.
 - [x] In `code/ui/arena_picker.gd` and `menu.gd`, replace the fixed list with a scrolling window, visible range, wheel and clickable arrows. Keep **All arenas** accessible in match selection and **Done** clear of the list. Map visible hit targets to absolute rows. Keep focus visible on keyboard and pad after wrapping. Fit long names and two-digit pick numbers at 320 × 180.
 - [x] Exercise focus, wrapping, click targets and renumbering with twenty layouts. Check guest view, ordered repeat, shuffle, lab reset and previews with toys on and off.
-- [ ] Begin with standard 1280 × 720 simulation bounds and mixed base weapons. Work from Phase 5 Batch 3. Keep later weapons and wardrobe saves independent. Reconcile shared files and protocol versions with both branches before integration.
+- [x] Use 1280 × 720 bounds except on the train. The integration branch combines Phase 5 Batch 5, the Phase 6 wardrobe and the final arena rules on protocol 23. The standard launcher keeps the original weapon pool.
 
 ### 2 · Prove two contrasting rules, then review once
 
 | ID and landmark | Rule and counter | Repeatable solo check |
 | --- | --- | --- |
-| 10 · Midnight Express, striped signal gantry | Chevrons count down to a low sign sweeping the train roof. Standing contact knocks the cat back once and can send it onto the rails. Slide under it or drop to the carriage walkway. | Compare standing, sliding and dropping on successive resets. Place clearance between the 18-unit slide and 44-unit standing heights. Check both sweep directions. |
+| 10 · Midnight Express, overhead sign | Chevrons count down to a low sign sweeping the train roof. Standing contact knocks the cat back once and can send it onto the rails. Slide under it or drop to the carriage walkway. | Compare standing, sliding and dropping on successive resets. Place clearance between the 18-unit slide and 44-unit standing heights. Check both sweep directions. |
 | 11 · Neon Concert, equaliser wall | Four bars fill in sequence. On the fourth pulse the lit speaker rises and its partner descends. Raised DJ paws warn of lethal jets on the bottom floor. | Mute music, ride a full cycle, jump between speakers and drop through on descent. Change track mid-cycle. The fourth pulse must stay on the same simulation tick. Test a jump over the jets. |
 
 Use the train to prove warning, contact and recovery. Use the concert to prove moving surfaces, passenger motion and silent timing. Capture both from the widest camera before Review 1.
@@ -46,7 +53,7 @@ Use the train to prove warning, contact and recovery. Use the concert to prove m
 | 12 · Skyhook Construction, yellow tower crane | A dotted hook path shows where a suspended girder will dock next. Ride across the centre or take the fixed scaffold below. | Board from either end, reverse at each dock and jump off mid-crossing. Check for clipping under the scaffold. |
 | 13 · Frozen Harbour, icebreaker bow | Cracks spread under a loaded floe before it breaks. Jump to the stone quay while the gap refreezes. | Trigger the shortest floe, brake at the edge and escape. Return after restoration. Check two cats trigger only one break. |
 | 14 · Storm Tower, forked lightning rod | A travelling spark outlines a connected metal run before one shock knocks riders away. Step onto ceramic caps or jump clear. | Stand on metal, then repeat on an adjacent insulator and airborne at discharge. Verify the spark stops at the gap. |
-| 15 · Flood District, canal gauge | A rising blue line marks the next submerged tier. Covered grates retract and return as the water recedes. Permanent steps stay dry. | Start at each low corner before high tide. Climb out, cross at peak water and drop back after ebb. Verify a missed climb leaves a recovery shelf. |
+| 15 · Flood District, canal gauge | A rising blue line marks the next submerged tier. Covered grates retract and return as the water recedes. Permanent steps stay dry. | Start at each low corner before high tide. Climb out, cross at peak water and drop back after ebb. Compare a jump from the recovery shelf with staying submerged until the air meter empties. |
 
 Build the girder from the concert mover and the floes from existing brittle sections. Reuse the train warning clock for the storm. Tackle flooding last because several routes change together. Keep the crown and spawn ledges permanent. Skip secondary hazards such as swinging cargo and slippery braking in this pass.
 
@@ -56,21 +63,19 @@ Give each variant its own selectable ID, rule caption and route change. Reuse th
 
 | ID and base | Variant | What changes and how to verify it |
 | --- | --- | --- |
-| 16 · Sunset Relay | Rain Relay | Striped rooftop drains mark a sideways surge across a new lower shortcut. Jump the stream or stay high. Test both downstream landings. |
+| 16 · Sunset Relay | Rain Relay | Race through both waterfalls against a runner on the lower dry route. Check speed recovers in the gap. |
 | 17 · Petal Pass | Snow Pass | A sagging snow bridge spans the lower gap in place of the breakable gate challenge. Cross before it sheds or take the shrine steps. Check recovery from below. |
-| 18 · Cinder Pit | Eruption Pit | A swelling crater marks an upward burst that lifts a central raft in place of separate jets. Ride to the rim or use the outer steps. Check headroom at the peak. |
-| 19 · Orbit Nine | Dark Orbit | A failing power ring previews which auxiliary walkway will retract in place of gravity cycling. Follow the solid rim. Verify the walkway outline, tags and pickups remain visible in darkness. |
+| 18 · Cinder Pit | Eruption Pit | Ride the middle of the raft while lava arcs out to four marked ledges. Verify each splash cools after 30 ticks. |
+| 19 · Orbit Nine | Dark Orbit | Watch the planet approach, dodge the incoming rocks and leave the marked bridge before it shatters. Check that the next pass reverses the order. The outer pads and upper routes stay intact. |
 
 Stop at twenty for Review 2. Keep Ramen Riot, Lucky Paw Casino, Dragon Festival, Cat Food Factory, Sunset Beach and Alien Experiment in the notebook. Revisit up to four after the tour if more layouts would add distinct play.
 
 ## Implementation and release checks
 
-Apply these checks to each layout before adding it to the tour.
+- [x] Verify spawn slots, crown routes from all four starts with toys on and off, pickup stations and scenery sockets.
+- [x] Run 120 Hz machinery, collision, bot escape and reset tests. Check train tracking, water entry and recovery, slowing in both falls and the flight and cooling of each lava bomb.
+- [x] Run the graphics and CRT checks. Inspect the arena gallery and tour clips. Verify all ten practice shortcuts and the four original comparisons.
+- [x] Run `./tests/run.sh all` with Godot 4.7.2. Check three loopback guests restore all ten arenas, including a submerged cat and the missing grates. Confirm disconnect cleanup.
+- [x] Update the README, roadmap, Map Lab drills, network guide and curated gallery. Keep generated clips and versioned feedback in ignored `dist/phase7/`.
 
-- [ ] **Geometry and pickups.** Author bounds, ledges, pools, `EXTRA` and `PRIZES` in `assets/maps/arenas.gd`. Reserve ledges 0–3 for spawns. Check the first extra receives the crown, station lookup survives a dropped weapon and scenery sockets still match their ledge and art-pixel X.
-- [ ] **Fair routes.** From all four starts, reach the crown and another spawn with basic movement, no weapon or machinery assist and toys off. Repeat with toys on at the worst point in the cycle. Reject a forced opening hit, stranded spawn or inaccessible pickup. Record fastest crown arrival per seat and investigate any uncontested opening.
-- [ ] **Simulation and bots.** Author timing and paths in `assets/maps/mechanisms.gd`. Run warning, active and recovery states at 120 Hz in `code/gameplay/mechanisms.gd`. Keep floor IDs stable. Use `sim.machines.surfaces` for collision and bot routes. Test bots waiting, rerouting and recovering with three opponents. Disable toys into a connected static layout.
-- [ ] **Presentation.** Share architecture and machinery drawing between the world and picker via `locations.gd`, `districts.gd` and rendering `mechanisms.gd`. Check a still and a moving sequence with fixed and dynamic cameras and CRT. Keep warning shapes legible behind four similarly dressed cats. Compare hitboxes, tags, held gear and replay frames.
-- [ ] **Host authority.** Update snapshot encoding, restore, prediction, disconnect cleanup, version and [network notes](../network.md) together. Reject incompatible map tables. Restore mid-warning, mid-contact and mid-recovery with effects packets skipped. Verify host and guest agree on surfaces, riders, hit count and next transition. Restore the guest’s prior picks on leave.
-- [ ] **Evidence.** Add gameplay, bot and picker cases under `tests/`, captures under `tests/rendering/` and host plus three guests under `tests/network/`. Run `./tests/run.sh all` with a display and UDP 28741 available. Inspect logs for script errors. In Map Lab cycle with F6/F7, reset with F8, check drop-through and repeat each drill. Record physical pad and separate-machine results separately from simulated input and loopback.
-- [ ] **Handoff.** Keep generated review media in ignored `dist/`. Update the README counts, feature inventory, playtest routes and curated previews as layouts ship. Report held layouts separately and count only playable entries.
+Physical controllers, separate computers and competitive opening times with human players remain unverified. The integrated build keeps the Phase 5 preview weapons available through their own launcher.

@@ -22,11 +22,11 @@ const FEATURES = [
 	"Crane girder",
 	"Cracking ice",
 	"Live metal",
-	"Rising tide",
-	"Drain surge",
+	"Low G / air",
+	"Slow falls",
 	"Snow bridge",
-	"Lava raft",
-	"Power cuts"
+	"Lava bombs",
+	"Asteroids"
 ]
 
 
@@ -49,6 +49,9 @@ class Diorama:
 	func prepare(id, toys):
 		sample.party.rules["Arena toys"] = toys
 		sample.start(0, 42, id)
+		if id == Maps.DARK and toys:
+			# Show the incoming rock and the lit bridge in this still.
+			sample.machines.time = 2.76
 		scale = Vector2.ONE * (640.0 / sample.bounds.x)
 		sky.scale = Vector2.ONE * 0.5 / scale
 		sky.index = id

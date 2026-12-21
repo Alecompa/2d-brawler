@@ -1,5 +1,6 @@
 extends SceneTree
 
+const FloodClip = preload("res://tools/flood_clip.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const Rules = preload("res://code/gameplay/districts.gd")
@@ -60,6 +61,41 @@ func crown_routes():
 					"Crown map %d seat %d toys %s landing %s" % [id, seat, toys, p.pos])
 
 
+func drowning():
+	s.party.rules["Arena toys"] = true
+	var p = begin(Maps.FLOOD, Vector2(380, 648), Vector2(1180, 428))
+	s.machines.time = 3.0
+	check(is_equal_approx(s.machines.gravity(s, 380, 600), 0.43), "Canal buoyancy")
+	check(s.machines.gravity(s, 380, 380) == 1, "Normal gravity above water")
+	step(299)
+	check(p.alive and p.submerged > 2.48, "One tick of breath left")
+	step(1)
+	check(not p.alive, "Drown after 300 uninterrupted ticks")
+	step(100)
+	check(p.alive and p.submerged == 0, "Respawn with full air")
+	p.pos = Vector2(380, 648)
+	s.machines.time = 3.0
+	step(1)
+	for i in 55:
+		step(1, Rules.evade(s, p))
+	check(p.pos.y < 443 and p.submerged == 0, "Bot holds jump to clear water")
+	p.pos = Vector2(380, 648)
+	p.submerged = 2.49
+	Rules.breathe(s, p, 0.02, true)
+	check(p.alive, "Client predicts air loss without a speculative KO")
+	s.party.rules["Arena toys"] = false
+	step(1)
+	check(p.alive and p.submerged == 0, "Static layout clears air debt")
+	s.party.rules["Arena toys"] = true
+	s.start(2, 707, Maps.FLOOD)
+	FloodClip.setup(s)
+	var drowned = false
+	for i in 720:
+		s.tick(FloodClip.controls(s, i), DT)
+		drowned = drowned or not s.players[0].alive
+	check(drowned and FloodClip.passed(s), "Clip demonstrates escape and KO")
+
+
 func _initialize():
 	s.practice = true
 	var m = s.machines
@@ -108,6 +144,7 @@ func _initialize():
 		s.start(2, 707, id)
 		step(420)
 		check(s.floors == Maps.MAPS[id] and m.timers.is_empty(), "Static stage %d" % id)
+	drowning()
 	crown_routes()
 	print("Skyhook, Harbour, Storm and Flood: ", failures, " failures")
 	quit(failures)

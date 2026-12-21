@@ -10,17 +10,19 @@ func _initialize():
 
 
 const Tour = preload("res://tools/phase7_match.gd")
-const Train = preload("res://tools/train_clip.gd")
-const Concert = preload("res://tools/concert_clip.gd")
+const CLIPS = {
+	Maps.TRAIN: preload("res://tools/train_clip.gd"),
+	Maps.CONCERT: preload("res://tools/concert_clip.gd"),
+	Maps.FLOOD: preload("res://tools/flood_clip.gd"),
+	Maps.ERUPTION: preload("res://tools/eruption_clip.gd"),
+	Maps.DARK: preload("res://tools/dark_clip.gd"),
+}
 const STARTS = {
 	Maps.SKYHOOK: [Vector2(364, 392), Vector2(1040, 392)],
 	Maps.HARBOUR: [Vector2(640, 540), Vector2(200, 424)],
 	Maps.STORM: [Vector2(460, 448), Vector2(810, 448)],
-	Maps.FLOOD: [Vector2(640, 468), Vector2(380, 568)],
-	Maps.RAIN: [Vector2(510, 506), Vector2(790, 506)],
-	Maps.SNOW: [Vector2(640, 484), Vector2(380, 344)],
-	Maps.ERUPTION: [Vector2(640, 544), Vector2(417, 308)],
-	Maps.DARK: [Vector2(410, 524), Vector2(870, 524)]
+	Maps.RAIN: [Vector2(240, 506), Vector2(240, 622)],
+	Maps.SNOW: [Vector2(640, 484), Vector2(380, 344)]
 }
 
 
@@ -33,7 +35,7 @@ func record(id, name, original = false):
 	s.loot.clear()
 	s.stations.clear()
 	s.fixed_count = 0
-	var clip = Train if id == Maps.TRAIN else Concert if id == Maps.CONCERT else null
+	var clip = CLIPS.get(id)
 	if clip:
 		clip.setup(s)
 	elif not original:
@@ -42,8 +44,10 @@ func record(id, name, original = false):
 			p.last_pos = p.pos
 	seed(707)
 	g.clock_time = 0
+	g.camera.dynamic = id == Maps.TRAIN
 	g.reset_view()
-	for frame in (1 if original else 120):
+	var frames = 180 if id == Maps.DARK else 120
+	for frame in (1 if original else frames):
 		g.paused = false
 		for sub in 6:
 			var tick = frame * 6 + sub
@@ -52,8 +56,10 @@ func record(id, name, original = false):
 				inputs = clip.controls(s, tick)
 			elif id == Maps.STORM and tick >= 328 and tick <= 393:
 				inputs[1] = s.JUMP
-			elif id == Maps.RAIN and tick >= 438 and tick <= 510:
-				inputs[1] = s.JUMP
+			elif id == Maps.RAIN:
+				var leg = tick % 360
+				var direction = s.RIGHT if tick < 360 else s.LEFT
+				inputs = [direction if leg < 268 else 0, direction if leg < 205 else 0]
 			if not s.done:
 				s.tick(inputs, STEP)
 				for event in s.events:

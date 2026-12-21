@@ -4,7 +4,7 @@
 
 **One life. Four cats. Twenty layouts.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
 
-**Phase 7 · Review 2 is ready.** [Play Phase 7.command](Play%20Phase%207.command) starts a ten-round tour of the six new locations and four variants with three bots. Join with **Space** or **A**. For clips, solo drills and one feedback form, run [Review Phase 7.command](Review%20Phase%207.command) and visit the [local dashboard](http://127.0.0.1:8747/). See the [world expansion plan](docs/design/phase7-plan.md).
+**Phase 7 · World expansion is complete.** [Play Phase 7.command](Play%20Phase%207.command) starts a ten-round tour of the six new locations and four variants with three bots. Join with **Space** or **A**. For clips, solo drills and optional feedback, run [Review Phase 7.command](Review%20Phase%207.command) and visit the [local dashboard](http://127.0.0.1:8747/). See the [world expansion plan](docs/design/phase7-plan.md).
 
 **Phase 6 · Wardrobe complete.** [Try mixing outfits on two lobby cards](Try%20Lobby%20Cards.command) with temporary profiles. Start [Review Phase 6.command](Review%20Phase%206.command) and open the [collection](http://127.0.0.1:8746/) for all eight looks and a short unlock match. These previews leave real saves untouched.
 

@@ -92,7 +92,7 @@ static func step(sim, s, dt):
 	if tuna and s.banks > 0:
 		return conduct(sim, s)
 	if tuna:
-		s.v.y += 1250 * dt * sim.machines.gravity(sim, s.pos.x)
+		s.v.y += 1250 * dt * sim.machines.gravity(sim, s.pos.x, s.pos.y)
 	var dest = s.pos + s.v * dt
 	for q in sim.players:
 		if not q.alive or q.id == s.owner:

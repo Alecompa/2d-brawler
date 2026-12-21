@@ -85,6 +85,48 @@ func bubble():
 	check(p.bubble == 0 and s.shots.is_empty(), "Lid blocks a bubble")
 
 
+func expansion():
+	var s = Sim.new()
+	s.practice = true
+	s.combat.preview = true
+	s.start(1, 73, Sim.Arenas.FLOOD)
+	s.machines.time = 3.2
+	var p = s.players[0]
+	p.pos = Vector2(640, 648)
+	p.gun = C.TUNA
+	var shot = s.combat.projectile(s, p, Vector2.ZERO, 1)
+	s.projectile(shot, DT)
+	check(is_equal_approx(shot.v.y, 1250 * DT * 0.43), "Submerged Tuna uses canal gravity")
+	C.Hazards.trap(s, p)
+	p.submerged = 2.49
+	s.tick([0], DT)
+	s.tick([0], DT)
+	check(not p.alive and p.bubble == 0, "A bubble does not pause drowning")
+	s.next(Sim.Arenas.FLOOD)
+	s.machines.time = 3.2
+	p = s.players[0]
+	p.pos = Vector2(640, 466)
+	p.submerged = 1.0
+	C.Hazards.trap(s, p)
+	for i in 3:
+		s.tick([0], DT)
+	check(p.alive and p.bubble > 0 and p.submerged == 0, "Surfacing in a bubble restores air")
+	s.next(Sim.Arenas.ERUPTION)
+	s.machines.time = 3.6
+	p = s.players[0]
+	p.pos = Vector2(480, 308)
+	C.Hazards.trap(s, p)
+	s.tick([0], DT)
+	check(not p.alive and p.bubble == 0, "A lava splash burns through a bubble")
+	s.next(Sim.Arenas.CONCERT)
+	s.machines.time = 5.0
+	p = s.players[0]
+	p.pos = Vector2(280, 620)
+	C.Hazards.trap(s, p)
+	s.tick([0], DT)
+	check(not p.alive and p.bubble == 0, "DJ flames burn through a bubble")
+
+
 func crowns():
 	for map in Sim.TRAINING:
 		var s = Sim.new()
@@ -107,6 +149,7 @@ func _initialize():
 	clips()
 	circuits()
 	bubble()
+	expansion()
 	crowns()
 	print("Arena hazards: ", failures, " failures")
 	quit(failures)

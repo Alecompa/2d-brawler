@@ -12,6 +12,13 @@ var poses = Poses.new()
 var clock_time = 0.0
 
 
+# Shared by the HUD name tag and the world-space air meter above it.
+func tag_height(p, look):
+	if p.bubble > 0:
+		return 24  # Leave room for the three jump indicators.
+	return 22 if look[1] else 17
+
+
 func palette(c):
 	return {"#": INK, "S": Color("392557"), "s": c.darkened(0.37), "w": MILK, "c": c}
 

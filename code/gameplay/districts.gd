@@ -25,6 +25,23 @@ static func tide(time):
 	return 668 - 125 * clampf(minf(t, 8.0 - t) - 1.2, 0, 1.8)
 
 
+static func gravity(s, y):
+	if s.machines.enabled and y >= tide(s.machines.time):
+		return Plans.WATER_GRAVITY
+	return 1.0
+
+
+# The midpoint of the standing body is also the gravity sample. A jump
+# above this line restores a full breath. Only the host resolves the KO.
+static func breathe(s, p, dt, predict):
+	if not s.machines.enabled or p.pos.y - 22 < tide(s.machines.time):
+		p.submerged = 0.0
+		return
+	p.submerged = minf(Plans.BREATH, p.submerged + dt)
+	if not predict and p.submerged >= Plans.BREATH - 0.000001:
+		s.kill(p)
+
+
 static func advance(s, _dt, predict):
 	var m = s.machines
 	if s.map == Maps.HARBOUR:
@@ -64,7 +81,18 @@ static func interact(s, p, predict):
 
 static func evade(s, p):
 	var m = s.machines
-	if not m.enabled or not p.ground:
+	if not m.enabled:
+		return 0
+	if s.map == Maps.FLOOD and (
+		p.submerged > 0 or (p.v.y < 0 and p.pos.y > tide(m.time) - 48 and p.prev & s.JUMP)
+	):
+		# Release a held jump once at touchdown, then hold through the
+		# waterline to avoid cutting the ascent to a short hop.
+		var side = s.LEFT if p.pos.x < 640 else s.RIGHT
+		if p.ground and p.prev & s.JUMP:
+			return side
+		return s.JUMP | side
+	if not p.ground:
 		return 0
 	if s.map == Maps.STORM and on_metal(s, p):
 		var until = Plans.DISCHARGE - fposmod(m.time, Plans.CYCLE)

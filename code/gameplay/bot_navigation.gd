@@ -48,7 +48,7 @@ static func guide(sim, p, keys):
 		return keys
 	var dir = int(bool(keys & Sim.RIGHT)) - int(bool(keys & Sim.LEFT))
 	var speed = sim.tune.Speed
-	var gravity = sim.tune.Gravity * sim.machines.gravity(sim, p.pos.x)
+	var gravity = sim.tune.Gravity * sim.machines.gravity(sim, p.pos.x, p.pos.y - 22)
 	if sim.party.glitch == 1:
 		gravity *= 0.5
 	# A landing near the lip can last less than one decision interval.

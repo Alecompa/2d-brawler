@@ -15,6 +15,31 @@ func capture(key):
 		failures += 1
 	await process_frame
 
+func flood_capture():
+	var s = g.sim
+	s.combat.preview = true
+	s.start(4, 707, s.Arenas.FLOOD)
+	g.reset_view()
+	g.camera.dynamic = false
+	s.machines.time = 3.2
+	for p in s.players:
+		p.pos = Vector2(280 + 240 * p.id, 648)
+		p.last_pos = p.pos
+		g.collection.looks[p.id] = g.Closet.preset([1, 4, 6, 8][p.id])
+		p.submerged = 0.3 + p.id * 0.6
+		if p.id >= 2:
+			s.Combat.Hazards.trap(s, p)
+			p.wiggles = p.id - 2
+	s.tick([0, 0, 0, 0], 1.0 / 120)
+	for p in s.players:
+		var height = g.tag_height(p, g.collection.looks[p.id])
+		if height < [17, 22, 24, 24][p.id]:
+			push_error("Missing clearance for headgear or bubble indicators")
+			failures += 1
+	g._process(0.016)
+	await capture("flood")
+
+
 func run():
 	g = load("res://scenes/arena.tscn").instantiate()
 	g.bindings.path = "user://wardrobe-render-%d.cfg" % OS.get_process_id()
@@ -67,6 +92,8 @@ func run():
 		g.collection.looks[0][6] = id
 		g._process(0.11)
 		await capture("pose%d" % id)
+	g.mode = "play"
+	await flood_capture()
 	print("Wardrobe render checks: ",failures," failures. ",OS.get_user_data_dir())
 	g.free()
 	quit(failures)

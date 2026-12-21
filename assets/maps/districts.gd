@@ -40,3 +40,5 @@ const CYCLE = 5.0
 const WARNING = 1.5
 const DISCHARGE = 3.0
 const GRATES = [5, 6, 7]
+const BREATH = 2.5
+const WATER_GRAVITY = 0.43

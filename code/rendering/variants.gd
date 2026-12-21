@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Orbit = preload("res://code/rendering/dark_orbit.gd")
+const Eruption = preload("res://code/rendering/eruption.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const V = preload("res://assets/maps/variants.gd")
 const Rules = preload("res://code/gameplay/variants.gd")
@@ -32,11 +34,7 @@ static func atmosphere(g, s):
 				var x = 160 + roundi((1 + y * 0.02) * (j - 28) + 4 * sin(t + j))
 				g.box(x, 161 - y, 1, 2 + high * 3, g.GOLD if j % 3 else LAVA)
 		Maps.DARK:
-			g.box(0, 0, 320, 180, Color("03031bc9"))
-			for j in 90:
-				var x = posmod(37 * j, 320)
-				var y = posmod(19 * j, 175)
-				g.box(x, y, 1, 1, Color(ICE, 0.5 + 0.4 * sin(t + j)))
+			Orbit.planet(g, s)
 
 
 static func detail(g, s):
@@ -46,41 +44,46 @@ static func detail(g, s):
 		Maps.SNOW:
 			snow(g, s)
 		Maps.ERUPTION:
-			crater(g, s)
+			Eruption.paint(g, s)
 		Maps.DARK:
-			outage(g, s)
+			Orbit.shower(g, s)
 
 
 static func drains(g, s):
-	var t = s.machines.time
-	var phase = Rules.phase(t)
-	var direction = -1 if Rules.reverse(t) else 1
-	for x in [80, 240]:
-		g.plate(x - 7, 128, 15, 13, g.INK, Color("22549c"))
-		for j in 4:
-			g.box(x - 5 + j * 3, 130, 2, 8, g.INK)
-		for j in 12:
-			g.box(x - 6 + j, 128, 1, 2, g.GOLD if (j % 4) < 2 else g.INK)
 	if not s.machines.enabled:
 		return
-	if phase > V.SURGE - 1.4 and phase < V.SURGE:
-		var x = 80 if direction > 0 else 240
-		for arrow in 4:
-			for k in range(-3, 4):
-				var dx = 8 * arrow - abs(k)
-				g.box(x + dx * direction, 119 + k, 2, 1, g.GOLD if arrow < (phase - 1.6) * 3 else BLUE)
-	if phase < V.SURGE or phase > V.SURGE + 1.35:
-		return
-	var nose = roundi(Rules.wave(t) / 4.0)
-	for j in 48:
-		var x = nose + direction * (6 - j)
-		if x < 76 or x > 244:
-			continue
-		var h = roundi(2 + 12 * exp(-absf(j - 6) * 0.13) + 2 * sin(j * 0.6 + t * 22))
-		g.box(x, 126 - h, 1, h, BLUE)
-		g.box(x, 126 - h, 1, 2, ICE)
-		if j % 4 == 0:
-			g.box(x, 121 - h, 1, 2, g.MINT)
+	var t = s.machines.time
+	for i in V.FALLS.size():
+		var jet = V.FALLS[i]
+		var side = 1 if i == 0 else -1
+		var lip = roundi((jet.position.x if i == 0 else jet.end.x) / 4.0)
+		var y = roundi(jet.position.y / 4.0)
+		var bottom = roundi(jet.end.y / 4.0)
+		var w = roundi(jet.size.x / 4.0)
+		var x = roundi(jet.position.x / 4.0)
+		# Water curls off the lip in staggered strands, then breaks into spray.
+		g.box(lip - (10 if side > 0 else 0), y - 1, 10, 2, ICE)
+		for j in w:
+			var u = j / float(w)
+			var px = lip + side * j - int(side < 0)
+			var top = y + roundi(7 * u * u)
+			var deep = Color("196bc9bd") if j % 4 < 2 else Color("35bcdab5")
+			g.box(px, top, 1, bottom - top, deep)
+			g.box(px, top - 1, 1, 2, ICE)
+			var dy = posmod(roundi(t * (64 + j % 5 * 6)) + j * 13, bottom - top)
+			g.box(px, top + dy, 1, mini(6, bottom - top - dy), Color("89f9ffe6"))
+			if j % 5 == 0:
+				g.box(px, top + 1, 1, bottom - top - 1, Color("49e2ff99"))
+		for j in 9:
+			var px = x - 2 + 2 * j
+			var h = roundi(2 + sin(t * 15 + i + j * 4))
+			g.box(px, bottom - h, 5, h, Color("9bf3ff"))
+			g.box(px, bottom - h, 3, 1, g.MILK)
+		for j in 12:
+			var age = fposmod(t * 2.7 + j * 0.37, 1.0)
+			var dx = (5 + age * (6 + j % 5)) * (1 if j % 2 else -1)
+			var dy = (13 + j % 6) * age * (1 - age)
+			g.box(x + w * 0.5 + dx, bottom - dy - 1, 1, 1, ICE)
 
 
 static func snow(g, s):
@@ -107,47 +110,3 @@ static func snow(g, s):
 				for k in 5:
 					g.box(x + j + k / 2, y + k, 2, 1, g.INK)
 			g.box(x, y + 6, w * (-m.timers[i] / 0.9), 2, g.GOLD)
-
-
-static func crater(g, s):
-	var m = s.machines
-	var t = Rules.phase(m.time)
-	var y = roundi(m.drawn_floor(s, V.RAFT, g.game.render_fraction())[1] / 4.0)
-	for i in range(104, 217, 3):
-		var h = roundi(4 + 3 * sin(i + g.clock_time * 7))
-		if t > 1.25 and t < 2.5:
-			h += roundi((t - 1.25) * 10)
-		if y < 136:
-			h = 155 - y - 10
-		g.box(i, 155 - h, 3, h + 8, LAVA)
-		g.box(i, 155 - h, 3, 2, g.GOLD)
-		if i % 2:
-			g.box(i, 158 - h, 1, h, Color("ffb01d"))
-	g.box(100, 163, 120, 4, g.INK)
-	if t > 1.25 and t < 2.5:
-		for x in [111, 160, 209]:
-			for j in range(-4, 5):
-				g.box(x + j, y - 9 + abs(j), 1, 2, g.GOLD)
-
-
-static func outage(g, s):
-	var m = s.machines
-	var t = Rules.phase(m.time)
-	var target = V.LANES[int(Rules.reverse(m.time))]
-	for j in 80:
-		var a = j * TAU / 80
-		var side = 9 if cos(a) < 0 else 10
-		var c = BLUE if not m.missing(side) else Color("313559")
-		if side == target and t > 1.5 and t < V.OUTAGE:
-			c = g.GOLD if j % 2 else g.PINK
-		g.box(159 + 37 * cos(a), 99 + 24 * sin(a), 2, 2, c)
-	for i in V.LANES:
-		var x = s.floors[i][0] / 4
-		if m.missing(i):
-			for j in range(0, 95, 6):
-				g.box(x + j, 131, 3, 1, Color("7a678a") if m.timers[i] > 1 else g.MINT)
-		elif i == target and t > 1.5 and t < V.OUTAGE:
-			g.box(x, 131, 95, 2, g.PINK)
-			g.box(x, 133, 95 * (V.OUTAGE - t) / 1.5, 2, g.GOLD)
-			for j in [14, 47, 80]:
-				g.label("!", x + j, 121, g.GOLD, 2, true)

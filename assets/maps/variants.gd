@@ -21,7 +21,17 @@ const DARK = [
 ]
 const BRIDGE = 5
 const RAFT = 9
+# The left and right bridge sections share one orbital pass.
 const LANES = [9, 10]
-const SURGE = 3.0
-const OUTAGE = 3.0
+const ORBIT_PERIOD = 9.0
+const IMPACTS = [3.0, 4.25]
+const WARNING = 1.55
+const FLIGHT = 1.05
+const ROCK_RADIUS = 42.0
+# Spillways at the two inside balcony lips, down to the shared crossing.
+const FALLS = [
+	Rect2(RAIN[2][2], RAIN[2][1], 68, RAIN[4][1] - RAIN[2][1]),
+	Rect2(RAIN[3][0] - 68, RAIN[3][1], 68, RAIN[4][1] - RAIN[3][1])
+]
+const WET_SPEED = 0.45
 const PERIOD = 6.0

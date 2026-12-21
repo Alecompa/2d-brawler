@@ -142,7 +142,7 @@ func advance(sim, p, keys, press, dx, dt):
 				+ (
 					dt
 					* t.Gravity
-					* sim.machines.gravity(sim, p.pos.x)
+					* sim.machines.gravity(sim, p.pos.x, p.pos.y - 22)
 					* (0.5 if sim.party.glitch == 1 else 1.0)
 				)
 			),
@@ -161,7 +161,10 @@ func advance(sim, p, keys, press, dx, dt):
 			p.clinging = true
 			p.cling += dt
 			p.v.y = 55
-	var dest = p.pos + p.v * dt
+	var travel = p.v * dt
+	if sim.map == sim.Arenas.RAIN:
+		travel.x *= sim.machines.Variants.travel_scale(sim, p)
+	var dest = p.pos + travel
 	dest.x = clampf(dest.x, 16, sim.bounds.x - 16)
 	if dest.x == 16 or dest.x == sim.bounds.x - 16:
 		p.v.x = 0

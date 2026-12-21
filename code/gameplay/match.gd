@@ -156,6 +156,7 @@ func next(chosen = -1):
 			wiggles = 0,
 			boost = 0.0,
 			warp = 0.0,
+			submerged = 0.0,
 			voice = 0.0,
 			watch = -1,
 			launch_time = 0.0,
@@ -382,6 +383,7 @@ func move_player(p, keys, dt, prediction = false):
 		p.respawn -= dt
 		if practice and p.respawn <= 0:
 			p.alive = true
+			p.submerged = 0.0
 			combat.clear_action(p)
 			p.guard = 0.0
 			p.slam = 0.0
@@ -402,6 +404,10 @@ func move_player(p, keys, dt, prediction = false):
 		return
 	if p.bubble > 0:
 		Combat.Hazards.float_cat(self, p, press, dt, prediction)
+		# Floating replaces movement, but a bubble cannot shield a cat from
+		# drowning or a lethal jet or lava bomb.
+		if map in [Arenas.FLOOD, Arenas.CONCERT, Arenas.ERUPTION]:
+			machines.interact(self, p, prediction, dt)
 		return
 	machines.carry(self, p)
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))
@@ -422,7 +428,7 @@ func move_player(p, keys, dt, prediction = false):
 	var dash_ready = not p.spent
 	movement.advance(self, p, keys, press, dx, dt)
 	party.interact(self, p, prediction)
-	machines.interact(self, p, prediction)
+	machines.interact(self, p, prediction, dt)
 	if not p.alive:
 		return
 	if not prediction:

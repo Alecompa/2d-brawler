@@ -47,6 +47,7 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 	var lo = Vector2.INF
 	var hi = -Vector2.INF
 	var rising = 0.0
+	var travel = 0.0
 	var count = 0
 	for p in sim.players:
 		if not p.alive:
@@ -57,6 +58,8 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 		lo = lo.min(feet - Vector2(9, 18))
 		hi = hi.max(feet + Vector2(9, 1))
 		rising += clampf(-p.v.y / 900.0, 0, 1)
+		if sim.map == sim.Arenas.TRAIN:
+			travel += clampf(p.v.x / sim.tune.Speed, -1.0, 1.0)
 		count += 1
 	if count == 0:
 		return
@@ -81,6 +84,9 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 	# Force an immediate wider frame if a respawn or fast separation would clip a cat.
 	zoom = clampf(zoom, fit, maxf(fit, minf(310.0 / span.x, 138.0 / span.y)))
 	var aim = (lo + hi) * 0.5 - Vector2(0, tuning["Jump lead"] * rising / count)
+	# Lead a chase by roughly one rider width so the next cab edge is in
+	# view. Opposite directions cancel. The safety clamp still protects both.
+	aim.x += travel * 16.0 / count
 	var zone = Vector2.ONE * tuning["Dead zone"] / zoom
 	if fresh:
 		center = aim

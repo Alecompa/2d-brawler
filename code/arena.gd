@@ -1090,7 +1090,7 @@ func _draw():
 				continue
 			var pos = camera.offset + camera.zoom * screen_pos(p)
 			var x = clampi(roundi(pos.x), 6, 314)
-			var height = 22 if collection.looks[p.id][1] else 17
+			var height = tag_height(p, collection.looks[p.id])
 			var y = roundi(pos.y - height * camera.zoom) - 9
 			if y < 17 or y > 154:
 				continue

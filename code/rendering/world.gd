@@ -193,6 +193,8 @@ func _draw():
 			box(pos.x - 1, pos.y - 1, 3, 3, MILK)
 	if sim.map == sim.Arenas.CONCERT:
 		game.sky.locations.Concert.foreground(self, sim)
+	elif sim.map == sim.Arenas.FLOOD:
+		game.sky.locations.NewDistricts.foreground(self, sim)
 	for s in game.rings:
 		if s.has("kind"):
 			game.Contacts.draw(self, s)
