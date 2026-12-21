@@ -81,6 +81,7 @@ var muted: bool:
 
 
 func _init():
+	super()  # Build the shared pixel font before the first menu.
 	sim.combat.preview = true
 
 

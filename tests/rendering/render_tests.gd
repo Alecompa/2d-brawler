@@ -16,6 +16,7 @@ func _initialize():
 func run():
 	var a = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(a)
+	check(a.letters.size() == a.FONT.size() and a.letters.has("A"), "Menu font loaded")
 	a.set_physics_process(false)
 	a.muted = true
 	for i in 38:
@@ -178,6 +179,14 @@ func run():
 			frame.get_size() == (Vector2i(320, 180) if a.mode == "lobby" else root.size),
 			"native frame size"
 		)
+		if i == 31:
+			# Check actual glyph pixels in the rules list, away from tab icons.
+			var white = 0
+			for y in range(26, 154):
+				for x in range(65, 123):
+					if frame.get_pixel(x, y).r > 0.9 and frame.get_pixel(x, y).b > 0.9:
+						white += 1
+			check(white > 100, "Rules labels are visible")
 		frame.resize(1280, 720, Image.INTERPOLATE_NEAREST)
 		check(frame.save_png("user://preview-%d.png" % i) == OK, "save preview")
 		await process_frame
