@@ -68,9 +68,14 @@ func timing():
 		var t = Room.TARGETS[i]
 		check(Attempt.medal(t) == Room.MEDALS[i], "Inclusive medal")
 		check(Attempt.medal(t + 1) != Room.MEDALS[i], "No rounding into medal")
-	check(Attempt.medal(1441) == "Clear", "Unmedalled clear")
+	check(Attempt.medal(Routes.WALL_TICKS) == "Gold", "Fast line earns gold")
+	check(Attempt.medal(Routes.SAFE_TICKS) == "Silver", "Safe line earns silver")
+	check(Attempt.medal(Room.TARGETS.back() + 1) == "Clear", "Unmedalled clear")
 	for hz in [30, 60, 120]:
-		for sample in [[Routes.SAFE,316], [Routes.WALL,289], [Routes.RECOVER,421], [Routes.FALL,56]]:
+		for sample in [
+			[Routes.SAFE, Routes.SAFE_TICKS], [Routes.WALL, Routes.WALL_TICKS],
+			[Routes.RECOVER, Routes.RECOVER_TICKS], [Routes.FALL, 56]
+		]:
 			a.reset(s, 0)
 			var masks = Routes.inputs(sample[0])
 			@warning_ignore("integer_division")
@@ -82,12 +87,12 @@ func timing():
 			if sample[0] == Routes.FALL:
 				check(a.verdict == "Fell off", "Drop through the lowest floor")
 			else:
-				check(a.passed == 4 and a.verdict == "Clear", "Complete route")
+				check(a.passed == Room.GATES.size() + 1 and a.verdict == "Clear", "Complete route")
 		for target in Room.TARGETS + [Room.LIMIT]:
 			a.reset(s, 0)
-			for i in target - 316:
+			for i in target - Routes.WALL_TICKS:
 				a.step(s, S.UP)
-			for mask in Routes.inputs(Routes.SAFE):
+			for mask in Routes.inputs(Routes.WALL):
 				a.step(s, mask)
 			check(a.verdict == "Clear" and a.ticks == target, "Finish exactly at %d" % target)
 	a.reset(s, 0)
@@ -101,6 +106,20 @@ func timing():
 	a.step(s, S.JUMP)
 	check(a.ticks == 1 and s.players[0].v.y < 0, "First jump applied on tick one")
 	check(not s.done and s.loot.is_empty() and not s.machines.enabled and s.scenery.props.is_empty(), "Empty practice room")
+
+
+func switchback():
+	var a = Attempt.new()
+	var s = S.new()
+	a.reset(s, 0)
+	# The original straight run passes gate five and the bell early.
+	for mask in Routes.inputs([[Routes.RJ,65], [S.RIGHT,12], [Routes.RJ,55], [S.RIGHT,148], [Routes.LJ,36]]):
+		a.step(s, mask)
+	check(a.passed == 2 and not a.verdict, "The upper balcony cannot skip the lower gates")
+	a.reset(s, 0)
+	for mask in Routes.inputs(Routes.WALL):
+		a.step(s, mask)
+	check(a.crossings == [51,118,216,287,380,436], "Drop, turn, climb and ring in order")
 
 
 func sensors():
@@ -188,19 +207,19 @@ func couch():
 	click(141, 110)
 	check(not g.paused and a.ticks == 0, "Pause retry")
 	play(Routes.SAFE)
-	check(g.sprint.bests == {3:316} and g.sprint.previous == 0, "First best")
+	check(g.sprint.bests == {3:Routes.SAFE_TICKS} and g.sprint.previous == 0, "First best")
 	for i in 20:
 		g.step_game(DT)
-	check(a.ticks == 316 and g.sprint.previous == 0, "Record once")
+	check(a.ticks == Routes.SAFE_TICKS and g.sprint.previous == 0, "Record once")
 	key(KEY_ENTER)
 	play(Routes.SAFE)
-	check(g.sprint.previous == 316 and g.sprint.bests[3] == 316, "Tie")
+	check(g.sprint.previous == Routes.SAFE_TICKS and g.sprint.bests[3] == Routes.SAFE_TICKS, "Tie")
 	click(150, 110)
 	play(Routes.WALL)
-	check(g.sprint.previous == 316 and g.sprint.bests[3] == 289, "New best")
+	check(g.sprint.previous == Routes.SAFE_TICKS and g.sprint.bests[3] == Routes.WALL_TICKS, "New best")
 	key(KEY_ENTER)
 	play(Routes.RECOVER)
-	check(g.sprint.bests[3] == 289, "Slow clear leaves best")
+	check(g.sprint.bests[3] == Routes.WALL_TICKS, "Slow clear leaves best")
 	var count = Performance.get_monitor(Performance.OBJECT_COUNT)
 	for i in 100:
 		key(KEY_ENTER)
@@ -210,7 +229,7 @@ func couch():
 			and g.sim.shots.is_empty() and g.sim.players[0].pos == Room.SPAWN * 4, "Clean retry %d" % i)
 		play(Routes.FALL)
 	check(Performance.get_monitor(Performance.OBJECT_COUNT) <= count + 2, "No live object growth")
-	check(g.sprint.bests == {3:289} and g.collection.ticks == 0 and g.series.games == 3, "No match credit")
+	check(g.sprint.bests == {3:Routes.WALL_TICKS} and g.collection.ticks == 0 and g.series.games == 3, "No match credit")
 	key(KEY_ESCAPE)
 	check(home.screen == "challenges" and g.sim == couch_sim and g.camera.dynamic, "Rooms restores camera")
 	check([g.devices, g.collection.seats, g.collection.looks, g.sim.party.skins, g.sim.party.colors,
@@ -278,7 +297,7 @@ func controller():
 	pad(JOY_BUTTON_START)
 	check(not g.paused and g.sprint.profile == -1, "Guest reconnect")
 	play(Routes.WALL)
-	check(g.sprint.bests == {-1:289}, "Guest session best")
+	check(g.sprint.bests == {-1:Routes.WALL_TICKS}, "Guest session best")
 	pad(JOY_BUTTON_A)
 	check(g.sprint.run.ticks == 0, "One press after clear")
 	g.connection(10, false)
@@ -319,7 +338,7 @@ func keyboard():
 	g.collection.bind_seat(g, 0, 1)
 	key(KEY_ENTER)
 	play(Routes.SAFE)
-	check(g.sprint.bests == {0:289, 1:316}, "Separate session records")
+	check(g.sprint.bests == {0:Routes.WALL_TICKS, 1:Routes.SAFE_TICKS}, "Separate session records")
 	key(KEY_ENTER)
 	g._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check(g.paused, "Focus loss pauses")
@@ -340,6 +359,7 @@ func fresh():
 
 func run():
 	timing()
+	switchback()
 	sensors()
 	fresh()
 	couch()

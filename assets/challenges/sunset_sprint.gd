@@ -1,22 +1,25 @@
 extends RefCounted
 
 const ID = "sunset_sprint"
-const REVISION = 1
+const REVISION = 2
 const SEED = 9031
 const ARENA = 0
 const TITLE = "Sunset Sprint"
-const OBJECTIVE = "Cross 1, 2, 3 and ring the bell!"
+const OBJECTIVE = "Cross five gates in order and ring the bell!"
 const HZ = 120
 const LIMIT = 60 * HZ
-const TARGETS = [5 * HZ, 8 * HZ, 12 * HZ]
+const TARGETS = [4 * HZ, 8 * HZ, 12 * HZ]
 const MEDALS = ["Gold", "Silver", "Bronze"]
 # Art pixels, feet at the sill. The bell uses its centre.
 const SPAWN = Vector2(26, 126.5)
-const GATES = [Vector2(80, 91.5), Vector2(160, 60.5), Vector2(295, 91.5)]
+const GATES = [
+	Vector2(80, 91.5), Vector2(160, 60.5),
+	Vector2(260, 126.5), Vector2(160, 121.75), Vector2(295, 91.5)
+]
 const BELL = Vector2(261, 42)
 const GATE_SIZE = Vector2(18, 24)
 const BELL_SIZE = Vector2(18, 18)
-const CUES = ["sprint_1", "sprint_2", "sprint_3", "sprint_bell"]
+const CUES = ["sprint_1", "sprint_2", "sprint_3", "sprint_4", "sprint_5", "sprint_bell"]
 
 
 static func sensors():
@@ -37,12 +40,12 @@ static func valid():
 		if ticks <= last or ticks > LIMIT:
 			return false
 		last = ticks
-	var previous_x = SPAWN.x
-	for gate in GATES:
-		if gate.x <= previous_x:
+	# The array defines travel order, including both changes of direction.
+	var triggers = sensors()
+	for i in triggers.size():
+		if not room.encloses(triggers[i]):
 			return false
-		previous_x = gate.x
-	for rect in sensors():
-		if not room.encloses(rect):
-			return false
+		for j in i:
+			if triggers[i].intersects(triggers[j]):
+				return false
 	return true

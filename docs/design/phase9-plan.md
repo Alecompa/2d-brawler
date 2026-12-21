@@ -2,11 +2,13 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
-**Batch 1 ready for playtesting.** Choose **Solo → Challenges → Sunset Sprint → Play**. The first review covers one room with session bests. Saved runs, ghosts and splits wait for Batch 2.
+**Batch 1 · Five-gate revision in review.** Choose **Solo → Challenges → Sunset Sprint → Play**. The first review covers one room with session bests. Saved runs, ghosts and splits wait for Batch 2.
 
 Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade keeps its separate preview on this branch.
 
 ### Batch 1 playtest notes
+
+The first review found gold too easy on the three-gate course. Revision 2 adds a drop and a return across the lower roofs, moves the last gate to fifth place and tightens gold from 5.00 to 4.00 seconds. The existing map, movement, bell, retries and session records stay the same.
 
 The checkerboard marks the start. Hold Jump and move right. The first fresh action starts the clock. Cross the numbered arches in order, then touch the bell above the right balcony. If you miss a gate, turn back toward the solid arch. Reach the bell by 60 seconds. The final ten seconds show the remaining time beside the clock.
 
@@ -17,25 +19,25 @@ The checkerboard marks the start. Hold Jump and move right. The first fresh acti
 
 | [Scripted route](../../tests/fixtures/sprint.gd) | Gates at ticks | Finish | Display |
 | --- | --- | --- | --- |
-| Hold two jumps, run through three and jump back left | 51, 133, 271 | 316 | 2.64 s |
-| Dash over the centre, fast fall, slide and kick off the right wall | 51, 118, 221 | 289 | 2.41 s |
-| Jump late, double back for gate one, then finish | 137, 253, 391 | 421 | 3.51 s |
+| Drop through the right balcony, jump back to the middle and climb to five | 51, 133, 245, 360, 493 | 556 | 4.64 s · Silver |
+| Dash back under the balcony, slide through five and kick off the right wall | 51, 118, 216, 287, 380 | 436 | 3.64 s · Gold |
+| Jump late, double back for gate one, then finish | 137, 253, 364, 478, 613 | 675 | 5.63 s · Silver |
 
-These runs use scripted inputs. First-time player data is still needed. All three earn gold at the proposed **5 / 8 / 12 s** cutoffs. Leave the targets provisional until several people try the room. Record their first times, where they looked after jump one, whether they found Retry unaided and whether they chose another lap. Compare a muted run with the three rising notes and the finish bell.
+The scripted wall run has 44 ticks of margin at the new 480-tick gold cutoff. The safe run takes exactly one second longer. The former straight route reaches only two gates. Check whether players spot the drop to three and read the change of direction at four without hearing the cues. Record first attempts and voluntary retries before finalising the targets.
 
 Run `./tests/run.sh only sprint rendering/sprint foley` for focused checks. Set `FUSE_SPRINT_FILM=1` and add `--capture` for the four 30 FPS sequences. The review files stay in ignored `dist/`. Update the shared player guides at integration.
 
-**Verification on Godot 4.7.2** · All 53 affected suites passed, including display and ENet loopback. The [headless suite](../../tests/sprint_tests.gd) covers 209 checks including 100 retries, medal and timeout boundaries, ties, misses, profile separation, held inputs, remaps, simulated controller disconnects, both labs, Arcade navigation and a four-seat Versus start. The [graphics suite](../../tests/rendering/sprint_tests.gd) reproduced the 289-tick wall finish at 30, 60 and 120 simulated frames per second. Checked the native grid, greyscale, CRT and muted cues. Physical controller feel, live speaker balance and first-time attempts still need review.
+**Verification on Godot 4.7.2** · All 53 affected suites passed, including display and ENet loopback. The [headless suite](../../tests/sprint_tests.gd) covers 219 checks including 100 retries, medal and timeout boundaries, ties, misses, profile separation, held inputs, remaps, simulated controller disconnects, both labs, Arcade navigation and a four-seat Versus start. The [graphics suite](../../tests/rendering/sprint_tests.gd) reproduced the 436-tick wall finish at 30, 60 and 120 simulated frames per second. Checked the native grid, greyscale, CRT and muted cues. Physical controller feel, live speaker balance and first-time attempts still need review.
 
 ## 1 · Sunset Sprint
 
-**Cross three gates in order and ring the rooftop bell.** This is the Speedrun room from the backlog and the gate race already shown in the Solo preview.
+**Cross five gates in order and ring the rooftop bell.** This is the Speedrun room from the backlog and the gate race already shown in the Solo preview.
 
-- **Route.** Start on the lower left of Sunset Relay. Jump through the first gate on the left balcony, dash across the centre roof and descend through the right gate. Put the bell above the right balcony. Try a safe jump back up and a faster slide into a kick off the right wall. Keep the route on one screen. Use the existing ledges and suppress pickups, breakables and hazards for this first trial.
-- **Read the course.** The next gate has a solid chevron and a number. Later gates have dotted outlines. Passed gates fold into check marks. A missed gate stays active so the player can double back. The bell opens after gate three. Use a short rising three-note phrase across the gates and a distinct bell at the finish. Check the route muted and in greyscale.
+- **Route.** Start on the lower left of Sunset Relay. Jump through the left balcony gate and cross the centre roof. Use Down + Jump to drop through the right balcony to gate three. Turn left to reach four on the centre platform, then jump back right through five. Jump left to the bell or slide into a kick off the right wall. Keep the route on one screen with the original ledges, no pickups, breakables or hazards.
+- **Read the course.** Neon cat ears frame each gate. The active arch lights its whiskers and gold rails. The chevrons under its number point toward the following target. Later gates have dotted rails. Passed gates fold into check marks. A missed gate stays active so the player can double back. Each gate sounds a higher note. The bell opens after gate five and rings on contact.
 - **Start.** Freeze the room on the start pad. Start the clock on the first movement or action input and apply that same input on tick one. Count active simulation ticks at 120 Hz. Pause freezes the room, timer and ghost together. No countdown on retry.
 - **Finish.** Sweep the cat’s movement through the gates so a dash cannot skip one. Resolve crossings in travel order, then by gate order for ties. Falling out of bounds or getting knocked out takes priority over a finish on the same tick. Accept a valid finish exactly on a deadline. Record the result once, before showing any celebration.
-- **First tuning pass.** Try gold at 5 seconds, silver at 8 and bronze at 12. A slower finish still counts as a clear. Compare integer ticks inclusively and display hundredths, rounding up. Treat these numbers as hypotheses. Record a clean reference run and several first-time attempts before setting the final thresholds.
+- **Revision 2 targets.** Gold at 4 seconds, silver at 8 and bronze at 12. A slower finish still counts as a clear. Compare integer ticks inclusively and display hundredths, rounding up. Treat these numbers as hypotheses. Record a clean reference run and several first-time attempts before setting the final thresholds.
 
 **First review** · One playable room through **Solo → Challenges**, with an immediate retry and a session best. Show a cold start, a missed gate, a recovery and a clean run. Share a GIF of both routes, isolated gate and bell cues, and the 320 × 180 room card and result screen. Ask where players looked after the first jump, whether they found Retry unaided and whether they chose another attempt. Hold the remaining rooms until the route and restart feel right.
 
@@ -69,7 +71,7 @@ Each room teaches one idea. The eight include Sunset Sprint. The locations below
 
 | Batch | Room and setting | Objective and failure | What to compare |
 | --- | --- | --- | --- |
-| 1 | **Sunset Sprint** · Sunset Relay | Three gates, then the bell. Recover from missed gates. | Safe jumps versus the wall-kick route. |
+| 1 | **Sunset Sprint** · Sunset Relay | Five gates, then the bell. Recover from missed gates. | Safe jumps versus the wall-kick route. |
 | 3 | **Floor Is Lava** · Cinder Pit | Reach the exit across lifts and ledges. Touching the marked lower floor ends the run. | A patient route and a risky shortcut. |
 | 3 | **Delivery Cat** · Lucky Freight | Carry a ticking parcel to the chute before its fuse expires. Dropping it costs time. | The long conveyor route versus a gap jump. |
 | 4 | **One Arrow** · Petal Pass | Thread one arrow through three moving rings. An arrow lost before the third ring ends the run. | Aim from a standstill or jump into alignment. |

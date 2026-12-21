@@ -72,7 +72,7 @@ func run():
 			var masks = Routes.inputs(pair[1])
 			for i in masks.size():
 				g.sprint.step(g, masks[i])
-				if i in [55, 121, 251]:
+				if i in [55, 121, 199, 251, 321, 411]:
 					await frame("%s-%03d" % [pair[0], i], 0.1)
 		var result = await frame(pair[0] + "-result")
 		check(result.get_data() != start.get_data(), "Result overlay")
@@ -88,7 +88,7 @@ func run():
 			for j in range(i, mini(i + stride, masks.size())):
 				g.sprint.step(g, masks[j])
 			await frame("", 1.0 / hz)
-		check(g.sprint.run.ticks == 289 and g.sprint.run.verdict == "Clear", "Wall at %d" % hz)
+		check(g.sprint.run.ticks == Routes.WALL_TICKS and g.sprint.run.verdict == "Clear", "Wall at %d" % hz)
 	g.sprint.retry(g)
 	g.sprint.pause(g)
 	await frame("pause", 0, true)

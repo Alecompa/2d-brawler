@@ -9,6 +9,16 @@ const BELL = [
 	"#gooooooooog#", "#wwggggggggg#", "#####ooo#####", "....#ggg#....",
 	".....###....."
 ]
+# The two ears continue the neon outline above the gate.
+const CROWN = [
+	".###...............###.",
+	".#gg##...........##gg#.",
+	".#gwgg##.......##ggwg#.",
+	".#gppwgg#######ggwppg#.",
+	".#gpppgwwgggggwwgpppg#.",
+	"##gpppgggwwwwwgggpppg##",
+	"#ggggg###########ggggg#"
+]
 const CHECK = ["......xx",".....xxx","x...xxx.","xx.xxx..",".xxxx...","..xx...."]
 const ARROW = ["xx..", "xxx.", ".xxx", "xxx.", "xx.."]
 const STAR = ["..x..", "..x..", "xxxxx", "..x..", "..x.."]
@@ -51,8 +61,9 @@ func thumbnail(g, x, y):
 	for gate in Room.GATES:
 		var foot = (gate * 0.324).round()
 		g.box(foot.x - 4, foot.y - 9, 9, 9, g.INK)
-		g.box(foot.x - 3, foot.y - 8, 7, 8, g.GOLD)
-		g.box(foot.x - 2, foot.y - 7, 5, 7, g.NAVY)
+		g.stamp(["gg...gg", "gpgggpg", "gg...gg", "g.....g", "g.....g",
+			"g.....g", "g.....g", "p.....p"], foot.x - 3, foot.y - 8,
+			{"g":g.GOLD, "p":g.PINK})
 	bell(g, 84, 11, true)
 	g.cat_icon(Vector2(11, 35), 0, g.PINK)
 	g.draw_set_transform(Vector2.ZERO)
@@ -68,34 +79,45 @@ func gate_art(g, x, y, i, run):
 				g.stamp(STAR, x - 2 + side * (8 + age / 3), y - 11 - age / 2, {"x":g.MILK})
 		return
 	var hot = i == run.passed
-	var c = g.GOLD if hot else g.MILK
 	var w = int(Room.GATE_SIZE.x / 2)
 	var h = int(Room.GATE_SIZE.y)
-	g.box(x - w, y - h, w * 2 + 1, h, Color(g.INK, 0.82 if hot else 0.55))
+	var rim = g.GOLD if hot else g.DIM
+	var core = g.MILK if hot else g.DIM
+	var liner = g.PINK if hot else g.VIOLET
+	g.box(x - w, y - h, w * 2 + 1, h, Color(g.INK, 0.94 if hot else 0.72))
+	g.stamp(CROWN, x - 11, y - h - 5, {"#":g.INK, "g":rim, "w":core, "p":liner})
 	for side in [-1, 1]:
 		var edge = x + w * side
 		if hot:
-			g.box(edge - 2, y - h - 1, 5, h + 1, g.INK)
-			g.box(edge - 1, y - h, 3, h, c)
-			g.box(edge, y - h, 1, h, g.MILK)
-			g.box(edge - 3, y - 3, 7, 3, g.INK)
-			g.box(edge - 2, y - 2, 5, 2, c)
+			g.box(edge - 2, y - h + 2, 5, h - 2, g.INK)
+			g.box(edge - 1, y - h + 2, 3, h - 4, rim)
+			g.box(edge + side, y - h + 2, 1, h - 4, liner)
+			var pulse = posmod(int(g.clock_time * 32), h - 6)
+			g.box(edge, y - 5 - pulse, 1, 4, core)
+			# Three whiskers flare from each cheek.
+			for j in 3:
+				var tip = x + side * (13 + j % 2)
+				g.box(tip - 2, y - 16 + j * 3, 5, 3, g.INK)
+				g.box(tip - 1, y - 15 + j * 3, 3, 1, core if j == 1 else rim)
+			g.box(edge - 3, y - 4, 7, 4, g.INK)
+			g.box(edge - 2, y - 3, 5, 2, liner)
+			g.box(edge - 1, y - 3, 3, 1, core)
 		else:
-			for j in range(0, h, 4):
+			for j in range(2, h, 4):
 				g.box(edge - 1, y - h + j, 3, 4, g.INK)
-				g.box(edge, y - h + j + 1, 1, 2, c)
+				g.box(edge, y - h + j, 1, 2, rim)
 	if hot:
-		g.box(x - w - 2, y - h - 3, w * 2 + 5, 5, g.INK)
-		g.box(x - w - 1, y - h - 2, w * 2 + 3, 3, c)
-		g.box(x - 6, y - h + 2, 13, 19, g.INK)
+		# Point toward the next station, including the two reversals.
+		var next = Room.GATES[i + 1] if i + 1 < Room.GATES.size() else Room.BELL
+		var direction = signi(next.x - x)
 		var bounce = roundi(sin(g.clock_time * 9))
+		g.draw_set_transform(Vector2(x, y), 0, Vector2(direction, 1))
 		for k in 2:
-			g.stamp(ARROW, x - 4 + k * 5 + bounce, y - 10, {"x":c})
+			g.stamp(ARROW, -4 + k * 5 + bounce, -9, {"x":rim})
+		g.draw_set_transform(Vector2.ZERO)
 	else:
-		for j in range(-8, 9, 4):
-			g.box(x + j, y - h, 2, 1, c)
 		g.box(x - 5, y - 19, 11, 14, g.INK)
-	g.label(str(i + 1), x, y - (21 if hot else 17), c, 2, true)
+	g.label(str(i + 1), x, y - (21 if hot else 17), rim, 2, true)
 
 
 func course(g, run):
@@ -131,7 +153,8 @@ func hud(g, run, best, shortcut):
 		g.label(Attempt.time_text(left) + " LEFT", 62, 6, g.PINK)
 	else:
 		g.label("BEST " + (Attempt.time_text(best) if best else "--.--"), 62, 6, g.MINT)
-	var goal = "GATE %d / 3" % (run.passed + 1) if run.passed < 3 else "RING BELL!"
+	var total = Room.GATES.size()
+	var goal = "GATE %d / %d" % [run.passed + 1, total] if run.passed < total else "RING BELL!"
 	if not run.ticks:
 		goal = "MOVE TO START"
 	g.label(goal, 160, 6, g.GOLD, 1, true)
@@ -146,7 +169,9 @@ func hud(g, run, best, shortcut):
 	var prompts = [[jump, "Hold to jump"], [g.bindings.title(layout, 7), "Air dash"]]
 	if run.passed == 2:
 		prompts = [[down, "Fast fall"], [down + "+" + jump, "Drop through"]]
-	elif run.passed == 3:
+	elif run.passed == 4:
+		prompts = [[jump, "Jump"], [down, "Slide"]]
+	elif run.passed == total:
 		prompts = [[jump, "Jump or kick off wall"]]
 	prompts.append([shortcut, "Retry"] if shortcut else ["Esc", "Pause / Retry"])
 	g.prompts(prompts, 166)
@@ -177,7 +202,7 @@ func result(g, run, previous, age):
 			medal(g, x, 38, c)
 	g.label(Attempt.time_text(run.ticks), 160, 53, g.MILK, 3, true)
 	var delta = run.ticks - previous
-	var line = "Gates %d / 3" % run.passed
+	var line = "Gates %d / %d" % [run.passed, Room.GATES.size()]
 	if won:
 		if not previous:
 			line = "First clear!"
