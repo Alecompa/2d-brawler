@@ -2,9 +2,9 @@
 
 [Four-branch plan](../roadmap.md#parallel-development) · [Steam setup and first test](steam-playtest.md) · [Current LAN guide](../network.md) · [Test guide](../playtesting.md#automated-checks)
 
-**Proposal for review.** Bring desktop builds and Steam invitations forward while the other phases are in development. First goal — a friend on another home network opens the same build, accepts an invitation, sees their own cat, plays Classic and rematches without typing an IP address. Keep local play, bots, the two labs and direct LAN usable without Steam.
+**Batch 1 in review.** Bring desktop builds and Steam invitations forward while the other phases are in development. First goal — a friend on another home network opens the same build, accepts an invitation, sees their own cat, plays Classic and rematches without typing an IP address. Keep local play, bots, the two labs and direct LAN usable without Steam.
 
-The current tree uses Godot 4.7.2, protocol 27 and ENet. There are no export presets, GitHub Actions workflows or Steam libraries in the planning commit. All menus, packages and jobs described below are proposed.
+The portable builds use Godot 4.7.2, protocol 27 and ENet. [GodotSteam checks](steam-playtest.md#batch-1--compatibility) run separately. Steam invitations and internet transport remain in Batch 2.
 
 ## Review order
 
@@ -20,30 +20,38 @@ Batches 1–3 can proceed before the other phases ship. Start the Steamworks app
 
 ## 1 · Automatic desktop builds
 
-### Build once per candidate, from one commit
+[Portable workflow run](https://github.com/Alecompa/2d-brawler/actions/runs/50812588376) · [Batch 1 build and extension checks](https://github.com/Alecompa/2d-brawler/actions/runs/50812919868)
 
-1. **Local export contract.** Add tracked `export_presets.cfg` and a small cross-platform entry point in `tools/` that CI also calls. Pin the [Godot 4.7.2 editor and matching official export templates](https://godotengine.org/download/archive/4.7.2-stable/) with verified checksums. Import a fresh checkout headlessly, then run [Godot’s release export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html) for the named preset. Fail on missing outputs, script or resource errors. Keep generated imports, credentials and builds out of Git.
-2. **Portable build first.** A clean checkout must work without the Steam extension. Package only runtime resources, required notices and a short controls sheet. Exclude tests, private files, review tools, source manuals and previous exports. Check dynamically loaded music, ambience, shaders and outfits in the exported game. Keep Windows data files together, preserve Linux executable bits and preserve macOS app structure.
-3. **One build identity.** Generate a common ID from the source commit and build flavour, visible in Diagnostics and in a manifest beside each package. Record the full commit, ref, build run, engine, wire version, enabled online features, dependency versions, platform and CPU. Use the same compatibility ID across operating systems. Put archive checksums outside the archives.
-4. **Steam builds later.** Add a separate internal Steam test flavour only after the [peer check](steam-playtest.md#1--developer-setup). Stage the pinned native libraries before import in a clean workspace. Key caches by OS, architecture, engine, flavour and dependency digest. A missing Steam dependency must fail a Steam build. Keep the portable artefact available separately.
+The local suite passed all 50 checks, including graphics and UDP loopback. On Apple Silicon the extracted app launched with graphics and audio and closed normally with macOS Quit. Forcing a frame-count exit with `--quit-after` during music playback can leave an MP3 resource in the shutdown log. An outstanding playback reference also appeared on unchanged main. Check a normal exit during manual review.
 
-| Proposed preset | Runner and package | Verify on a clean machine |
+### Choose a playtest build
+
+1. Open [Desktop builds](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml) and pick a **successful** run for the branch and commit. Ignore incomplete sets, even if an individual package exists. Sign in to GitHub to download the matching OS artifact within seven days.
+2. Extract the outer ZIP. Compare the inner archive to `SHA256SUMS` with `shasum -a 256` on Mac, `sha256sum` on Linux or `Get-FileHash` in PowerShell. Extract the inner archive with its directory structure intact.
+3. Launch the executable from the **Fuse Cats** folder. Check **Settings → Display → Debug text → Network stats** or `manifest.json` for the same portable ID on every machine. Try Versus with a bot and [a LAN game](../network.md). The portable game has no Steam dependency.
+
+| OS | Inner archive | Launch |
 | --- | --- | --- |
-| Windows Desktop | Windows x86-64, ZIP | Launch the EXE with bundled game data, controller, audio and matching 64-bit libraries. |
-| Linux | Linux x86-64, tar.gz | Preserve executable permissions, test native libraries, display, input and audio on a supported distribution. |
-| macOS | macOS, zipped .app | Inspect the binary and every native dependency. Target universal Intel and Apple Silicon only if both slices work. Otherwise label tested architectures explicitly. Verify signatures and launch after download. |
+| Windows x86-64 | ZIP | Open `FuseCats.exe` beside its PCK. |
+| Linux x86-64 | tar.gz | Run `./FuseCats.x86_64` after extraction. |
+| macOS universal | ZIP | Open `FuseCats.app`. Both binary slices are checked. The Mac runner tests its native slice. |
 
-For a shared Mac build, plan Developer ID signing and notarization on a trusted macOS runner. A locally runnable unsigned export may be blocked after download. Document which packages are local smoke tests and which can be handed to friends. See [Godot’s macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html).
+Mac builds use an ad hoc signature. Gatekeeper can block downloaded copies. Use the source checkout if necessary. Developer ID signing, notarization and clean-machine acceptance remain separate work. See [Godot’s macOS export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html).
 
-### GitHub Actions proposal
+### Build locally
 
-- **On changes.** Run quick checks on code pushes and pull requests. Run a [three-OS build matrix](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations) on game or build changes pushed to `main`, the four phase branches and any designated integration branch. Skip packaging on docs-only changes. Cancel superseded work only on the same ref and flavour. Never cancel another branch’s candidate.
-- **On demand.** Offer [manual dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch) for an exact reviewed revision and flavour. Land the workflow on the default branch and bring that commit into all four worktrees. A workflow living only on Phase 11 cannot automatically build every other branch.
-- **Verify.** Each native job must launch the packaged executable in a smoke test with isolated user data. Check title, loaded arena and clean exit. Keep real display, audio, physical controllers, overlay and cross-machine play as separate checks. Run the existing full suite before merging and the endurance sweep for significant gameplay or balance changes. A successful export alone cannot approve a friend test.
-- **Collect.** Name outputs `Fuse-Cats-<ref>-<short-commit>-<flavour>-<os>-<cpu>` with slashes in refs normalised. [Upload workflow artefacts](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-what-your-workflow-does/storing-and-sharing-data-from-a-workflow) and a summary with all three results. Try seven-day retention for branch builds. Keep approved build sets and the last working rollback longer. An incomplete matrix must be labelled incomplete.
-- **Share deliberately.** A coordinator selects one green build set for the evening. Players on different OSes use the matching packages from that same set. [Actions downloads require GitHub sign-in and repository read access](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts). For friends without access, use an approved private download or Steam Playtest. Keep code signing, Steam uploads and release promotion separate from branch builds, with protected credentials and explicit approval. Never distribute SDK source, signing material or account tokens.
+Install the [official Godot 4.7.2 editor and matching templates](https://godotengine.org/download/archive/4.7.2-stable/). Point `GODOT` at the executable if needed. From the repository root, run `python3 tools/desktop/build.py` for the native target. A Mac with all templates can use `--target all` for cross-exports. Each native job unpacks and starts its own archive. Cross-exports still need their own native runs.
 
-**Acceptance** · Push separate candidate changes on two branches. Check that the six packages keep distinct IDs and that rerunning one branch leaves the other intact. Start one portable build without Steam, play locally, connect over LAN, enter both labs and return to the title. Reproduce the same build locally from its manifest.
+The [builder](../../tools/desktop/build.py) stages only tracked runtime inputs from this checkout and imports a fresh project. Stage new assets in Git before testing. Dirty builds carry a suffix and should stay local. The manifest records commit, ref, run, engine, protocol, platform, CPU and network features. Only share matching clean builds from `dist/`. The archives include controls and engine notices.
+
+### Automation and acceptance
+
+- The [workflow](../../.github/workflows/desktop.yml) runs quick Linux tests for pull requests. Pushes to `main`, `codex/phase-*` and `codex/integration-*` run quick tests and the three native jobs. Documentation-only changes skip CI. New runs supersede older ones on the same ref.
+- The workflow must reach the default branch and each active worktree before they can use it. After integration, **Run workflow** selects a branch or tag. Use a tag for a fixed revision. No release, Steam upload or signing secrets are involved.
+- CI checks the editor and templates against [pinned SHA-512 digests](../../tools/desktop/SHA512SUMS), including on cache hits. The native release test uses an isolated profile, verifies the title, wardrobe, music, ambience and shaders, then starts a match against a bot. Require the exact build ID and asset count in the success marker.
+- For manual review check actual display, audio, physical controllers, LAN and Mac downloaded-app launch. Run `./tests/run.sh all` before merging. See [the playtest checklist](../playtesting.md) for graphics and network coverage.
+
+**After integration** · Push separate candidate changes on two branches and verify six packages with distinct IDs. Rerunning one branch must leave the other intact. Start one portable build without Steam, play locally, connect over LAN, enter both labs and return to the title. Reproduce the same build locally from its manifest. Keep a reviewed rollback set outside the seven-day retention window.
 
 ## 2 · Steam session and transport
 

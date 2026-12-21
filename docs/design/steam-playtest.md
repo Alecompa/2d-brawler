@@ -15,6 +15,15 @@
 
 Try the shared ID first for a small development check. Treat a successful two-account test as the milestone. ID 480 gives us neither a private namespace nor control of what Steam installs or launches for Spacewar. Avoid public discovery and never put test data into Spacewar stats, achievements or Cloud.
 
+## Batch 1 · Compatibility
+
+The [isolated check](../../tools/desktop/check_steam.py) tests [GodotSteam 4.24](https://godotengine.org/asset-library/asset/2445) with Steamworks SDK 1.65 on the official Godot 4.7.2 editor and release templates. To repeat it, run `python3 tools/desktop/check_steam.py` from the same environment as the [desktop build](phase11-plan.md#build-locally). Pass `--archive path/to/addon.zip` to reuse the pinned download. The script checks the archive SHA-256, creates a temporary project and deletes it on exit. It leaves the game and its downloads Steam-free.
+
+- The probe requires the Steam singleton, lobby methods, overlay invite dialog, join callbacks and relay methods. It checks that `SteamMultiplayerPeer` can be instantiated as a `MultiplayerPeer` and exposes host, client, lobby and peer identity methods. See [the exact API assertions](../../tools/desktop/probe.gd).
+- On the development Mac, a clean headless import crashed during shutdown when Godot discovered the extension during the scan. A subsequent import passed. Pre-registering the extension path in the temporary project’s `.godot/extension_list.cfg` before first launch fixed clean imports. Repeat this staging step when creating the Steam build. Keep generated caches out of Git.
+- The release probe requires both the native extension and the Steam API library. The Mac check verifies both CPU slices in each library and validates the app signature.
+- No Steam login, initialization, invitations or packets are involved. A positive result establishes API and packaging compatibility only. The next step is a two-account connection and disconnect test with ID 480.
+
 ## 1 · Developer setup
 
 1. **Keep the portable game working.** Pin the [stock Godot 4.7.2 editor and templates](https://godotengine.org/download/archive/4.7.2-stable/). Start with the [GodotSteam GDExtension](https://store.godotengine.org/asset/godotsteam/godotsteam-gdextension/) and its matching redistributable libraries. Use one integration type. The extension uses normal Godot templates. Mixing a module build and the extension causes duplicate registrations.

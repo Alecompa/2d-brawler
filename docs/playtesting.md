@@ -159,7 +159,7 @@ Open **Tuning → Debug text** or **Settings → Display → Debug text**. These
 | Switch | What to check |
 | --- | --- |
 | Frame rate | Rendered FPS and configured physics rate. The game simulates at 120 Hz. |
-| Network stats | Connection role and round-trip time in ms. Hosts see the highest guest ping, guest count and peak compressed packet size. Guests see incoming bytes per second and gaps. |
+| Network stats | Portable build ID when available. Connection role and round-trip time in ms. Hosts see the highest guest ping, guest count and peak compressed packet size. Guests see incoming bytes per second and gaps. |
 | Simulation | Elapsed round time, zoom percentage, active shots and sparks. |
 | Inputs | Per-seat action bits in order of left, right, up, down, jump, grab, fire, dash, throw and meow. A dot means released. |
 

@@ -38,7 +38,7 @@ Use one chat per linked Git worktree. Keep the primary checkout on `main` for ap
 | [8 · Party Night](design/phase8-plan.md) | `codex/phase-8-party-nights` | Hot Potato with two and four seats, timed handoffs, bots and ENet LAN |
 | [9 · Solo challenges](design/phase9-plan.md) | `codex/phase-9-solo-challenges` | Sunset Sprint, gate sequence, timing, instant retry and restored seats |
 | [10 · Arcade](design/phase10-plan.md) | `codex/phase-10-arcade` | Switchyard, a choice of two routes and a rival duel on Midnight Express |
-| [11 · Friend playtests and release](design/phase11-plan.md) | `codex/phase-11-online-builds` | Standalone Linux, macOS and Windows packages and a GodotSteam compatibility check |
+| [11 · Friend playtests and release](design/phase11-plan.md) | `codex/phase-11-online-builds` | [Batch 1 in review](design/phase11-plan.md#1--automatic-desktop-builds) · Portable desktop packages and isolated GodotSteam check |
 
 ### What to bring forward
 
