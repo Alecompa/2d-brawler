@@ -38,6 +38,6 @@ For a compact overlay, enable **Settings → Display → Debug text → Network 
 
 The host runs the match at 120 Hz and sends compressed snapshots at 60 Hz. Each guest sends recent input masks at 60 Hz and predicts local movement. After each host update, the guest replays unacknowledged inputs and interpolates remote fighters and shots. The host resolves pickups, hits, deaths and scoring. Closing the host ends the match. There is no host migration, rollback or matchmaking.
 
-Steam invitations and standalone desktop builds are [planned for Phase 11](design/phase11-plan.md). See the [proposed friend test](design/steam-playtest.md) for the developer setup and differences between App ID 480 and Steam Playtest.
+The [friend test guide](design/steam-playtest.md) covers private desktop builds and the differences between App ID 480 and Steam Playtest.
 
 [Back to the README](../README.md)

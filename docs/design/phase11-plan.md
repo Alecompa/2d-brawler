@@ -57,6 +57,8 @@ The [builder](../../tools/desktop/build.py) stages only tracked runtime inputs f
 
 The [Steam adapter](../../code/network/steam_session.gd) owns private lobbies, invitations, identity checks and callback processing. [Network](../../code/network/network.gd) attaches either an ENet peer or a Steam peer to the same simulation. [Steam menus](../../code/ui/steam_menu.gd) handle invitations and the friend list. The [build tool](../../tools/desktop/build.py) stages the extension only with `--steam`.
 
+[Batch 2 review build `steam480-04ebc28fe79b`](https://github.com/Alecompa/2d-brawler/actions/runs/50818565072) · All 51 local suites passed. The review packages are private. Public downloads from the same run support local and LAN play.
+
 On Apple Silicon, two signed-in private host cycles passed with App ID 480, including a bot match, lobby reopening and teardown. The loopback test exercises the handshake with simulated identities. Real guest acceptance, relay behavior, cross-platform matches and rematches need two accounts. Reservation and reconnect remain in Batch 3.
 
 Follow the [Steam setup and invite flow](steam-playtest.md). Keep the original host authoritative at 120 Hz, with 60 Hz compressed snapshots, guest input history, local prediction and remote interpolation. Steam supplies account identity, invitations and a packet route. The host still runs the match.

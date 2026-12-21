@@ -31,7 +31,7 @@ Keep the 320 × 180 art grid, shared screen and equal competitive hitboxes. Each
 
 ## Parallel development
 
-Use one chat per linked Git worktree. Keep the primary checkout on `main` for approved changes. Start each chat with the matching message below. All four initial batches can run from the same planning commit.
+Work in Phase 11 first. Keep the primary checkout on `main` for approved changes. After the online play and polish pass, resume the three paused modes in separate chats using the linked worktrees and starter messages below.
 
 | Phase and plan | Local branch | First independent review |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Use one chat per linked Git worktree. Keep the primary checkout on `main` for ap
 
 **11 · Friend playtests and release**
 
-> Work in `codex/phase-11-online-builds`. Read AGENTS.md, docs/roadmap.md, docs/design/phase11-plan.md and docs/design/steam-playtest.md. Implement only Batch 1. Prepare portable Linux, macOS and Windows exports and the branch build workflow as a separately reviewable commit. Check GodotSteam and peer compatibility in isolation. Report actual packages, tests, missing credentials or platform blockers and the next two-account test. Leave invites, publishing and merges for review.
+> Work in `codex/phase-11-online-builds`. Read AGENTS.md, docs/roadmap.md, docs/design/phase11-plan.md and docs/design/steam-playtest.md. Review the two-account Steam 480 test before expanding the scope. Verify invitation, seat assignment, Classic, rematch and return to LAN. Resolve issues from the playtest and keep the three paused worktrees synchronized. Begin mixed couch and online recovery after Batch 2 approval.
 
 ## Next playtests
 
