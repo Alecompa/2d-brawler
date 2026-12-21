@@ -99,6 +99,13 @@ func run():
 	step(p, Sim.RIGHT | Sim.DOWN | Sim.JUMP, 8)
 	check(p.v.x > 750 and p.v.y < 0 and p.slide == 0, "Slide jump carry")
 	p = player()
+	p.pos = Vector2(640, 216)
+	var peak = p.pos.y
+	for i in 120:
+		step(p, Sim.JUMP)
+		peak = minf(peak, p.pos.y)
+	check(216 - peak > 180 and p.ground, "Full jump from the highest ledge")
+	p = player()
 	p.pos = Vector2(100, 632)
 	step(p, Sim.RIGHT, 8)
 	step(p, Sim.RIGHT | Sim.DOWN)

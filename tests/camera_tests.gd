@@ -38,7 +38,9 @@ func run():
 			low = minf(low, cam.zoom)
 			high = maxf(high, cam.zoom)
 			for p in sim.players:
-				if not p.alive or p.pos.y > sim.bounds.y * 0.87:
+				# The sky is open, so the top of a high jump may leave the stage.
+				# The camera stays inside the stage and frames everything below.
+				if not p.alive or p.pos.y > sim.bounds.y * 0.87 or p.pos.y < sim.bounds.y * 0.17:
 					continue
 				var pos = cam.offset + p.pos * 0.25 * cam.zoom
 				check(

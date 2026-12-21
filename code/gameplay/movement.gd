@@ -184,11 +184,9 @@ func advance(sim, p, keys, press, dx, dt):
 		p.v.x = 0
 		p.dash = 0.0
 		p.slide = 0.0
-	var ceiling = 122 * sim.bounds.y / 720
-	if dest.y < ceiling:
-		dest.y = ceiling
-		p.v.y = maxf(0, p.v.y)
-	var y = sim.land_y(p.pos, dest) if p.drop <= 0 and p.dash <= 0 else 10000
+	# The sky is open. Gravity brings every cat back, so a full jump from the
+	# highest ledge may pass behind the score strip without hitting a ceiling.
+	var y =sim.land_y(p.pos, dest) if p.drop <= 0 and p.dash <= 0 else 10000
 	p.ground = y < 10000
 	if p.ground:
 		if p.v.y > 420:
