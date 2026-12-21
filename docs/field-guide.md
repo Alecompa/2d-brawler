@@ -8,6 +8,8 @@ Choose **Rules → Game set** before a match. **Expanded** adds eight weapons an
 
 Four spawn stations draw from each map’s ordinary weapons. In Expanded, the opening crown is the only source of a featured weapon on the 18 layouts below. It refills from the original prize pool after 12 seconds. The high-impact Rocket and Gravity weapons have staggered three-round schedules. The six other specials appear on rounds 1 and 3 of each cycle. Kit choices, Arms Race, Chaos and training apply separately.
 
+Station weapons float above a gold pad. A dotted pad marks a station that is refilling. Gear that a cat drops or swaps away rests flat on the floor without a pad, so a pile of dropped weapons never looks like new stations.
+
 | Crown | Arenas | Rounds in each cycle |
 | --- | --- | --- |
 | Lid | Sunset Relay, Midnight Express | 1, 3 |
