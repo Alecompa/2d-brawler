@@ -63,11 +63,11 @@ func check_settings(host, guest):
 	var packet = host.net.outbox.pop_front()[2]
 	var raw = bytes_to_var(packet[2].decompress(packet[3], FileAccess.COMPRESSION_ZSTD))
 	if (
-		raw.size() != 36 or raw[0] != 27 or raw[10] != s.tune.values()
+		raw.size() != 37 or raw[0] != 28 or raw[10] != s.tune.values()
 		or raw[16] != s.movement.values.values() or raw[18] != s.combat.values.values()
 		or raw[22] != s.party.rules.values()
 	):
-		push_error("Protocol 27 settings layout changed")
+		push_error("Protocol 28 settings layout changed")
 		failures += 1
 	guest.net.snapshot(packet)
 	var remote = guest.sim

@@ -670,6 +670,8 @@ func handle(g, e):
 		return true
 	var n = CANCEL if go_back else nav(e)
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
+	if page == "Connecting" and key in [KEY_N, KEY_F2]:
+		return false
 	if return_settings and not (g.audio_panel.opened or g.debug or g.net.panel or return_debug):
 		restore_settings(g)
 	if not g.net.editing and not g.net.panel:

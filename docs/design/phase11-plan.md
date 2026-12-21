@@ -4,7 +4,7 @@
 
 **Batch 2 in friend review.** Finish online play and polish before parallel development resumes. First goal — a friend on another home network opens the same build, accepts an invitation, sees their own cat, plays Classic and rematches without typing an IP address. Keep local play, bots, the two labs and direct LAN usable without Steam.
 
-The portable builds use Godot 4.7.2, protocol 27 and ENet. [GodotSteam checks](steam-playtest.md#batch-1--compatibility) run separately. Steam 480 builds add invitations and P2P transport. Two-account play remains the acceptance test.
+The portable builds use Godot 4.7.2, protocol 28 and ENet. [GodotSteam checks](steam-playtest.md#batch-1--compatibility) run separately. Steam 480 builds add invitations and P2P transport. Two-account play remains the acceptance test.
 
 ## Review order
 
@@ -57,7 +57,7 @@ The [builder](../../tools/desktop/build.py) stages only tracked runtime inputs f
 
 The [Steam adapter](../../code/network/steam_session.gd) owns private lobbies, invitations, identity checks and callback processing. [Network](../../code/network/network.gd) attaches either an ENet peer or a Steam peer to the same simulation. [Steam menus](../../code/ui/steam_menu.gd) handle invitations and the friend list. The [build tool](../../tools/desktop/build.py) stages the extension only with `--steam`.
 
-[Batch 2 review build `steam480-04ebc28fe79b`](https://github.com/Alecompa/2d-brawler/actions/runs/50818565072) · All 51 local suites passed. The review packages are private. Public downloads from the same run support local and LAN play.
+**Batch 2 connection polish** · Protocol 28 adds per-seat connection metrics. Check Select / Tab on a guest and host and verify [network diagnostics](../network.md#network-diagnostics) with simulated loss. Keep all players on the same revision. The earlier protocol 27 builds are superseded.
 
 On Apple Silicon, two signed-in private host cycles passed with App ID 480, including a bot match, lobby reopening and teardown. The loopback test exercises the handshake with simulated identities. Real guest acceptance, relay behavior, cross-platform matches and rematches need two accounts. Reservation and reconnect remain in Batch 3.
 

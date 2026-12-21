@@ -79,6 +79,22 @@ func _process(_dt):
 			push_error("Incorrect host identity or stale modal")
 			quit(1)
 			return false
+		var button = InputEventJoypadButton.new()
+		button.button_index = JOY_BUTTON_BACK
+		button.pressed = true
+		game._input(button)
+		if not net.show_players or net.panel or game.debug or net.reading(net.own).x <= 0:
+			push_error("Select must show live ping without opening a blocking menu")
+			quit(1)
+			return false
+		var tab = InputEventKey.new()
+		tab.keycode = KEY_TAB
+		tab.pressed = true
+		game._input(tab)
+		if net.show_players:
+			push_error("Tab should hide players")
+			quit(1)
+			return false
 		net.leave()
 		if game.devices != [-2] or not s.identities.is_empty() or net.multiplayer.auth_callback.is_valid():
 			push_error("Client cleanup failed")

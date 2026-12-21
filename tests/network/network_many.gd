@@ -288,8 +288,12 @@ func _process(dt):
 			change.keycode = KEY_2
 			change.pressed = true
 			n.handle(change)
+		var ping_ok = n.peer_stats.size() == 12
+		for i in range(1, 4):
+			var metrics = n.reading(i)
+			ping_ok = ping_ok and metrics.x > 0 and metrics.y >= 0 and metrics.z >= 0
 		saw_podium = (
-			n.pad == -1
+			ping_ok and n.pad == -1
 			and a.series.streak == 2 and a.series.wins[2] == 2 and a.series.points[2] == 9
 			and a.collection.profiles[0].counts[8] == 1
 			and a.collection.looks[n.own] == MIXED

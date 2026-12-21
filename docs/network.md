@@ -16,7 +16,7 @@ Use the same [portable build](../README.md#play-a-match) on all computers or ope
 
 The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. In Diagnostics, LB/RB or up/down selects the control and left/right adjusts its value. B closes the panel. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
 
-Use **protocol 27** on every computer. Protocol 26 builds use the old training room and cannot join a protocol 27 session. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
+Use **protocol 28** on every computer. Earlier builds lack the per-seat connection metrics. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
 
 ## Profiles and training
 
@@ -32,7 +32,17 @@ The game has no password and listens on all interfaces while hosting. Use a trus
 
 ## Network diagnostics
 
-For a compact overlay, enable **Settings → Display → Debug text → Network stats**. **N** or **F2** toggles the live panel without pausing. The host sees per-seat round-trip times. Clients see the echoed round-trip time, pending inputs and movement correction in art pixels. RX is approximate application data per second, excluding transport headers. Gaps count missed or out-of-order updates. **[** and **]** change outgoing delay by 25 ms, **-** and **+** change outgoing loss by 5 points, and **0** clears both. Apply 50 ms on both ends to simulate about 100 ms extra round-trip time. Only real-time input and snapshot packets are affected. Close the panel before using bot or match hotkeys.
+| View | Open and close | Use |
+| --- | --- | --- |
+| Players | Tap **Select / Back / View** or **Tab** during a network match. Tap again to hide. | Each guest’s ping and connection quality to the host. You can keep playing. Couch players and bots have no network hop. |
+| Live stats | **Settings → Display → Debug text → Network stats** | Keep the build ID, route, ping, loss estimates, jitter, gaps and receive rate on screen while playing. |
+| Diagnostics | **F2** or **N**, or **Network → Diagnostics** in the lobby | Inspect each link and adjust test conditions. The match continues but gameplay input on this device is blocked while the panel is open. |
+
+**Ping** is smoothed round-trip time in milliseconds, including time between game updates. Jitter is smoothed variation between successive RTT samples. Hosts see the highest link jitter. Bars use the worst of latency and estimated loss in either direction. Four bars mean at most 70 ms and 1% loss. Three allow 120 ms and 3%, two allow 200 ms and 7%. A dash means no sample. Stale means no new data for over 1.2 seconds.
+
+**Estimated loss** counts missing sequence numbers over the last 120 received updates. Late updates discarded after a newer one count as gaps. Estimates appear after 12 samples. UP measures guest inputs reaching the host. DOWN measures snapshots reaching the guest. The percentages describe gameplay delivery, including test impairments, and do not measure raw Wi-Fi signal or transport-level packet loss. Gaps are cumulative. RX approximates application bytes and accepted packets per second, excluding transport headers.
+
+**Test controls** affect outgoing real-time updates only. Use **[ / ]** for 25 ms delay steps, **− / +** for five percentage points of simulated loss, and **0** to reset both. TEST shows the configured impairment and simulated drops separately. Try 50 ms delay on each side for about 100 ms additional round trip. Reset both devices before playing normally.
 
 ## How synchronization works
 

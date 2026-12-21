@@ -77,21 +77,24 @@ static func draw(g, screen):
 	var label = ""
 	match screen:
 		"Network":
-			if s.api and (s.active() or g.net.role == "local"):
+			if g.net.role != "local":
+				label = ("STEAM" if s.active() else "LAN") + "  /  " + g.net.role.to_upper()
+				if g.net.role == "host":
+					label += "  /  %d OPEN" % (4 - g.devices.size())
+			elif s.api:
 				label = s.status
-				if s.active():
-					label = "STEAM  /  " + g.net.role.to_upper()
-					if g.net.role == "host":
-						label += "  /  %d OPEN" % (4 - g.devices.size())
+			if s.build:
 				g.label(s.build, 160, 146, g.DIM, 1, true)
+			if g.net.role != "local" and g.net.now() >= g.net.expires:
+				g.label("IN MATCH   SELECT / TAB   PING", 160, 135, g.DIM, 1, true)
 		"Steam invite":
 			label = "FROM " + name_for(s, s.inviter)
 		"Connecting":
-			label = s.phase
+			label = s.phase if s.busy() else "JOINING LAN HOST"
 		"Online friends":
 			if s.friends.is_empty():
 				label = "NO FRIENDS ONLINE"
 	if label:
-		g.label(label, 160, 32, g.MINT if s.available else g.GOLD, 1, true)
+		g.label(label, 160, 32, g.GOLD if label == s.status and not s.available else g.MINT, 1, true)
 	if g.net.now() < g.net.expires:
 		g.label(g.net.notice, 160, 136 if screen == "Network" else 151, g.GOLD, 1, true)

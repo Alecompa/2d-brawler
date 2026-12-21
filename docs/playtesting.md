@@ -159,7 +159,7 @@ Open **Tuning → Debug text** or **Settings → Display → Debug text**. These
 | Switch | What to check |
 | --- | --- |
 | Frame rate | Rendered FPS and configured physics rate. The game simulates at 120 Hz. |
-| Network stats | Build ID and Steam transport when applicable. Connection role and round-trip time in ms. Hosts see the highest guest ping, guest count and peak compressed packet size. Guests see incoming bytes per second and gaps. |
+| Network stats | Build, transport, per-guest ping, estimated uplink and downlink loss, RTT jitter, receive rate and gaps. Tap **Select / Tab** during network play for a simpler list. See [network diagnostics](network.md#network-diagnostics). |
 | Simulation | Elapsed round time, zoom percentage, active shots and sparks. |
 | Inputs | Per-seat action bits in order of left, right, up, down, jump, grab, fire, dash, throw and meow. A dot means released. |
 
@@ -196,7 +196,7 @@ Eliminated cats return on the next 120 Hz tick. The HUD tracks individual target
 
 ### Movement editor
 
-Open **F5** or **Tab → Move**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
+Open **F5** or **F1 → Move**. Click a name to toggle its feature. Related speed and duration rows share their switch. Drag a bar or scroll for fine steps. **Reset** restores all movement defaults, **Train** restarts Claw Lab and **<>** moves the editor to the other side. The editor stays live during play. Pause first to adjust without action continuing.
 
 On a controller, press **Back → Y**, select rows with up/down, adjust with left/right, toggle with **A** and close with **B**. Only the controller operating the editor is reserved. Other local players, bots and guests can keep moving. Button prompts follow the latest input.
 
@@ -204,7 +204,7 @@ Speeds use simulation units per second and durations use milliseconds. **Carry**
 
 ## Combat
 
-Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or controller **Y** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **F5** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
+Open Claw Lab with **T**. Press **V** or, in local play, controller **Back → RB** to open Combat. Click a feature name to toggle it, drag or scroll its bar, or use the D-pad and **A**. Click the kit name or press **K** or controller **Y** to cycle the starting weapon. This restarts the current round with the same kit for every seat. From the lobby it sets the next starting kit. **Reset** restores combat tuning. Use **F5** for recoil strength and **Tab** for shot speed, standard bomb fuse and blast radius.
 
 | Weapon | Try this |
 | --- | --- |
@@ -223,7 +223,7 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 
 ## Match controls
 
-- **F1**, **Tab** or controller Back opens the tuning menu. Play continues while it is open. Use the mouse to adjust sliders and the ↔ button to move the panel. Settings last for the session.
+- **F1** opens host tuning. **Tab** or controller Back also opens tuning in local play. During network play they toggle connection quality instead. Play continues while it is open. Use the mouse to adjust sliders and the ↔ button to move the panel. Settings last for the session.
 - Try **Respawn** for continuous practice. **Kit** cycles the starting weapon. Both restart the round. Use **Restart** to reset the current arena. Use **Next** to test each layout.
 - Use **Hitboxes** to check damage areas and pickup range. Turn on **Debug text → Inputs** to check actions.
 - With **Ghost cats** on, fly after a knockout. Grab toggles spectating, Jump changes the followed player and Fire sends a heart. Enable **Ghost nudges** to bump loose gear with the emote. If simultaneous keyboard inputs disappear, try controllers to avoid keyboard rollover limits.
@@ -231,7 +231,7 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 
 ## Camera and larger arenas
 
-Press **F3** to open or close the camera panel. The host and local players can also select **Tab → Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
+Press **F3** to open or close the camera panel. The host and local players can also select **F1 → Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
 
 **Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. Seventeen layouts fill the screen at 100%. Sky Market and Midnight Express fit at 67%, and Neon Canyon at 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, enter Map Lab and use the pause menu to switch cameras.
 

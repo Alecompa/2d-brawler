@@ -20,6 +20,17 @@ func run():
 	g.bindings.path = "user://steam-test.cfg"
 	root.add_child(g)
 	g.muted = true
+	var traffic = g.net.Traffic.new()
+	check(traffic.loss_percent() == -1, "Unknown loss before samples")
+	for i in 18:
+		traffic.record(2 if i == 0 else 0, 60 if i % 2 == 0 else 80)
+	check(traffic.loss_percent() == 10 and traffic.jitter > 0, "Sequence gaps and RTT variation")
+	check(traffic.bars(Vector3i(45, 10, 0)) == 1, "High uplink loss reduces bars")
+	for i in 120:
+		traffic.record(0, 42)
+	check(traffic.loss_percent() == 0 and traffic.ping == 42, "Window recovers after loss")
+	check(traffic.bars(Vector3i(42, 0, 0)) == 4, "Healthy link")
+	check(traffic.bars(Vector3i(-2, 0, 0)) == 0, "Stale connection")
 	var ui = g.ui
 	var initial = s.api.data
 	s.owner = s.HOST_ID

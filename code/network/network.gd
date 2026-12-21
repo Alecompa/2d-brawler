@@ -1,6 +1,13 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
+const Traffic = preload("res://code/network/traffic.gd")
+const Overlay = preload("res://code/ui/connection_panel.gd")
+var inbound = Traffic.new()
+var peer_stats = PackedInt32Array()
+var show_players = false
+var pps = 0
+var last_count = 0
 const Wire = preload("res://code/network/snapshot.gd")
 var local_seats = []
 var local_looks = []
@@ -74,6 +81,55 @@ func say(msg):
 	expires = now() + 4000
 
 
+# Values describe each guest's route to the host. A local seat has no RTT.
+func reading(seat):
+	var unknown = Vector3i(-1, -1, -1)
+	if seat < 0 or seat >= game.devices.size() or game.devices[seat] > REMOTE:
+		return unknown
+	if role == "host":
+		var link = links.get(REMOTE - game.devices[seat])
+		if not link or not link.has("metrics"):
+			return unknown
+		var ms = -2 if now() - link.seen > 1200 else link.metrics.ping
+		return Vector3i(ms, link.metrics.loss_percent(), link.down_loss)
+	if seat * 3 + 2 >= peer_stats.size():
+		return unknown
+	var stats = Vector3i(peer_stats[3 * seat], peer_stats[3 * seat + 1], peer_stats[3 * seat + 2])
+	if seat == own:
+		stats.x = inbound.ping
+		stats.z = inbound.loss_percent()
+	if now() - last_receive > 1200:
+		stats.x = -2
+	return stats
+
+
+func connection_table():
+	var data = PackedInt32Array()
+	for i in game.devices.size():
+		var stats = reading(i)
+		data.append(stats.x)
+		data.append(stats.y)
+		data.append(stats.z)
+	return data
+
+
+func jitter_ms():
+	var jitter = inbound.jitter
+	for link in links.values():
+		if link.has("metrics"):
+			jitter = maxf(jitter, link.metrics.jitter)
+	return roundi(jitter)
+
+
+func reset_metrics():
+	inbound = Traffic.new()
+	peer_stats.clear()
+	show_players = false
+	pps = 0
+	last_count = 0
+	error_px = 0.0
+
+
 func open_session(server):
 	if role != "local" or game.mode != "lobby" or steam.busy():
 		return
@@ -93,6 +149,8 @@ func open_session(server):
 		say("CANNOT OPEN UDP PORT" if server else "JOIN FAILED")
 		return
 	attach(server, transport, false)
+	if not server:
+		game.ui.open("Connecting")
 
 
 func attach(server, transport, online):
@@ -127,6 +185,7 @@ func attach(server, transport, online):
 	bytes = 0
 	rate = 0
 	peak = 0
+	reset_metrics()
 	notice = ""
 	error_px = 0
 	multiplayer.server_relay = false
@@ -153,6 +212,8 @@ func attach(server, transport, online):
 
 
 func leave(reason = "DISCONNECTED"):
+	if game.ui.page == "Connecting":
+		game.ui.open("")
 	if steam.active() or steam.busy() or steam.invitation:
 		steam.clear()
 		game.ui.open("")
@@ -183,6 +244,7 @@ func leave(reason = "DISCONNECTED"):
 	multiplayer.auth_callback = Callable()
 	multiplayer.auth_timeout = 3.0
 	links.clear()
+	reset_metrics()
 	pending.clear()
 	outbox.clear()
 	events.clear()
@@ -225,7 +287,8 @@ func connected(id):
 		if steam.active():
 			multiplayer.disconnect_peer(id)
 		return
-	links[id] = {ack = 0, latest = 0, queue = {}, held = 0, stamp = 0, seen = now(), ping = 0}
+	links[id] = {ack = 0, latest = 0, queue = {}, held = 0, stamp = 0, seen = now(),
+		metrics = Traffic.new(), down_loss = -1}
 	game.devices.append(REMOTE - id)
 	game.lobby()
 	say("PLAYER JOINED")
@@ -289,6 +352,8 @@ func deliver(id, data):
 
 func begin_tick():
 	steam.tick()
+	if game.mode in ["lobby", "over"]:
+		show_players = false
 	if role == "local":
 		return
 	if role == "host":
@@ -302,6 +367,8 @@ func begin_tick():
 		deliver(entry[1], entry[2])
 	if clock % 120 == 0:
 		rate = bytes
+		pps = received - last_count
+		last_count = received
 		bytes = 0
 	if role == "client":
 		if not steam.busy() and now() - last_receive > 8000:
@@ -332,7 +399,7 @@ func client_tick():
 		var masks = PackedInt32Array()
 		for i in range(maxi(1, serial - 11), serial + 1):
 			masks.append(pending.get(i, 0))
-		send_packet(1, [generation, serial, now(), masks, rtt])
+		send_packet(1, [generation, serial, now(), masks, rtt, inbound.loss_percent()])
 	if game.mode == "play" and not game.paused:
 		predict(keys)
 
@@ -350,7 +417,7 @@ func predict(keys):
 @rpc("any_peer", "call_remote", "unreliable")
 func command(data: Array):
 	var id = multiplayer.get_remote_sender_id()
-	if role != "host" or not links.has(id) or data.size() != 5:
+	if role != "host" or not links.has(id) or data.size() != 6:
 		return
 	if (
 		data[0] != generation
@@ -358,6 +425,7 @@ func command(data: Array):
 		or typeof(data[2]) != TYPE_INT
 		or typeof(data[3]) != TYPE_PACKED_INT32_ARRAY
 		or typeof(data[4]) != TYPE_INT
+		or typeof(data[5]) != TYPE_INT
 	):
 		return
 	var link = links[id]
@@ -365,8 +433,10 @@ func command(data: Array):
 	var masks = data[3]
 	if seq <= link.latest or seq > 2147483647 or masks.size() > 12 or masks.is_empty():
 		return
-	if link.latest > 0:
-		skipped += maxi(0, int((seq - link.latest) / 2.0) - 1)
+	var missing = maxi(0, int((seq - link.latest) / 2.0) - 1) if link.latest > 0 else 0
+	skipped += missing
+	link.down_loss = clampi(data[5], -1, 100)
+	link.metrics.record(missing, clampi(data[4], 0, 9999))
 	for i in masks.size():
 		var n = seq - masks.size() + 1 + i
 		if n > link.latest:
@@ -374,13 +444,12 @@ func command(data: Array):
 	link.latest = seq
 	link.seen = now()
 	link.stamp = data[2]
-	link.ping = clampi(data[4], 0, 9999)
 	if link.queue.size() > 12:
 		for n in link.queue.keys():
 			if n < seq - 5:
 				link.queue.erase(n)
 	received += 1
-	bytes += masks.size() * 4 + 32
+	bytes += masks.size() * 4 + 36
 
 
 func remote_keys(device):
@@ -476,6 +545,13 @@ func snapshot(data: Array):
 	if not state is Array or state.size() != Wire.COUNT or state[Wire.PROTOCOL] != Wire.VERSION:
 		reject("GAME VERSION MISMATCH")
 		return
+	var readings = state[Wire.CONNECTIONS]
+	if (
+		not readings is PackedInt32Array or readings.size() > 12
+		or not state[Wire.DEVICES] is Array or readings.size() != state[Wire.DEVICES].size() * 3
+	):
+		reject("INVALID CONNECTION TABLE")
+		return
 	if not game.sim.dojo.valid_snapshot(state[Wire.DOJO], state[Wire.MAP] == game.sim.TRAINING):
 		reject("INVALID TRAINING STATE")
 		return
@@ -488,6 +564,8 @@ func snapshot(data: Array):
 	last_receive = now()
 	if data[1] > 0:
 		rtt = maxi(0, last_receive - data[1])
+	inbound.record(maxi(0, int(gap / 2.0) - 1), rtt)
+	peer_stats = readings
 	last_frame = state[Wire.CLOCK]
 	var training = not state[Wire.DOJO].is_empty()
 	var changed = generation != state[Wire.GENERATION] or game.sim.dojo.active != training
@@ -501,7 +579,7 @@ func snapshot(data: Array):
 	if own < 0:
 		reject("SEAT LOST")
 		return
-	if steam.busy():
+	if steam.busy() or game.ui.page == "Connecting":
 		steam.phase = ""
 		game.ui.open("")
 	if not state[Wire.LOOKS] is Array or state[Wire.LOOKS].size() != 4:
@@ -594,7 +672,16 @@ func handle(e):
 		):
 			address += String.chr(e.unicode)
 		return true
+	if (
+		(key == KEY_TAB or btn == JOY_BUTTON_BACK)
+		and role != "local" and game.mode in ["ready", "play", "result"]
+		and not panel and not game.debug and not game.paused
+	):
+		if not (e is InputEventKey and e.echo):
+			show_players = not show_players
+		return true
 	if key == KEY_N or key == KEY_F2:
+		show_players = false
 		game.set_debug(false)
 		panel = not panel
 		return true
@@ -641,25 +728,14 @@ func handle(e):
 
 
 func overlay():
+	if show_players and not panel and not game.debug and not game.paused and not game.ui.page:
+		Overlay.draw_players(game, self)
 	if editing:
 		game.banner("JOIN BY IPV4", address + "-", game.MINT)
 	if panel:
 		game.plate(45, 19, 230, 142, game.MINT)
-		var route = "STEAM P2P" if steam.active() else "UDP " + str(PORT)
-		var lines = ["NETWORK   /   " + role.to_upper() + "   /   " + route]
-		if role == "host":
-			for ip in addresses.slice(0, 3):
-				lines.append("HOST IP   " + ip)
-			for id in links:
-				lines.append(
-					"P%d   %d MS RTT" % [game.devices.find(REMOTE - id) + 1, links[id].ping]
-				)
-		elif role == "client":
-			lines.append("HOST " + ("STEAM" if steam.active() else address) + "   RTT %d MS" % rtt)
-			lines.append("REPLAY %d   CORRECTION %.2f PX" % [pending.size(), error_px])
-
-		lines.append("RX %d B/S   FRAMES %d   GAPS %d" % [rate, received, skipped])
-		lines.append("DELAY %d MS    LOSS %d%%    DROPPED %d" % [lag, loss, drops])
+		var lines = Overlay.debug_lines(game, self)
+		lines.append("TEST   DELAY %d MS   LOSS %d%%   DROPS %d" % [lag, loss, drops])
 		if not game.ui.pad_active(game):
 			lines.append("N CLOSE" + ("    X DISCONNECT" if role != "local" else ""))
 		for i in lines.size():

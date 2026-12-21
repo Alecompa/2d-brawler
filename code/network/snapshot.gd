@@ -2,12 +2,12 @@ extends RefCounted
 
 # Both ends of a session use these field positions. Keep the order stable.
 # Bump VERSION for any incompatible wire change.
-const VERSION = 27
+const VERSION = 28
 enum {
 	PROTOCOL, GENERATION, CLOCK, MODE, PAUSED, MAP, ROUND, SCORES, WINNER, PRACTICE,
 	TUNE, DEVICES, PLAYERS, ITEMS, SHOTS, EVENTS, MOVEMENT, MOVEMENT_OFF, COMBAT,
 	COMBAT_OFF, SLOW, SKINS, RULES, GLITCH, TOY_READY, STATS, COLORS, PARTY, BROKEN,
-	MACHINES, BOT_LEVELS, SERIES, ELAPSED, EXPANDED, LOOKS, DOJO, COUNT
+	MACHINES, BOT_LEVELS, SERIES, ELAPSED, EXPANDED, LOOKS, DOJO, CONNECTIONS, COUNT
 }
 const PLAYER_FIELDS = [
 	"id",
@@ -144,6 +144,7 @@ static func pack(game, generation, clock, events):
 	state[EXPANDED] = s.combat.preview
 	state[LOOKS] = game.collection.looks.map(func(parts): return PackedByteArray(parts))
 	state[DOJO] = s.dojo.snapshot()
+	state[CONNECTIONS] = game.net.connection_table()
 	# Only the lobby sends the colours reserved by other seats.
 	if game.mode == "lobby":
 		state[PARTY].append(game.roster.color_mask(game.devices))

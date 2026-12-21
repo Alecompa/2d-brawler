@@ -17,15 +17,21 @@ func draw(g):
 		if not build.is_empty():
 			lines.append([build, g.MINT])
 		var net = g.net
-		var ping = net.rtt
-		for link in net.links.values():
-			ping = maxi(ping, link.ping)
-		var route = "STEAM " if net.steam.active() else ""
-		lines.append([net.role if net.role == "local" else "%s%s  %d MS" % [route, net.role, ping], g.GOLD])
-		if net.role == "client":
-			lines.append(["%d B/S  %d GAPS" % [net.rate, net.skipped], g.GOLD])
-		elif net.role == "host":
-			lines.append(["%d PEERS  %d B" % [net.links.size(), net.peak], g.GOLD])
+		var route = "STEAM" if net.steam.active() else "LAN"
+		if net.role == "local":
+			lines.append(["LOCAL", g.GOLD])
+		else:
+			lines.append(["%s %s  %d PKT/S" % [route, net.role, net.pps], g.GOLD])
+			for i in g.devices.size():
+				if g.devices[i] > net.REMOTE:
+					continue
+				var stats = net.reading(i)
+				lines.append(["P%d %s  UP %s  DOWN %s" % [
+					i + 1, net.Overlay.ping_text(stats.x),
+					net.Overlay.percent(stats.y), net.Overlay.percent(stats.z)
+				], g.COLORS[i]])
+			lines.append(["JITTER %d MS  %d GAPS" % [net.jitter_ms(), net.skipped], g.MILK])
+			lines.append(["RX %d B/S" % net.rate, g.MILK])
 	if flags.Simulation:
 		lines.append(["%.1f S  %d%%" % [g.sim.elapsed, roundi(g.camera.zoom * 100)], g.MILK])
 		lines.append(["%d SHOTS  %d FX" % [g.sim.shots.size(), g.sparks.size()], g.MILK])

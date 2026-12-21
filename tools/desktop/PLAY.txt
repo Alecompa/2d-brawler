@@ -19,4 +19,8 @@ For LAN, match the build IDs in manifest.json. Join a seat first.
 Host presses H in the lobby. Guests press J and enter the host IPv4.
 The host starts with Space. Steam invitations are not included.
 
+During network play, tap Select / View or Tab for players and ping.
+For live stats use Settings > Display > Debug text > Network stats.
+F2 or N opens diagnostics. Press 0 there to reset test delay and loss.
+
 Made with Godot Engine. See GODOT.txt for notices.
