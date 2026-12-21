@@ -25,7 +25,7 @@ func run():
 	await process_frame
 	var s = game.sim
 	check(game.devices == [-2, -3, -3, -3], "Tour has one human and three bots")
-	check(s.party.fixed_rounds and s.tune.Wins == 10, "Ten scheduled rounds")
+	check(s.party.fixed_rounds and s.tune.Wins == Maps.TRAINING - Maps.TRAIN, "Tour covers every new layout")
 	check(s.map == Maps.TRAIN and game.camera.dynamic, "Follow the train fighters")
 	for stage in range(Maps.TRAIN, Maps.TRAINING):
 		check(s.map == stage, "Tour visits layout %d" % stage)
@@ -47,6 +47,9 @@ func run():
 		s.tick([s.RIGHT], 1.0 / 120)
 		game.restart_round(stage)
 		check(s.players[0].pos == home and s.machines.time == 0, "Lab reset " + flag)
+		if stage == Maps.FREIGHT:
+			check(s.players[0].gun == s.Combat.BOOMERANG, "Freight drill starts with a blade")
+			check(s.stations[4].gun == s.Combat.BOX and s.stations[5].gun == s.Combat.BOX, "Both bays ready")
 		game.lobby()
 	print("Phase 7 launch checks: ", failures, " failures")
 	quit(failures)

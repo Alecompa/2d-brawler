@@ -193,7 +193,7 @@ func cabinet(sim, point, owner):
 		return false
 	toy_ready = false
 	refill = 10.0
-	var g = sim.combat.cycle(sim.rng.randi_range(0, sim.combat.gun_count() - 1))
+	var g = sim.dispenser(sim.rng.randi_range(0, 3))
 	sim.combat.loose(sim, Vector2(640, 560), g, sim.LOAD[g])
 	sim.loot.back().vy = -390
 	sim.emit("warp", point, owner)

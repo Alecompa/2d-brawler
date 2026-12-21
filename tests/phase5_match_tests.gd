@@ -140,12 +140,13 @@ func run():
 	options.append("--tour")
 	waiting = true
 	_process(0)
-	check(game.devices.size() == 4 and s.party.fixed_rounds and s.tune.Wins == 10, "Tour settings")
+	check(game.devices.size() == 4 and s.party.fixed_rounds and s.tune.Wins == 12, "Tour settings")
 	var stock = {}
-	check(s.rotation.size() == 10, "Ten weapon tour stops")
+	check(s.rotation.size() == 12, "Twelve weapon tour stops")
 	for i in s.rotation.size():
 		for item in s.loot:
-			stock[item.gun] = true
+			if item.gun != Sim.Combat.BOX:
+				stock[item.gun] = true
 		check(s.map == s.rotation[i] and s.rotation.count(s.map) == 1, "Tour map %d" % i)
 		s.next()
 	check(stock.size() == Sim.GUNS.size(), "All weapons appear on tour %s" % [stock.keys()])

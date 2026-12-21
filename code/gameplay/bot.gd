@@ -241,6 +241,11 @@ func defend(sim, p):
 
 
 func decide(sim, p):
+	if p.perfect and p.wind > 0 and p.gun in [Sim.Combat.BOOMERANG, Sim.Combat.BALL]:
+		return 0
+	if p.gun == Sim.Combat.BOX:
+		# Toss straight up and follow the reward as it falls.
+		return Sim.UP | Sim.FIRE
 	if sim.combat.preview and p.perfect and sim.combat.enabled("Throw"):
 		for other in sim.players:
 			if other.id != p.id and other.alive and absf(other.pos.y - p.pos.y) < 24:
@@ -310,6 +315,11 @@ func plan(sim, p):
 				if shot.get("field", -1) == p.id and shot.pos.distance_to(p.pos) < 120:
 					return 0
 		return Sim.FIRE if p.wind < 0.46 + 0.12 * level else 0
+	if p.gun == Sim.Combat.BOOMERANG and p.wind > 0:
+		var reach = sim.combat.values["Blade reach"] * Sim.Combat.Escapes.range_scale(p.wind)
+		if best <= reach or p.wind >= 1.0:
+			return 0
+		return Sim.FIRE | (held & (Sim.UP | Sim.LEFT | Sim.RIGHT))
 	if p.gun == Sim.Combat.BALL and p.wind > 0:
 		return Sim.FIRE if best > 500 and p.wind < 0.7 else 0
 	var goal = enemy.pos
@@ -453,7 +463,7 @@ func plan(sim, p):
 			diagonal = false
 			if not horizontal and not vertical:
 				keys |= Sim.GRAB
-		if p.gun == Sim.Combat.BOOMERANG and best > sim.combat.values["Blade reach"]:
+		if p.gun == Sim.Combat.BOOMERANG and best > sim.combat.values["Blade reach"] * (1.0 + level * 0.5):
 			horizontal = false
 			diagonal = false
 			vertical = false

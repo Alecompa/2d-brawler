@@ -2,7 +2,7 @@
 
 [Phase roadmap](design/roadmap.md) · [Detailed design notebook](design/ideas.md)
 
-The [release checks](playtesting.md#combined-checks) for Phases 5–7 cover all twenty layouts, both weapon sets, saved outfits and protocol 24. [Upcoming milestones](design/roadmap.md#milestones) start with party modes.
+The [release checks](playtesting.md#combined-checks) for Phases 5–7 cover all 21 layouts, both weapon sets, saved outfits and protocol 25. [Upcoming milestones](design/roadmap.md#milestones) start with party modes.
 
 ## Playable features
 
@@ -13,8 +13,8 @@ The [release checks](playtesting.md#combined-checks) for Phases 5–7 cover all 
 | Wardrobe | Five interchangeable visual layers, four extra voices and four winner poses. Four saved profiles and a temporary Guest. Equipped looks persist through LAN play, highlights and the podium. |
 | Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, skippable final knockout, manual highlight replay, running match wins, point totals and streaks until lobby return. |
 | Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. Expanded adds head stomps, perfect catches, playing dead and lift crushes. |
-| Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Expanded adds Boomerang Blade, Trash Can Lid, Rocket Launcher, Teleport Ball, Magnet Gun, Gravity Cannon, Electric Tuna and Bubble Gun. Paired dispensers and rotating crown pickups. |
-| Arenas | Twenty [layouts](playtesting.md#map-lab) with functional lifts, moving gear, portals, springs, fans, destructible sections, spills, collapsing stalls, vents, gravity zones, a train with exposed rails, DJ flame jets, a girder, ice floes, lightning, low-gravity water, waterfalls, snow, a lava raft with flying lava bombs and an asteroid shower. Arena toys can be disabled. |
+| Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Expanded adds Boomerang Blade, Trash Can Lid, Rocket Launcher, Teleport Ball, Magnet Gun, Gravity Cannon, Electric Tuna and Bubble Gun. Charge the blade and ball for longer throws. Featured weapons arrive on the crown or in [prize boxes](design/phase5-plan.md#prize-boxes). |
+| Arenas | 21 [layouts](playtesting.md#map-lab) with functional lifts, moving gear, portals, springs, fans, destructible sections, spills, collapsing stalls, vents, gravity zones, a train with exposed rails, DJ flame jets, a girder, ice floes, lightning, low-gravity water, waterfalls, snow, a lava raft with flying lava bombs, an asteroid shower and Lucky Freight’s two prize bays. Arena toys can be disabled. |
 | Party rules | Overcharge rewards tricks with three seconds of boosted movement and handling. Ghost cats fly, follow, emote and optionally nudge pickups. Six glitches include Moon Cats, Infinite Ammo, Sword Night, One Shot, Hyperdrive and Random Kit. |
 | Presentation | Twelve-pose run cycle, ear and tail reactions, grooming, ghost trails, muzzle flashes, spinning weapons, blinking fuses, shell casings, debris, slow-motion finishes and victory dances. Local impact accents and optional controller rumble. |
 | Sound | Seven shuffled chiptunes, a victory theme, eight cat voices and three ambient loops. Weapon cues, near misses, fuse warnings and a seven-channel mixer. Music and voice levels persist independently. |

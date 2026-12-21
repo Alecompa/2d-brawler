@@ -4,6 +4,7 @@ const NewDistricts = preload("res://code/rendering/new_districts.gd")
 const Variants = preload("res://code/rendering/variants.gd")
 var city = preload("res://code/rendering/districts.gd").new()
 const Train = preload("res://code/rendering/train.gd")
+const Freight = preload("res://code/rendering/freight.gd")
 const Concert = preload("res://code/rendering/concert.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 
@@ -12,6 +13,8 @@ const Maps = preload("res://assets/maps/arenas.gd")
 # Each map owns its palette. No draw call consumes simulation randomness.
 func paint(g, id, rng):
 	match id:
+		Maps.FREIGHT:
+			Freight.backdrop(g)
 		Maps.SKYHOOK, Maps.HARBOUR, Maps.STORM, Maps.FLOOD:
 			NewDistricts.backdrop(g, id)
 		Maps.TRAIN:
@@ -281,6 +284,9 @@ func platform(g, id, x, y, w):
 
 
 func stage(g, s):
+	if s.map == Maps.FREIGHT:
+		Freight.stage(g, s)
+		return
 	if s.map == Maps.TRAIN:
 		Train.stage(g, s)
 		return

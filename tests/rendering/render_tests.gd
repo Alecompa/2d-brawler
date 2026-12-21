@@ -232,7 +232,7 @@ func run():
 	check(a.ui.pointer[0].size == Vector2.ZERO, "Hidden rows cannot intercept clicks")
 	click.position = a.ui.pointer.back().get_center()
 	a._input(click)
-	check(a.roster.rotation.has(a.sim.Arenas.DARK), "Last visible row selects Dark Orbit")
+	check(a.roster.rotation.has(a.sim.Arenas.FREIGHT), "Last visible row selects Lucky Freight")
 	click.position = a.ui.picker.PREV.get_center()
 	a._input(click)
 	check(a.ui.picker.first == a.sim.TRAINING - a.ui.picker.VISIBLE, "Scroll arrow")

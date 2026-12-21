@@ -10,7 +10,7 @@
 
 ![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
-Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 180 four-bot rounds, 3,600 replay frames, 1,545 combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](design/weapon-interactions.md#reproduce-the-checks) separately. Use two physical controllers and separate computers for the hands-on checks.
+Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, 1,640 combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](design/weapon-interactions.md#reproduce-the-checks) separately. Use two physical controllers and separate computers for the hands-on checks.
 
 ## Wardrobe
 
@@ -44,6 +44,8 @@ Use the [combat dashboard](../tools/launchers/README.md) or run `godot --path . 
 | Lift practice | Wait on the Sunset Relay stripes once. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
 | Magnet practice | Walk into range, leave when the tone starts, then approach again and stay close. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
 
+In `--blade` practice, compare a quick tap, a half charge and a full 700 ms hold with Fire and Throw. The amber line ends in a pink return marker. At a wall or the ceiling, the marker should stop at the edge. Step away or catch the returning blade.
+
 ## Sound, replay and ammo
 
 Try the [music tour](design/phase4-review.md) and mute individual channels with **F4**. Check that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
@@ -57,7 +59,7 @@ Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a cli
 
 1. Press **A / Enter** or click Petal Pass, Switchyard and Orbit Nine. The numbers show the play order. Remove Switchyard and add it again to move it to the end.
 2. Press **B / Esc** or click **Done**. Start a match and play four rounds. Expect Petal Pass, Orbit Nine, Switchyard, then Petal Pass again. Rematches restart the list at the first pick. Network guests can review the host’s list.
-3. Keep one map selected to repeat it. Choose **All arenas** or remove the last pick to shuffle all twenty maps without repeats until the bag is empty.
+3. Keep one map selected to repeat it. Choose **All arenas** or remove the last pick to shuffle all 21 maps without repeats until the bag is empty.
 
 Solo Map Lab opens on the first pick or a random map under **All arenas**. The pause menu changes the lab map directly and leaves the match rotation intact.
 
@@ -91,10 +93,13 @@ Turn **Rules → Arena toys** off to compare fixed routes. Falling onto the rail
 | Snow Pass | A loaded bridge sags for 0.9 seconds before it sheds. | Jump to the steps or recover below. |
 | Eruption Pit | The raft rises 210 units. Two pairs of lava bombs arc to the marked inner and outer ledges. Flight and impact are lethal. | Ride the centre. Wait a quarter of a second after impact for a splash to cool before landing. |
 | Dark Orbit | Watch the ringed planet approach. Asteroids hit the two flashing bridges at 3 and 4.25 seconds, knocking out riders. A direct hit in the air is lethal too. | Run out to the fixed pads. Each bridge returns four seconds after its impact. The next nine-second pass reverses the order. |
+| Lucky Freight | Race for the two striped bays before the backup guns arrive four seconds in. Throw a box at a wall for a close drop or arc it over a rival. | Catch a flying box with Grab or steal the prize after impact. Neither the box nor its opening burst damages players. |
 
 Flood grates follow the tide. Other broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.
 
-[See all twenty arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
+[See all 21 arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
+
+[Try Lucky Freight](../tools/launchers/Try%20Lucky%20Freight.command) starts with a Boomerang Blade. From a terminal run `godot --path . --script tools/phase7_match.gd -- --freight` and join. Compare **Arena toys** on and off. Check the two bays in both game sets. In Expanded, try the opening boxes on Switchyard and Sky Market as well. After the first grab those stations revert to ordinary crowns.
 
 ## Bot drills
 
@@ -105,7 +110,7 @@ Flood grates follow the tide. Other broken sections lose collision immediately a
 
 1. Join with a pad and press **Y**. Set **Add bot** to Chill, confirm, then repeat with Normal and Fierce. Change a bot by highlighting its row and pressing left/right. Try removing the middle bot. The others should keep their levels. Chill picks up its starter and holds the ledge for roughly 2–3 seconds. Try approaching it on a long platform with room to back away. Normal pursues right away. Against Fierce, try firing a level shot into a bat, throwing a weapon or leaving a bomb at its feet. Watch for returns, catches and jumps. With a ranged weapon it can step back between attacks.
 2. Use **LB / RB** to move from Bots to Arena, Rules, Settings and Network. Confirm the other pad can still edit its own card after you return. In **Settings → Button mapping**, assign an occupied button and verify the swapped action in **Controller guide**.
-3. Pick Split Summit or Switchyard and race for the crown on the moving platform. Each arena has four spawn pickups and one to four additional stations. Ordinary pickups return after **8** simulation seconds, crowned pickups after **12**, vending stock after **10**. Drops keep their remaining ammo. Claw Lab keeps its full rack and **4** second refill.
+3. Pick Split Summit or Switchyard and race for the crown on the moving platform. Each arena has four spawn pickups and one to four additional stations. Box platforms take **15** seconds to refill. Ordinary pickups return after **8** simulation seconds, crowned pickups after **12**, vending stock after **10**. Drops keep their remaining ammo. Claw Lab keeps its full rack and **4** second refill.
 4. Check the themed pools on Petal Pass (Bow and Katana), Cinder Pit (Bomb and Sticky) and Orbit Nine (Ricochet and Grapple). One Shot clears floor gear. Sword Night replaces the normal rotation with blades.
 5. Set **First to 1**. Win twice with one cat, then once with another. The podium should show three matches, a streak of one for the new champion and two wins for the first cat. Return to the lobby and start a fresh series.
 6. Repeat with a [network guest](network.md). Compare the host and guest scores, missing platforms and moving gear. The final replay is recorded locally.

@@ -6,13 +6,31 @@ All five final review items were approved. **Expanded** is the game default. **O
 
 ## Weapon rotation
 
-On the 17 mixed layouts one opposite pair gets a featured weapon and the other gets regular gear. The pair changes with map and round. Refills alternate pools every eight seconds. Spawn dispensers on Petal Pass, Cinder Pit and Orbit Nine retain their themes.
+Four spawn stations draw from each map’s ordinary weapons. In Expanded, the opening crown is the only source of a featured weapon on the 18 layouts below. It refills from the original prize pool after 12 seconds. The high-impact Rocket and Gravity weapons have staggered three-round schedules. The six other specials appear on rounds 1 and 3 of each cycle. Kit choices, Arms Race, Chaos and training apply separately.
 
-A high crown can carry Gravity on rounds 2, 5, 8 and so on. Mixed layouts award Rocket on rounds 3, 6, 9 and so on. A 12-second refill restores the arena prize. Starting kits, training and party overrides are separate.
+| Crown | Arenas | Rounds in each cycle |
+| --- | --- | --- |
+| Lid | Sunset Relay, Midnight Express | 1, 3 |
+| Teleport Ball | Split Summit, Neon Canyon | 1, 3 |
+| Electric Tuna | High Voltage, Storm Tower | 1, 3 |
+| Rocket | Twin Peaks, Cinder Pit, Eruption Pit | 3 |
+| Gravity | Petal Pass, Orbit Nine, Dark Orbit | 2 |
+| Bubble | Neon Concert, Flood District | 1, 3 |
+| Magnet | Skyhook Construction, Rain Relay | 1, 3 |
+| Boomerang | Frozen Harbour, Snow Pass | 1, 3 |
+
+### Prize boxes
+
+With Arena toys on, the host rolls a single reward on impact. Perfect catches and bat returns transfer the sealed box. A Magnet leaves it alone. Disabled weapons stay out of the pool. If all options are disabled the reward is Scatter.
+
+- **Switchyard** offers Magnet or Rocket and **Sky Market** offers Boomerang or Bubble. These Expanded opening boxes refill as ordinary crowns after 15 seconds.
+- **Lucky Freight** restocks both bays after 15 seconds. Expanded offers Rocket, Gravity, Boomerang or Tuna. Original offers Double, Scatter or Katana. Backup stations open four seconds into the round. Sword Night and One Shot override the boxes.
+
+## Arsenal
 
 | Weapon | Use and counter | Defaults |
 | --- | --- | --- |
-| Boomerang Blade | Flies out in amber, pauses and turns pink. The blade retraces its path to the launch point. The owner can move away, catch it or take the hit. | Speed 880, reach 440, turn 100 ms, shared catch window 125 ms |
+| Boomerang Blade | Flies out in amber, pauses and turns pink. The blade retraces its path to the launch point. The owner can move away, catch it or take the hit. | Hold Fire or Throw for up to 700 ms. Speed 880, reach 440–880, turn 100 ms, shared catch window 125 ms |
 | Trash Can Lid | Blocks repeated frontal gunfire while held. Try a rear shot, a steep attack, melee or explosives to get past it. Catching the thrown lid gives the defender the shield. | Throw speed 1200 |
 | Rocket Launcher | Fire downward in the air to recover. Firing too close to the floor can kill the shooter. The bat transfers ownership and a katana can cut a rocket out of flight. | Three rounds, 100 ms ignition, speed 940, recoil 1100, blast radius 1.25 times the bomb radius |
 | Teleport Ball | Fire or throw to swap with the ball. A marker shows the destination. A bat redirects the marker while the original thrower remains linked to it. A katana cancels the swap. | Hold up to 700 ms for 360–720 units at speed 800, then a 400 ms countdown. One ball drops at the departure point. |

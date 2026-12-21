@@ -164,7 +164,8 @@ const SOCKETS = [
 	[
 		[0, 18, DRONE], [1, 302, DRONE], [2, 96, CELL], [3, 224, CELL],
 		[4, 57, GLASS], [5, 263, GLASS], [7, 84, CRATE], [8, 236, CRATE]
-	]
+	],
+	[[7, 18, LANTERN], [8, 302, LANTERN], [6, 32, LANTERN], [6, 288, LANTERN]]
 ]
 var props = []
 var power_cells = {}

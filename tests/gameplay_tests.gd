@@ -31,6 +31,11 @@ func run():
 			check(prev != Sim.TRAINING, "training excluded")
 			check(not seen.has(prev), "map repeated within bag")
 			seen.append(prev)
+			if prev == Sim.Arenas.FREIGHT:
+				sim.tick([32, 32, 32, 32], DT)
+				check(sim.players.all(func(p): return p.gun == -1), "Boxes before backup gear")
+				for step in 480:
+					sim.tick([0, 0, 0, 0], DT)
 			sim.tick([32, 32, 32, 32], DT)
 			for p in sim.players:
 				check(p.gun >= 0, "spawn pickup")

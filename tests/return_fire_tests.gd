@@ -56,34 +56,25 @@ func rack():
 				s.next(map)
 			var ledge = s.Arenas.EXTRA[map][0]
 			var crown = s.stations[ledge]
-			if n % 3 == 1 and s.floors[ledge][1] <= s.bounds.y * 0.36:
-				check(crown.gun == C.GRAVITY, "High crown")
-			elif n % 3 == 2 and s.mixed_map():
-				check(crown.gun == C.ROCKET, "Rocket crown")
-			else:
-				check(crown.gun in s.Arenas.PRIZES[map], "Standard crown")
-			s.refill(crown)
-			check(crown.gun in s.Arenas.PRIZES[map], "Power pickup expires on refill")
-			var special = 0
+			var specials = s.loot.filter(func(item): return item.gun >= C.BOOMERANG)
+			check(specials.size() <= (2 if map == Sim.Arenas.FREIGHT else 1), "Sparse opening")
+			for item in specials:
+				check(item.gold or (map == Sim.Arenas.FREIGHT and item.ledge == 5), "Contested loot")
+				if item.gun != C.BOX and item.gun not in featured:
+					featured.append(item.gun)
+			var pool = s.Arenas.POOLS.get(map, [0, 1, 2, 7])
 			for i in 4:
-				var item = s.stations[i]
-				var gun = item.gun
-				if gun >= C.BOOMERANG:
-					special += 1
-					if gun not in featured:
-						featured.append(gun)
-				check(gun not in [C.ROCKET, C.GRAVITY], "Crown exclusivity")
-				check(gun == s.stations[i ^ 1].gun, "Opposite seats match")
-			check(special == (2 if s.mixed_map() else 0), "Two featured pickups or a themed pool")
-			for i in 4:
-				var item = s.stations[i]
-				var old = item.gun
+				check(s.stations[i].gun in pool, "Local spawn pool")
+				check(s.stations[i].gun == s.stations[i ^ 1].gun, "Opposite seats match")
+			for item in s.loot:
 				s.refill(item)
-				if s.mixed_map():
-					check((item.gun >= C.BOOMERANG) != (old >= C.BOOMERANG), "Rotate to other pool")
+				if map == Sim.Arenas.FREIGHT and item.ledge in [4, 5]:
+					check(item.gun == C.BOX, "Freight keeps shipping")
+				elif item == crown:
+					check(item.gun in s.Arenas.PRIZES[map], "Regular crown on refill")
 				else:
-					check(item.gun in s.Arenas.POOLS[map], "Keep themed pool")
-	check(featured.size() == 6, "All non-crown weapons in rotation")
+					check(item.gun in pool, "Local refill")
+	check(featured.size() == 8, "All eight additions rotate on contested ledges")
 	s.starter = C.BOOMERANG
 	s.start(2, 1, 0)
 	s.tick([Sim.FIRE, 0], DT)
@@ -114,8 +105,10 @@ func blade():
 	s.party.glitch = 2
 	var predicted = a.duplicate(true)
 	s.move_player(predicted, Sim.FIRE, DT, true)
+	s.move_player(predicted, 0, DT, true)
 	check(predicted.gun == -1 and s.shots.is_empty(), "Prediction does not duplicate blade")
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	check(s.events.any(func(e): return e[0] == "blade"), "Launch cue")
 	check(
 		a.gun == -1 and s.shots.size() == 1 and s.shots[0].ammo == 1,
@@ -140,6 +133,7 @@ func blade():
 	)
 	setup(C.BOOMERANG)
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	a.pos.x += 120
 	a.pos.y -= 190
 	a.ground = false
@@ -151,6 +145,7 @@ func blade():
 	check(abs(s.loot[0].pos.x - 320) < 0.1, "Return targets launch point")
 	setup(C.BOOMERANG, 0, 180)
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	frames(13)
 	s.tick([0, Sim.GRAB], DT)
 	frames(15)
@@ -163,6 +158,7 @@ func blade():
 	check(not a.alive and s.scores == [0, 1], "Rival gains kill credit")
 	setup(C.BOOMERANG, C.BAT, 240)
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	frames(21)
 	s.tick([0, Sim.FIRE], DT)
 	frames(2)
@@ -171,9 +167,36 @@ func blade():
 	check(not a.alive and s.party.stats[1][3] == 1, "Bat return gets credit")
 
 
+func charge():
+	for key in [Sim.FIRE, Sim.THROW]:
+		for ticks in [1, 8, 42, 84, 120]:
+			setup(C.BOOMERANG)
+			for i in ticks:
+				s.tick([key, 0], DT)
+			check(a.gun == C.BOOMERANG and s.shots.is_empty(), "Hold without auto-firing")
+			var wind = minf(1, ticks * DT / 0.7)
+			var scale = 1.0 + clampf((wind - 0.15) / 0.85, 0, 1)
+			var marker = C.ReturnFire.endpoint(s, a.pos - Vector2(0, 22), a.aim, a.wind)
+			s.tick([0, 0], DT)
+			check(s.shots.size() == 1 and a.gun == -1 and a.wind == 0, "One release")
+			var shot = s.shots[0]
+			check(shot.turn.is_equal_approx(marker), "Marker agrees with actual turn")
+			check(is_equal_approx(shot.turn.x - shot.home.x, 440.0 * scale), "Same ramp as Ball")
+	setup(C.BOOMERANG)
+	for i in 90:
+		s.tick([Sim.FIRE | Sim.UP, 0], DT)
+	s.tick([0, 0], DT)
+	check(s.shots[0].turn.is_equal_approx(Vector2(320, 0)), "Ceiling limits charge")
+	setup(C.BOOMERANG)
+	s.tick([Sim.FIRE, 0], DT)
+	s.tick([Sim.GRAB, 0], DT)
+	check(a.wind == 0 and s.shots.is_empty() and a.gun == -1, "Drop cancels charge")
+
+
 func ownership():
 	setup(C.BOOMERANG)
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	frames(65)
 	a.pos.x = 710
 	b.pos.x = 710
@@ -181,12 +204,14 @@ func ownership():
 	check(a.gun == C.BOOMERANG and b.gun < 0 and s.shots.is_empty(), "Tied catch uses seat order")
 	b.pos.x = 940
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	check(s.shots.size() == 1, "Can relaunch the same blade")
 	s.next(Sim.TRAINING)
 	check(s.shots.is_empty() and s.loot.size() == s.fixed_count, "Reset clears old blade")
 	setup(C.BOOMERANG)
 	s.practice = true
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	a.pos.y = s.bounds.y + 90
 	a.home = Vector2(70, 632)
 	frames(1)
@@ -197,12 +222,14 @@ func ownership():
 	a.pos.x = 16
 	a.face = -1
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	frames(5)
 	check(a.alive and s.shots[0].pos.x == 0, "Point blank turn still gives warning")
 	s.tick([Sim.GRAB, 0], DT)
 	check(a.gun == C.BOOMERANG and s.shots.is_empty(), "Can catch at wall")
 	setup(C.BOOMERANG, -1, 180)
 	s.tick([Sim.FIRE, 0], DT)
+	s.tick([0, 0], DT)
 	frames(20)
 	b.slide = 0.2
 	frames(9)
@@ -243,6 +270,12 @@ func shield():
 
 
 func bots():
+	setup(C.BOOMERANG, -1, 200)
+	a.perfect = true
+	var counter = Brain.new(8)
+	s.tick([counter.decide(s, a), 0], DT)
+	s.tick([counter.decide(s, a), 0], DT)
+	check(s.shots.size() == 1 and s.shots[0].v.length() > 1200, "Bot releases perfect return")
 	for gun in [C.BOOMERANG, C.LID]:
 		for level in 3:
 			setup(gun, -1, 275)
@@ -267,6 +300,7 @@ func bots():
 
 func _initialize():
 	rack()
+	charge()
 	blade()
 	ownership()
 	shield()

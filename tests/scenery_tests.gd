@@ -56,7 +56,9 @@ func run():
 		"Direct launch into full-map practice"
 	)
 	for m in s.TRAINING:
-		check(s.map == m and sc.broken == 0 and sc.props.size() >= 7, "Fresh arena %d" % m)
+		# Freight keeps just four breakable corner lights so the two prizes stand out.
+		var stocked = sc.props.size() == 4 if m == s.Arenas.FREIGHT else sc.props.size() >= 7
+		check(s.map == m and sc.broken == 0 and stocked, "Fresh arena %d" % m)
 		for i in sc.props.size():
 			var prop = sc.props[i]
 			var f = s.floors[sc.SOCKETS[m][i][0]]

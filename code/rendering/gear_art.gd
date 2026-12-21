@@ -31,12 +31,26 @@ static func link(g, start, end, progress):
 
 static func charging(g, sim, p, feet):
 	var ball = p.gun == sim.Combat.BALL
-	var tint = g.MINT if ball else FIELD
+	var blade = p.gun == sim.Combat.BOOMERANG
+	var tint = g.GOLD if blade else g.MINT if ball else FIELD
 	var bar = feet - Vector2(9, 24)
 	g.box(bar.x - 1, bar.y - 1, 20, 4, g.INK)
 	g.box(bar.x, bar.y, roundi(p.wind * 18), 2, g.MILK if p.wind >= 1 else tint)
 	var center = feet - Vector2(0, 3 if p.slide > 0 else 6)
 	var clock = g.clock_time
+	if blade:
+		var origin = sim.Combat.Gear.center(p)
+		var pin = (sim.Combat.ReturnFire.endpoint(sim, origin, p.aim, p.wind) * 0.25).round()
+		for i in range(1, 10):
+			var t = fposmod(i * 0.1 + clock * 0.5, 1)
+			var dot = center.lerp(pin, t).round()
+			g.box(dot.x, dot.y, 1, 1, g.GOLD)
+		# The amber outbound line curls back into a pink arrow at the true turn.
+		g.draw_set_transform(pin, p.aim.angle())
+		g.stamp(["ggggg..", ".....g.", "......w", "..p..p.", ".pppp..", "..p...."],
+			-6, -3, {"g": g.GOLD, "p": g.PINK, "w": g.MILK})
+		g.draw_set_transform(Vector2.ZERO)
+		return
 	if ball:
 		var target = Escapes.destination(sim, sim.Combat.Gear.center(p), p.aim, p.wind)
 		var pin = (target * 0.25).round()

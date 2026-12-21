@@ -16,7 +16,7 @@ static func release(sim, p, predict):
 		shot.thrown = true
 		shot.ammo = p.ammo
 		if blade:
-			cast(sim, shot)
+			cast(sim, shot, p.wind)
 		sim.emit("blade" if blade else "lid", shot.pos, p.id)
 		sim.party.stats[p.id][0] += 1
 	p.cd = combat.DELAY[p.gun]
@@ -27,19 +27,22 @@ static func release(sim, p, predict):
 
 # The return targets the launch point. The owner can move away, catch the
 # blade, or be hit. A bat takes ownership and starts a fresh trip from contact.
-static func cast(sim, shot):
-	var dir = shot.v.normalized()
-	var speed = shot.v.length()
-	var reach = float(sim.combat.values["Blade reach"])
+static func endpoint(sim, origin, dir, wind):
+	var reach = sim.combat.values["Blade reach"] * sim.Combat.Escapes.range_scale(wind)
 	if dir.x:
 		var edge = 0 if dir.x < 0 else sim.bounds.x
-		reach = minf(reach, (edge - shot.pos.x) / dir.x)
+		reach = minf(reach, (edge - origin.x) / dir.x)
 	if dir.y < 0:
-		reach = minf(reach, -shot.pos.y / dir.y)
+		reach = minf(reach, -origin.y / dir.y)
+	var point = origin + dir * maxf(0, reach)
+	return Vector2(clampf(point.x, 0, sim.bounds.x), maxf(point.y, 0))
+
+
+static func cast(sim, shot, wind = 0.0):
+	var speed = shot.v.length()
 	shot.home = shot.pos
-	shot.turn = shot.pos + dir * maxf(0, reach)
-	shot.turn.x = clampf(shot.turn.x, 0, sim.bounds.x)
-	shot.turn.y = maxf(shot.turn.y, 0)
+	shot.turn = endpoint(sim, shot.pos, shot.v.normalized(), wind)
+	var reach = shot.home.distance_to(shot.turn)
 	shot.pause = sim.combat.values["Turn ms"] * 0.001
 	shot.back = -shot.v
 	shot.life = 2 * maxf(0, reach) / speed + shot.pause + 0.05

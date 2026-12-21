@@ -46,7 +46,7 @@ The [Phase 5 plan](phase5-plan.md) covers the eight weapons in the Expanded set 
 | Electric Tuna | Slap a cat or electrify the landing platform. Jump or cross to the next ledge during the charge. |
 | Gravity Cannon | Spend a rare high pickup’s single charge to gather loose objects, shots and cats, then release them. Flank during the wind-up. |
 | Magnet Gun | Stay close through a 200 ms charge to steal a loaded metal weapon. Nearby free bombs take priority and keep their fuses. |
-| Boomerang Blade | Outbound and return paths both threaten. Catch it or dodge your own throw. |
+| Boomerang Blade | Hold Fire or Throw for up to double reach. Outbound and return paths both threaten. Catch it or dodge your own throw. |
 | Bubble Gun | Trap a cat in a rising bubble. Struggle to burst it or have another player shoot it. |
 | Rocket Launcher | Huge blast and recoil invite rocket escapes and self-eliminations. Telegraph the launch. |
 | Teleport Ball | Swap places with the ball. Rivals can redirect it before the swap. |

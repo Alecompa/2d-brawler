@@ -136,7 +136,7 @@ func crowns():
 			if round_index > 0:
 				s.next(map)
 			var crown = s.stations[Sim.Arenas.EXTRA[map][0]]
-			var expected = round_index % 3 == 1 and s.floors[crown.ledge][1] <= s.bounds.y * 0.36
+			var expected = round_index % 3 == 1 and map in [Sim.Arenas.SHRINE, Sim.Arenas.ORBIT, Sim.Arenas.DARK]
 			var cannons = s.loot.filter(func(item): return item.gun == C.GRAVITY)
 			check(cannons.size() == int(expected), "No extra cannons")
 			if expected:

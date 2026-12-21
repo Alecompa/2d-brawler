@@ -131,10 +131,17 @@ func _process(dt):
 			a.sim.machines.time = 1.4
 		if tested and t - ready_at >= 4700 and a.mode != "over":
 			var index = (t - ready_at - 4700) / 500
-			if index < 8 and a.sim.map != Maps.SKYHOOK + index:
+			if index < 9 and a.sim.map != Maps.SKYHOOK + index:
 				a.sim.next()
 				a.reset_view()
-				a.sim.machines.time = [1.5, 0, 2.8, 3.2, 3.3, 0, 2.65, 2.9][index]
+				a.sim.machines.time = [1.5, 0, 2.8, 3.2, 3.3, 0, 2.65, 2.9, 0][index]
+				if a.sim.map == Maps.FREIGHT:
+					var carrier = a.sim.players[0]
+					carrier.pos = Vector2(640, 460)
+					carrier.aim = Vector2.RIGHT
+					carrier.gun = -1
+					a.sim.combat.take(a.sim, carrier, a.sim.stations[5])
+					a.sim.combat.toss(a.sim, carrier)
 				if a.sim.map == Maps.HARBOUR:
 					a.sim.machines.collapse(a.sim, 6)
 				if a.sim.map == Maps.FLOOD:
@@ -144,14 +151,14 @@ func _process(dt):
 					a.sim.players[0].pos = Vector2(450, 524)
 				if a.sim.map == Maps.SNOW:
 					a.sim.machines.timers[5] = -0.75
-		if tested and t - ready_at > 8700 and a.mode != "over":
+		if tested and t - ready_at > 9700 and a.mode != "over":
 			a.sim.practice = false
 			a.sim.scores = [1, 2, 4, 0]
 			a.series.record([0, 2, 5, 0], 2)
 			a.series.record(a.sim.scores, 2)
 			a.collection.finish(a)
 			a.mode = "over"
-		if tested and t - ready_at > 9400:
+		if tested and t - ready_at > 10400:
 			print("HOST peak ", n.peak, " bytes, clients ", n.links.size())
 			var ok = n.links.size() == 3 and n.peak > 0 and n.peak <= 1320
 			n.leave()
@@ -216,6 +223,10 @@ func _process(dt):
 			Maps.ERUPTION:
 				if a.sim.floors[9][1] < 544:
 					visited[a.sim.map] = true
+			Maps.FREIGHT:
+				if a.sim.stations[4].gun == a.sim.Combat.BOX and a.sim.stations[5].wait > 0:
+					if a.sim.loot.any(func(item): return not item.fixed and item.gun in [10, 12, 15, 16]):
+						visited[a.sim.map] = true
 			Maps.DARK:
 				if m.missing(9) and not a.sim.players[0].alive and not m.surfaces.has(a.sim.floors[9]):
 					visited[a.sim.map] = true
@@ -322,7 +333,7 @@ func _process(dt):
 					and saw_motion
 					and saw_gap
 					and saw_podium
-					and visited.size() == 8
+					and visited.size() == 9
 					and saw_train and saw_concert
 					and saw_return
 					and saw_field

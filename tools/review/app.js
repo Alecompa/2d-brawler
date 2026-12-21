@@ -438,7 +438,7 @@ function practiceModes(batch){
   if(!$('duel').hidden)renderBalance(batch)
   $('launchStatus').textContent=''
   const drills={
-    7:[['tour','Ten arenas'],['gravity','Gravity practice'],['tuna','Tuna practice'],['rocket','Rocket practice']],
+    7:[['tour','Weapon tour'],['gravity','Gravity practice'],['tuna','Tuna practice'],['rocket','Rocket practice']],
     6:[['catch','Perfect catch'],['stomp','Head stomp'],['flop','Playing dead'],['lift','Lift practice'],['magnet','Magnet practice']],
     5:[['magnet','Magnet practice'],['tuna','Tuna practice'],['bubble','Bubble practice']],
     1:[['blade','Blade practice'],['lid','Lid practice']],
@@ -447,7 +447,7 @@ function practiceModes(batch){
     3:[['magnet','Magnet practice'],['gravity','Gravity practice'],['ball','Charged ball']]
   }
   const tips={
-    7:'Choose Ten arenas for all 18 weapons and one bot of each level. Try a custom duel below or switch Rules → Game set in the lobby to compare the original weapons.',
+    7:'Choose Weapon tour for all 18 weapons and one bot of each level. Try a custom duel below or switch Rules → Game set in the lobby to compare the original weapons.',
     6:'Catch with E or pad X, return with X or pad B. Jump straight up and hold Down to stomp. Hold Down + Meow (S + Z or Down + Y) to flop. Step right off the lift stripes. Press G to tune each trick.',
     5:'Pick any two starting weapons. Both reset after a KO in Claw Lab. Walk close to steal with the magnet.',
     1:'Tap E or controller X as the pink blade comes back. Face the shooter to block with the lid.',

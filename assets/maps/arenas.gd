@@ -26,6 +26,7 @@ const NAMES = [
 	"Snow Pass",
 	"Eruption Pit",
 	"Dark Orbit",
+	"Lucky Freight",
 	"Claw Lab"
 ]
 const MEDIUM = 5
@@ -43,7 +44,8 @@ const RAIN = 16
 const SNOW = 17
 const ERUPTION = 18
 const DARK = 19
-const TRAINING = DARK + 1
+const FREIGHT = 20
+const TRAINING = FREIGHT + 1
 const ORIGINAL = {RAIN: 0, SNOW: SHRINE, ERUPTION: CALDERA, DARK: ORBIT}
 # Fixed dispensers only. Carried gear and glitch kits have their own rules.
 const POOLS = {SHRINE: [1, 6], CALDERA: [2, 8], ORBIT: [5, 9]}
@@ -56,6 +58,7 @@ const SIZES = [
 	STANDARD, STANDARD, STANDARD, Train.SIZE, STANDARD,
 	STANDARD, STANDARD, STANDARD, STANDARD,
 	STANDARD, STANDARD, STANDARD, STANDARD,
+	STANDARD, # Lucky Freight
 	STANDARD # Claw Lab
 ]
 
@@ -199,6 +202,13 @@ const MAPS = [
 	Concert.MAP,
 	Districts.MAPS[0], Districts.MAPS[1], Districts.MAPS[2], Districts.MAPS[3],
 	Variants.RAIN, Variants.SNOW, Variants.ERUPTION, Variants.DARK,
+	# Lucky Freight. The two central loading bays can be reached from either side.
+	[
+		[48, 492, 344], [936, 492, 1232],
+		[240, 324, 500], [780, 324, 1040],
+		[516, 212, 764], [464, 460, 816],
+		[0, 620, 1280], [0, 200, 156], [1124, 200, 1280]
+	],
 	# Claw Lab: a sprint lane, a central dash gap and staggered wall exits.
 	[
 		[40, 492, 300],
@@ -216,11 +226,11 @@ const MAPS = [
 # The first extra ledge is the gold station. Preserve the full Claw Lab rack.
 const EXTRA = [[5], [6], [6], [6, 7, 8], [6], [8, 9, 10], [13, 11, 12, 24], [4, 7], [6], [6], Train.EXTRA, Concert.EXTRA,
 	Districts.EXTRA[0], Districts.EXTRA[1], Districts.EXTRA[2], Districts.EXTRA[3],
-	[5], [4], [6], [6]
+	[5], [4], [6], [6], [4, 5]
 ]
 const PRIZES = [[4, 6], [5, 4], [8, 5], [4, 8], [6, 3], [3, 4], [9, 5], [6], [8], [5], Train.PRIZES, Concert.PRIZES,
 	Districts.PRIZES[0], Districts.PRIZES[1], Districts.PRIZES[2], Districts.PRIZES[3],
-	[4, 6], [6], [8], [5]
+	[4, 6], [6], [8], [5], [4, 3]
 ]
 const REFILL = 8.0
 const GOLD_REFILL = 12.0

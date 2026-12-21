@@ -79,6 +79,23 @@ func run():
 					if inventory(s) != inventory(guest.sim) or host.collection.looks != guest.collection.looks:
 						push_error("Snapshot mismatch %d vs %d at %d" % [left, right, tick])
 						failures += 1
+	s.start(2, 73, Sim.Arenas.FREIGHT)
+	host.net.generation += 1
+	var cat = s.players[0]
+	cat.pos = Vector2(640, 460)
+	for tick in 95:
+		var action = Sim.GRAB if tick == 0 else Sim.THROW if tick == 3 else 0
+		s.tick([action, 0], 1.0 / 120)
+		host.net.clock += 2
+		host.net.publish()
+		guest.net.snapshot(host.net.outbox.pop_front()[2])
+		if inventory(s) != inventory(guest.sim) or guest.sim.map != Sim.Arenas.FREIGHT:
+			push_error("Parcel snapshot mismatch at %d" % tick)
+			failures += 1
+			break
+	if not s.loot.any(func(item): return not item.fixed and item.gun != s.Combat.BOX):
+		push_error("No unpacked weapon in snapshots")
+		failures += 1
 	const Clips = preload("res://tools/trick_clips.gd")
 	const Final = preload("res://tools/final_clips.gd")
 	var saw_field = false

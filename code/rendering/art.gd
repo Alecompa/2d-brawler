@@ -59,6 +59,14 @@ func hero(x, y, id, d):
 
 func weapon(pos, g, aim = Vector2.RIGHT):
 	var d = -1 if aim.x < 0 else 1
+	if g == ReturnArt.Combat.BOX:
+		draw_set_transform(pos.round(), aim.angle())
+		stamp([".###########.", "#wwwwgggwwwg#", "#ggg##p##ggg#", "#oo#ppppp#oo#",
+			"#gg#pwwwp#gg#", "#oo#pppwp#oo#", "#oo#ppwpp#oo#", "#oo#ppppp#oo#",
+			"#gg#ppwpp#gg#", "#oo##ppp##oo#", ".###########."], -6, -5,
+			{"#": INK, "w": MILK, "g": GOLD, "o": Color("e7772a"), "p": Color("ac1953")})
+		draw_set_transform(Vector2.ZERO)
+		return
 	var rows = Sprites.ARMS[g]
 	var angle = atan2(aim.y, abs(aim.x))
 	draw_set_transform(pos.round(), angle * d, Vector2(d, 1))

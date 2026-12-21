@@ -7,6 +7,7 @@ Choose a pair in the [combat dashboard](../../tools/launchers/README.md) under *
 | Exchange | Result |
 | --- | --- |
 | Bat or Katana against a projectile | A bat returns the shot, including a bubble or a rocket. Batting a Teleport Ball changes the destination and keeps the original thrower linked. A katana can cut the ball, but leaves bombs and thrown gear alone. |
+| Thrown prize box | Grab catches the sealed box. A bat redirects it. A hit releases a shared pickup without damage. |
 | Tuna on metal | Only the struck platform sparks and deals damage. The fish rides a lift, loses its charge on collapse and stays live if the thrower dies. Bat it onto another deck to restart the warning or cut it with a katana. |
 | Magnet in a scramble | Grabs, catches and throws resolve before automatic attraction. A steal requires 200 ms of continuous contact with one rival. Free bombs and stickies take priority and retain their owner and fuse. Each live fuse can trigger attraction once. A disarm preserves ammo on the stolen weapon and the dropped Magnet. |
 | Two Gravity Cannons | Each field holds up to six shots. Release transfers credit. Disarming a charging cat frees its shots with their original owners. Gear carrying a sticky stays attached on the ground. |
@@ -17,7 +18,7 @@ The focused suite in `tests/weapon_interactions_tests.gd` runs 175 checks includ
 
 ## Final balance pass
 
-The final sweep repeats the Batch 6 (`ca6b27f`) schedule. Each ordered pair plays four times with Normal bots on the Claw Lab floor and four times with Fierce bots on Sunset Relay. Every duel finished within 12 seconds. The median rose from 141 to 145 ticks and draws fell from 29 to 28. Each row below counts wins in 272 non-mirror starts. Full results are in **Playtest → Bot balance results**.
+These results describe the original Phase 5 review, before the charged blade and prize boxes. The final sweep repeats the Batch 6 (`ca6b27f`) schedule. Each ordered pair plays four times with Normal bots on the Claw Lab floor and four times with Fierce bots on Sunset Relay. Every duel finished within 12 seconds. The median rose from 141 to 145 ticks and draws fell from 29 to 28. Each row below counts wins in 272 non-mirror starts. Full results are in **Playtest → Bot balance results**.
 
 | Starter | Batch 6 | Final |
 | --- | ---: | ---: |
@@ -35,6 +36,6 @@ The strongest and weakest starting totals are now 94 wins apart, down from 112. 
 
 ## Reproduce the checks
 
-- Run `./tests/run.sh all` for simulation, graphics and loopback. The soak test runs four bots at three difficulty levels over three rounds on each of 20 layouts. The snapshot test includes 648 ordered opening comparisons, ten trick scenarios and a captured Scatter volley for 1,545 comparisons in total.
+- Run `./tests/run.sh all` for simulation, graphics and loopback. The soak test runs four bots at three difficulty levels over three rounds on each of 21 layouts. The snapshot test includes 648 ordered opening comparisons, ten trick scenarios a captured Scatter volley and 95 parcel frames for 1,640 comparisons in total.
 - Run `godot --headless --path . --script tools/weapon_sweep.gd` for 2,592 duels. Copy `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json --final`.
 - For a disputed result record arena, seed, both weapons, seat order, input tick, expected owner, actual ammo and a replay. Repeat timing-sensitive exchanges over LAN with physical controllers.

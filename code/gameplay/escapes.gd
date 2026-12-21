@@ -38,11 +38,15 @@ static func fire(sim, p, predict):
 
 
 # The bat redirects the destination but never changes which cat will warp.
+static func range_scale(wind):
+	# A quick tap keeps the familiar distance, even on a slower controller.
+	return 1.0 + clampf((wind - 0.15) / 0.85, 0, 1)
+
+
 static func destination(sim, origin, direction, wind):
 	var edge = sim.bounds - Vector2(16, 22)
 	var ceiling = 122.0 * sim.bounds.y / 720 - 22
-	var extra = clampf((wind - 0.15) / 0.85, 0, 1)
-	return (origin + direction * SPEED * FLIGHT * (1 + extra)).clamp(Vector2(16, ceiling), edge)
+	return (origin + direction * SPEED * FLIGHT * range_scale(wind)).clamp(Vector2(16, ceiling), edge)
 
 
 static func aim_ball(sim, shot, direction, wind = 0.0):

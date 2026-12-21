@@ -328,10 +328,10 @@ func _process(_delta):
 				return false
 		var tour = "--tour" in options
 		# Cover every pickup before overtime, including the Orbit Nine high crown.
-		game.roster.rotation = [0, 1, 4, 2, 3, 7, 5, 9, 6, 8] if tour else [0, 7, Sim.LARGE]
+		game.roster.rotation = [0, 4, 8, 2, 9, 6, 12, 1, 17, 11, 7, Sim.Arenas.FREIGHT] if tour else [0, 7, Sim.LARGE]
 		game.sim.party.fixed_rounds = tour
 		for level in 3:
 			game.bots(1, level)
-		game.sim.tune.Wins = 10 if tour else 3
+		game.sim.tune.Wins = game.roster.rotation.size() if tour else 3
 		game.launch()
 	return false

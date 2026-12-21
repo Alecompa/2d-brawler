@@ -15,6 +15,9 @@ const MAGNET = 14
 const GRAVITY = 15
 const TUNA = 16
 const BUBBLE = 17
+# Carried like a weapon but never a starting kit, rack weapon or Arms Race rung.
+const BOX = 18
+const Parcel = preload("res://code/gameplay/parcel.gd")
 const Hazards = preload("res://code/gameplay/hazards.gd")
 const Gear = preload("res://code/gameplay/stolen_gear.gd")
 const Escapes = preload("res://code/gameplay/escapes.gd")
@@ -265,6 +268,9 @@ func projectile(sim, p, velocity, life):
 func toss(sim, p):
 	if p.gun < 0 or not enabled("Throw"):
 		return
+	if p.gun == BOX:
+		Parcel.launch(sim, p, false)
+		return
 	if p.gun == BALL:
 		fire(sim, p)
 		return
@@ -283,15 +289,15 @@ func toss(sim, p):
 	sim.emit("toss", shot.pos, p.id)
 
 
-# Hold either ball input, or Fire on the cannon. Other weapons fire on press.
+# Both distance weapons wait for release. Only Gravity auto-fires at full charge.
 func wind_up(sim, p, keys, dt, predict):
-	var ball = p.gun == BALL
-	var held = keys & sim.FIRE or (ball and keys & sim.THROW and enabled("Throw"))
-	if held and (ball or p.wind < 1):
-		if p.wind == 0 and not predict and not ball:
+	var distance = p.gun in [BALL, BOOMERANG]
+	var held = keys & sim.FIRE or (distance and keys & sim.THROW and enabled("Throw"))
+	if held and (distance or p.wind < 1):
+		if p.wind == 0 and not predict and not distance:
 			sim.emit("well", Gear.center(p), p.id)
-		p.wind = minf(1, p.wind + dt / (Escapes.CHARGE_TIME if ball else Gear.WIND_TIME))
-		if not ball and not predict:
+		p.wind = minf(1, p.wind + dt / (Escapes.CHARGE_TIME if distance else Gear.WIND_TIME))
+		if not distance and not predict:
 			Gear.attract(sim, p, dt)
 	elif p.wind > 0:
 		fire(sim, p, predict)
@@ -300,6 +306,9 @@ func wind_up(sim, p, keys, dt, predict):
 
 func fire(sim, p, predict = false):
 	var g = p.gun
+	if g == BOX:
+		Parcel.launch(sim, p, predict)
+		return
 	if g < 0 or p.ammo <= 0 or p.cd > 0 or not available(g):
 		return
 	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
@@ -515,6 +524,8 @@ func advance_shot(sim, s, dt):
 			s.v = Vector2.ZERO
 		elif s.life > 0:
 			return false
+	if s.gun == BOX:
+		return Parcel.advance(sim, s, dt)
 	if not s.get("thrown", false) and s.gun in [TUNA, BUBBLE]:
 		return Hazards.step(sim, s, dt)
 	if s.gun == BALL:

@@ -2,9 +2,9 @@
 
 ![Fuse Cats pixel art title over the city](docs/previews/cover.png)
 
-**One life. Four cats. Twenty arenas.** Catch a weapon at the last instant, play dead under a bullet or ride the speaker above a burst of flame. Fight on a shared screen or a LAN, mix in three levels of bots, or practise solo.
+**One life. Four cats. Twenty-one arenas.** Catch a weapon at the last instant, play dead under a bullet or ride the speaker above a burst of flame. Fight on a shared screen or a LAN, mix in three levels of bots, or practise solo.
 
-[Play with friends](docs/network.md) · [Arena guide](docs/playtesting.md#map-lab) · [Wardrobe unlocks](docs/design/phase6-plan.md#collection) · [Roadmap](docs/design/roadmap.md)
+[Illustrated rulebook](docs/manual/Fuse-Cats.pdf) · [Play with friends](docs/network.md) · [Arena guide](docs/playtesting.md#map-lab) · [Wardrobe unlocks](docs/design/phase6-plan.md#collection) · [Roadmap](docs/design/roadmap.md)
 
 ![Four cats duel above the floor jets at Neon Concert](docs/previews/concert.png)
 
@@ -24,6 +24,14 @@ In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc**
 ### Pick your rules
 
 **Expanded** includes 18 weapons, perfect catches, head stomps, playing dead and lift crushes. Choose **Rules → Game set → Original** for ten weapons without the four tricks. In network play the host sets the rules. Every computer needs the same build.
+
+### Race for a prize
+
+![Lucky Freight with both parcel bays open](docs/previews/freight.png)
+
+[**Lucky Freight**](tools/launchers/Try%20Lucky%20Freight.command) opens with two striped loading bays. Grab a question-mark box and use **Throw** or **Fire**. It bursts on impact and drops a weapon anyone can take. Catch a flying box to keep it sealed. Backup weapons arrive after four seconds.
+
+In Expanded, **Switchyard** and **Sky Market** each get one opening box. Other arenas feature at most one special weapon on the crown. [See the arena pools](docs/design/phase5-plan.md#weapon-rotation).
 
 ### Dress your cat
 
@@ -53,6 +61,8 @@ Click **Wardrobe** on your card or press **C** for WASD, **K** for arrows or **L
 
 In **Expanded**, tap Grab just before a thrown weapon lands for a faster return. Hold Down as you descend to stomp. Hold Down and press Meow to play dead, then release Meow to spring up. Step off the striped floor when a Sunset Relay lift flashes.
 
+Hold Fire or Throw with the **Boomerang Blade** or **Teleport Ball**. Release to launch. A tap keeps the normal distance. Hold for 0.7 seconds for twice the reach. The blade comes back to the release point and can hit you.
+
 The last shot ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
 
 Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** pauses local play. **F10** opens settings. For network play, the host controls the match and guests can open their own settings with Start.
@@ -80,6 +90,12 @@ The podium shows each cat's round points, match award, match wins and total poin
 - [Playtesting](docs/playtesting.md) covers Map Lab, Claw Lab, party rules, controller settings and debugging.
 - [Features and ideas](docs/roadmap.md) lists what works today and what to try next.
 - [Contributor guide](AGENTS.md) explains the code, tests and optional [developer tools](tools/launchers/README.md).
+
+## Instruction booklet
+
+[![Fuse Cats booklet cover and sample pages](docs/manual/preview.png)](docs/manual/Fuse-Cats.pdf)
+
+[Read or print the eight-page PDF](docs/manual/Fuse-Cats.pdf) · [Illustrations, sources and printing notes](docs/manual/README.md)
 
 ## Development roadmap
 

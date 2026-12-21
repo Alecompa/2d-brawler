@@ -1,6 +1,6 @@
 # Phase 7 · World expansion
 
-Six locations join the original ten. Four variants bring the rotation to **twenty playable layouts**. All are available immediately. Claw Lab remains a separate course. The picker scrolls through ten rows at a time and shows a 160 × 90 preview. Each map has a landmark, a rule and a warning that works with sound off.
+Seven locations and four variants join the original ten for **21 playable layouts**. All are available immediately. Claw Lab remains a separate course. The picker scrolls through ten rows at a time and shows a 160 × 90 preview. Each map has a landmark, a rule and a warning that works with sound off.
 
 [All arena drills](../playtesting.md#map-lab) · [Arena Tour](../../tools/launchers/Arena%20Tour.command) · [Network guide](../network.md)
 
@@ -17,8 +17,10 @@ Six locations join the original ten. Four variants bring the rotation to **twent
 
 Neon Concert keeps its four-pulse speaker rhythm independent of the music. The DJ raises both paws two seconds before the floor jets ignite. Skyhook Construction moves a girder between platforms. Storm Tower warns before its metal platforms conduct. Snow Pass gives riders 0.9 seconds to get off the sagging bridge.
 
+**Lucky Freight** adds a sorting hall with two [prize boxes](phase5-plan.md#prize-boxes). One is on a low central shelf and one on the high gantry. The mail belt and overhead claws are decorative. The reward race is the only special mechanic.
+
 ## Integration
 
-IDs 0–9 remain stable. New locations occupy 10–15, variants 16–19 and Claw Lab 20. Add competitive arenas before Claw Lab and derive the picker limit from `TRAINING`. The host resolves impacts and sends the arena clock, surface timers, machinery cooldowns and each player’s time underwater. The guest reconstructs moving hazards from this state. Missing a cosmetic cue cannot change a route.
+IDs 0–9 remain stable. The first six new locations occupy 10–15 and the variants use 16–19. Lucky Freight is 20 and Claw Lab is 21. Add competitive arenas before Claw Lab and derive the picker limit from `TRAINING`. The host resolves impacts and sends the arena clock, surface timers, machinery cooldowns and each player’s time underwater. The guest reconstructs moving hazards from this state. Missing a cosmetic cue cannot change a route.
 
 Both reviews are complete. [Combined checks](../playtesting.md#combined-checks) exercise the four starting positions, enabled and disabled machinery, replays and LAN state.

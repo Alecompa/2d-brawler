@@ -729,15 +729,18 @@ func effect(e):
 	var tint = GOLD if e[2] < 0 else COLORS[e[2]]
 	if kind in ["blop", "bubble", "trap"]:
 		tint = Color("7bfaff")
-	if kind in ["shock", "sizzle", "perfect", "riposte", "stomp", "crush"]:
+	if kind in ["unbox", "shock", "sizzle", "perfect", "riposte", "stomp", "crush"]:
 		tint = GOLD
 	if kind == "ko":
 		sparks.append({p = e[1], v = Vector2(0, -95), kind = "ghost", life = 0.68, c = tint})
-	var big = kind in ["ko", "boom", "detonate", "bonk"]
+	var big = kind in ["unbox", "ko", "boom", "detonate", "bonk"]
 	var count = roundi((24 if big else 6) * sim.combat.values["Sparks %"] * 0.01)
 	for i in count:
 		var v = Vector2.RIGHT.rotated(randf() * TAU) * randf_range(70, 420 if big else 160)
-		if kind in ["boom", "detonate"]:
+		if kind == "unbox":
+			v.y = -absf(v.y) - 80
+			tint = [GOLD, MINT, PINK, MILK][i % 4]
+		elif kind in ["boom", "detonate"]:
 			v *= 1.5
 			tint = GOLD if i % 2 else Color("ff6230")
 		elif kind in ["catch", "steal", "hook", "stomp", "perfect", "crush"]:

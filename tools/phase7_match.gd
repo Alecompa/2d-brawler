@@ -4,7 +4,8 @@ const Maps = preload("res://assets/maps/arenas.gd")
 const ARENAS = {
 	"train": Maps.TRAIN, "concert": Maps.CONCERT, "skyhook": Maps.SKYHOOK,
 	"harbour": Maps.HARBOUR, "storm": Maps.STORM, "flood": Maps.FLOOD,
-	"rain": Maps.RAIN, "snow": Maps.SNOW, "eruption": Maps.ERUPTION, "dark": Maps.DARK
+	"rain": Maps.RAIN, "snow": Maps.SNOW, "eruption": Maps.ERUPTION, "dark": Maps.DARK,
+	"freight": Maps.FREIGHT
 }
 var game
 var options = OS.get_cmdline_user_args()
@@ -26,6 +27,8 @@ func _process(_delta):
 		for name in ARENAS:
 			if "--" + name in options:
 				game.open_lab(ARENAS[name])
+				if ARENAS[name] == Maps.FREIGHT:
+					game.lab_equip(game.sim.Combat.BOOMERANG)
 				if ARENAS[name] == Maps.TRAIN:
 					game.camera.dynamic = true
 				return false

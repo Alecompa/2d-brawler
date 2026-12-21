@@ -28,8 +28,9 @@ func check_tactics():
 			sim.tick([0, bot.controls(sim, p, DT)], DT)
 			closest = minf(closest, p.pos.x)
 		check(
-			closest >= p.home.x - 4 and p.gun >= 0 and sim.shots.is_empty(),
-			"Chill takes local gear without rushing on %d" % stage
+			closest >= p.home.x - 4 and sim.shots.is_empty()
+			and (p.gun < 0 if stage == Sim.Arenas.FREIGHT else p.gun >= 0),
+			"Chill waits for local gear without rushing on %d" % stage
 		)
 		p.gun = Sim.Combat.BLADE
 		p.ammo = 8
@@ -199,6 +200,7 @@ func run():
 	a.bots(1)
 	check(a.devices == [-2, -1, 0, -3], "mixed lobby")
 	a.toggle_device(0)
+	a.roster.rotation = [0]
 	a.launch()
 	for i in 200:
 		a._physics_process(DT)

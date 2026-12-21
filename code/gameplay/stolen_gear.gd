@@ -15,7 +15,7 @@ static func lined_up(delta, aim, reach, width):
 
 
 static func magnetic(c, gun):
-	return gun >= 0 and gun not in [1, c.BAT, c.TUNA, c.MAGNET]
+	return gun >= 0 and gun not in [1, c.BAT, c.TUNA, c.MAGNET, c.BOX]
 
 
 # Resolve after every player has acted. A grab, catch or throw on this tick

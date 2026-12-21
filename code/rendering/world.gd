@@ -186,7 +186,7 @@ func _draw():
 					game.screen_pos(sim.players[p.magnet_target]) - Vector2(0, 6),
 					p.wind
 				)
-			if p.get("wind", 0) > 0.06 and p.gun in [sim.Combat.GRAVITY, sim.Combat.BALL]:
+			if p.get("wind", 0) > 0.06 and p.gun in [sim.Combat.GRAVITY, sim.Combat.BALL, sim.Combat.BOOMERANG]:
 				GearArt.charging(self, sim, p, head)
 			if (
 				p.slide <= 0

@@ -207,35 +207,20 @@ func next(chosen = -1):
 		var gold = map != TRAINING and i == Arenas.EXTRA[map][0] and party.glitch != 3
 		var seed_index = round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12]
 		var g = prize() if gold else dispenser(seed_index)
-		if combat.preview and i < 4 and party.glitch != 3:
-			if map == TRAINING:
-				g = [Combat.TUNA, Combat.BUBBLE, Combat.MAGNET, Combat.ROCKET][i]
-				if not combat.available(g):
-					g = dispenser(seed_index)
-			elif mixed_map() and (i >> 1) == ((map + round_no - 1) % 2):
-				g = featured(g)
-		# A single high crown on eligible rounds. Refills use the normal prize pool.
-		if (
-			gold
-			and combat.preview
-			and round_no % 3 == 2
-			and f[1] <= bounds.y * 0.36
-			and combat.available(Combat.GRAVITY)
-		):
-			g = Combat.GRAVITY
-		elif (
-			gold
-			and combat.preview
-			and round_no % 3 == 0
-			and mixed_map()
-			and combat.available(Combat.ROCKET)
-		):
-			g = Combat.ROCKET
+		if combat.preview and map == TRAINING and i < 4 and party.glitch != 3:
+			var lab_gun = [Combat.TUNA, Combat.BUBBLE, Combat.MAGNET, Combat.ROCKET][i]
+			if combat.available(lab_gun):
+				g = lab_gun
+		elif boxes_enabled() and (gold or (map == Arenas.FREIGHT and i == 5)):
+			g = Combat.BOX
+		elif gold and combat.preview:
+			g = featured(g)
 		var item = {
 			pos = Vector2(x, f[1] - 16),
 			gun = g,
-			ammo = LOAD[g],
-			wait = 0.0,
+			ammo = 1 if g == Combat.BOX else LOAD[g],
+			# Give the opening race to the boxes. Backup guns arrive after four seconds.
+			wait = 4.0 if map == Arenas.FREIGHT and i < 4 and boxes_enabled() else 0.0,
 			fixed = true,
 			ledge = i,
 			gold = gold
@@ -268,31 +253,40 @@ func next(chosen = -1):
 		fixed_count = 0
 
 
-# Spawn pairs alternate together. A fresh station cycles between the
-# arena's regular pool and its featured weapon. Named pools keep their theme.
-const FEATURES = [
-	Combat.TUNA, Combat.BALL, Combat.MAGNET, Combat.LID, Combat.BUBBLE, Combat.BOOMERANG
+# Only the first crown can feature a new weapon. Opening pairs and
+# regular refills keep their local pool. Box stages use the parcel table.
+const SPOTLIGHT = [
+	Combat.LID, Combat.BALL, Combat.TUNA, -1, Combat.ROCKET,
+	-1, Combat.BALL, Combat.GRAVITY, Combat.ROCKET, Combat.GRAVITY,
+	Combat.LID, Combat.BUBBLE, Combat.MAGNET, Combat.BOOMERANG, Combat.TUNA,
+	Combat.BUBBLE, Combat.MAGNET, Combat.BOOMERANG, Combat.ROCKET, Combat.GRAVITY, -1
 ]
 
 
-func mixed_map():
-	return map != TRAINING and not Arenas.POOLS.has(map)
-
-
 func featured(fallback):
-	var gun = FEATURES[(map + ((round_no - 1) >> 1)) % FEATURES.size()]
-	return gun if combat.available(gun) else fallback
+	var gun = SPOTLIGHT[map]
+	if gun < 0 or not combat.available(gun):
+		return fallback
+	if gun == Combat.ROCKET:
+		return gun if round_no % 3 == 0 else fallback
+	if gun == Combat.GRAVITY:
+		return gun if round_no % 3 == 2 else fallback
+	return fallback if round_no % 3 == 2 else gun
+
+
+func boxes_enabled():
+	return (
+		party.rules["Arena toys"] and party.glitch not in [3, 4]
+		and (map == Arenas.FREIGHT or (combat.preview and map in [3, Arenas.MEDIUM]))
+	)
 
 
 func refill(item):
 	var gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
-	if combat.preview and mixed_map() and item.get("ledge", 4) < 4 and party.glitch != 3:
-		if item.gun < Combat.BOOMERANG:
-			gun = featured(gun)
-		else:
-			gun = dispenser(round_no - 1 + (item.ledge >> 1))
+	if item.gun == Combat.BOX and map == Arenas.FREIGHT and boxes_enabled():
+		gun = Combat.BOX
 	item.gun = gun
-	item.ammo = LOAD[gun]
+	item.ammo = 1 if gun == Combat.BOX else LOAD[gun]
 
 
 func prize():
@@ -307,6 +301,8 @@ func prize():
 func refill_delay(item):
 	if map == TRAINING:
 		return 4.0
+	if item.gun == Combat.BOX:
+		return 15.0
 	return Arenas.GOLD_REFILL if item.get("gold", false) else Arenas.REFILL
 
 
@@ -340,13 +336,13 @@ func toggle_combat(feature):
 	if feature in GUNS.slice(Combat.BOOMERANG):
 		shots = shots.filter(func(shot): return shot.gun != GUNS.find(feature))
 	for item in loot:
-		if not combat.available(item.gun):
+		if item.gun != Combat.BOX and not combat.available(item.gun):
 			refill(item)
 	for p in players:
 		if feature == "Bubble":
 			p.bubble = 0.0
 			p.wiggles = 0
-		if not combat.available(p.gun):
+		if p.gun != Combat.BOX and not combat.available(p.gun):
 			combat.clear_action(p)
 			p.gun = -1
 			p.ammo = 0
@@ -441,7 +437,7 @@ func move_player(p, keys, dt, prediction = false):
 	if dx:
 		p.face = dx
 	# Releasing aim and the trigger together commits the direction last shown.
-	var winding = keys & FIRE or (p.gun == Combat.BALL and keys & THROW)
+	var winding = keys & FIRE or (p.gun in [Combat.BALL, Combat.BOOMERANG] and keys & THROW)
 	if p.wind <= 0 or winding:
 		p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
 	if p.gun == Combat.ROCKET and keys & DOWN and keys & FIRE:
@@ -482,11 +478,11 @@ func move_player(p, keys, dt, prediction = false):
 	if restrained:
 		return
 	if (
-		p.gun in [Combat.BALL, Combat.GRAVITY]
+		p.gun in [Combat.BALL, Combat.BOOMERANG, Combat.GRAVITY]
 		and p.ammo > 0
 		and p.cd <= 0
 		and not press & GRAB
-		and (p.gun == Combat.BALL or not press & THROW)
+		and (p.gun != Combat.GRAVITY or not press & THROW)
 	):
 		combat.wind_up(self, p, keys, dt, prediction)
 	elif press & THROW:
