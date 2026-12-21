@@ -90,6 +90,26 @@ func run():
 	check(lib.clips.size() == 3 and lib.clips.back().game == 2, "Keep rematches")
 	g.lobby()
 	check(lib.clips.is_empty(), "Lobby clears series clips")
+	g.sim.combat.preview = true
+	g.sim.start(2, 73, 3)
+	g.sim.combat.values["Magnet dist"] = 144
+	g.sim.combat.values["Shock ms"] = 600
+	g.sim.players[0].gun = g.sim.Combat.MAGNET
+	g.sim.Combat.Hazards.trap(g.sim, g.sim.players[1])
+	var recorded = g.highlights.record(g)
+	g.sim.combat.reset()
+	g.sim.next(0)
+	g.highlights.view.load_frame(g, recorded, Vector2.ZERO, 0)
+	var playback = g.highlights.view.sim
+	check(
+		(
+			playback.players[1].bubble > 0
+			and playback.players[0].gun == g.sim.Combat.MAGNET
+			and playback.combat.values["Magnet dist"] == 144
+			and playback.combat.values["Shock ms"] == 600
+		),
+		"Recorded tuning and gear survive reset"
+	)
 	g.free()
 	print("Replay library: ", failures, " failures")
 	quit(failures)

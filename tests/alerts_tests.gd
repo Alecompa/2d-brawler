@@ -75,6 +75,6 @@ func _initialize():
 		bomb.life = ms * 0.001
 		if alerts.tick_fuse(bomb):
 			sequence.append(1050 - ms)
-	check(sequence == [100, 350, 600, 700, 800, 900, 1000], "Default countdown matches dashboard")
+	check(sequence == [100, 350, 600, 700, 800, 900, 1000], "Default countdown cadence")
 	print("Projectile alerts: ", failures, " failures")
 	quit(failures)

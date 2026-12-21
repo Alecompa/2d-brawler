@@ -11,6 +11,15 @@ static func draw(g, ring):
 		return
 	var p = (ring.p * 0.25).round()
 	var t = 1.0 - ring.life / LIFE
+	if ring.kind in ["magnet", "burst"]:
+		preload("res://code/rendering/gear_art.gd").contact(g, ring, t)
+		return
+	if ring.kind == "swap":
+		preload("res://code/rendering/escape_art.gd").portal(g, p, t)
+		return
+	if ring.kind in ["return", "block"]:
+		preload("res://code/rendering/return_art.gd").contact(g, p, ring, t)
+		return
 	var reach = roundi(3 + 11 * (1 - pow(1 - t, 3)))
 	var tail = roundi(14 * t)
 	var tint = g.MINT if ring.kind == "catch" else g.GOLD

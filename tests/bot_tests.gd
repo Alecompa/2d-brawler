@@ -28,8 +28,9 @@ func check_tactics():
 			sim.tick([0, bot.controls(sim, p, DT)], DT)
 			closest = minf(closest, p.pos.x)
 		check(
-			closest >= p.home.x - 4 and p.gun >= 0 and sim.shots.is_empty(),
-			"Chill takes local gear without rushing on %d" % stage
+			closest >= p.home.x - 4 and sim.shots.is_empty()
+			and (p.gun < 0 if stage == Sim.Arenas.FREIGHT else p.gun >= 0),
+			"Chill waits for local gear without rushing on %d" % stage
 		)
 		p.gun = Sim.Combat.BLADE
 		p.ammo = 8
@@ -69,6 +70,22 @@ func check_tactics():
 	guard.pos.x = 1200
 	rival.pos.x = 1000
 	check(not fierce.decide(sim, guard) & Sim.RIGHT, "Do not retreat off the edge")
+
+
+func check_wall_drop():
+	var sim = Sim.new()
+	sim.start(2, 795, Sim.Arenas.SNOW)
+	sim.loot.clear()
+	sim.combat.loose(sim, Vector2(1268, 608), 2, 1)
+	var p = sim.players[1]
+	p.pos = Vector2(1248, 484)
+	var bot = Brain.new(796)
+	bot.delay = 0
+	for tick in 110:
+		sim.tick([0, bot.controls(sim, p, DT)], DT)
+		if p.gun >= 0:
+			break
+	check(p.gun == 2, "Drop straight down to collect a weapon near the arena wall")
 
 
 func check_dodges():
@@ -154,6 +171,7 @@ func check_landings():
 
 func run():
 	check_tactics()
+	check_wall_drop()
 	check_dodges()
 	check_landings()
 	var a = load("res://scenes/arena.tscn").instantiate()
@@ -182,6 +200,7 @@ func run():
 	a.bots(1)
 	check(a.devices == [-2, -1, 0, -3], "mixed lobby")
 	a.toggle_device(0)
+	a.roster.rotation = [0]
 	a.launch()
 	for i in 200:
 		a._physics_process(DT)

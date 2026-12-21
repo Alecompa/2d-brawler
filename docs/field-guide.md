@@ -1,0 +1,82 @@
+# Fuse Cats field guide
+
+[Controls](../README.md#default-controls) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
+
+Choose **Rules → Game set** before a match. **Expanded** adds eight weapons and four tricks to the original ten weapons. The host chooses the game set for all players. Distance and speed values below use simulation units. Four units equal one art pixel.
+
+## Weapon rotation
+
+Four spawn stations draw from each map’s ordinary weapons. In Expanded, the opening crown is the only source of a featured weapon on the 18 layouts below. It refills from the original prize pool after 12 seconds. The high-impact Rocket and Gravity weapons have staggered three-round schedules. The six other specials appear on rounds 1 and 3 of each cycle. Kit choices, Arms Race, Chaos and training apply separately.
+
+| Crown | Arenas | Rounds in each cycle |
+| --- | --- | --- |
+| Lid | Sunset Relay, Midnight Express | 1, 3 |
+| Teleport Ball | Split Summit, Neon Canyon | 1, 3 |
+| Electric Tuna | High Voltage, Storm Tower | 1, 3 |
+| Rocket | Twin Peaks, Cinder Pit, Eruption Pit | 3 |
+| Gravity | Petal Pass, Orbit Nine, Dark Orbit | 2 |
+| Bubble | Neon Concert, Flood District | 1, 3 |
+| Magnet | Skyhook Construction, Rain Relay | 1, 3 |
+| Boomerang | Frozen Harbour, Snow Pass | 1, 3 |
+
+### Prize boxes
+
+With Arena toys on, the host rolls a single reward on impact. Perfect catches and bat returns transfer the sealed box. A Magnet leaves it alone. Disabled weapons stay out of the pool. If all options are disabled the reward is Scatter.
+
+- **Switchyard** offers Magnet or Rocket and **Sky Market** offers Boomerang or Bubble. These Expanded opening boxes refill as ordinary crowns after 15 seconds.
+- **Lucky Freight** restocks both bays after 15 seconds. Expanded offers Rocket, Gravity, Boomerang or Tuna. Original offers Double, Scatter or Katana. Backup stations open four seconds into the round. Sword Night and One Shot override the boxes.
+
+## Expanded arsenal
+
+| Weapon | Use and counter | Defaults |
+| --- | --- | --- |
+| Boomerang Blade | Flies out in amber, pauses and turns pink. The blade retraces its path to the launch point. The owner can move away, catch it or take the hit. | Hold Fire or Throw for up to 700 ms. Speed 880, reach 440–880, turn 100 ms, shared catch window 125 ms |
+| Trash Can Lid | Blocks repeated frontal gunfire while held. Try a rear shot, a steep attack, melee or explosives to get past it. Catching the thrown lid gives the defender the shield. | Throw speed 1200 |
+| Rocket Launcher | Fire downward in the air to recover. Firing too close to the floor can kill the shooter. The bat transfers ownership and a katana can cut a rocket out of flight. | Three rounds, 100 ms ignition, speed 940, recoil 1100, blast radius 1.25 times the bomb radius |
+| Teleport Ball | Fire or throw to swap with the ball. A marker shows the destination. A bat redirects the marker while the original thrower remains linked to it. A katana cancels the swap. | Hold up to 700 ms for 360–720 units at speed 800, then a 400 ms countdown. One ball drops at the departure point. |
+| Magnet Gun | Stay close for 200 ms to take the nearest eligible weapon and its remaining rounds. Bats, bows, tuna, empty weapons and other magnets stay put. Nearby free bombs and stickies take priority, including thrown gear. Ownership and live fuses stay intact. | Three contacts, radius 112 (28 art pixels), recovery 420 ms |
+| Gravity Cannon | Hold Fire to pull rivals and loose gear toward the muzzle and suspend up to six bullets, arrows or pellets. Release to launch the bundle and push nearby rivals. A rear attack or a live bomb gets through. | One charge, maximum range 420, automatic release after 850 ms |
+| Electric Tuna | A thrown fish slaps a rival and charges the metal it lands on. Jump or move off the lit deck before discharge. A grounded thrower can be knocked out too. | Two fish, 850 ms warning, 1.15 s recovery |
+| Bubble Gun | A hit lifts a cat and locks its attacks. Tap Jump three times, wait for the shell to expire or have another cat pop it with a shot. The cat keeps its weapon. | Four shots, 1.6 s maximum lift, 650 ms recovery |
+
+## Cat tricks
+
+Use **G** in Expanded to tune or disable each trick.
+
+| Trick | Expanded default | Counter or trade-off |
+| --- | --- | --- |
+| Perfect catch | A Grab in the final 45 ms before predicted contact grants one 45% faster throw. Gold sparks mark the caught weapon. | Earlier grabs still catch within the normal 125 ms window. Swapping the weapon loses the bonus. |
+| Head stomp | Hold Down while descending onto a head to rebound and stun the other cat for 175 ms. | Step out from under the dive. The victim has 650 ms of extra protection from repeat stomps after the stun. |
+| Playing dead | Down + Meow flattens the cat for up to 1.25 seconds. Momentum carries it forward. Release Meow or tap Jump after 160 ms to spring up. | The eye and tail twitch. Low hits and blasts remain dangerous, and recovery locks attacks for 150 ms. |
+| Lift crush | Sunset Relay warns for 500 ms before the car descends. Contact with a grounded cat inside the striped area counts as a crush by the operator. | Step outside the stripes. Riding up is safe. Turning off Arena toys also turns off the lift. |
+
+## Rulings
+
+| Exchange | Result |
+| --- | --- |
+| Bat or Katana against a projectile | A bat returns the shot, including a bubble or a rocket. Batting a Teleport Ball changes the destination and keeps the original thrower linked. A katana can cut the ball, but leaves bombs and thrown gear alone. |
+| Thrown prize box | Grab catches the sealed box. A bat redirects it. A hit releases a shared pickup without damage. |
+| Tuna on metal | Only the struck platform sparks and deals damage. The fish rides a lift, loses its charge on collapse and stays live if the thrower dies. Bat it onto another deck to restart the warning or cut it with a katana. |
+| Magnet in a scramble | Grabs, catches and throws resolve before automatic attraction. A steal requires 200 ms of continuous contact with one rival. Free bombs and stickies take priority and retain their owner and fuse. Each live fuse can trigger attraction once. A disarm preserves ammo on the stolen weapon and the dropped Magnet. |
+| Two Gravity Cannons | Each field holds up to six shots. Release transfers credit. Disarming a charging cat frees its shots with their original owners. Gear carrying a sticky stays attached on the ground. |
+| Bubble against direct hits | A shot or melee hit pops the shell. One Scatter or Double volley frees the cat even if later pellets reach it. A second trigger pull can kill. Explosions remain lethal. |
+| Bubble against movement | A pending teleport carries the shell along. Gravity cannot pull the trapped cat, but a discharge can pop the shell. An escape over a pit still leaves the cat airborne. |
+
+## Collection
+
+Each outfit supplies parts for any cat. The first two sets are available immediately. Each saved profile must meet both goals for each remaining set. Active round time includes playing as a ghost. Only completed matches count, including losses.
+
+| Model and preset | Visual signature | How to get the whole set |
+| --- | --- | --- |
+| Pip · Big Break | Oversized bomber, striped cuffs, tabby cheeks, fluffy tail | Starter |
+| Miso · Night Market | Short flowing scarf, kimono, calico patches, ramen bowl | Starter |
+| Byte · Live Wire | Cybernetic seams, cyber-eye, lightning tail | 10 min + 50 attacks |
+| Nori · Paper Ronin | Folded samurai helmet, sash, tuxedo bib | 25 min + 3 melee KOs |
+| Ghost · Moonwalk | Open space visor, flight suit, translucent tail with a solid colour tip | 45 min + 10 wall jumps |
+| Tank · Foundry | Industrial armour, riveted shoulders, segmented robot tail | 60 min + 10 steals |
+| Vex · Hot Streak | Orange stripes, cropped hoodie, flame tail with no trail | 90 min + 5 match wins |
+| Pixel · Box Royalty | Cardboard crown, box tunic, round glasses | 120 min + 15 completed matches |
+
+Live Wire, Paper Ronin, Foundry and Box Royalty also unlock the Deep, Tiny, Robotic and Dramatic voices and the Nap, Groom, Flex and Breakdance celebrations respectively. Mix parts without changing your hitbox.
+
+Four profiles save to `user://wardrobe.cfg`. Guest is temporary. Each profile can belong to one seat at a time. [Wardrobe controls](playtesting.md#wardrobe) and [network play](network.md#profiles-and-training) cover mixed local and remote seats.

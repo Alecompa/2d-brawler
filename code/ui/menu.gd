@@ -195,7 +195,7 @@ func choices(g, screen):
 			return (
 				["Mode", "Victory", "Target", "Starting kit"]
 				+ g.sim.party.rules.keys()
-				+ ["Glitch pool"]
+				+ ["Glitch pool", "Game set"]
 				+ ([] if guest else ["Bot level"])
 				+ ["Back"]
 			)
@@ -283,6 +283,8 @@ func value(g, row):
 				if s.tune.Wins != 1
 				else "1 round" if party.fixed_rounds else "1 win"
 			)
+		"Game set":
+			return "Expanded" if s.combat.preview else "Original"
 		"Starting kit":
 			if party.variant == party.Variant.ARMS_RACE:
 				return "By score"
@@ -354,12 +356,13 @@ func back(g):
 			index = maxi(0, choices(g, parent).find(prev))
 		elif (
 			parent == "Lobby"
-			and pad_active(g)
+			and (pad_active(g) or g.roster.restore_strip)
 			and prev in ["Bots", "Arena", "Rules", "Network", "Settings"]
 		):
+			g.roster.restore_strip = false
 			g.roster.action = g.roster.actions(g).find(prev)
 			g.roster.focus = g.roster.action >= 0
-			if g.roster.driver not in g.pads and g.has_pad():
+			if pad_active(g) and g.roster.driver not in g.pads:
 				g.roster.driver = g.pads[0]
 
 
@@ -438,6 +441,12 @@ func act(g, row, d, device):
 			party.fixed_rounds = not party.fixed_rounds
 		"Target":
 			s.tune.Wins = posmod(s.tune.Wins - 1 + d, 15) + 1
+		"Game set":
+			s.combat.preview = not s.combat.preview
+			if not s.combat.available(s.starter):
+				s.starter = -1
+			if not s.combat.available(s.lab_weapon):
+				s.lab_weapon = 0
 		"Starting kit":
 			if party.variant != party.Variant.ARMS_RACE:
 				s.cycle_starter(d)
@@ -674,7 +683,11 @@ func handle(g, e):
 			if n == CANCEL:
 				g.set_debug(false)
 				return true
-			if e is InputEventJoypadButton and g.movement_panel.controller < 0 and n >= 0:
+			if (
+				(e is InputEventJoypadButton or e is InputEventJoypadMotion)
+				and g.movement_panel.controller < 0
+				and n >= 0
+			):
 				g.movement_panel.controller = e.device
 			if n in [UP, DOWN, LEFT, RIGHT, OKAY] and not e is InputEventJoypadButton:
 				var j = InputEventJoypadButton.new()
@@ -713,6 +726,9 @@ func handle(g, e):
 	if rows.is_empty():
 		return false
 	index = posmod(index, rows.size())
+	if screen in ["Arena", "Lab arena"] and e is InputEventMouseButton and e.pressed:
+		if picker.scroll(e, g.source_point(e.position), self, rows.size()):
+			return true
 	if e is InputEventMouseMotion and layout_page == screen:
 		for i in mini(pointer.size(), rows.size()):
 			if pointer[i].has_point(g.source_point(e.position)):
@@ -913,7 +929,7 @@ func row_text(g, screen, row):
 	var text = value(g, row)
 	if (
 		screen == "Rules"
-		and row in ["Mode", "Victory", "Target", "Starting kit", "Glitches"]
+		and row in ["Mode", "Victory", "Target", "Starting kit", "Glitches", "Game set"]
 		and g.net.role != "client"
 		and text not in ["By score", "Every round"]
 		and not (row == "Glitches" and g.sim.party.variant != 0)
@@ -1101,7 +1117,7 @@ func draw(g):
 			)
 		g.label(warning, 160, 56, g.PINK, 1, true)
 	if screen in ["Party", "Rules"] and g.net.role == "client":
-		g.label("HOST RULES", 160, 149, g.DIM, 1, true)
+		g.label("HOST RULES", 160, 152, g.DIM, 1, true)
 	if screen == "Glitch pool" and g.sim.party.pool.is_empty():
 		g.label("EMPTY POOL  /  CLASSIC ONLY", 160, 149, g.GOLD, 1, true)
 	if screen == "Pause" and g.missing():
@@ -1126,6 +1142,12 @@ func draw(g):
 			if pad_active(g)
 			else [["ENTER", "SELECT"], ["ESC", "BACK"]]
 		)
+		if (
+			screen == "Rules"
+			and g.net.role == "client"
+			and rows[index] not in ["Glitch pool", "Back"]
+		):
+			tips.pop_front()
 		if screen == "Bots" and rows[index] == "Add bot":
 			tips.push_front(["<>", "LEVEL"])
 			tips[-2][1] = "ADD"

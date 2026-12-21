@@ -9,6 +9,20 @@ if [ -z "${GODOT:-}" ]; then
     fi
 fi
 export GODOT
+# Use a private save directory. Retain the output on failure or on request.
+if [ -n "${FUSE_TEST_HOME:-}" ]; then
+    mkdir -p "$FUSE_TEST_HOME"
+    HOME=$(cd "$FUSE_TEST_HOME" && pwd)
+else
+    HOME=$(mktemp -d /tmp/fuse-tests.XXXXXXXX)
+    test_home=$HOME
+    trap 'if [ "$?" -eq 0 ]; then rm -rf -- "${test_home:?}"; else echo "Test output retained in $test_home"; fi' EXIT
+fi
+export HOME
+export FUSE_TEST_HOME="$HOME"
+if [ "$(uname -s)" != Darwin ]; then
+    export XDG_DATA_HOME="$HOME/.local/share" XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache"
+fi
 mode=${1:-headless}
 case "$mode" in
     headless|graphics|network|all) ;;

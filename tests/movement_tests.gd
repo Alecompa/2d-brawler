@@ -134,6 +134,7 @@ func run():
 	step(p, Sim.FIRE)
 	check(p.v == Vector2.ZERO, "No recoil")
 	var a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://movement-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.roster.title = false
 	a.toggle_device(-2)
@@ -169,10 +170,11 @@ func run():
 		p.alive and p.pos == p.home and not p.spent and not p.slide and not a.sim.done,
 		"Next tick respawn"
 	)
+	a.sim.combat.preview = false
 	key(a, KEY_G)
 	var m = a.sim.movement
 	check(a.movement_panel.opened, "Movement editor")
-	for i in m.ROWS.size():
+	for i in a.movement_panel.row_count(m, false):
 		var row = m.ROWS.values()[i]
 		click(a, 14, 32 + i * 10)
 		check(not m.enabled(row[4]), "Toggle " + row[4])
@@ -190,6 +192,20 @@ func run():
 	check(not m.enabled("Squash"), "Controller toggle")
 	pad(a, JOY_BUTTON_B)
 	check(not a.debug, "Controller back")
+	a.sim.combat.preview = true
+	key(a, KEY_G)
+	var n = a.movement_panel.row_count(m, true)
+	for i in range(n - 4, n):
+		var y = roundi(29 + (i + 0.5) * 130 / n)
+		var row = m.ROWS.values()[i]
+		click(a, 14, y)
+		check(not m.enabled(row[4]), "Preview switch " + row[4])
+		click(a, 14, y)
+		click(a, 129, y)
+		check(m.values.values()[i] == row[2], "Preview tuning " + row[4])
+	m.reset()
+	key(a, KEY_ESCAPE)
+	a.sim.combat.preview = false
 	a.lobby()
 	a.bots(1)
 	a.bots(1)

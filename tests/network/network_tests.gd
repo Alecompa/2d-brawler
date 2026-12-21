@@ -34,12 +34,14 @@ func key(code, unicode = 0):
 
 func start():
 	a = load("res://scenes/arena.tscn").instantiate()
+	a.bindings.path = "user://network_tests-%d.cfg" % OS.get_process_id()
 	root.add_child(a)
 	a.roster.title = false
 	a.toggle_device(-2)
 	a.muted = true
 	net = a.net
 	server = OS.get_cmdline_user_args()[0] == "host"
+	a.sim.combat.preview = not server
 	if server:
 		key(KEY_H)
 		key(KEY_N)
@@ -154,7 +156,8 @@ func _process(_dt):
 			picked_cat = true
 		if phase == 0 and net.own == 3 and a.mode == "play":
 			if (
-				a.bot_level(2) != 0
+				a.sim.combat.preview
+				or a.bot_level(2) != 0
 				or a.sim.map != a.sim.MEDIUM
 				or a.sim.bounds.x != 1920
 				or a.COLORS[3] != a.PALETTE[4]

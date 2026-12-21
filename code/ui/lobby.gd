@@ -26,6 +26,7 @@ const BACK_RECT = Rect2(9, 6, 38, 13)
 var title = true
 var rotation = []
 var focus = false
+var restore_strip = false
 var driver = -2
 var action = 0
 # Keep the marker attached to the input when another seat leaves.
@@ -77,7 +78,8 @@ func return_to_title(g):
 	hover = -1
 	g.net.leave()
 	g.net.expires = 0
-	g.devices.clear()
+	while not g.devices.is_empty():
+		g.remove_seat(0)
 	g.ui.open("")
 	g.lobby()
 	title = true
@@ -139,6 +141,8 @@ func actions(g):
 
 
 func activate(g, row, d):
+	# A keyboard user who entered via the action strip should return there.
+	restore_strip = focus and row in ["Arena", "Rules", "Bots", "Settings", "Network"]
 	focus = false
 	if row in ["Rules", "Arena", "Exit"]:
 		g.play("ui_pick")
@@ -195,6 +199,8 @@ func edit(g, i, cat, d, swatch = -1):
 		g.select_color(i, swatch)
 	else:
 		g.change_color(i, d)
+	if not guest:
+		g.collection.remember(g,i,not cat)
 
 
 func switch_input(g, i, d):
@@ -239,6 +245,8 @@ func click(g, pt):
 						return
 				g.ui.open_bots(g)
 			return
+		if pt.y >= 109 and pt.x >= x-12 and g.wardrobe.open(g,i):
+			return
 		if pt.y < 44 and g.devices[i] == g.BOT and g.net.role != "client":
 			g.ui.change_bot(g, i, d)
 		elif pt.y < 44:
@@ -253,6 +261,8 @@ func click(g, pt):
 
 
 func handle(g, e, n, key):
+	if g.wardrobe.handle(g, e, n, key):
+		return true
 	var m = g.ui
 	var guest = g.net.role == "client"
 	if n == m.CANCEL and e is InputEventMouseButton:
@@ -430,6 +440,9 @@ func card(g, i):
 		return
 	var id = g.devices[i]
 	var own = guest and i == g.net.own
+	if g.wardrobe.cards[i] != null:
+		g.wardrobe.draw_card(g, i, x, g.net.pad if own else id)
+		return
 	var marker = cursor(g, i)
 	var editable = own if guest else id > g.net.REMOTE
 	var c = g.COLORS[i]
@@ -454,12 +467,21 @@ func card(g, i):
 		g.box(x - 29 + j * 9, y, 1, 1, Color(c, 0.7))
 	var bob = roundi(1.5 * sin(g.clock_time * 3 + i))
 	var center = 63 if skin == 1 else 66
-	g.draw_set_transform(Vector2(x, center + bob), 0, Vector2(3, 3))
-	g.cat_icon(Vector2.ZERO, skin, c)
-	g.draw_set_transform(Vector2.ZERO)
+	if g.Closet.original(g.collection.looks[i]):
+		g.draw_set_transform(Vector2(x, center + bob), 0, Vector2(3, 3))
+		g.cat_icon(Vector2.ZERO, skin, c)
+		g.draw_set_transform(Vector2.ZERO)
+	else:
+		g.model_cat(g.collection.looks[i],skin,c,x,85+clampi(bob,0,1),2)
+	var device = g.net.pad if own else id
+	var can_dress = editable and device != null and id != g.BOT
+	if can_dress:
+		g.box(x-12,109,46,9,g.NAVY)
+		var hint = "LS" if device >= 0 else "C" if device == -2 else "K"
+		g.label(hint+" WARDROBE",x+11,111,g.MILK,1,true)
 	if marker != "":
 		var badge = "P%d" % (i + 1)
-		var by = 109 if marker == "color" else 45
+		var by = 45
 		g.plate(x - 33, by, 13, 9, g.INK, c)
 		g.label(badge, x - 30, by + 2, g.INK)
 		if marker == "cat":
@@ -482,7 +504,7 @@ func card(g, i):
 		g.box(sx, 103, 5, 5, g.PALETTE[j].darkened(0.65) if taken else g.PALETTE[j])
 		if taken:
 			g.box(sx + 1, 105, 3, 1, g.INK)
-	g.label(TINTS[tint], x, 111, c, 1, true)
+	g.label(TINTS[tint], x-23 if can_dress else x, 111, c, 1, true)
 
 
 func button_rect(count, i):
@@ -580,7 +602,13 @@ func draw(g):
 		)
 	# The menu owner steers the strip. Other players can still edit their cards.
 	var hints = card_hints(g, pad)
-	g.prompts(hints + tips, 162)
+	if not focus and g.wardrobe.cards.any(func(card): return card != null):
+		var mix = [["↑↓", "SLOT"], ["←→", "ITEM"], ["LS", "NEXT"], ["A", "EQUIP"], ["B", "BACK"]]
+		if not g.ui.pad_input:
+			mix = [["WS/↑↓", "SLOT"], ["AD/←→", "ITEM"], ["C/K", "EQUIP"], ["Q OR /", "BACK"]]
+		g.prompts(mix, 162)
+	else:
+		g.prompts(hints + tips, 162)
 	if g.net.editing or g.net.panel:
 		g.box(0, 0, 320, 180, Color(g.INK, 0.9))
 		if g.net.editing:

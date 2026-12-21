@@ -1,8 +1,14 @@
 extends RefCounted
+const Eruption = preload("res://code/gameplay/eruption.gd")
+const Districts = preload("res://code/gameplay/districts.gd")
+const Variants = preload("res://code/gameplay/variants.gd")
+const Concert = preload("res://code/gameplay/concert.gd")
+const Train = preload("res://code/gameplay/train.gd")
 const Spec = preload("res://assets/maps/mechanisms.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 var time = 0.0
 var lifts = [0.0, 0.0]
+var operators = [-1, -1]
 var balance = 0.0
 # Negative timers warn before breaking. Positive timers count down to repair.
 var timers = {}
@@ -16,6 +22,7 @@ var base = []
 func reset(s):
 	time = 0.0
 	lifts = [0.0, 0.0]
+	operators = [-1, -1]
 	balance = 0.0
 	timers.clear()
 	base = s.MAPS[s.map]
@@ -32,6 +39,14 @@ func reset(s):
 			movers.append(Spec.TRAVEL[s.map][0])
 		elif s.map == Maps.LARGE:
 			movers = [11, 12]
+		elif s.map == Maps.CONCERT:
+			movers = Maps.Concert.MOVERS.duplicate()
+		elif s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
+			Districts.reset(s)
+		elif s.map == Maps.ERUPTION:
+			movers = [Maps.Variants.RAFT]
+		elif s.map == Maps.SNOW:
+			movers = [Maps.Variants.BRIDGE]
 	rebuild(s)
 
 
@@ -102,6 +117,12 @@ func place(s, i):
 		f[1] = Vector2(0, lift_y(lifts[i - base.size()])).y
 	elif s.map == Maps.LARGE:
 		f[1] = Vector2(0, base[i][1] + balance * (1 if i == 11 else -1)).y
+	elif s.map == Maps.CONCERT:
+		f[1] = Concert.height(i, time)
+	elif s.map == Maps.SKYHOOK:
+		Districts.place(s, i)
+	elif s.map in [Maps.ERUPTION, Maps.SNOW]:
+		Variants.place(s, i)
 	else:
 		var trip = Spec.TRAVEL[s.map]
 		var dx = trip[1] * sin(time * TAU / trip[2])
@@ -192,6 +213,10 @@ func advance(s, dt, predict = false):
 	time += dt
 	if Spec.BRITTLE.has(s.map):
 		step_sections(s, dt, predict)
+	if s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
+		Districts.advance(s, dt, predict)
+	elif s.map in [Maps.SNOW, Maps.DARK]:
+		Variants.advance(s, dt, predict)
 	if s.map == 0:
 		for side in 2:
 			if lifts[side] <= 0:
@@ -202,14 +227,24 @@ func advance(s, dt, predict = false):
 						and p.pos.y >= 366
 						and abs(p.pos.x - Spec.SHAFT_X[side]) <= 42
 					):
+						operators[side] = p.id
 						lifts[side] = dt
 						if not predict:
 							s.emit("bank", p.pos, p.id)
 						break
 			else:
 				lifts[side] += dt
+				if (
+					s.combat.preview
+					and s.movement.enabled("Crush")
+					and not predict
+					and lifts[side] - dt < 3.85
+					and lifts[side] >= 3.85
+				):
+					s.emit("alarm", Vector2(Spec.SHAFT_X[side], 222))
 				if lifts[side] > 6.1:
 					lifts[side] = 0.0
+					operators[side] = -1
 		rebuild(s)
 	elif s.map == Maps.LARGE:
 		var target = 132.0 * (int(occupied(s, 11)) - int(occupied(s, 12)))
@@ -242,6 +277,8 @@ func carry(s, p):
 	for i in previous:
 		var old = previous[i]
 		var delta = displacement(s, i)
+		if missing(i):
+			continue
 		if s.map == 0 and delta.y > 0:
 			continue
 		if s.map != 0 and p.pulling and p.hook > 0 and on_floor(p.anchor, old):
@@ -269,7 +306,9 @@ func vent_phase(side):
 	return fposmod(time + side * 1.6, 3.2)
 
 
-func gravity(s, x):
+func gravity(s, x, y = -INF):
+	if enabled and s.map == Maps.FLOOD:
+		return Districts.gravity(s, y)
 	return 0.43 if enabled and s.map == Maps.ORBIT and x >= 480 and x <= 800 else 1.0
 
 
@@ -286,10 +325,21 @@ func fan_jump(s, p):
 	return 1.0
 
 
-func interact(s, p, predict):
+func interact(s, p, predict, dt):
+	if s.map == Maps.FLOOD:
+		Districts.breathe(s, p, dt, predict)
+		return
 	if not enabled or p.warp > 0:
 		return
-	if s.map == 4 and p.ground and abs(p.v.x) > 40:
+	if s.map == Maps.CONCERT:
+		Concert.interact(s, p, predict)
+	elif s.map >= Maps.SKYHOOK and s.map <= Maps.FLOOD:
+		Districts.interact(s, p, predict)
+	elif s.map == Maps.ERUPTION:
+		Eruption.interact(s, p, predict)
+	elif s.map == Maps.TRAIN:
+		Train.interact(s, p, predict)
+	elif s.map == 4 and p.ground and abs(p.v.x) > 40:
 		for i in s.scenery.props.size():
 			var prop = s.scenery.props[i]
 			if (

@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="Fuse Cats"
+config/description="One life, four cats and 21 pixel art arenas. Battle with 18 weapons, mix outfits and play locally, over LAN or against bots."
 run/main_scene="res://scenes/arena.tscn"
 
 [display]

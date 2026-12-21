@@ -7,12 +7,63 @@ const BLADE = 6
 const BAT = 7
 const STICKY = 8
 const HOOK = 9
+const BOOMERANG = 10
+const LID = 11
+const ROCKET = 12
+const BALL = 13
+const MAGNET = 14
+const GRAVITY = 15
+const TUNA = 16
+const BUBBLE = 17
+# Carried like a weapon but never a starting kit, rack weapon or Arms Race rung.
+const BOX = 18
+const Parcel = preload("res://code/gameplay/parcel.gd")
+const Hazards = preload("res://code/gameplay/hazards.gd")
+const Gear = preload("res://code/gameplay/stolen_gear.gd")
+const Escapes = preload("res://code/gameplay/escapes.gd")
+const ReturnFire = preload("res://code/gameplay/return_fire.gd")
 const NAMES = [
-	"Blaster", "Bow", "Bomb", "Scatter", "Double", "Ricochet", "Katana", "Bat", "Sticky", "Grapple"
+	"Blaster",
+	"Bow",
+	"Bomb",
+	"Scatter",
+	"Double",
+	"Ricochet",
+	"Katana",
+	"Bat",
+	"Sticky",
+	"Grapple",
+	"Boomerang",
+	"Lid",
+	"Rocket",
+	"Ball",
+	"Magnet",
+	"Gravity",
+	"Tuna",
+	"Bubble"
 ]
-const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5]
-const DELAY = [0.16, 0.29, 0.52, 0.48, 0.21, 0.32, 0.38, 0.45, 0.55, 0.5]
-const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0]
+const AMMO = [9, 6, 3, 4, 2, 6, 8, 8, 3, 5, 1, 1, 3, 1, 3, 1, 2, 4]
+const DELAY = [
+	0.16,
+	0.29,
+	0.52,
+	0.48,
+	0.21,
+	0.32,
+	0.38,
+	0.45,
+	0.55,
+	0.5,
+	0.16,
+	0.16,
+	0.78,
+	0.24,
+	0.42,
+	0.52,
+	1.15,
+	0.65
+]
+const KICK = [95, 55, 0, 560, 940, 140, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 const ROWS = {
 	"Throw speed": [1200, 600, 2000, 50, "Throw"],
 	"Steal reach": [55, 20, 90, 5, "Steal"],
@@ -26,9 +77,22 @@ const ROWS = {
 	"Reel speed": [1250, 600, 2000, 50, "Grapple"],
 	"Sparks %": [100, 20, 180, 10, "Sparks"],
 	"Slow ms": [450, 100, 750, 50, "Slow"],
-	"Time %": [25, 10, 80, 5, "Slow"]
+	"Time %": [25, 10, 80, 5, "Slow"],
+	"Blade speed": [880, 480, 1480, 40, "Boomerang"],
+	"Blade reach": [440, 160, 880, 20, "Boomerang"],
+	"Turn ms": [100, 0, 400, 10, "Boomerang"],
+	"Lid speed": [1200, 600, 2000, 50, "Lid"],
+	"Missile spd": [940, 480, 1500, 20, "Rocket"],
+	"Swap ms": [400, 180, 900, 20, "Ball"],
+	"Magnet dist": [112, 64, 224, 8, "Magnet"],
+	"Field dist": [420, 200, 620, 20, "Gravity"],
+	"Shock ms": [850, 400, 1600, 50, "Tuna"],
+	"Float ms": [1600, 750, 2500, 50, "Bubble"]
 }
 
+const BLADE_SECONDS = 0.09
+# The expanded game set. Bare simulations opt in explicitly.
+var preview = false
 var values = {}
 var disabled = []
 
@@ -54,18 +118,25 @@ func toggle(feature):
 		disabled.erase(feature)
 
 
+func gun_count():
+	return NAMES.size() if preview else BOOMERANG
+
+
 func available(g):
-	return g < DOUBLE or enabled(NAMES[g])
+	return g < DOUBLE or (g < gun_count() and enabled(NAMES[g]))
 
 
 func cycle(index):
-	var g = posmod(index, NAMES.size())
+	var g = posmod(index, gun_count())
 	while not available(g):
-		g = (g + 1) % NAMES.size()
+		g = (g + 1) % gun_count()
 	return g
 
 
 func clear_action(p):
+	p.magnet_target = -1
+	p.perfect = false
+	p.wind = 0.0
 	p.swing = 0.0
 	p.hook = 0.0
 	p.catch_time = 0.0
@@ -106,16 +177,18 @@ func grab(sim, p):
 	# Catch takes precedence over a pickup under the player's feet.
 	if enabled("Catch"):
 		for shot in sim.shots:
-			if not shot.thrown or shot.owner == p.id:
+			if not shot.thrown or (shot.owner == p.id and shot.get("banks", 0) == 0):
+				continue
+			if shot.pos.distance_to(center) < 65:
+				catch_weapon(sim, p, shot, true)
+				sim.shots.erase(shot)
+				return
+			if shot.v == Vector2.ZERO:
 				continue
 			var window = values["Catch ms"] * 0.001
 			var closest = Geometry2D.get_closest_point_to_segment(
 				center, shot.pos, shot.pos + shot.v * window
 			)
-			if shot.pos.distance_to(center) < 65:
-				catch_weapon(sim, p, shot)
-				sim.shots.erase(shot)
-				return
 			if closest.distance_to(center) < 48:
 				p.catch_time = window
 				return
@@ -159,12 +232,16 @@ func grab(sim, p):
 		sim.emit("grab", p.pos, p.id)
 
 
-func catch_weapon(sim, p, shot):
+func catch_weapon(sim, p, shot, direct = false):
+	var perfect = sim.combat.preview and sim.Tricks.timed_catch(sim, p, shot, direct)
 	loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)
 	clear_action(p)
 	p.gun = shot.gun
 	p.ammo = shot.ammo
 	p.guard = 0.3
+	p.perfect = perfect
+	if perfect:
+		sim.emit("perfect", p.pos - Vector2(0, 28), p.id)
 	sim.party.reward(sim, p, 35)
 	sim.emit("catch", shot.pos, p.id)
 
@@ -191,11 +268,18 @@ func projectile(sim, p, velocity, life):
 func toss(sim, p):
 	if p.gun < 0 or not enabled("Throw"):
 		return
+	if p.gun == BOX:
+		Parcel.launch(sim, p, false)
+		return
+	if p.gun == BALL:
+		fire(sim, p)
+		return
+	if p.gun in [BOOMERANG, LID]:
+		ReturnFire.release(sim, p, false)
+		return
+	var speed = values["Throw speed"] * (1.35 if p.boost > 0 else 1.0)
 	var shot = projectile(
-		sim,
-		p,
-		p.aim * values["Throw speed"] * (1.35 if p.boost > 0 else 1.0) + Vector2(0, -95),
-		1.25
+		sim, p, p.aim * speed * sim.Tricks.return_speed(sim, p) + Vector2(0, -95), 1.25
 	)
 	shot.thrown = true
 	shot.ammo = p.ammo
@@ -205,35 +289,81 @@ func toss(sim, p):
 	sim.emit("toss", shot.pos, p.id)
 
 
+# Both distance weapons wait for release. Only Gravity auto-fires at full charge.
+func wind_up(sim, p, keys, dt, predict):
+	var distance = p.gun in [BALL, BOOMERANG]
+	var held = keys & sim.FIRE or (distance and keys & sim.THROW and enabled("Throw"))
+	if held and (distance or p.wind < 1):
+		if p.wind == 0 and not predict and not distance:
+			sim.emit("well", Gear.center(p), p.id)
+		p.wind = minf(1, p.wind + dt / (Escapes.CHARGE_TIME if distance else Gear.WIND_TIME))
+		if not distance and not predict:
+			Gear.attract(sim, p, dt)
+	elif p.wind > 0:
+		fire(sim, p, predict)
+		p.wind = 0.0
+
+
 func fire(sim, p, predict = false):
 	var g = p.gun
+	if g == BOX:
+		Parcel.launch(sim, p, predict)
+		return
 	if g < 0 or p.ammo <= 0 or p.cd > 0 or not available(g):
 		return
 	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
-	if g == HOOK:
+	if g == MAGNET:
+		return
+	if g == GRAVITY:
+		p.cd = DELAY[g]
+		p.kick = 0.09
+		if sim.party.glitch != 2 and not sim.lab:
+			p.ammo -= 1
+		if not predict:
+			sim.party.stats[p.id][0] += 1
+			if p.ammo == 0:
+				sim.emit("empty", origin, p.id)
+			Gear.release(sim, p)
+		p.wind = 0.0
+		return
+	if g in [ROCKET, BALL]:
+		Escapes.fire(sim, p, predict)
+		p.cd = DELAY[g]
+		p.kick = 0.09
+		return
+	if g in [BOOMERANG, LID]:
+		ReturnFire.release(sim, p, predict)
+		return
+	if g in [TUNA, BUBBLE]:
+		if not predict:
+			Hazards.fire(sim, p, origin)
+	elif g == HOOK:
 		if not grapple(sim, p, origin, predict):
 			p.cd = 0.14
 			return
 	elif g in [BLADE, BAT]:
 		p.attack = g
-		p.swing = 0.14
+		p.swing = BLADE_SECONDS if preview and g == BLADE else 0.14
 		p.swing_dir = p.aim
 		p.struck = 0
 		if g == BLADE:
-			launch(p, p.aim * values["Katana dash"], 0.105)
+			launch(p, p.aim * values["Katana dash"], 0.085 if preview else 0.105)
 		if not predict:
 			sim.emit("slash" if g == BLADE else "swing", origin + p.aim * 36, p.id)
 	elif not predict:
 		var speed = sim.tune["Shot speed"] * [1.0, 0.84, 0.62, 0.92, 1.1, 1.12, 0, 0, 0.65][g]
 		var count = 7 if g == DOUBLE else 5 if g == 3 else 1
 		var arc = 0.095 * values["Double %"] * 0.01 if g == DOUBLE else 0.115
+		var volley = sim.shot_serial + 1
 		for i in count:
 			var vel = p.aim.rotated((i - (count - 1) * 0.5) * arc) * speed
 			var life = 0.28 if count > 1 else 4.5 if g == RICO else 2.0
 			if g in [2, STICKY]:
 				vel.y -= 345
 				life = (values["Sticky ms"] if g == STICKY else sim.tune["Fuse ms"]) * 0.001
-			projectile(sim, p, vel, life)
+			var shot = projectile(sim, p, vel, life)
+			if count > 1:
+				shot.volley = volley
 		sim.events.append(["fire", origin + p.aim * 34, p.id, g])
 		if g in [3, DOUBLE]:
 			sim.events.append(["shell", origin, p.id, p.face])
@@ -334,10 +464,12 @@ func melee(sim, p):
 	for q in sim.players:
 		if q == p or not q.alive or p.struck & (1 << q.id):
 			continue
-		if not in_arc(p, q.pos - Vector2(0, 22), 92 if blade else 82):
+		if not in_arc(p, q.pos - Vector2(0, 22), (72 if preview else 92) if blade else 82):
 			continue
 		p.struck |= 1 << q.id
-		if blade:
+		if q.bubble > 0:
+			Hazards.pop(sim, q)
+		elif blade:
 			sim.kill(q, p.id, "melee")
 		else:
 			launch(q, Vector2(p.face, -0.26) * values["Bat launch"], 0.24)
@@ -345,11 +477,22 @@ func melee(sim, p):
 			q.hook = 0
 			sim.emit("bonk", q.pos, p.id)
 	for shot in sim.shots.duplicate():
-		if (shot.owner == p.id and shot.get("banks", 0) == 0) or not in_arc(p, shot.pos, 94):
+		if (
+			(shot.owner == p.id and shot.get("banks", 0) == 0)
+			or not in_arc(p, shot.pos, 76 if blade and preview else 94)
+		):
 			continue
-		if blade:
-			if shot.gun in [2, STICKY] or shot.get("thrown", false):
+		if blade and (shot.gun in [2, STICKY] or shot.get("thrown", false)):
+			continue
+		shot.erase("field")
+		shot.erase("reel")
+		if shot.gun == BALL and not blade:
+			if shot.get("deflector", -1) == p.id and shot.get("lock", 0.0) > 0:
 				continue
+			shot.deflector = p.id
+			shot.lock = 0.15
+			Escapes.aim_ball(sim, shot, p.swing_dir)
+		elif blade:
 			sim.shots.erase(shot)
 		else:
 			shot.returned = true
@@ -358,25 +501,53 @@ func melee(sim, p):
 			shot.stuck = -1
 			shot.erase("pickup")
 			shot.banks = 0
+			if shot.gun == TUNA and not shot.thrown:
+				shot.erase("slapped")
+				shot.pos.y -= 8
+				shot.v.y -= 160
+				shot.life = 2.5
+			if shot.gun == BOOMERANG:
+				ReturnFire.cast(sim, shot)
 		sim.party.reward(sim, p, 30)
 		sim.emit("bonk", shot.pos, p.id)
 
 
 func advance_shot(sim, s, dt):
 	s.last_pos = s.pos
+	if s.has("field") and Gear.suspend(sim, s, dt):
+		return false
 	s.life -= dt
-	var gravity = sim.machines.gravity(sim, s.pos.x)
+	if s.has("reel"):
+		s.pos = s.pos.move_toward(s.reel, dt * 1450)
+		if s.pos == s.reel:
+			s.erase("reel")
+			s.v = Vector2.ZERO
+		elif s.life > 0:
+			return false
+	if s.gun == BOX:
+		return Parcel.advance(sim, s, dt)
+	if not s.get("thrown", false) and s.gun in [TUNA, BUBBLE]:
+		return Hazards.step(sim, s, dt)
+	if s.gun == BALL:
+		s.lock = maxf(0, s.get("lock", 0.0) - dt)
+		return Escapes.ball_step(sim, s, dt)
+	if s.gun == ROCKET and not s.thrown:
+		return Escapes.rocket_step(sim, s, dt)
+	var gravity = sim.machines.gravity(sim, s.pos.x, s.pos.y)
 	var thrown = s.get("thrown", false)
 	var bomb = not thrown and s.gun in [2, STICKY]
-	if thrown:
+	var blade = s.gun == BOOMERANG
+	if thrown and not blade:
 		s.v.y += 930 * dt * gravity
 	elif s.gun == 1:
 		s.v.y += 550 * dt * gravity
 	elif bomb and s.stuck < 0:
 		s.v.y += 1550 * dt * gravity
-	var dest = s.pos + s.v * dt
+	var dest = ReturnFire.step(sim, s, dt) if blade else s.pos + s.v * dt
 	var wall = dest.x < 0 or dest.x > sim.bounds.x
-	var floor_y = sim.land_y(s.pos, dest) if thrown or bomb or s.gun == RICO else 10000.0
+	var floor_y = (
+		sim.land_y(s.pos, dest) if (thrown and not blade) or bomb or s.gun == RICO else 10000.0
+	)
 	if bomb:
 		if s.stuck >= 0:
 			if s.has("pickup"):
@@ -437,8 +608,9 @@ func advance_shot(sim, s, dt):
 				s.v.y *= -1
 				dest.y = clampf(dest.y, 82, floor_y)
 			sim.events.append(["bank", dest, s.owner, s.v.normalized()])
+		var outbound = s.get("banks", 0) == 0 or (blade and s.v == Vector2.ZERO)
 		for q in sim.players:
-			if not q.alive or (q.id == s.owner and s.get("banks", 0) == 0):
+			if not q.alive or (q.id == s.owner and outbound) or s.get("rescued", 0) & (1 << q.id):
 				continue
 			if (
 				thrown
@@ -448,6 +620,19 @@ func advance_shot(sim, s, dt):
 			):
 				catch_weapon(sim, q, s)
 				return true
+			if q.bubble > 0 and Hazards.touches(q, s.pos, dest):
+				Hazards.pop(sim, q)
+				# One blast breaks one shell. Sibling pellets from that trigger
+				# cannot kill the rescued player on the following simulation tick.
+				if s.has("volley"):
+					for pellet in sim.shots:
+						if pellet.get("volley", -1) == s.volley:
+							pellet.rescued = pellet.get("rescued", 0) | (1 << q.id)
+				if thrown:
+					loose(sim, dest, s.gun, s.ammo)
+				return true
+			if q.gun == LID and ReturnFire.blocked(sim, q, s, dest):
+				return true
 			if (
 				q.slide > 0
 				and not s.get("graze", false)
@@ -456,9 +641,12 @@ func advance_shot(sim, s, dt):
 			):
 				s.graze = true
 				sim.party.reward(sim, q, 25)
-			if sim.hurtbox(q).grow(5 if thrown else 0).has_point(dest):
+			# Sliding clears the boomerang's thin, flat trajectory.
+			if sim.hurtbox(q).grow(5 if thrown and not blade else 0).has_point(dest):
 				sim.kill(q, s.owner, "return" if s.get("returned", false) else "")
 				if thrown:
+					if s.gun in [BOOMERANG, LID]:
+						dest.y = minf(dest.y, q.pos.y - 16)
 					loose(sim, dest, s.gun, s.ammo)
 				return true
 		if thrown and (floor_y < 10000 or wall or s.life <= 0):

@@ -12,6 +12,7 @@ const THROW = 256
 const MEOW = 512
 var party = preload("res://code/gameplay/party.gd").new()
 const Combat = preload("res://code/gameplay/combat.gd")
+const Tricks = preload("res://code/gameplay/tricks.gd")
 var combat = Combat.new()
 var slow = 0.0
 var movement = preload("res://code/gameplay/movement.gd").new()
@@ -151,8 +152,18 @@ func next(chosen = -1):
 			gun = kit,
 			ammo = 1 if party.glitch == 4 else LOAD[kit] if kit >= 0 else 0,
 			charge = 0,
+			wind = 0.0,
+			magnet_target = -1,
+			perfect = false,
+			stun = 0.0,
+			stomp_guard = 0.0,
+			flop = 0.0,
+			rise = 0.0,
+			bubble = 0.0,
+			wiggles = 0,
 			boost = 0.0,
 			warp = 0.0,
+			submerged = 0.0,
 			voice = 0.0,
 			watch = -1,
 			launch_time = 0.0,
@@ -196,11 +207,20 @@ func next(chosen = -1):
 		var gold = map != TRAINING and i == Arenas.EXTRA[map][0] and party.glitch != 3
 		var seed_index = round_no - 1 + [0, 0, 1, 1, 4, 5, 6, 7, 8, 9, 3, 2][i % 12]
 		var g = prize() if gold else dispenser(seed_index)
+		if combat.preview and map == TRAINING and i < 4 and party.glitch != 3:
+			var lab_gun = [Combat.TUNA, Combat.BUBBLE, Combat.MAGNET, Combat.ROCKET][i]
+			if combat.available(lab_gun):
+				g = lab_gun
+		elif boxes_enabled() and (gold or (map == Arenas.FREIGHT and i == 5)):
+			g = Combat.BOX
+		elif gold and combat.preview:
+			g = featured(g)
 		var item = {
 			pos = Vector2(x, f[1] - 16),
 			gun = g,
-			ammo = LOAD[g],
-			wait = 0.0,
+			ammo = 1 if g == Combat.BOX else LOAD[g],
+			# Give the opening race to the boxes. Backup guns arrive after four seconds.
+			wait = 4.0 if map == Arenas.FREIGHT and i < 4 and boxes_enabled() else 0.0,
 			fixed = true,
 			ledge = i,
 			gold = gold
@@ -209,7 +229,19 @@ func next(chosen = -1):
 		stations[i] = item
 
 	if map == TRAINING:
-		for pair in [[120, 2], [320, 8], [900, 9], [1160, 3]]:
+		var rack = [[120, 2], [320, 8], [900, 9], [1160, 3]]
+		if combat.preview:
+			rack.append_array(
+				[
+					[220, 0],
+					[1060, 1],
+					[425, Combat.BALL],
+					[795, Combat.GRAVITY],
+					[530, Combat.BOOMERANG],
+					[690, Combat.LID]
+				]
+			)
+		for pair in rack:
 			var g = combat.cycle(pair[1])
 			loot.append(
 				{pos = Vector2(pair[0], 616), gun = g, ammo = LOAD[g], wait = 0.0, fixed = true}
@@ -219,6 +251,42 @@ func next(chosen = -1):
 		loot.clear()
 		stations.clear()
 		fixed_count = 0
+
+
+# Only the first crown can feature a new weapon. Opening pairs and
+# regular refills keep their local pool. Box stages use the parcel table.
+const SPOTLIGHT = [
+	Combat.LID, Combat.BALL, Combat.TUNA, -1, Combat.ROCKET,
+	-1, Combat.BALL, Combat.GRAVITY, Combat.ROCKET, Combat.GRAVITY,
+	Combat.LID, Combat.BUBBLE, Combat.MAGNET, Combat.BOOMERANG, Combat.TUNA,
+	Combat.BUBBLE, Combat.MAGNET, Combat.BOOMERANG, Combat.ROCKET, Combat.GRAVITY, -1
+]
+
+
+func featured(fallback):
+	var gun = SPOTLIGHT[map]
+	if gun < 0 or not combat.available(gun):
+		return fallback
+	if gun == Combat.ROCKET:
+		return gun if round_no % 3 == 0 else fallback
+	if gun == Combat.GRAVITY:
+		return gun if round_no % 3 == 2 else fallback
+	return fallback if round_no % 3 == 2 else gun
+
+
+func boxes_enabled():
+	return (
+		party.rules["Arena toys"] and party.glitch not in [3, 4]
+		and (map == Arenas.FREIGHT or (combat.preview and map in [3, Arenas.MEDIUM]))
+	)
+
+
+func refill(item):
+	var gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
+	if item.gun == Combat.BOX and map == Arenas.FREIGHT and boxes_enabled():
+		gun = Combat.BOX
+	item.gun = gun
+	item.ammo = 1 if gun == Combat.BOX else LOAD[gun]
 
 
 func prize():
@@ -233,6 +301,8 @@ func prize():
 func refill_delay(item):
 	if map == TRAINING:
 		return 4.0
+	if item.gun == Combat.BOX:
+		return 15.0
 	return Arenas.GOLD_REFILL if item.get("gold", false) else Arenas.REFILL
 
 
@@ -263,12 +333,16 @@ func toggle_combat(feature):
 		return
 	if not combat.available(starter):
 		starter = -1
+	if feature in GUNS.slice(Combat.BOOMERANG):
+		shots = shots.filter(func(shot): return shot.gun != GUNS.find(feature))
 	for item in loot:
-		if not combat.available(item.gun):
-			item.gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
-			item.ammo = LOAD[item.gun]
+		if item.gun != Combat.BOX and not combat.available(item.gun):
+			refill(item)
 	for p in players:
-		if not combat.available(p.gun):
+		if feature == "Bubble":
+			p.bubble = 0.0
+			p.wiggles = 0
+		if p.gun != Combat.BOX and not combat.available(p.gun):
 			combat.clear_action(p)
 			p.gun = -1
 			p.ammo = 0
@@ -289,6 +363,16 @@ func kill(p, source = -1, kind = ""):
 		if kind == "return":
 			party.stats[source][3] += 1
 	p.alive = false
+	combat.clear_action(p)
+	p.stun = 0.0
+	p.stomp_guard = 0.0
+	p.flop = 0.0
+	p.rise = 0.0
+	p.bubble = 0.0
+	p.wiggles = 0
+	for shot in shots:
+		if shot.gun == Combat.BALL and shot.owner == p.id:
+			shot.cancelled = true
 	p.boost = 0.0
 	p.charge = 0
 	p.respawn = 0.0 if map == TRAINING else 0.35 if lab else 0.75
@@ -311,12 +395,14 @@ func move_player(p, keys, dt, prediction = false):
 	p.land = maxf(0, p.land - dt)
 	var press = keys & ~p.prev
 	p.prev = keys
-	party.before(self, p, keys, press, dt, prediction)
+	var flop = combat.preview and Tricks.starts_flop(self, p, keys, press)
+	party.before(self, p, keys, press & ~MEOW if flop else press, dt, prediction)
 	p.launch_time = maxf(0, p.launch_time - dt)
 	if not p.alive:
 		p.respawn -= dt
 		if practice and p.respawn <= 0:
 			p.alive = true
+			p.submerged = 0.0
 			combat.clear_action(p)
 			p.guard = 0.0
 			p.slam = 0.0
@@ -335,11 +421,29 @@ func move_player(p, keys, dt, prediction = false):
 			p.gun = party.kit(self, p.id)
 			p.ammo = 1 if party.glitch == 4 else LOAD[p.gun] if p.gun >= 0 else 0
 		return
+	if p.bubble > 0:
+		Combat.Hazards.float_cat(self, p, press, dt, prediction)
+		# Floating replaces movement, but a bubble cannot shield a cat from
+		# drowning or a lethal jet or lava bomb.
+		if map in [Arenas.FLOOD, Arenas.CONCERT, Arenas.ERUPTION]:
+			machines.interact(self, p, prediction, dt)
+		return
 	machines.carry(self, p)
+	var restrained = combat.preview and Tricks.restrict(self, p, keys, press, flop, dt, prediction)
+	if restrained:
+		keys = 0
+		press = 0
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))
 	if dx:
 		p.face = dx
-	p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
+	# Releasing aim and the trigger together commits the direction last shown.
+	var winding = keys & FIRE or (p.gun in [Combat.BALL, Combat.BOOMERANG] and keys & THROW)
+	if p.wind <= 0 or winding:
+		p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
+	if p.gun == Combat.ROCKET and keys & DOWN and keys & FIRE:
+		p.aim = Vector2(dx, 1).normalized()
+		keys &= ~DOWN
+		press &= ~DOWN
 	p.cd -= dt * (1.35 if p.boost > 0 else 1.0)
 	p.kick = max(0, p.kick - dt)
 	combat.reel(p, keys, self, dt)
@@ -347,7 +451,9 @@ func move_player(p, keys, dt, prediction = false):
 	var dash_ready = not p.spent
 	movement.advance(self, p, keys, press, dx, dt)
 	party.interact(self, p, prediction)
-	machines.interact(self, p, prediction)
+	machines.interact(self, p, prediction, dt)
+	if not p.alive:
+		return
 	if not prediction:
 		if dash_ready and p.spent:
 			party.reward(self, p, 12)
@@ -361,11 +467,25 @@ func move_player(p, keys, dt, prediction = false):
 			party.reward(self, p, 35)
 	if (
 		not prediction
-		and (p.pos.y > bounds.y + 35 or (p.slam > 0 and movement.wall_side(p, bounds.x) != 0))
+		and (
+			p.pos.y > bounds.y + 35
+			or (map == Arenas.TRAIN and p.pos.y >= Arenas.Train.RAIL)
+			or (p.slam > 0 and movement.wall_side(p, bounds.x) != 0)
+		)
 	):
 		kill(p)
 		return
-	if press & THROW:
+	if restrained:
+		return
+	if (
+		p.gun in [Combat.BALL, Combat.BOOMERANG, Combat.GRAVITY]
+		and p.ammo > 0
+		and p.cd <= 0
+		and not press & GRAB
+		and (p.gun != Combat.GRAVITY or not press & THROW)
+	):
+		combat.wind_up(self, p, keys, dt, prediction)
+	elif press & THROW:
 		if not prediction:
 			combat.toss(self, p)
 	elif press & GRAB:
@@ -380,7 +500,7 @@ func move_player(p, keys, dt, prediction = false):
 
 
 func hurtbox(p):
-	var height = 18 if p.slide > 0 else 44
+	var height = 18 if p.slide > 0 or p.get("flop", 0) > 0 else 44
 	return Rect2(p.pos - Vector2(17, height), Vector2(34, height))
 
 
@@ -430,10 +550,14 @@ func tick(inputs, dt):
 		if item.wait > 0:
 			item.wait -= dt
 			if item.wait <= 0:
-				item.gun = prize() if item.get("gold", false) else dispenser(0, item.gun)
-				item.ammo = LOAD[item.gun]
+				refill(item)
 	for p in players:
 		move_player(p, inputs[p.id], dt)
+	if combat.preview:
+		Tricks.contacts(self)
+		for p in players:
+			if p.gun == Combat.MAGNET:
+				Combat.Gear.magnet(self, p, dt)
 	for p in players:
 		combat.melee(self, p)
 		if p.dash > 0 or p.swing > 0:

@@ -55,6 +55,10 @@ func run():
 	)
 	pad(rb)
 	check(m.page == "Arena", "Shoulder to arenas")
+	check(s.TRAINING == s.NAMES.size() - 1 and s.NAMES.back() == "Claw Lab", "Lab stays last")
+	for row in [s.TRAINING, 0, 10, 19, 3]:
+		m.picker.reveal(row, s.TRAINING + 1)
+		check(row >= m.picker.first and row < m.picker.first + m.picker.VISIBLE, "Scroll through all arenas")
 	for stage in s.TRAINING:
 		m.index = stage + 1
 		pad(m.OKAY)
@@ -64,10 +68,13 @@ func run():
 	m.index = 4
 	pad(m.OKAY)
 	pad(m.OKAY)
-	check(g.roster.rotation == [0, 1, 2, 4, 5, 6, 7, 8, 9, 3], "Remove and append to reorder")
+	var reordered = range(s.TRAINING)
+	reordered.erase(3)
+	reordered.append(3)
+	check(g.roster.rotation == reordered, "Remove and append to reorder")
 	m.index = 0
 	pad(m.CANCEL)
-	check(g.roster.rotation.size() == 10, "Browsing does not change order")
+	check(g.roster.rotation.size() == s.TRAINING, "Browsing does not change order")
 	g.roster.activate(g, "Arena", 1)
 	check(m.index == 1, "Restore first selection")
 	pad(m.UP)
@@ -125,6 +132,7 @@ func run():
 	pad(m.OKAY)
 	pad(m.CANCEL)
 	check(g.net.loss == 0 and not g.net.panel, "Reset and close network panel")
+	s.combat.preview = false
 	for stage in s.TRAINING:
 		s.next(stage)
 		check(s.fixed_count >= 5 and s.fixed_count <= 8, "Sparse weapon count")
@@ -132,10 +140,12 @@ func run():
 		for i in 4:
 			check(s.stations.has(i) and not s.stations[i].gold, "Regular starter")
 		var prize = s.stations[s.Arenas.EXTRA[stage][0]]
-		check(prize.gun in s.Arenas.PRIZES[stage], "Curated weapon")
+		var freight = stage == s.Arenas.FREIGHT
+		check(prize.gun == s.Combat.BOX if freight else prize.gun in s.Arenas.PRIZES[stage], "Curated weapon")
 		s.combat.take(s, s.players[0], prize)
 		s.combat.take(s, s.players[1], s.stations[0])
-		check(prize.wait == 12.0 and s.stations[0].wait == 8.0, "Staggered refill")
+		check(prize.wait == (15.0 if freight else 12.0) and s.stations[0].wait == 8.0, "Staggered refill")
+	s.combat.preview = true
 	s.next(s.TRAINING)
 	check(s.refill_delay(s.loot[0]) == 4.0, "Training rack unchanged")
 	g.lobby()

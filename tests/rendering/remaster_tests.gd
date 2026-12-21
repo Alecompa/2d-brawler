@@ -31,7 +31,7 @@ func run():
 	game.roster.title = false
 	game.toggle_device(-2)
 	await capture("lobby")
-	var gallery = Image.create(1280, 1800, false, Image.FORMAT_RGBA8)
+	var gallery = Image.create(1920, ceili(game.sim.TRAINING / 3.0) * 360, false, Image.FORMAT_RGBA8)
 	for i in game.sim.TRAINING:
 		game.open_lab(i)
 		game.clock_time = 17.1 if i == game.sim.MEDIUM else 5.1
@@ -71,7 +71,7 @@ func run():
 			failures += 1
 		frame.resize(640, 360, Image.INTERPOLATE_NEAREST)
 		frame.convert(Image.FORMAT_RGBA8)
-		gallery.blit_rect(frame, Rect2i(0, 0, 640, 360), Vector2i(i % 2 * 640, i / 2 * 360))
+		gallery.blit_rect(frame, Rect2i(0, 0, 640, 360), Vector2i(i % 3 * 640, i / 3 * 360))
 		var target = (
 			game.sim.scenery.props.size() - 1 if i in [3, 7] else 2 if i in [0, 8, 9] else 0
 		)

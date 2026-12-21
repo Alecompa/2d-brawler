@@ -34,6 +34,7 @@ var settings_path = "user://audio.cfg"
 var autoplay = AudioServer.get_driver_name() != "Dummy"
 var music = AudioStreamPlayer.new()
 var sounds = {}
+var coils = []
 var tracks = {}
 var remaining = []
 var title = ""
@@ -48,6 +49,8 @@ var save_timer = Timer.new()
 
 func _ready():
 	sounds = Synth.build(self)
+	for seat in 4:
+		coils.append(Synth.player_for(self, sounds.coil.stream))
 	sounds.victory.finished.connect(restore_music)
 	add_child(music)
 	add_child(ambience)
@@ -165,6 +168,25 @@ static func channel(key):
 			in [
 				"empty",
 				"dry",
+				"coil",
+				"magnet",
+				"snatch",
+				"well",
+				"burst",
+				"sizzle",
+				"shock",
+				"bubble",
+				"trap",
+				"blop",
+				"plink",
+				"rocket",
+				"detonate",
+				"orb",
+				"swap",
+				"blade",
+				"return",
+				"lid",
+				"block",
 				"slash",
 				"swing",
 				"hook",
@@ -181,6 +203,27 @@ static func channel(key):
 	):
 		return "Weapons"
 	return "Effects"
+
+
+# Follow replicated charge state so a missed packet cannot leave a coil ringing.
+func update_coils(s, active):
+	for seat in coils.size():
+		var p = s.players[seat] if active and seat < s.players.size() else null
+		var voice = coils[seat]
+		if (
+			not p
+			or not p.alive
+			or p.gun != s.Combat.MAGNET
+			or p.wind <= 0
+			or muted
+			or levels.Master == 0
+			or levels.Weapons == 0
+		):
+			if voice.playing:
+				voice.stop()
+		elif not voice.playing:
+			voice.volume_db = gain("Weapons")
+			voice.play(p.wind * s.Combat.Gear.LATCH_TIME)
 
 
 func play_effect(key):

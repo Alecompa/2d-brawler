@@ -1,5 +1,8 @@
 extends "res://code/rendering/art.gd"
 
+const HazardArt = preload("res://code/rendering/hazard_art.gd")
+const GearArt = preload("res://code/rendering/gear_art.gd")
+const EscapeArt = preload("res://code/rendering/escape_art.gd")
 var game
 var machines = preload("res://code/rendering/mechanisms.gd").new()
 var districts = preload("res://code/rendering/districts.gd").new()
@@ -139,14 +142,79 @@ func _draw():
 				hitboxes,
 				sim.movement,
 				danger,
-				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"]
+				sim.winner == p.id and sim.slow <= 0 and game.mode in ["result", "over"],
+				game.collection.looks[p.id],
+				sim.combat.preview
 			)
-			if p.slide <= 0 and game.mode == "play":
+			if p.get("stun", 0) > 0:
+				for k in 3:
+					var spin = p.stun * 22 + k * TAU / 3
+					var star = head + Vector2(roundi(9 * cos(spin)), -20 + roundi(3 * sin(spin)))
+					stamp([".c.", "cwc", ".c."], star.x - 1, star.y - 1, palette(GOLD))
+			if p.get("perfect", false):
+				var hand = head + Vector2(9 * p.face, -6)
+				for k in 2:
+					var spin = clock_time * 7 + k * PI
+					var gem = hand + Vector2(roundi(7 * cos(spin)), roundi(6 * sin(spin)))
+					stamp(
+						["..c..", "..w..", "cwwwc", "..w..", "..c.."],
+						gem.x - 2,
+						gem.y - 2,
+						palette(GOLD)
+					)
+			if p.get("bubble", 0) > 0:
+				HazardArt.shell(self, head - Vector2(0, 6), p)
+			if (
+				p.gun == sim.Combat.MAGNET
+				and p.ammo > 0
+				and p.cd <= 0
+				and p.guard <= 0
+				and p.bubble <= 0
+				and p.flop <= 0
+				and p.stun <= 0
+				and p.rise <= 0
+			):
+				GearArt.passive(
+					self,
+					head - Vector2(0, 3 if p.slide > 0 else 6),
+					sim.combat.values["Magnet dist"]
+				)
+			if p.magnet_target >= 0 and p.magnet_target < sim.players.size():
+				GearArt.link(
+					self,
+					head - Vector2(0, 6),
+					game.screen_pos(sim.players[p.magnet_target]) - Vector2(0, 6),
+					p.wind
+				)
+			if p.get("wind", 0) > 0.06 and p.gun in [sim.Combat.GRAVITY, sim.Combat.BALL, sim.Combat.BOOMERANG]:
+				GearArt.charging(self, sim, p, head)
+			if (
+				p.slide <= 0
+				and p.get("flop", 0) <= 0
+				and game.mode == "play"
+				and Closet.original(game.collection.looks[p.id])
+			):
 				accessory(face + Vector2(0, -10), sim.party.skins[p.id], c)
 	for s in sim.shots:
 		var pos = game.screen_pos(s)
-		if s.thrown:
+		if s.has("field"):
+			var spark = (Vector2.RIGHT.rotated(clock_time * 7 + s.uid) * 3).round()
+			box(pos.x + spark.x, pos.y + spark.y, 1, 1, GearArt.FIELD)
+			box(pos.x - spark.x, pos.y - spark.y, 1, 1, MINT)
+		if s.gun == ReturnArt.Combat.BOOMERANG:
+			ReturnArt.blade(self, s, pos)
+		elif s.gun == ReturnArt.Combat.LID:
+			ReturnArt.disc(self, s, pos)
+		elif s.thrown:
 			weapon(pos, s.gun, Vector2.RIGHT.rotated(round(clock_time * 22) * PI / 4))
+		elif s.gun == sim.Combat.TUNA:
+			HazardArt.fish(self, sim, s, pos)
+		elif s.gun == sim.Combat.BUBBLE:
+			HazardArt.bead(self, pos, s)
+		elif s.gun == sim.Combat.ROCKET:
+			EscapeArt.missile(self, s, pos)
+		elif s.gun == sim.Combat.BALL:
+			EscapeArt.orb(self, s, pos, sim.combat.values["Swap ms"])
 		elif s.gun in [2, 8]:
 			weapon(pos - Vector2(0, 4), s.gun)
 			if fmod(s.life, 0.10 if s.life < 0.45 else 0.25) < 0.06:
@@ -159,11 +227,15 @@ func _draw():
 			draw_line(tail, pos, COLORS[s.owner], 3)
 			draw_line(tail, pos, MILK, 1)
 			box(pos.x - 1, pos.y - 1, 3, 3, MILK)
+	if sim.map == sim.Arenas.CONCERT:
+		game.sky.locations.Concert.foreground(self, sim)
+	elif sim.map == sim.Arenas.FLOOD:
+		game.sky.locations.NewDistricts.foreground(self, sim)
 	for s in game.rings:
 		if s.has("kind"):
 			game.Contacts.draw(self, s)
 			continue
-		var radius = round(sim.tune["Blast radius"] * 0.25)
+		var radius = round(s.get("radius", sim.tune["Blast radius"]) * 0.25)
 		draw_circle((s.p * 0.25).round(), radius, Color(1, 0.35, 0.16, s.life * 2))
 		draw_circle((s.p * 0.25).round(), round(radius * (1 - s.life * 3)), MILK, false, 2)
 	for s in game.sparks:

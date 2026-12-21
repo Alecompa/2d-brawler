@@ -12,6 +12,8 @@ var series = preload("res://code/gameplay/series.gd").new()
 var brains = []
 var crt = ColorRect.new()
 var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
+var collection = Closet.new()
+var wardrobe = preload("res://code/ui/wardrobe.gd").new()
 var roster = preload("res://code/ui/lobby.gd").new()
 const KEYS = [
 	[KEY_A, KEY_D, KEY_Q, KEY_S, KEY_W, KEY_E, KEY_F, KEY_R, KEY_X, KEY_Z],
@@ -80,7 +82,15 @@ var muted: bool:
 		mixer.muted = value
 
 
+func _init():
+	super()  # Build the shared pixel font before the first menu.
+	sim.combat.preview = true
+
+
 func _ready():
+	if "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
+		collection.path = ""
+	collection.restore()
 	bindings.setup(KEYS)
 	camera.dynamic = bindings.dynamic
 	if bindings.fullscreen:
@@ -202,6 +212,8 @@ func bots(delta, level = -1):
 
 
 func remove_seat(i):
+	wardrobe.remove(i)
+	collection.remove(i)
 	devices.remove_at(i)
 	sim.party.bot_levels.remove_at(i)
 	sim.party.bot_levels.append(-1)
@@ -253,6 +265,7 @@ func connection(id, connected):
 	if net.role == "client":
 		if not connected and net.pad == id:
 			net.pad = null
+			wardrobe.clear()
 			roster.focus = false
 			net.say("PAD LOST   A REJOIN OR 1 / 2 KEYS")
 		return
@@ -265,6 +278,7 @@ func connection(id, connected):
 
 
 func lobby():
+	collection.token = ""
 	series.reset()
 	if sim.lab:
 		sim.lab = false
@@ -311,6 +325,7 @@ func open_lab(index):
 	if not sim.lab:
 		camera.dynamic = false
 		sim.lab_weapon = 0
+	wardrobe.clear()
 	sim.lab = true
 	sim.practice = true
 	quick_lab = false
@@ -322,9 +337,9 @@ func open_lab(index):
 
 func lab_equip(d):
 	var player = sim.players[0]
-	sim.lab_weapon = posmod(sim.lab_weapon + d, Sim.GUNS.size())
+	sim.lab_weapon = posmod(sim.lab_weapon + d, sim.combat.gun_count())
 	while not sim.combat.available(sim.lab_weapon):
-		sim.lab_weapon = posmod(sim.lab_weapon + d, Sim.GUNS.size())
+		sim.lab_weapon = posmod(sim.lab_weapon + d, sim.combat.gun_count())
 	sim.combat.clear_action(player)
 	player.gun = sim.lab_weapon
 	player.ammo = Sim.LOAD[player.gun]
@@ -338,6 +353,7 @@ func train():
 	if sim.lab:
 		sim.lab = false
 		camera.dynamic = bindings.dynamic
+	wardrobe.clear()
 	sim.practice = true
 	sim.start(devices.size(), randi())
 	sim.round_no = 0
@@ -350,6 +366,8 @@ func train():
 func launch():
 	if devices.size() < 2 or missing():
 		return
+	wardrobe.clear()
+	collection.begin()
 	sim.start(devices.size(), randi(), -1, roster.rotation)
 	reset_view()
 	mode = "ready"
@@ -370,6 +388,7 @@ func toggle_device(id):
 		remove_seat(devices.find(id))
 	elif devices.size() < 4:
 		devices.append(id)
+		collection.join(self,devices.size()-1)
 	else:
 		net.say("LOBBY FULL")
 		return
@@ -542,6 +561,7 @@ func step_game(dt):
 			mode = "play"
 			play("round")
 	elif mode == "play":
+		collection.ticks += 1
 		sim.tick(bits, dt)
 		for event in sim.events:
 			if net.role == "host" and not net.links.is_empty():
@@ -556,6 +576,7 @@ func step_game(dt):
 		if timer <= 0:
 			if sim.champion() >= 0:
 				series.record(sim.scores, sim.champion())
+				collection.finish(self)
 				mode = "over"
 			else:
 				sim.next()
@@ -571,6 +592,7 @@ func _process(dt):
 	highlights.update(self, dt)
 	if not highlights.automatic:
 		ui.podium.update(self, dt)
+	mixer.update_coils(sim, mode == "play" and not paused)
 	mixer.update_ambience(sim.map if mode in ["ready", "play", "result"] else -1, paused, dt)
 	if mode == "play" and not paused:
 		alerts.update(self)
@@ -660,24 +682,44 @@ func effect(e):
 	if kind == "fire" and e.size() > 3:
 		play("fire" + str(e[3]))
 	elif kind == "meow":
-		play("meow" + str(sim.party.skins[e[2]]))
+		wardrobe.voice(self,e[2],collection.looks[e[2]][5])
 	elif kind != "shell":
 		play(kind)
-	if kind in ["empty", "dry"]:
+	if kind in ["empty", "dry", "alarm"]:
 		return
 	if kind == "heart":
 		sparks.append({kind = kind, p = e[1], v = Vector2(0, -280), life = 0.46, c = PINK})
 		return
-	if kind == "boom":
-		rings.append({p = e[1], life = 0.24})
+	if kind == "magnet":
+		rings.append(
+			{
+				kind = kind,
+				p = e[1],
+				end = e[3],
+				gun = e[4],
+				radius = sim.combat.values["Magnet dist"],
+				life = Contacts.LIFE
+			}
+		)
+	if kind == "burst":
+		rings.append({kind = kind, p = e[1], outgoing = e[3], life = Contacts.LIFE})
+	if kind == "swap":
+		for point in [e[1], e[3]]:
+			rings.append({kind = kind, p = point, life = Contacts.LIFE})
+	if kind in ["boom", "detonate"]:
+		var radius = e[3] if kind == "detonate" else sim.tune["Blast radius"]
+		rings.append({p = e[1], life = 0.24, radius = radius})
 		for particle in sparks:
 			var delta = particle.p - e[1]
-			if delta.length() < sim.tune["Blast radius"] and particle.kind != "ghost":
+			if delta.length() < radius and particle.kind != "ghost":
 				particle.v += delta.normalized() * 420
 	if not sim.combat.enabled("Sparks"):
 		return
-	if kind in ["catch", "bonk", "bank"] and sim.combat.values["Sparks %"] > 0:
-		var outgoing = e[3] if kind == "bank" and e.size() > 3 else Vector2.UP
+	if (
+		kind in ["catch", "perfect", "stomp", "bonk", "bank", "block", "return"]
+		and sim.combat.values["Sparks %"] > 0
+	):
+		var outgoing = e[3] if e.size() > 3 else Vector2.UP
 		rings.append({kind = kind, p = e[1], life = Contacts.LIFE, outgoing = outgoing})
 	if kind == "shell":
 		sparks.append(
@@ -685,15 +727,23 @@ func effect(e):
 		)
 		return
 	var tint = GOLD if e[2] < 0 else COLORS[e[2]]
+	if kind in ["blop", "bubble", "trap"]:
+		tint = Color("7bfaff")
+	if kind in ["unbox", "shock", "sizzle", "perfect", "riposte", "stomp", "crush"]:
+		tint = GOLD
 	if kind == "ko":
 		sparks.append({p = e[1], v = Vector2(0, -95), kind = "ghost", life = 0.68, c = tint})
-	var big = kind in ["ko", "boom", "bonk"]
+	var big = kind in ["unbox", "ko", "boom", "detonate", "bonk"]
 	var count = roundi((24 if big else 6) * sim.combat.values["Sparks %"] * 0.01)
 	for i in count:
 		var v = Vector2.RIGHT.rotated(randf() * TAU) * randf_range(70, 420 if big else 160)
-		if kind == "boom":
+		if kind == "unbox":
+			v.y = -absf(v.y) - 80
+			tint = [GOLD, MINT, PINK, MILK][i % 4]
+		elif kind in ["boom", "detonate"]:
 			v *= 1.5
-		elif kind in ["catch", "steal", "hook"]:
+			tint = GOLD if i % 2 else Color("ff6230")
+		elif kind in ["catch", "steal", "hook", "stomp", "perfect", "crush"]:
 			v.y = -abs(v.y) - 90
 		elif kind == "bank":
 			v.y = -abs(v.y) * 1.5
@@ -961,7 +1011,7 @@ func seats():
 		box(x + 1, 1, 78, 14, NAVY)
 		box(x + 1, 15, 78, 1, c)
 		box(x + 1, 1, 2, 14, c)
-		cat_icon(Vector2(x + 11, 8), sim.party.skins[i], c)
+		cat_icon(Vector2(x + 11, 8), sim.party.skins[i], c, collection.looks[i])
 		label(("B" if devices[i] == BOT else "P") + str(i + 1), x + 21, 5, c)
 		var p = sim.players[i]
 		if sim.party.rules.Overcharge:
@@ -1052,7 +1102,8 @@ func _draw():
 				continue
 			var pos = camera.offset + camera.zoom * screen_pos(p)
 			var x = clampi(roundi(pos.x), 6, 314)
-			var y = roundi(pos.y - 17 * camera.zoom) - 9
+			var height = tag_height(p, collection.looks[p.id])
+			var y = roundi(pos.y - height * camera.zoom) - 9
 			if y < 17 or y > 154:
 				continue
 			box(x - 5, y, 11, 7, INK)
@@ -1064,7 +1115,7 @@ func _draw():
 		seats()
 		diagnostics.draw(self)
 	if paused and net.role == "client":
-		banner("HOST PAUSED", "F10 SETTINGS", GOLD)
+		banner("HOST PAUSED", "START SETTINGS" if ui.pad_active(self) else "F10 SETTINGS", GOLD)
 	if debug:
 		menu()
 	net.overlay()

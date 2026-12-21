@@ -47,7 +47,7 @@ func run():
 		var fingerprint = hash(stream.data)
 		check(fingerprint not in distinct, key + " duplicates another cue")
 		distinct.append(fingerprint)
-	check(Synth.Performances.CALLS.size() == sim.party.CATS.size(), "Every cat has a voice")
+	check(Synth.Performances.CALLS.size() == sim.party.CATS.size() + 4, "Every cat has a voice")
 	for skin in sim.party.CATS.size():
 		sim.party.skins[0] = skin
 		game.effect(["meow", Vector2.ZERO, 0])
@@ -58,7 +58,7 @@ func run():
 		game.mixer.channel("empty") == "Weapons" and game.mixer.channel("dry") == "Weapons",
 		"Ammo mixer"
 	)
-	for gun in sim.GUNS.size():
+	for gun in WEAPONS.size():
 		sim.start(2, 14, 0)
 		var p = sim.players[0]
 		p.gun = gun
@@ -71,6 +71,56 @@ func run():
 			p.gun == gun and p.ammo == 0 and sounds.empty.playing and sounds[WEAPONS[gun]].playing,
 			sim.GUNS[gun] + " cue"
 		)
+	sim.combat.preview = true
+	for key in [
+		"coil",
+		"magnet",
+		"snatch",
+		"well",
+		"burst",
+		"sizzle",
+		"shock",
+		"bubble",
+		"trap",
+		"blop",
+		"plink"
+	]:
+		check(game.mixer.channel(key) == "Weapons", key + " channel")
+		game.effect([key, Vector2.ZERO, 0, Vector2.RIGHT, 0])
+		check(sounds[key].playing, key + " cue")
+	sim.start(2, 73, 0)
+	var thief = sim.players[0]
+	thief.gun = sim.Combat.MAGNET
+	thief.wind = 0.3
+	game.mixer.update_coils(sim, true)
+	check(
+		game.mixer.coils[0].playing and not game.mixer.coils[1].playing, "Coil follows active seat"
+	)
+	thief.wind = 0.0
+	game.mixer.update_coils(sim, true)
+	check(not game.mixer.coils[0].playing, "Broken link cuts off audio")
+	for key in ["rocket", "detonate", "orb", "swap"]:
+		check(game.mixer.channel(key) == "Weapons", key + " channel")
+		game.effect([key, Vector2.ZERO, 0, 152.5 if key == "detonate" else Vector2.RIGHT])
+		check(sounds[key].playing, key + " preview cue")
+	for key in ["blade", "return", "lid", "block"]:
+		check(game.mixer.channel(key) == "Weapons", key + " channel")
+		if key in ["blade", "lid"]:
+			sim.start(2, 14, 0)
+			var thrower = sim.players[0]
+			thrower.gun = sim.Combat.BOOMERANG if key == "blade" else sim.Combat.LID
+			thrower.ammo = 1
+			sim.combat.fire(sim, thrower)
+			for event in sim.events:
+				game.effect(event)
+			check(thrower.gun == -1, "The weapon itself leaves the hand")
+		else:
+			game.effect([key, Vector2.ZERO, 0, Vector2.RIGHT])
+			check(
+				game.rings.back().kind == key and game.rings.back().outgoing == Vector2.RIGHT,
+				key + " direction"
+			)
+		check(sounds[key].playing, key + " cue")
 	game.mode = "ready"
 	game.timer = 0
 	game.step_game(1.0 / 120)

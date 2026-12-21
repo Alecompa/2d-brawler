@@ -58,7 +58,9 @@ func kit(sim, seat):
 	if sim.lab:
 		return sim.combat.cycle(sim.lab_weapon)
 	if variant == Variant.ARMS_RACE and sim.map != sim.TRAINING:
-		var ladder = range(sim.GUNS.size()).filter(func(gun): return sim.combat.available(gun))
+		var ladder = range(sim.combat.gun_count()).filter(
+			func(gun): return sim.combat.available(gun)
+		)
 		return ladder[sim.scores[seat] % ladder.size()]
 	match glitch:
 		3:
@@ -66,7 +68,7 @@ func kit(sim, seat):
 		4:
 			return 0
 		6:
-			return sim.combat.cycle(sim.rng.randi_range(0, sim.GUNS.size() - 1))
+			return sim.combat.cycle(sim.rng.randi_range(0, sim.combat.gun_count() - 1))
 	return sim.starter
 
 
@@ -191,7 +193,7 @@ func cabinet(sim, point, owner):
 		return false
 	toy_ready = false
 	refill = 10.0
-	var g = sim.combat.cycle(sim.rng.randi_range(0, sim.GUNS.size() - 1))
+	var g = sim.dispenser(sim.rng.randi_range(0, 3))
 	sim.combat.loose(sim, Vector2(640, 560), g, sim.LOAD[g])
 	sim.loot.back().vy = -390
 	sim.emit("warp", point, owner)

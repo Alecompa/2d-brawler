@@ -1,36 +1,69 @@
 # Playtesting Fuse Cats
 
-## Quick start
+[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Field guide](field-guide.md)
 
-Launch [Review Phase 4.command](../Review%20Phase%204.command) on macOS and open the [local dashboard](http://127.0.0.1:8744/). Choose **Playtest** and select **One round** for a quick finish, **Lobby** for normal joining or **Five rounds** for the soundtrack tour. Press **Space**, **2** or controller **A** at the title. The tour and single round add three bots automatically.
+## Combined checks
 
-With Godot on your PATH, run `godot --path . --script tools/phase4_match.gd -- --one-round`. Replace `--one-round` with `--lobby` or omit both trailing arguments for the tour. Use `godot --path .` for standard preferences.
+1. Join with two different inputs. Equip different outfits, add two bots and choose a rotation that includes Midnight Express, Neon Concert and Snow Pass. Play **Expanded**, then **Original**. Check that the eight extra weapons and four tricks are only available in Expanded.
+2. With the pointer, keys and a pad, open each lobby tab. Check focus after returning from Settings, then unplug a controller while editing a card. Confirm another player can still navigate. Open diagnostics, the mixer and the movement and combat editors. Adjust one value in each and reset it.
+3. Repeat with a [guest](network.md) and add network delay. Compare ammo, charges, the colour of the player who gets credit, the position of moving gear and the score. Skip a replay on one screen. Both players should reach the same next round.
 
-## Phase 4 checks
+![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
-In [Batch 4](design/phase4-review.md), compare Heavy Lifting frames 7 and 8. Both eyes should move together and remain two pixels tall across the loop.
+Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, 1,640 combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](#weapon-drills) separately. Use two physical controllers and separate computers for the hands-on checks.
 
-1. Choose **Playtest → Lobby**. Join with two pads and keys **1** and **2**. Change each cat and colour independently. Open the menu on one pad while the other seats edit their cards. Remove a middle player and check that each marker follows its device.
-2. Check the bottom row in Cat Select. **W/S** should change the WASD player’s colour and **↑/↓** should change the arrow player’s colour. The card hints should disappear if the only player is steering the menu. Click the lower edge of Arena and check that the gap above it does nothing.
-3. Try **LB/RB**, **[ / ]** and clicking the tab controls. Compare **B**, **Esc** and right click for back. Open the controller guide. Swap Jump and Grab, move Fire to a stick click and check that the old trigger shortcut disappears. Reset the pad, cancel a remap and adjust a mixer slider. Compare the guest view with the host.
-4. Choose **Playtest → One round**. Watch the final hit on Petal Pass and skip the replay with Enter, a click or pad A. Check that the podium plays once, the scores stay fixed and **Replay** still works. Repeat with Final replay and Hit effects off in **Settings → Display**. Turn on Rumble with two pads and verify that only the affected seat vibrates.
+## Wardrobe
 
-Try the eight cat calls and check the Voices slider. Finish a match with four players to see all podium places. Compare a muted finish, a full fanfare and a quick rematch. Check that the normal track returns each time.
+![Two simultaneous edits in Cat Select. P1 can equip Tabby while P2 previews the locked Live Wire outfit.](previews/wardrobe.png)
 
-For the [Phase 4 review](design/phase4-review.md), play the five-round match against three bots. In Sky Market, Switchyard and Orbit Nine, compare music and ambience independently with **F4**. In Cinder Pit, check that only the shortest fuse ticks and accelerates before detonation. Verify that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
+See the [unlock goals](field-guide.md#collection). Use a separate profile to test saving progress.
 
-## Replay and ammo checks
+| Input | Open | Change category | Change item | Equip | Cancel |
+| --- | --- | --- | --- | --- | --- |
+| WASD | C | W / S | A / D | C | Q |
+| Arrows | K | Up / Down | Left / Right | K | Slash |
+| Pad | Click LS | Click LS for next or use up / down | Left / Right | A | B |
+| Pointer | Wardrobe | Header arrows | Left or right half of portrait or item row | Equip | Back or right-click card |
 
+Start on Outfit for a complete set. Mix parts without leaving the card. A locked item stays grey and shows progress. Switch category to return to the last owned choice. Voice plays a sample. Victory previews the pose. Use Profile to change local saves. Guest is temporary and each saved profile belongs to one seat at a time.
+
+1. **Track a friend.** Give four seats the same cat and outfit with different colours. Cross at centre, slide, reverse and fire near a crown pickup. At maximum zoom out, identify each seat before and after the crossing. Repeat with follow camera and CRT. Flag the first frame where a player, weapon or warning becomes unclear.
+2. **Try before earning.** Join two local profiles and a temporary Guest. Preview a locked set, back out, then equip a starter. Check keyboard, pointer and controller. Remove the middle seat and confirm the remaining players keep their looks. Restart and check saved choices.
+3. **Check the gates.** Reach ten minutes of active play and 50 attacks on one saved profile. Finish the match, check the Live Wire notice and equip it in the lobby. The automated `tests/unlock_match_tests.gd` scenario starts a tick before the unlock. In a regular game verify that a replay, abandoned match and lab drill leave progress unchanged. Each completed rematch should advance the counter once.
+4. **Compare machines.** With three loopback guests, equip mixed sets, contend for one colour and start a match. Compare host and guest looks during play, highlights and podium under simulated loss. Disconnect one guest before completion. Only connected saved profiles receive credit, once each. Switch a guest from WASD to arrows before leaving. Confirm their equipped look returns to the original local seat. Rejoin and check for stale gear. Repeat on separate computers when available.
+
+## Weapon drills
+
+Run `godot --headless --path . --script tools/weapon_sweep.gd` for all ordered starting pairs on Claw Lab and Sunset Relay. Save `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json`. The JSON report lists non-mirror wins in weapon order, timeouts and median fight length in ticks. Report the seed, seats, input tick, expected ownership, actual ammo and replay for a disputed outcome. The 175 checks in `tests/weapon_interactions_tests.gd` cover specific collisions that a duel can miss.
+
+Join with two players and open [Claw Lab](#claw-lab) with **T**. Use **V** and **K** to change the kit. For the lift, select Sunset Relay with Arena toys enabled. Press **G** in Expanded to tune the tricks. Compare the [weapon settings](field-guide.md#expanded-arsenal) and [interaction rulings](field-guide.md#rulings).
+
+| Playtest | What to try | What to watch |
+| --- | --- | --- |
+| Perfect catch | Tap **E** or pad **X** just before the thrown blaster reaches you. Return with keyboard **X** or pad **B**. | A late catch chimes and glitters gold. Try catching earlier for a normal throw. |
+| Head stomp | Hold **W** or pad **A** to jump straight up. Have the other player step underneath, then hold **S** or D-pad Down. | Look for a rebound and short stun. Land normally to compare. |
+| Playing dead | Hold **S + Z** or Down + **Y** before the shot. Release Meow once it passes. | The cat stays alive, slides if moving and briefly cannot attack as it springs up. |
+| Lift practice | Have a friend call the lift while you stand on the stripes. On the next attempt step right at the alarm. | The approaching car only crushes grounded cats. Try calling a lift yourself in a match. |
+| Magnet practice | Aim at an armed player. Have them retreat at the tone, then stay close on a second attempt. | A broken link leaves three charges. A completed steal leaves two on the dropped Magnet. |
+
+Equip a Boomerang Blade in Claw Lab and compare a quick tap, a half charge and a full 700 ms hold with Fire and Throw. The amber line ends in a pink return marker. At a wall or the ceiling, the marker should stop at the edge. Step away or catch the returning blade.
+
+## Sound, replay and ammo
+
+Mute individual channels with **F4**. Check that a close shot flattens the ears without interrupting movement. Pause, resume and return to the lobby to check the audio transitions.
+
+- Listen for the chime break in Mango Static, the opening call in Signal Rush, the bells in Satellite Fever, the drums in Slag Hammer and the plucked melody in Lantern Run. Keep fuse ticks and the dry click audible over the music.
+- Compare the crowd on Sky Market, the rail sounds on Switchyard and the turbines on Orbit Nine. Check that ambience changes when the map changes.
 - Finish two rounds on different maps. On the podium choose Replay. A quick tap should leave the loop alone. Hold a direction for 0.45 seconds to step once, then release. Try both mouse targets, D-pad, shoulders and keyboard. Rematch and revisit the earlier game. Lobby clears the archive.
 - Empty a Double. Listen for both shots and then the descending double click. Hold Fire through cooldown and check for silence, then press again for one dry click. Throw the empty Double, catch it and verify zero ammo. Grab a fresh pickup. Repeat with Weapons muted and on a guest.
 
 ## Arena picker
 
-Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a click. Highlight a row with up/down or the pointer. The preview shows the arena at the start of the round, with light platform edges and gold moving ledges. **Arena toys** changes the preview too. Previewing a map leaves the rotation unchanged.
+Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a click. Highlight a row with up/down or the pointer. Scroll the ten-row window with the wheel or the arrows above the list. The range includes the shuffle row in match selection. The preview shows the arena at the start of the round, with light platform edges and gold moving ledges. **Arena toys** changes the preview too. Previewing a map leaves the rotation unchanged.
 
 1. Press **A / Enter** or click Petal Pass, Switchyard and Orbit Nine. The numbers show the play order. Remove Switchyard and add it again to move it to the end.
 2. Press **B / Esc** or click **Done**. Start a match and play four rounds. Expect Petal Pass, Orbit Nine, Switchyard, then Petal Pass again. Rematches restart the list at the first pick. Network guests can review the host’s list.
-3. Keep one map selected to repeat it. Choose **All arenas** or remove the last pick to shuffle all ten maps without repeats until the bag is empty.
+3. Keep one map selected to repeat it. Choose **All arenas** or remove the last pick to shuffle all 21 maps without repeats until the bag is empty.
 
 Solo Map Lab opens on the first pick or a random map under **All arenas**. The pause menu changes the lab map directly and leaves the match rotation intact.
 
@@ -40,11 +73,11 @@ Solo Map Lab opens on the first pick or a random map under **All arenas**. The p
 
 Launch [Play Map Lab.command](../Play%20Map%20Lab.command) on macOS and choose a keyboard or pad. In the regular game, join alone, leave bots out, choose **Arena** and press **Start / Space**. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
 
-Turn **Rules → Arena toys** off to compare fixed routes without props, hazards or special traversal. The switch is shared with the host's **Settings → Party** page. Claw Lab stays a separate movement course.
+Turn **Rules → Arena toys** off to compare fixed routes. Falling onto the rails in Midnight Express is still lethal. The switch is shared with the host's **Settings → Party** page. Claw Lab stays a separate movement course.
 
 | Arena | What to try | How to counter it |
 | --- | --- | --- |
-| Sunset Relay | Stand on the glowing lift arrows by the outer doors. A car rises from street level, pauses at each hallway and carries you onto the roof. | Jump out early or drop through. The car retracts empty. The spring still works. |
+| Sunset Relay | Stand on the glowing lift arrows by the outer doors. A car rises from street level, pauses at each hallway and carries you onto the roof. | Jump out early or drop through. The car retracts empty. In Expanded, its descent can crush a cat standing on the stripes. The spring still works. |
 | Split Summit | Ride the centre cable car across the gap. Its drone and dispenser move with it. | Wait for the return trip or use the lower portals. |
 | High Voltage | Jump from the marked fan grates for 34% more takeoff speed. | Break the cell on the same ledge. The fan stops and its arrows go dark. |
 | Switchyard | Ride the freight shuttle. Hit the red bolt on either upper corner container with a weapon, dash or explosion. | Jump to another route before the deck drops. |
@@ -54,10 +87,23 @@ Turn **Rules → Arena toys** off to compare fixed routes without props, hazards
 | Petal Pass | Hit the red and gold seal to break the middle of the lower crossbeam. | The upper lintel and the two side approaches remain walkable. |
 | Cinder Pit | Watch for a flashing warning. Cross above a jet during its burst to launch upward. The sides alternate. | Break the upper cell on that side to leave a smoking vent. |
 | Orbit Nine | Jump through the beacons. Gravity in the blue zone falls to 43% for cats, arrows, explosives and thrown weapons. | Fast-fall to shorten the arc or aim from outside the zone. |
+| Midnight Express | Run together to pan, then split up to zoom out. Chevrons on both catwalks warn for 1.5 seconds before the LOW sign sweeps the roof. Both ends drop onto lethal rails even with toys off. | Slide, drop to the running board or wait on a high catwalk. |
+| Neon Concert | Speakers move on beat four. Raised DJ paws give two seconds of warning before both bottom vents ignite for 0.3 seconds. | Jump just before ignition, step off the stripes or ride a speaker. |
+| Skyhook Construction | Board the yellow girder at the left dock. Follow the dotted line as the crane travels. | Jump off mid-crossing or take the fixed steps. |
+| Frozen Harbour | Stand on the middle floe below the neon icebreaker until it cracks and drops after 0.85 seconds. | Escape to the quay or climb from the shelf below. |
+| Storm Tower | The spark travels along the green strip before a shock at three seconds and every five seconds thereafter. | Jump or stand on a pink platform at discharge. |
+| Flood District | Grates sink at 2 and 2.8 seconds. Submerged cats and projectiles feel 43% gravity. The air meter empties in 2.5 seconds, causing a knockout. | Jump from the bottom shelf to refill your air as soon as your torso clears the water. Land on the side steps. |
+| Rain Relay | Water pours off both inner balcony edges. Crossing either fall cuts horizontal travel to 45% without changing jump height. | Race a second cat on the dry lower route. Speed returns as soon as you leave the water. |
+| Snow Pass | A loaded bridge sags for 0.9 seconds before it sheds. | Jump to the steps or recover below. |
+| Eruption Pit | The raft rises 210 units. Two pairs of lava bombs arc to the marked inner and outer ledges. Flight and impact are lethal. | Ride the centre. Wait a quarter of a second after impact for a splash to cool before landing. |
+| Dark Orbit | Watch the ringed planet approach. Asteroids hit the two flashing bridges at 3 and 4.25 seconds, knocking out riders. A direct hit in the air is lethal too. | Run out to the fixed pads. Each bridge returns four seconds after its impact. The next nine-second pass reverses the order. |
+| Lucky Freight | Race for the two striped bays before the backup guns arrive four seconds in. Throw a box at a wall for a close drop or arc it over a rival. | Catch a flying box with Grab or steal the prize after impact. Neither the box nor its opening burst damages players. |
 
-Broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.
+Flood grates follow the tide. Other broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.
 
-[See all ten arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
+[See all 21 arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
+
+Select **Lucky Freight** solo. Use **F9** to equip a Boomerang Blade and **F8** to reset the bays. Compare **Arena toys** on and off. Check the two bays in both game sets. In Expanded, try the opening boxes on Switchyard and Sky Market as well. After the first grab those stations revert to ordinary crowns.
 
 ## Bot drills
 
@@ -66,9 +112,9 @@ Broken sections lose collision immediately and return after four simulation seco
 
 ## Quick multiplayer pass
 
-1. Join with a pad and press **Y**. Set **Add bot** to Chill, confirm, then repeat with Normal and Fierce. Change a bot by highlighting its row and pressing left/right. Try removing the middle bot. The others should keep their levels. Chill picks up its starter and holds the ledge for roughly 2–3 seconds. Try approaching it on a long platform with room to back away. Normal pursues right away. Against Fierce, try firing a level shot into a bat, throwing a weapon or leaving a bomb at its feet. Watch for returns, catches and jumps. With a ranged weapon it can step back between attacks.
+1. Join with a pad and press **Y**. Set **Add bot** to Chill, confirm, then repeat with Normal and Fierce. Change a bot by highlighting its row and pressing left/right. Try removing the middle bot. The others should keep their levels. Chill holds the ledge for roughly 2–3 seconds and takes local gear if available. Try approaching it on a long platform with room to back away. Normal pursues right away. Against Fierce, try firing a level shot into a bat, throwing a weapon or leaving a bomb at its feet. Watch for returns, catches and jumps. With a ranged weapon it can step back between attacks.
 2. Use **LB / RB** to move from Bots to Arena, Rules, Settings and Network. Confirm the other pad can still edit its own card after you return. In **Settings → Button mapping**, assign an occupied button and verify the swapped action in **Controller guide**.
-3. Pick Split Summit or Switchyard and race for the crown on the moving platform. Each arena has four spawn pickups and one to four additional stations. Ordinary pickups return after **8** simulation seconds, crowned pickups after **12**, vending stock after **10**. Drops keep their remaining ammo. Claw Lab keeps its full rack and **4** second refill.
+3. Pick Split Summit or Switchyard and race for the crown on the moving platform. Each arena has four spawn pickups and one to four additional stations. Box platforms take **15** seconds to refill. Ordinary pickups return after **8** simulation seconds, crowned pickups after **12**, vending stock after **10**. Drops keep their remaining ammo. Claw Lab keeps its full rack and **4** second refill.
 4. Check the themed pools on Petal Pass (Bow and Katana), Cinder Pit (Bomb and Sticky) and Orbit Nine (Ricochet and Grapple). One Shot clears floor gear. Sword Night replaces the normal rotation with blades.
 5. Set **First to 1**. Win twice with one cat, then once with another. The podium should show three matches, a streak of one for the new champion and two wins for the first cat. Return to the lobby and start a fresh series.
 6. Repeat with a [network guest](network.md). Compare the host and guest scores, missing platforms and moving gear. The final replay is recorded locally.
@@ -139,10 +185,11 @@ Open Claw Lab with **T**. Press **V** or controller **Back → RB** to open Comb
 
 Press **F3** to open or close the camera panel. The host and local players can also select **Tab → Camera**. Use the mouse to drag sliders or scroll over them. Settings last until you quit. **Reset** restores the dynamic defaults. Guests can tune their own view with F3 without changing the host's settings.
 
-**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. The eight standard arenas fill the screen at 100%. Sky Market and Neon Canyon fit at 67% and 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, enter Map Lab and use the pause menu to switch cameras.
+**Dynamic** follows the living fighters, pulling back faster than it zooms in. **Fixed** centers the entire arena. Seventeen layouts fill the screen at 100%. Sky Market and Midnight Express fit at 67%, and Neon Canyon at 50%. HUD text, player tags and menus stay the same size. Use **Medium** or **Large** to start that stage immediately with the current roster or reset the current round there. Only the host or local game can change maps. To explore alone, enter Map Lab and use the pause menu to switch cameras.
 
 | Arena | Size in art pixels | Layout |
 | --- | --- | --- |
+| Midnight Express | 480 × 270 | Full locomotive, tail and lethal rails at both ends |
 | Sky Market | 480 × 270 | Suspended stalls, central high route and continuous street |
 | Neon Canyon | 640 × 360 | Two towers, a suspended bridge and a gap in the lower floor |
 

@@ -48,7 +48,7 @@ static func guide(sim, p, keys):
 		return keys
 	var dir = int(bool(keys & Sim.RIGHT)) - int(bool(keys & Sim.LEFT))
 	var speed = sim.tune.Speed
-	var gravity = sim.tune.Gravity * sim.machines.gravity(sim, p.pos.x)
+	var gravity = sim.tune.Gravity * sim.machines.gravity(sim, p.pos.x, p.pos.y - 22)
 	if sim.party.glitch == 1:
 		gravity *= 0.5
 	# A landing near the lip can last less than one decision interval.
@@ -62,6 +62,10 @@ static func guide(sim, p, keys):
 		if keys & Sim.DOWN and keys & Sim.JUMP:
 			if supported(sim, x, p.pos.y + 2):
 				return keys
+			# A pickup below a wall can be reachable straight down even
+			# when holding toward it projects the landing past the edge.
+			if absf(p.v.x) < 40 and supported(sim, p.pos.x, p.pos.y + 2):
+				return keys & ~(Sim.LEFT | Sim.RIGHT | Sim.DASH)
 			keys &= ~(Sim.DOWN | Sim.JUMP)
 		if not dir or supported(sim, x, p.pos.y):
 			return keys

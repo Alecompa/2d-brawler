@@ -1,4 +1,8 @@
 extends RefCounted
+const Districts = preload("res://code/gameplay/districts.gd")
+const Variants = preload("res://code/gameplay/variants.gd")
+const Concert = preload("res://code/gameplay/concert.gd")
+const Train = preload("res://code/gameplay/train.gd")
 const Navigation = preload("res://code/gameplay/bot_navigation.gd")
 const Sim = preload("res://code/gameplay/match.gd")
 
@@ -44,9 +48,54 @@ func controls(sim, p, dt):
 	reaction -= dt
 	retreat -= dt
 	dodge -= dt
+	if p.bubble > 0:
+		if delay <= 0:
+			delay = [0.49, 0.31, 0.19][level]
+			return Sim.JUMP
+		return 0
+	if sim.combat.preview:
+		if p.stun > 0 or p.rise > 0:
+			return 0
+		if p.flop > 0:
+			return Sim.MEOW if p.flop < 0.32 else 0
+		if sim.map == 0 and sim.machines.enabled and sim.movement.enabled("Crush"):
+			for side in 2:
+				var clock = sim.machines.lifts[side]
+				var x = sim.machines.Spec.SHAFT_X[side]
+				if (
+					clock > 4.12
+					and absf(p.pos.x - x) < 62
+					and p.ground
+					and p.pos.y > sim.machines.lift_y(clock)
+				):
+					return Sim.RIGHT if side == 0 else Sim.LEFT
+		if level > 0 and not p.ground and p.v.y > 0 and sim.movement.enabled("Stomp"):
+			for q in sim.players:
+				if (
+					q != p
+					and q.alive
+					and q.stomp_guard <= 0
+					and absf(p.pos.x - q.pos.x) <= 21
+					and q.pos.y - p.pos.y > 44
+					and q.pos.y - p.pos.y < 115
+					and platform_below(sim, p.pos.x, p.pos.y) < sim.bounds.y
+				):
+					return Sim.DOWN
 	if delay <= 0:
 		delay = rng.randf_range(0.065, 0.115)
 		held = decide(sim, p)
+	if sim.map == Sim.Arenas.TRAIN and level > 0 and Train.evade(sim, p):
+		return Sim.DOWN | Sim.JUMP
+	if level > 0 and sim.machines.enabled and sim.map >= Sim.Arenas.CONCERT:
+		var escape = 0
+		if sim.map == Sim.Arenas.CONCERT:
+			escape = Concert.evade(sim, p)
+		elif sim.map <= Sim.Arenas.FLOOD:
+			escape = Districts.evade(sim, p)
+		else:
+			escape = Variants.evade(sim, p)
+		if escape:
+			return escape
 	return held
 
 
@@ -80,6 +129,15 @@ func defend(sim, p):
 	var threat = null
 	var eta = LOOKAHEAD[level]
 	for shot in sim.shots:
+		if shot.has("field"):
+			continue
+		if not shot.thrown and shot.gun == Sim.Combat.TUNA and shot.banks > 0:
+			if (
+				shot.life < 0.26
+				and Sim.Combat.Hazards.grounded(sim, p, Sim.Combat.Hazards.circuit(sim, shot))
+			):
+				return Sim.JUMP
+			continue
 		if not shot.thrown and shot.gun in [2, Sim.Combat.STICKY]:
 			if (
 				level == 2
@@ -102,14 +160,33 @@ func defend(sim, p):
 		if t <= 0 or t > eta or t >= shot.life:
 			continue
 		var miss = relative * t - gap
-		var gravity = 930 if shot.thrown else 550 if shot.gun == 1 else 0
-		miss.y += 0.5 * gravity * sim.machines.gravity(sim, shot.pos.x) * t * t
+		var gravity = (
+			930 if shot.thrown and shot.gun != Sim.Combat.BOOMERANG else 550 if shot.gun == 1 else 0
+		)
+		miss.y += 0.5 * gravity * sim.machines.gravity(sim, shot.pos.x, shot.pos.y) * t * t
 		if absf(miss.x) <= 18 and absf(miss.y) <= 23:
 			eta = t
 			threat = shot
 	if not threat:
 		return 0
 	var face = Sim.LEFT if center.x > threat.pos.x else Sim.RIGHT
+	if (
+		threat.gun != Sim.Combat.ROCKET
+		and p.gun == Sim.Combat.LID
+		and absf(threat.v.x) > absf(threat.v.y)
+	):
+		# Hold the shield into the volley instead of throwing it away.
+		return face
+	if (
+		level > 0
+		and p.gun == Sim.Combat.GRAVITY
+		and p.ammo > 0
+		and p.cd <= 0
+		and not threat.thrown
+		and threat.gun in [0, 1, 3, Sim.Combat.DOUBLE, Sim.Combat.RICO]
+		and absf(center.y - threat.pos.y) < 44
+	):
+		return face | Sim.FIRE
 	if level == 2:
 		if (
 			p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE]
@@ -124,6 +201,18 @@ func defend(sim, p):
 			return Sim.GRAB
 	if not p.ground or p.slide > 0 or eta < 0.045:
 		return 0
+	if (
+		sim.combat.preview
+		and level > 0
+		and sim.movement.enabled("Flop")
+		and not threat.thrown
+		and threat.gun in [0, Sim.Combat.RICO]
+		and absf(p.v.x) < 50
+		and absf(threat.v.y) < 5
+		and threat.pos.y < p.pos.y - 18
+	):
+		reaction = EVADE_COOLDOWN[level]
+		return Sim.DOWN | Sim.MEOW
 	var response = Sim.JUMP
 	if absf(threat.v.y) > absf(threat.v.x):
 		response = Sim.RIGHT if face == Sim.LEFT else Sim.LEFT
@@ -152,6 +241,15 @@ func defend(sim, p):
 
 
 func decide(sim, p):
+	if p.perfect and p.wind > 0 and p.gun in [Sim.Combat.BOOMERANG, Sim.Combat.BALL]:
+		return 0
+	if p.gun == Sim.Combat.BOX:
+		# Toss straight up and follow the reward as it falls.
+		return Sim.UP | Sim.FIRE
+	if sim.combat.preview and p.perfect and sim.combat.enabled("Throw"):
+		for other in sim.players:
+			if other.id != p.id and other.alive and absf(other.pos.y - p.pos.y) < 24:
+				return Sim.THROW | (Sim.RIGHT if other.pos.x > p.pos.x else Sim.LEFT)
 	var counter = defend(sim, p)
 	return Navigation.guide(sim, p, counter if counter else plan(sim, p))
 
@@ -174,6 +272,56 @@ func plan(sim, p):
 		if held & discard:
 			return 0
 		return discard | (Sim.RIGHT if enemy.pos.x >= p.pos.x else Sim.LEFT)
+	# A trapped opponent is an opening for a steal, not a reason to
+	# waste another shot freeing them. Close the gap before the third tap.
+	if (
+		p.gun == Sim.Combat.BUBBLE
+		and enemy.bubble > 0
+		and enemy.gun >= 0
+		and sim.combat.enabled("Steal")
+		and best <= sim.combat.values["Steal reach"]
+		and p.guard <= 0
+		and enemy.guard <= 0
+	):
+		return Sim.GRAB if not held & Sim.GRAB else 0
+	# Break long close-range stalemates. A tool can become a projectile
+	# once the opponent has had a chance to dodge or jump the hazard.
+	if (
+		sim.combat.preview
+		and p.gun in [Sim.Combat.TUNA, Sim.Combat.BAT, Sim.Combat.BUBBLE, Sim.Combat.HOOK]
+		and p.swing <= 0
+		and p.hook <= 0
+		and enemy.bubble <= 0
+		and sim.combat.enabled("Throw")
+		and not held & Sim.THROW
+	):
+		if (
+			absf(p.pos.y - enemy.pos.y) < 24
+			and best < 260
+			and (
+				age > 5
+				or (
+					p.gun in [Sim.Combat.TUNA, Sim.Combat.BUBBLE]
+					and p.ammo < Sim.LOAD[p.gun]
+					and best < 145
+				)
+			)
+		):
+			return Sim.THROW | (Sim.RIGHT if enemy.pos.x > p.pos.x else Sim.LEFT)
+	if p.gun == Sim.Combat.GRAVITY and p.wind > 0:
+		# Return a captured volley while the target is still in the lane.
+		if p.wind > 0.2 and absf(enemy.pos.y - p.pos.y) < 40:
+			for shot in sim.shots:
+				if shot.get("field", -1) == p.id and shot.pos.distance_to(p.pos) < 120:
+					return 0
+		return Sim.FIRE if p.wind < 0.46 + 0.12 * level else 0
+	if p.gun == Sim.Combat.BOOMERANG and p.wind > 0:
+		var reach = sim.combat.values["Blade reach"] * Sim.Combat.Escapes.range_scale(p.wind)
+		if best <= reach or p.wind >= 1.0:
+			return 0
+		return Sim.FIRE | (held & (Sim.UP | Sim.LEFT | Sim.RIGHT))
+	if p.gun == Sim.Combat.BALL and p.wind > 0:
+		return Sim.FIRE if best > 500 and p.wind < 0.7 else 0
 	var goal = enemy.pos
 	var keys = 0
 	var cautious = level == 0 and age < hold_until and p.ground
@@ -213,7 +361,10 @@ func plan(sim, p):
 	var edge = platform_below(sim, p.pos.x + dir * 65, p.pos.y)
 	# Chill waits with its local pickup and gives approaching players space.
 	# Fierce fires and shifts back from retaliation before pressing in again.
-	var ranged = p.gun in [0, 1, 2, Sim.Combat.RICO, Sim.Combat.STICKY]
+	var ranged = (
+		p.gun
+		in [0, 1, 2, Sim.Combat.RICO, Sim.Combat.STICKY, Sim.Combat.BOOMERANG, Sim.Combat.ROCKET]
+	)
 	var spacing = (
 		p.ground
 		and ranged
@@ -272,6 +423,53 @@ func plan(sim, p):
 			horizontal = distance < 100 and abs(dy) < 58
 			diagonal = false
 			vertical = false
+		if p.gun == Sim.Combat.MAGNET:
+			var metal = Sim.Combat.Gear.magnetic(sim.combat, enemy.gun)
+			if not metal and distance < 420:
+				keys |= Sim.THROW
+			horizontal = false
+			diagonal = false
+			vertical = false
+		if p.gun == Sim.Combat.BUBBLE and enemy.bubble > 0:
+			horizontal = false
+			diagonal = false
+			vertical = false
+		if p.gun == Sim.Combat.TUNA:
+			# Throw the weapon when an armed rival is too close to wait for the shock.
+			if (
+				enemy.ground
+				and distance < 270
+				and absf(dy) < 25
+				and (p.ammo < Sim.LOAD[p.gun] or (level > 0 and distance < 170 and enemy.gun >= 0))
+				and sim.combat.enabled("Throw")
+			):
+				keys |= Sim.THROW
+			horizontal = not keys & Sim.THROW and distance < 530 and dy >= -30 and dy < 200
+			diagonal = false
+			vertical = false
+		if p.gun == Sim.Combat.GRAVITY:
+			horizontal = distance < sim.combat.values["Field dist"] and abs(offset) < 70
+		if p.gun == Sim.Combat.ROCKET:
+			horizontal = abs(offset) < 38
+			if best < sim.tune["Blast radius"] * 1.4:
+				keys |= Sim.THROW
+				horizontal = false
+				diagonal = false
+				vertical = false
+		if p.gun == Sim.Combat.BALL:
+			var landing = clampf(p.pos.x + signf(dx) * 360, 16, sim.bounds.x - 16)
+			horizontal = distance > 200 and platform_below(sim, landing, p.pos.y) < sim.bounds.y
+			vertical = dy < -120 and distance < 160
+			diagonal = false
+			if not horizontal and not vertical:
+				keys |= Sim.GRAB
+		if p.gun == Sim.Combat.BOOMERANG and best > sim.combat.values["Blade reach"] * (1.0 + level * 0.5):
+			horizontal = false
+			diagonal = false
+			vertical = false
+		if p.gun == Sim.Combat.LID:
+			var flight = distance / sim.combat.values["Lid speed"]
+			horizontal = abs(dy + 95 * flight - 465 * flight * flight) < 27
 		if p.gun == Sim.Combat.HOOK:
 			if dy >= -70 and distance < 320:
 				keys |= Sim.THROW
@@ -279,7 +477,17 @@ func plan(sim, p):
 			diagonal = dy < -70
 			vertical = diagonal and distance < 80
 		if p.gun in [2, Sim.Combat.STICKY]:
-			horizontal = distance < 680 and dy > -110
+			if (
+				sim.combat.preview
+				and distance < 230
+				and abs(dy) < 30
+				and sim.combat.enabled("Throw")
+			):
+				keys |= Sim.THROW
+			horizontal = distance < 680 and dy > -110 and not keys & Sim.THROW
+			# Give the live fuse room to land before chasing it.
+			if horizontal and sim.combat.preview and p.ground and absf(dy) < 50 and distance < 420:
+				retreat = 0.35
 			diagonal = false
 			vertical = false
 		if (
@@ -328,7 +536,7 @@ func plan(sim, p):
 		for shot in sim.shots:
 			if (
 				shot.get("thrown", false)
-				and shot.owner != p.id
+				and (shot.owner != p.id or shot.get("banks", 0) > 0)
 				and shot.pos.distance_to(p.pos) < 100
 			):
 				keys |= Sim.GRAB

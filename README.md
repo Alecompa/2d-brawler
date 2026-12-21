@@ -1,14 +1,12 @@
 # Fuse Cats
 
-![Fuse Cats — two rival cats face off above the neon skyline](docs/previews/cover.png)
+![Fuse Cats pixel art title over the city](docs/previews/cover.png)
 
-**One life. Four cats. Ten arenas.** Win a round by being the last cat standing. Race for the crowned weapon, drop a bridge under a rival or catch a thrown weapon and send it back. Play on one machine, over a LAN or against bots.
+**One life. Four cats. Twenty-one arenas.** Catch a weapon at the last instant, play dead under a bullet or ride the speaker above a burst of flame. Fight on a shared screen or a LAN, mix in three levels of bots, or practise solo.
 
-**Phase 4 is live.** Five new chiptunes join the shuffle. Each cat has a voice, close calls make ears twitch and the last knockout gets a skippable replay.
+[Illustrated rulebook](docs/manual/Fuse-Cats.pdf) · [Play with friends](docs/network.md) · [Arena guide](docs/playtesting.md#map-lab) · [Wardrobe unlocks](docs/field-guide.md#collection) · [Roadmap](docs/roadmap.md)
 
-**Quick playtest on macOS** — Run [Play Phase 4.command](Play%20Phase%204.command) for five rounds against three bots. For a single round or the lobby, start [Review Phase 4.command](Review%20Phase%204.command), open the [local dashboard](http://127.0.0.1:8744/) and choose **Playtest**. These shortcuts launch the local Godot project with separate preferences.
-
-[Playtest guide](docs/playtesting.md) · [Roadmap](docs/design/roadmap.md) · [Phase 5 proposal](docs/design/phase5-plan.md) · [Design notebook](docs/design/ideas.md)
+![Four cats duel above the floor jets at Neon Concert](docs/previews/concert.png)
 
 ## Play a match
 
@@ -17,11 +15,29 @@
 3. For bots, press **Y** or choose **Bots**. Pick **Chill**, **Normal** or **Fierce** with left/right and confirm **Add bot**. You can mix up to three, edit each one or remove it. Keyboard **B** adds a bot using the saved default and **-** removes the last one.
 4. Open **Arena** to [preview the maps](docs/playtesting.md#arena-picker). Use **A / Enter** or click to add maps in play order. Select again to remove. **B / Esc** finishes the list. One pick loops that map. **All arenas** restores shuffle. **Rules** sets the mode and win condition. **Start / Space** plays. With just one human and no bots, Play opens Map Lab.
 
-![Four seat lobby with individual controls and coloured button prompts](docs/previews/lobby.png)
+![Cat Select with a controller, WASD, a bot and an open seat](docs/previews/lobby.png)
 
 In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc** goes back and **LB / RB** or the bracket keys change tabs. In Cat Select press **A / Enter** to focus the menu. Open **Settings → Controller guide** to see your current bindings. Press a button to light it up. Choose **Button mapping** to swap controls.
 
 **F4** opens the mixer. Adjust the music, weapons, effects, voices, ambience and menus separately. **Settings → Display** controls CRT, the camera, final replays, hit effects and controller rumble. Rumble starts off.
+
+### Pick your rules
+
+**Expanded** includes 18 weapons, perfect catches, head stomps, playing dead and lift crushes. Choose **Rules → Game set → Original** for ten weapons without the four tricks. In network play the host sets the rules. Every computer needs the same build.
+
+### Race for a prize
+
+![Lucky Freight with both parcel bays open](docs/previews/freight.png)
+
+**Lucky Freight** opens with two striped loading bays. Grab a question-mark box and use **Throw** or **Fire**. It bursts on impact and drops a weapon anyone can take. Catch a flying box to keep it sealed. Backup weapons arrive after four seconds.
+
+In Expanded, **Switchyard** and **Sky Market** each get one opening box. Other arenas feature at most one special weapon on the crown. [See the arena pools](docs/field-guide.md#weapon-rotation).
+
+### Dress your cat
+
+Click **Wardrobe** on your card or press **C** for WASD, **K** for arrows or **LS** on your controller. Use up/down to change category and left/right to preview an item. Equip with **C / K / A** or cancel with **Q / Slash / B**. Everyone can edit at once. Four local profiles save progress. Guest is temporary.
+
+![Two simultaneous wardrobe edits with a starter outfit and a locked preview](docs/previews/wardrobe.png)
 
 ## Default controls
 
@@ -43,11 +59,15 @@ In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc**
 | Meow | Z | Right bracket | Y |
 | Aim up | Q | Slash | Stick or D-pad up |
 
+In **Expanded**, tap Grab just before a thrown weapon lands for a faster return. Hold Down as you descend to stomp. Hold Down and press Meow to play dead, then release Meow to spring up. Step off the striped floor when a Sunset Relay lift flashes.
+
+Hold Fire or Throw with the **Boomerang Blade** or **Teleport Ball**. Release to launch. A tap keeps the normal distance. Hold for 0.7 seconds for twice the reach. The blade comes back to the release point and can hit you.
+
 The last shot ends with a double click. A pink **0** means the weapon is empty. Throw it at a rival or grab a replacement. Pressing Fire again gives a short dry click.
 
 Hold jump for height. Aim up while moving to shoot diagonally. **Start / Esc** pauses local play. **F10** opens settings. For network play, the host controls the match and guests can open their own settings with Start.
 
-![Four cats fighting above the streets of Sunset Relay](docs/previews/sunset.png)
+![A rocket explodes over Sunset Relay](docs/previews/sunset.png)
 
 ## Scoring and rematches
 
@@ -61,14 +81,26 @@ The podium shows each cat's round points, match award, match wins and total poin
 
 ![Four animated podium places with scores after three matches](docs/previews/podium.png)
 
+## Explore the game
+
+| [Midnight Express](docs/playtesting.md#map-lab) | [Dark Orbit](docs/playtesting.md#map-lab) |
+| --- | --- |
+| ![Chase on the train roof](docs/previews/train.png) | ![A falling asteroid over the lower bridge](docs/previews/dark-orbit.png) |
+
+- [Playtesting](docs/playtesting.md) covers Map Lab, Claw Lab, party rules, controller settings and debugging.
+- [Field guide](docs/field-guide.md) covers weapon pools, counters, tricks and outfit unlocks.
+- [Contributor guide](AGENTS.md) explains the project structure, test suite and build tools.
+
+## Instruction booklet
+
+[![Fuse Cats booklet cover and sample pages](docs/manual/preview.png)](docs/manual/Fuse-Cats.pdf)
+
+[Read or print the eight-page PDF](docs/manual/Fuse-Cats.pdf) · [Illustrations, sources and printing notes](docs/manual/README.md)
+
 ## Development roadmap
 
-[![Fuse Cats roadmap showing the playable game and the proposed weapons, wardrobe, arenas, party modes, solo challenges, arcade and online release](docs/previews/fuse-cats-roadmap.png)](docs/previews/fuse-cats-roadmap.png)
+**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 25.
 
-## Guides
+[Phase 8 · Party nights](docs/design/phase8-plan.md) is in planning. The first proposed playtest is Hot Potato, a chase where tagging another cat passes a ticking bomb. See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 
-- [Phase 4 tour](docs/design/phase4-review.md) lists the five arena and music pairings, review clips and local dashboard controls.
-- [Playtesting](docs/playtesting.md) covers Map Lab, all ten routes, Claw Lab, weapons, diagnostics and tuning.
-- [Play with friends](docs/network.md) covers LAN, private networks, hosting and connection checks.
-- [Features and ideas](docs/roadmap.md) lists what's playable and what to try next.
-- [Contributor guide](AGENTS.md) maps the code and explains the simulation, graphics and network tests.
+[![Fuse Cats development phases from movement through online play](docs/previews/fuse-cats-roadmap.png)](docs/previews/fuse-cats-roadmap.png)

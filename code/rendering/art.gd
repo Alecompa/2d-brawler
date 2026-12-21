@@ -1,10 +1,24 @@
 extends "res://code/rendering/pixels.gd"
 
+const Closet = preload("res://code/ui/collection.gd")
+const Starters = preload("res://assets/art/wardrobe/starters.gd")
+const Tech = preload("res://assets/art/wardrobe/tech.gd")
+const Street = preload("res://assets/art/wardrobe/street.gd")
 const Sprites = preload("res://assets/art/sprites.gd")
 
+const ReturnArt = preload("res://code/rendering/return_art.gd")
 const Poses = preload("res://code/rendering/cat_poses.gd")
 var poses = Poses.new()
 var clock_time = 0.0
+
+
+# Shared by the HUD name tag and the world-space air meter above it.
+func tag_height(p, look):
+	if p.get("wind", 0) > 0 or p.get("magnet_target", -1) >= 0:
+		return 27  # Charge bars and the captured volley sit above hats.
+	if p.bubble > 0:
+		return 24  # Leave room for the three jump indicators.
+	return 22 if look[1] else 17
 
 
 func palette(c):
@@ -45,6 +59,14 @@ func hero(x, y, id, d):
 
 func weapon(pos, g, aim = Vector2.RIGHT):
 	var d = -1 if aim.x < 0 else 1
+	if g == ReturnArt.Combat.BOX:
+		draw_set_transform(pos.round(), aim.angle())
+		stamp([".###########.", "#wwwwgggwwwg#", "#ggg##p##ggg#", "#oo#ppppp#oo#",
+			"#gg#pwwwp#gg#", "#oo#pppwp#oo#", "#oo#ppwpp#oo#", "#oo#ppppp#oo#",
+			"#gg#ppwpp#gg#", "#oo##ppp##oo#", ".###########."], -6, -5,
+			{"#": INK, "w": MILK, "g": GOLD, "o": Color("e7772a"), "p": Color("ac1953")})
+		draw_set_transform(Vector2.ZERO)
+		return
 	var rows = Sprites.ARMS[g]
 	var angle = atan2(aim.y, abs(aim.x))
 	draw_set_transform(pos.round(), angle * d, Vector2(d, 1))
@@ -63,7 +85,15 @@ func weapon(pos, g, aim = Vector2.RIGHT):
 				MINT,
 				GOLD,
 				PINK,
-				Color("6dff80")
+				Color("6dff80"),
+				GOLD,
+				PALETTE[1],
+				Color("ff692f"),
+				Color("bc76ff"),
+				Color("ff508c"),
+				Color("85ff77"),
+				Color("ffdb42"),
+				Color("72eaff")
 			][g]
 		)
 	)
@@ -97,7 +127,32 @@ func movement_fx(p, pos, m):
 			box(pos.x + i, pos.y - 21 - abs(i), 1, 7, Color(c, 0.8))
 
 
-func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
+func feint(p, pos, pal, debug_boxes, look):
+	# A flattened cat keeps one eye open and flicks the tail, unlike the KO ghost.
+	draw_set_transform(pos, 0, Vector2(p.face, 1))
+	var flick = roundi(1.5 * sin(p.flop * 17))
+	var bounce = -2 if p.flop < 0.045 else -1 if p.flop < 0.1 else 0
+	box(-13, -3, 8, 2, INK)
+	box(-15, -5 + flick, 3, 4 - flick, INK)
+	box(-14, -4 + flick, 1, 3 - flick, pal.c)
+	box(-13, -3, 6, 1, pal.c)
+	stamp(["..##..##...", ".#ww##ww##.", "#cccccccc##", "#ssssssccs#", ".#########."], -10, -5, pal)
+	var face = [
+		".##.....##.", "#cc#####cc#", "#c#######c#", "#c#ww##ww##", "#s###w####.", ".########.."
+	]
+	if fmod(p.flop, 0.44) > 0.20:
+		face[3] = "#c#ss##ww##"
+	layer(look[3], "slide", 0, 0, pal.c)
+	stamp(face, -1, -6 + bounce, pal)
+	draw_set_transform(Vector2.ZERO)
+	if debug_boxes:
+		draw_rect(Rect2(pos - Vector2(4, 5), Vector2(9, 5)), Color.RED, false, -1)
+	return pos
+
+
+func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = Closet.EMPTY, expanded = false):
+	if p.get("flop", 0) > 0 and not celebrate:
+		return feint(p, pos, palette(COLORS[p.id]), debug_boxes, look)
 	movement_fx(p, pos, m)
 	var c = COLORS[p.id]
 	var pal = palette(c)
@@ -120,6 +175,10 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 	elif celebrate:
 		bob = 1 if 0.2 < state.age and state.age < 0.3 else 0
 	bob = Poses.offset(state, bob)
+	if p.get("stun", 0) > 0:
+		bob = 3
+	elif p.get("rise", 0) > 0:
+		bob = -2 if p.rise < 0.09 else 3
 	var d = p.face
 	draw_set_transform(pos, 0, Vector2(d, 1))
 	if p.slide > 0 and not celebrate:
@@ -127,6 +186,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		box(-10, -5, 18, 5, INK)
 		box(-9, -4, 16, 2, c)
 		stamp([".#......#.", "#c######c#", "#c##ww##w#", "#c########", ".##ssss##."], -2, -6, pal)
+		layer(look[3],"slide",0,0,c)
 	else:
 		if p.clinging:
 			box(1, -12, 4, 10, c)
@@ -137,7 +197,9 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			box(-18, -6, 16, 2, c)
 			box(-13, -3, 10, 1, MILK)
 		var wave = round(sin(clock_time * 9 + p.id)) + clampi(roundi(p.v.y / 500), -2, 2)
-		if acting and not celebrate:
+		if look[4]:
+			layer(look[4],"tail",0,bob,c)
+		elif acting and not celebrate:
 			Poses.tail(self, state, c)
 		else:
 			box(-9, -5, 6, 2, INK)
@@ -167,7 +229,11 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		if abs(p.v.x) > 410:
 			rows[0] = "............."
 			rows[1] = "###......###."
-		if acting:
+		if p.get("stun", 0) > 0:
+			rows[5] = "#Sc#w#w##w#w#"
+			rows[6] = "#Sc##w####w##"
+			rows[7] = "#Sc#w#w##w#w#"
+		elif acting:
 			Poses.head(rows, state)
 		elif p.slam > 0:
 			rows[5] = "#Sc#www##www#"
@@ -183,6 +249,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 			rows[6] = rows[8]
 			rows[7] = rows[8]
 		stamp(rows, -6, -16 + bob, pal)
+		outfit(look,0,bob,c)
 		if acting:
 			Poses.gesture(self, state, c, p.gun >= 0)
 		elif p.guard > 0:
@@ -202,12 +269,17 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false):
 		draw_line(hand, end, MINT, 1)
 		box(end.x - 2, end.y - 2, 4, 4, GOLD)
 	if p.swing > 0:
-		var angle = (1.0 - p.swing / 0.14) * 2.8 - 1.4
+		var duration = (
+			ReturnArt.Combat.BLADE_SECONDS if expanded and p.gun == ReturnArt.Combat.BLADE else 0.14
+		)
+		var angle = (1.0 - p.swing / duration) * 2.8 - 1.4
 		var aim = p.swing_dir.rotated(angle * d)
 		for j in 7:
 			var tip = hand + p.swing_dir.rotated((angle - 0.15 * j) * d) * 20
 			box(tip.x, tip.y, 2, 2, Color(MINT if p.attack == 6 else GOLD, 1 - j / 8.0))
 		weapon(hand + aim * 11, p.attack, aim)
+	elif p.gun in [ReturnArt.Combat.BOOMERANG, ReturnArt.Combat.LID]:
+		ReturnArt.held(self, p, pos)
 	elif p.gun >= 0:
 		weapon(hand + p.aim * (7 - round(p.kick * 18)), p.gun, p.aim)
 		if state.pose == Poses.HEFT:
@@ -308,6 +380,34 @@ func accessory(pos, skin, c):
 				box(x - 4 + 2 * i, y, 2, 2, PINK if (i + int(clock_time * 5)) % 2 else MINT)
 
 
-func cat_icon(pos, skin, c):
+func layer(id, slot, x, y, c):
+	if id:
+		var art = Starters if id <= 2 else Tech if id in [3,5,6] else Street
+		art.draw(self,id,slot,x,y,c,clock_time)
+
+
+func outfit(look,x,y,c,head_only = false):
+	for j in (3 if head_only else 4):
+		layer(look[j],Closet.SLOTS[j],x,y,c)
+
+
+func model_cat(look, skin, c, x, y, scale):
+	draw_set_transform(Vector2(x,y),0,Vector2.ONE*scale)
+	if look[4]:
+		layer(look[4],"tail",0,0,c)
+	else:
+		stamp(["#c#....","#c#....",".#cccc#","..####."],-10,-7,palette(c))
+	stamp([".########.","#cccccccc#","#sswwwwss#",".########.","#cc#..#cc#"],-5,-5,palette(c))
+	stamp(Sprites.HEAD,-6,-16,palette(c))
+	outfit(look,0,0,c)
+	if Closet.original(look):
+		accessory(Vector2(0,-10),skin,c)
+	draw_set_transform(Vector2.ZERO)
+
+
+func cat_icon(pos, skin, c, look = Closet.EMPTY):
 	stamp(Sprites.HEAD, pos.x - 6, pos.y - 6, palette(c))
-	accessory(pos, skin, c)
+	if Closet.original(look):
+		accessory(pos, skin, c)
+	else:
+		outfit(look,pos.x,pos.y+10,c,true)

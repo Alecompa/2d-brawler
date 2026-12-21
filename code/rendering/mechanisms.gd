@@ -1,6 +1,8 @@
 extends RefCounted
 
 const Spec = preload("res://assets/maps/mechanisms.gd")
+const Train = preload("res://code/rendering/train.gd")
+const Concert = preload("res://code/rendering/concert.gd")
 const Maps = preload("res://assets/maps/arenas.gd")
 const ALERT = Color("ff6252")
 const METAL = Color("373858")
@@ -15,6 +17,14 @@ func arrow(g, x, y, dir, c):
 func paint(g, s):
 	var m = s.machines
 	if not m.enabled:
+		return
+	if s.map == Maps.TRAIN:
+		Train.paint(g, s)
+		return
+	if s.map == Maps.CONCERT:
+		Concert.paint(g, s)
+		return
+	if s.map >= Maps.SKYHOOK:
 		return
 	var t = m.time
 	match s.map:
@@ -40,8 +50,25 @@ func paint(g, s):
 					g.box(x + dx, y - 14, 1, 7, c)
 				g.box(x - 10, y - 20, 21, 2, g.INK)
 				g.box(x - 7, y - 19, 15, 1, c)
+				var warning = (
+					s.combat.preview and s.movement.enabled("Crush") and m.lifts[side] >= 3.85
+				)
+				if warning:
+					var blink = g.GOLD if int(t * 9) % 2 else ALERT
+					var edge = roundi(s.movement.values["Crush width"] / 8.0)
+					for level in [92, 127, 156]:
+						if level <= y:
+							continue
+						g.box(x - edge, level - 1, 2 * edge + 1, 2, ALERT)
+						for dx in range(-edge, edge - 1, 4):
+							g.box(x + dx, level - 1, 2, 2, g.INK)
+						for dx in [-edge, edge]:
+							arrow(g, x + dx, level - 4, -1, blink)
+					g.box(x - 4, y - 15, 9, 10, g.INK)
+					g.box(x - 1, y - 14, 3, 5, blink)
+					g.box(x - 1, y - 8, 3, 2, blink)
 				if returning:
-					g.box(x - 10, y, 21, 2, METAL)
+					g.box(x - 10, y, 21, 2, ALERT if warning else METAL)
 				else:
 					g.box(x - 11, y, 23, 5, g.INK)
 					g.box(x - 10, y, 21, 1, g.MILK)

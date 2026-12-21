@@ -174,6 +174,7 @@ func run():
 	game.toggle_device(-1)
 	game.set_physics_process(false)
 	game.muted = true
+	game.sim.combat.preview = true
 	game.train()
 	var e = InputEventKey.new()
 	e.pressed = true

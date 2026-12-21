@@ -1,110 +1,36 @@
-# Features and ideas
+# Fuse Cats roadmap
 
-[Phase roadmap](design/roadmap.md) · [Detailed design notebook](design/ideas.md)
+[Play](../README.md) · [Rulebook](manual/Fuse-Cats.pdf) · [Field guide](field-guide.md) · [Playtests](playtesting.md) · [Ideas](design/ideas.md)
 
-## Phase 4 · Complete
+## Current release
 
-[Review guide](design/phase4-review.md) · [Local dashboard](http://127.0.0.1:8744/)
+**Phases 1–7 are complete.** The game supports up to four local or LAN seats, including bots. Each round gives every cat one life. Every competitive map, weapon and movement option is available immediately. Progression unlocks cosmetics.
 
-- [x] Prepare four cat reactions and three contact flashes with individual GIFs.
-- [x] Add three original tracks, an initial five-song shuffle and 16 distinct sound cues.
-- [x] Record 26 first-batch approvals with versioned feedback.
-- [x] Add three more reactions, flybys, ticking fuses, menu cues and a seven-channel mixer.
-- [x] Add Mango Static and Signal Rush to the shuffle, three ambient loops and a five-round review match.
-- [x] Offer paired music and ambience playback and a full fuse countdown on the dashboard.
-- [x] Apply the Batch 2 eye revision, check all rendered frames and add frame stepping.
-- [x] Give eight cats distinct voices, four podium places distinct reactions and the winner a short theme.
-- [x] Record ten Batch 3 approvals and shift Nori’s left eye one pixel after the regrip.
-- [x] Frame the final knockout, support replay skip and offer local hit effects and opt-in rumble.
-- [x] Audit mouse, keyboard and pad navigation, show individual lobby cursors and capture twelve menu screens.
-- [x] Review Batch 4, lower the lobby action and match rows and give cat and colour changes separate input hints.
-- [x] Draw two controller layouts with live buttons and verify remapped actions on the native pixel grid.
-- [x] Approve the local and guest lobby revisions and Controller A. All 64 current previews were approved.
-
-## Phase 5 · Proposed
-
-The [weapon playground plan](design/phase5-plan.md) covers eight weapon candidates, a separate set of movement and combat tricks, dashboard reviews and test cases. The first proposed drill is a Boomerang Blade catch and reversal. No Phase 5 gameplay is implemented.
-
-## Playable features
-
-| Area | Playable features |
+| Phase | Shipped |
 | --- | --- |
-| Multiplayer | Two to four seats, shared keyboard, gamepads, mixed local and LAN players, up to three bots with independent attack rates. Host authority, local prediction and reconnect-to-lobby flow. |
-| Lobby | Join by input, eight cats with equal hitboxes, eight colours, individual player cursors, controller tabs, remapping, a live controller diagram and saved preferences. |
-| Competition | Classic, Arms Race, Chaos, two victory conditions, selectable kits, ordered map rotations or full shuffle, animated podium, awards, skippable final knockout, manual highlight replay, running match wins, point totals and streaks until lobby return. |
-| Movement | Air dash, wall cling and jump, slide, momentum jump, drop-through, fast fall and weapon recoil. |
-| Weapons | Blaster, Bow, Bomb, Scatter, Double, Ricochet, Katana, Bat, Sticky and Grapple. Throw, catch, steal, slice shots and bat projectiles back. Sparse dispensers, longer refills and crowned power pickups. |
-| Arenas | Ten [remastered arenas](playtesting.md#map-lab) with functional lifts, moving gear, portals, springs, fans, destructible sections, spills, collapsing stalls, vents, gravity zones and breakable props. Arena toys can be disabled. |
-| Party rules | Overcharge rewards tricks with three seconds of boosted movement and handling. Ghost cats fly, follow, emote and optionally nudge pickups. Six glitches include Moon Cats, Infinite Ammo, Sword Night, One Shot, Hyperdrive and Random Kit. |
-| Presentation | Twelve-pose run cycle, ear and tail reactions, grooming, ghost trails, muzzle flashes, spinning weapons, blinking fuses, shell casings, debris, slow-motion finishes and victory dances. Local impact accents and optional controller rumble. |
-| Sound | Seven shuffled chiptunes, a victory theme, eight cat voices and three ambient loops. Weapon cues, near misses, fuse warnings and a seven-channel mixer. Music and voice levels persist independently. |
-| Playtesting | Solo Map Lab, multiplayer Claw Lab, tuning controls, input and performance overlays, network diagnostics, full-map or dynamic camera, parallax, integer scaling and optional CRT. |
+| 1–3 · Arena combat | Fast movement, weapon swaps and throws, party rules, ghosts, three bot difficulties, ordered arena rotations and training labs. |
+| 4 · Sound and character | Seven chiptunes, a victory theme, eight cat voices, reactive animation, controller feedback, remapping and round replays. |
+| 5 · Weapon playground | [18 weapons](field-guide.md#expanded-arsenal), Original and Expanded sets, perfect catches, stomps, playing dead and lift crushes. The boomerang and teleport ball share a charge mechanic. |
+| 6 · Wardrobe | [Eight outfits](field-guide.md#collection), five mixable visual layers, voices and celebrations, four local profiles and Guest. |
+| 7 · World expansion | [21 arenas](playtesting.md#map-lab), including four variants and Lucky Freight. Contested crowns and throwable prize boxes keep special gear scarce. |
 
-## Bots and arena selection
+The combined build uses [LAN protocol 25](network.md). The [release checks](playtesting.md#combined-checks) cover bots, local controls, weapon interactions, snapshots, replay, graphics and loopback multiplayer.
 
-- [x] Chill holds its starting ledge. Fierce intercepts moving targets, retreats during cooldowns and reacts to projectiles and bombs.
-- [x] All three levels track incoming shots with different reaction windows and cooldowns. Moving bots can slide on long ledges. Bots check live landing surfaces, brake near gaps, steer in the air and use jumps or a remaining dash to recover.
-- [x] Pick one or more maps in play order. Numbered picks loop until the match ends. Guests see the host’s list, and disconnecting restores their local selections.
-- [x] Raised tabs show the active menu. The arena browser renders a 160 × 90 preview from the stage artwork and platform geometry.
-- [x] Test bot decisions, arena selection, controller navigation, preview rendering and network play.
+## Milestones
+
+| Phase | Status | First playable result |
+| --- | --- | --- |
+| [8 · Party nights](design/phase8-plan.md) | Planning | A Hot Potato round with one clear carrier, a visible fuse, bots and multiplayer. Follow with modifier choices, teams and saved party presets. |
+| 9 · Solo challenges | Proposed | A short skill course with instant retries, medal times and a personal-best ghost. Test eight rooms before scaling up. |
+| 10 · Arcade | Proposed | A seeded run with a rival encounter, a mini-boss and a rooftop finale. Aim for 20–30 minutes. |
+| 11 · Release | Proposed | Reconnects, online play, accessibility checks and clean-install tests on macOS, Windows and Linux. |
+
+Keep the 320 × 180 art grid, shared screen and equal competitive hitboxes. Each new mechanic needs a readable warning, a counter and a solo drill. Update this page at the end of each reviewed batch.
 
 ## Next playtests
 
-- [ ] Compare how often players run out of ammo on the two largest maps and the smaller arenas. Track whether a player can hold a crown spawn for the entire round.
+- [ ] Compare how often players run out of ammo on the three larger maps and the smaller arenas. Track whether a player can hold a crown spawn for the entire round.
 - [ ] Check the mix on real speakers and try opt-in rumble on a knockout, catch and bat hit.
 - [ ] Test shoulder navigation with two physical pads and check that all seated players can tell who is editing a card.
 - [ ] Compare guest movement on lifts, hit feedback and end scores across separate computers with variable latency.
-
-## Ideas to consider
-
-### Movement and tricks
-
-- [ ] Downward pounce that disarms a target
-- [ ] Universal timed parry that sends a projectile back
-- [ ] Cat reflexes to flatten, play dead, slide off a ledge and spring up
-- [ ] Throw loose props, fish and spent weapons as well as loaded equipment
-
-### More weapons and gadgets
-
-- [ ] Neon Revolver with spinning reload, telegraphed Railgun through walls, floating Bubble Blaster traps
-- [ ] Overheating Plasma Hose, backwards Reverse Gun and projectile-bending Pocket Black Hole
-- [ ] Self-propelling Chainsaw, stealing Electric Whip, reflective Frying Pan and three-strike Laser Claws
-- [ ] Cluster Grenade, Remote C4, spinning Disco Bomb lasers, Gravity Grenade, travelling Firecracker chain and passable Hot Potato
-- [ ] Dedicated gadget slot beside the weapon. Explore swinging on the grapple and pulling held weapons.
-- [ ] Teleport Beacon, running Hologram, EMP and short Jetpack flight
-- [ ] Magnetic Gloves, Smoke Bomb with glowing eyes and paired portals for cats and shots
-- [ ] Cardboard Box disguise, Catnip speed boost, Laser Pointer decoy and position Swap Device
-
-### Arena experiments
-
-- [ ] Bullet Train with low signs, Neon Laundromat launchers and Voltage District warning cables
-- [ ] Skyline Express flying cars, destructible Reactor Core and Data Centre teleporters
-- [ ] Rooftop Ramen with explosive stoves, Gravity Lab zones outside Orbit Nine and Waste Processing conveyors and crushers
-- [ ] Nightclub beat platforms, Neon Pinball bumpers and Satellite Station low gravity and thrusters
-- [ ] Explosive barrels, falling neon signs and additional vending machine locations.
-
-### System Glitch pool
-
-- [ ] Bullet Hell doubles shots, Tiny Trouble halves size and Big Heads enlarges hitboxes
-- [ ] Rising Hot Floor and mirrored layout
-- [ ] Bomb Delivery and universal Ricochet Madness
-- [ ] Invisible Cats when stationary and Musical Guns swapping every four seconds
-
-### Characters, effects and sound
-
-- [ ] Expanded sprites with an oversized jacket for Pip and a flowing scarf for Miso
-- [ ] Translucent tail for Ghost and full industrial armour for Tank
-- [ ] Tail leans with horizontal acceleration
-- [ ] Look toward approaching enemies
-- [x] Distinct weapon reports and a round start cue
-- [x] A 55 ms visual hold and two-pixel camera kick after a round is decided
-- [x] Contact flashes on catches and katana cuts, directional sparks on ricochets
-- [ ] Try a music filter on the last knockout, falling magazines and floating skulls
-- [ ] Reduced-effects mode that preserves hazard warnings, tags, trails and weapon visibility
-- [ ] Material-specific landing dust, blasts disturbing petals, embers and orbital dust
-
-### Modes and awards
-
-- [ ] Nine Lives across rounds, Gun Ladder, 30-second Crown Chase and 2v2 teams
-- [ ] King of the Rooftop moving zone, Hot Potato and Juggernaut
-- [ ] Friendly Fire for accidental team kills when teams are implemented
+- [ ] In Lucky Freight, compare how often the first player to open a box also wins the round. Check whether opponents can contest the drop before backup weapons arrive.
