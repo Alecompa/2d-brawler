@@ -11,9 +11,13 @@
 ## Play a match
 
 1. Open [project.godot](project.godot) in **Godot 4.7.2** and press **F5**, or run `godot --path .` from this folder. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) uses Godot in Applications.
-2. Join with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. Each friend joins on their own input. Choose a cat with **← / →** or **A / D** and a colour with **↑ / ↓** or **W / S**. Click a seat header to change input. Press **B** on the controller from a card to leave.
+2. Choose **Versus**. Join with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. Each friend joins on their own input. Choose a cat with **← / →** or **A / D** and a colour with **↑ / ↓** or **W / S**. Click a seat header to change input. Press **B** on the controller from a card to leave.
 3. For bots, press **Y** or choose **Bots**. Pick **Chill**, **Normal** or **Fierce** with left/right and confirm **Add bot**. You can mix up to three, edit each one or remove it. Keyboard **B** adds a bot using the saved default and **-** removes the last one.
-4. Open **Arena** to [preview the maps](docs/playtesting.md#arena-picker). Use **A / Enter** or click to add maps in play order. Select again to remove. **B / Esc** finishes the list. One pick loops that map. **All arenas** restores shuffle. **Rules** sets the mode and win condition. **Start / Space** plays. With just one human and no bots, Play opens Map Lab.
+4. Open **Arena** to [preview the maps](docs/playtesting.md#arena-picker). Use **A / Enter** or click to add maps in play order. Select again to remove. **B / Esc** finishes the list. One pick loops that map. **All arenas** restores shuffle. **Rules** sets the mode and win condition. **Start / Space** plays. With one human and no opponents, **VS Bot** adds a bot and starts the match.
+
+![Home menu with Versus, Party Night and Solo](docs/previews/home.png)
+
+**Solo** opens Claw Lab for training or Map Lab to explore a stage. Returning from a lab restores the local seats. Challenges and Arcade show previews. **Party Night** lets you browse Hot Potato, Loser's Pick and Teams, choose cats and preview the setup. These three games are still in development.
 
 ![Cat Select with a controller, WASD, a bot and an open seat](docs/previews/lobby.png)
 

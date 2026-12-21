@@ -24,6 +24,7 @@ const STRIP_Y = 130
 const EXIT_RECT = Rect2(273, 6, 38, 13)
 const BACK_RECT = Rect2(9, 6, 38, 13)
 var title = true
+var home = preload("res://code/ui/home.gd").new()
 var rotation = []
 var focus = false
 var restore_strip = false
@@ -82,40 +83,7 @@ func return_to_title(g):
 		g.remove_seat(0)
 	g.ui.open("")
 	g.lobby()
-	title = true
-
-
-func start_input(g, e):
-	if (
-		(e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE)
-		or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B)
-	):
-		g.ui.open("Exit game?")
-		return
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		if EXIT_RECT.has_point(g.source_point(e.position)):
-			g.ui.open("Exit game?")
-			return
-		title = false
-		var point = g.source_point(e.position)
-		if Rect2(115, 154, 90, 12).has_point(point):
-			toggle(g, -2 if point.x < 160 else -1)
-	elif (
-		e is InputEventJoypadButton
-		and e.pressed
-		and e.button_index in [JOY_BUTTON_A, JOY_BUTTON_START]
-	):
-		title = false
-		g.toggle_device(e.device)
-	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode in [KEY_1, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] or e.keycode in WASD:
-			title = false
-			g.toggle_device(-2)
-		elif e.keycode in [KEY_2, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
-			title = false
-			g.toggle_device(-1)
-	if not title:
-		g.play("ui_pick")
+	home.go(g, "home")
 
 
 func can_explore(g):
@@ -133,6 +101,8 @@ func rotation_label(g):
 
 
 func actions(g):
+	if home.party and g.net.role == "local":
+		return ["Play", "Train", "Bots", "Arena", "Settings", "Back", "Exit"]
 	return (
 		["Arena", "Rules", "Settings", "Network", "Back", "Exit"]
 		if g.net.role == "client"
@@ -150,17 +120,21 @@ func activate(g, row, d):
 		g.play("ui_back")
 	if row == "Back":
 		if g.net.role == "local":
-			return_to_title(g)
+			home.leave_cards(g)
 		else:
 			g.ui.open("Return to title?")
 	elif row == "Exit":
 		g.ui.open("Exit game?")
 	elif row == "Rules":
 		g.ui.open("Rules")
+	elif row == "Train" and home.party:
+		home.changing_game = true
+		home.go(g, "games", home.game_type)
+	elif row == "Play" and home.party:
+		home.go(g, "preview")
 	elif row == "Play" and can_explore(g):
-		g.open_lab(
-			rotation.front() if not rotation.is_empty() else randi_range(0, g.sim.TRAINING - 1)
-		)
+		g.bots(1)
+		g.launch()
 	elif row == "Play" and g.devices.size() < 2:
 		g.net.say("JOIN OR ADD A BOT FIRST")
 	elif row == "Train":
@@ -261,6 +235,9 @@ func click(g, pt):
 
 
 func handle(g, e, n, key):
+	if title:
+		home.handle(g, e, n, key)
+		return true
 	if g.wardrobe.handle(g, e, n, key):
 		return true
 	var m = g.ui
@@ -361,7 +338,10 @@ func handle(g, e, n, key):
 		return true
 	if pad and n == m.CANCEL:
 		if seat >= 0 and not guest:
-			toggle(g, id)
+			if g.devices.size() == 1 and g.net.role == "local":
+				activate(g, "Back", 1)
+			else:
+				toggle(g, id)
 		return true
 	if key in WASD:
 		n = WASD[key]
@@ -382,6 +362,8 @@ func handle(g, e, n, key):
 		g.bots(1)
 	elif key in [KEY_MINUS, KEY_KP_SUBTRACT]:
 		g.bots(-1)
+	elif home.party and key in [KEY_H, KEY_J]:
+		return true
 	else:
 		return false
 	return true
@@ -399,24 +381,6 @@ func input_name(g, id):
 	if g.bindings.maps[id + 2] != g.bindings.defaults[id + 2]:
 		return "KEYS %d" % (id + 3)
 	return "WASD" if id == -2 else "ARROWS"
-
-
-func title_art(g):
-	g.logo()
-	g.plate(273, EXIT_RECT.position.y, 38, 13, g.PINK, g.INK)
-	g.label("EXIT", 292, EXIT_RECT.position.y + 4, g.MILK, 1, true)
-	for side in 2:
-		var x = 80 + side * 160
-		g.ledge(x - 43, 118, 86, g.COLORS[side])
-		g.hero(x, 118, side, 1 - side * 2)
-	for i in 3:
-		g.box(154 + i * 5, 86, 3, 3, g.MILK if int(g.clock_time * 5) % 3 == i else g.VIOLET)
-	g.plate(66, 136, 188, 33, g.MINT, g.INK)
-	var caption = "PRESS A / START" if g.has_pad() else "PRESS SPACE"
-	if g.quick_lab:
-		caption = "MAP LAB / " + ("A" if g.has_pad() else "SPACE")
-	g.label(caption, 160, 142, g.MILK, 2, true)
-	g.prompts([["1", "WASD"], ["2", "ARROWS"]], 155)
 
 
 func card(g, i):
@@ -538,12 +502,12 @@ func card_hints(g, pad):
 
 func draw(g):
 	if title:
-		title_art(g)
+		home.art.draw(g, home)
 		return
 	var guest = g.net.role == "client"
 	g.box(0, 0, 320, 180, Color(g.INK, 0.37))
 	g.box(0, 0, 320, 21, g.INK)
-	g.label("CAT SELECT", 160, 5, g.MINT, 2, true)
+	g.label("PARTY NIGHT" if home.party else "CAT SELECT", 160, 5, g.PINK if home.party else g.MINT, 2, true)
 	var status = "ONLINE" if guest else "HOST" if g.net.role == "host" else "LOCAL"
 	if guest and g.net.own < 0:
 		status = "CONNECTING"
@@ -558,7 +522,10 @@ func draw(g):
 		"%s   /   %s   /   %s"
 		% [party.VARIANTS[party.variant], g.sim.goal_label(), rotation_label(g)]
 	)
+	if home.party:
+		summary = home.PARTY[home.game_type] + "   /   " + rotation_label(g)
 	g.label(summary, 160, STRIP_Y + 19, g.GOLD, 1, true)
+	var play_text = "Preview" if home.party else "VS Bot" if can_explore(g) else "Play"
 	for i in rows.size():
 		var r = button_rect(rows.size(), i)
 		var row = rows[i]
@@ -580,8 +547,10 @@ func draw(g):
 					{"c": g.COLORS[seat]}
 				)
 		var caption = row
-		if row == "Play" and can_explore(g):
-			caption = "Lab"
+		if row == "Play":
+			caption = play_text
+		elif row == "Train" and home.party:
+			caption = "Game"
 		var left = roundi(r.get_center().x - (caption.length() * 4 + 7) * 0.5)
 		var y = roundi(r.get_center().y - 3)
 		g.icon(row, left, y, g.INK if lit else g.PALETTE[ACCENTS[row]])
@@ -596,9 +565,9 @@ func draw(g):
 		)
 	elif not guest:
 		tips += (
-			[["Y", "BOTS"], ["START", "LAB" if can_explore(g) else "PLAY"]]
+			[["Y", "BOTS"], ["START", play_text]]
 			if pad
-			else [["B/-", "BOTS"], ["SPACE", "LAB" if can_explore(g) else "PLAY"]]
+			else [["B/-", "BOTS"], ["SPACE", play_text]]
 		)
 	# The menu owner steers the strip. Other players can still edit their cards.
 	var hints = card_hints(g, pad)

@@ -16,6 +16,8 @@
 
 The combined build uses [LAN protocol 25](network.md). The [release checks](playtesting.md#combined-checks) cover bots, local controls, weapon interactions, snapshots, replay, graphics and loopback multiplayer.
 
+The home screen opens Versus, Party Night and Solo. Versus and both labs are playable. Party Night, Challenges and Arcade currently preview the planned modes.
+
 ## Milestones
 
 | Phase | Status | First playable result |

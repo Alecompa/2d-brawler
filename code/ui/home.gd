@@ -1,0 +1,180 @@
+extends RefCounted
+
+const CATEGORIES = ["Versus", "Party Night", "Solo"]
+const PARTY = ["Hot Potato", "Loser's Pick", "Teams"]
+const SOLO = ["Claw Lab", "Map Lab", "Challenges", "Arcade"]
+const RETURN = Rect2(271, 5, 42, 14)
+var art = preload("res://code/ui/home_art.gd").new()
+var screen = "home"
+var cursor_index = 0
+var party = false
+var game_type = 0
+var changing_game = false
+var keyboard = -2
+var pending = 0
+var reserved = []
+
+
+func go(g, dest, at = 0):
+	screen = dest
+	cursor_index = at
+	g.roster.title = dest != "lobby"
+	if dest == "home":
+		party = false
+	g.roster.action = 0
+	g.roster.hover = -1
+	g.roster.focus = false
+	g.roster.restore_strip = false
+	g.wardrobe.clear()
+
+
+func back(g):
+	g.play("ui_back")
+	match screen:
+		"home":
+			g.ui.open("Exit game?")
+		"input":
+			g.quick_lab = false
+			go(g, "home", pending)
+		"games":
+			if changing_game:
+				go(g, "lobby")
+			else:
+				go(g, "home", 1)
+		"solo":
+			go(g, "home", 2)
+		"preview":
+			go(g, "lobby")
+		"challenges", "arcade":
+			go(g, "solo", 2 if screen == "challenges" else 3)
+
+
+func leave_cards(g):
+	changing_game = false
+	if party:
+		go(g, "games", game_type)
+	else:
+		go(g, "home")
+
+
+# Practice borrows the first human without changing any saved profile or
+# displacing the rest of the roster. Restore before checking for unplugged pads.
+func borrow_seat(g):
+	if screen != "solo" or g.devices.size() < 2:
+		return
+	var i = g.devices.find_custom(func(id): return id != g.BOT)
+	if i < 0:
+		return
+	var rules = g.sim.party
+	reserved = [g.devices, rules.skins, rules.colors, g.collection.looks]
+	g.devices = [g.devices[i]]
+	rules.skins = rules.skins.duplicate()
+	rules.colors = rules.colors.duplicate()
+	g.collection.looks = g.collection.looks.duplicate()
+	for row in [rules.skins, rules.colors, g.collection.looks]:
+		row.push_front(row.pop_at(i))
+	g.sync_colors()
+
+
+func restore(g):
+	if reserved.is_empty():
+		return
+	g.devices = reserved[0]
+	g.sim.party.skins = reserved[1]
+	g.sim.party.colors = reserved[2]
+	g.collection.looks = reserved[3]
+	reserved.clear()
+
+
+func select(g, device):
+	g.play("ui_pick")
+	if screen == "input":
+		if device == null or device < 0:
+			device = cursor_index - 2
+		go(g, "home", pending)
+		if g.quick_lab:
+			g.roster.toggle(g, device)
+			go(g, "solo", 1)
+			g.open_lab(0)
+			return
+	match screen:
+		"home":
+			if cursor_index >= 3:
+				g.ui.open("Settings" if cursor_index == 3 else "Exit game?")
+				return
+			if not g.devices.any(func(id): return id != g.BOT):
+				if device == null:
+					pending = cursor_index
+					go(g, "input")
+					return
+				g.roster.toggle(g, device)
+			party = cursor_index == 1
+			changing_game = false
+			go(g, ["lobby", "games", "solo"][cursor_index], game_type if party else 0)
+		"games":
+			game_type = cursor_index
+			go(g, "lobby")
+		"solo":
+			if cursor_index >= 2:
+				go(g, "challenges" if cursor_index == 2 else "arcade")
+				return
+			if not g.devices.any(func(id): return id != g.BOT):
+				if device == null:
+					pending = 2
+					go(g, "input")
+					return
+				g.roster.toggle(g, device)
+			if cursor_index == 0:
+				g.train()
+			else:
+				g.ui.open("Lab arena")
+				g.ui.index = g.roster.arena_index() - 1 if g.roster.rotation else 0
+		_:
+			back(g)
+
+
+func handle(g, e, n, key):
+	if e is InputEventKey and e.echo:
+		return
+	if n == g.ui.CANCEL:
+		back(g)
+		return
+	var bounds = art.rects(screen)
+	if e is InputEventMouse:
+		var click = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
+		var pt = g.source_point(e.position)
+		if click and screen != "home" and RETURN.has_point(pt):
+			back(g)
+			return
+		for i in bounds.size():
+			if bounds[i].has_point(pt):
+				cursor_index = i
+				if click:
+					select(g, null)
+				break
+		return
+	if key in [KEY_1, KEY_2]:
+		keyboard = -2 if key == KEY_1 else -1
+		if screen == "input":
+			cursor_index = keyboard + 2
+	if key in g.roster.WASD:
+		keyboard = -2
+		n = g.roster.WASD[key]
+	if n in [g.ui.OKAY, JOY_BUTTON_START] or key in [KEY_SPACE, KEY_1, KEY_2]:
+		select(g, e.device if e is InputEventJoypadButton else keyboard)
+		return
+	if key in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		n = g.ui.LEFT if key == KEY_BRACKETLEFT else g.ui.RIGHT
+	if n not in [g.ui.LEFT, g.ui.RIGHT, g.ui.UP, g.ui.DOWN, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		return
+	var d = -1 if n in [g.ui.LEFT, g.ui.UP, JOY_BUTTON_LEFT_SHOULDER] else 1
+	if screen == "home":
+		if n in [g.ui.UP, g.ui.DOWN]:
+			cursor_index = [3, 3, 4, 0, 2][cursor_index]
+		elif cursor_index < 3:
+			cursor_index = posmod(cursor_index + d, 3)
+		else:
+			cursor_index = 7 - cursor_index
+	else:
+		cursor_index = posmod(cursor_index + d, bounds.size())
+	g.play("ui_move")

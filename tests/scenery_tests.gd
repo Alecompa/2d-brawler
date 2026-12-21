@@ -42,6 +42,7 @@ func run():
 	g.set_physics_process(false)
 	g.muted = true
 	g.quick_lab = true
+	g.roster.home.go(g, "input")
 	key(KEY_SPACE)
 	var s = g.sim
 	var sc = s.scenery
@@ -142,6 +143,8 @@ func run():
 	)
 	g.roster.rotation = [s.Arenas.SHRINE]
 	key(KEY_SPACE)
+	check(g.ui.page == "Lab arena", "Solo opens the map picker")
+	key(KEY_ENTER)
 	check(s.map == s.Arenas.SHRINE and s.lab, "Lab follows lobby arena choice")
 	p = s.players[0]
 	advance(s.RIGHT | s.JUMP, 44)
@@ -155,7 +158,7 @@ func run():
 	g.remove_seat(0)
 	g.connection(5, true)
 	pad(JOY_BUTTON_A)
-	pad(JOY_BUTTON_START)
+	pad(JOY_BUTTON_A)
 	check(s.lab and g.devices == [5], "Controller-only lab entry")
 	pad(JOY_BUTTON_START)
 	pad(JOY_BUTTON_DPAD_DOWN)

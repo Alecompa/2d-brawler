@@ -4,7 +4,7 @@
 
 ## Combined checks
 
-1. Join with two different inputs. Equip different outfits, add two bots and choose a rotation that includes Midnight Express, Neon Concert and Snow Pass. Play **Expanded**, then **Original**. Check that the eight extra weapons and four tricks are only available in Expanded.
+1. Choose **Versus** and join with two different inputs. Equip different outfits, add two bots and choose a rotation that includes Midnight Express, Neon Concert and Snow Pass. Play **Expanded**, then **Original**. Check that the eight extra weapons and four tricks are only available in Expanded.
 2. With the pointer, keys and a pad, open each lobby tab. Check focus after returning from Settings, then unplug a controller while editing a card. Confirm another player can still navigate. Open diagnostics, the mixer and the movement and combat editors. Adjust one value in each and reset it.
 3. Repeat with a [guest](network.md) and add network delay. Compare ammo, charges, the colour of the player who gets credit, the position of moving gear and the score. Skip a replay on one screen. Both players should reach the same next round.
 
@@ -65,13 +65,13 @@ Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a cli
 2. Press **B / Esc** or click **Done**. Start a match and play four rounds. Expect Petal Pass, Orbit Nine, Switchyard, then Petal Pass again. Rematches restart the list at the first pick. Network guests can review the host’s list.
 3. Keep one map selected to repeat it. Choose **All arenas** or remove the last pick to shuffle all 21 maps without repeats until the bag is empty.
 
-Solo Map Lab opens on the first pick or a random map under **All arenas**. The pause menu changes the lab map directly and leaves the match rotation intact.
+**Solo → Map Lab** highlights the first pick or Sunset Relay when the rotation is shuffled. The pause menu changes the lab map directly and leaves the match rotation intact.
 
 ![Three numbered picks and the Petal Pass preview](previews/arena-picker.png)
 
 ## Map Lab
 
-Launch [Play Map Lab.command](../Play%20Map%20Lab.command) on macOS and choose a keyboard or pad. In the regular game, join alone, leave bots out, choose **Arena** and press **Start / Space**. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
+Launch [Play Map Lab.command](../Play%20Map%20Lab.command) on macOS and choose a keyboard or pad. In the regular game, open **Solo → Map Lab** and choose a map. The first human takes the lab seat. Returning to the lobby restores the other local players and bots. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
 
 Turn **Rules → Arena toys** off to compare fixed routes. Falling onto the rails in Midnight Express is still lethal. The switch is shared with the host's **Settings → Party** page. Claw Lab stays a separate movement course.
 
@@ -136,7 +136,7 @@ Press controller **Back** to open tuning, then use **LB / RB** to cycle Tuning, 
 
 ## Claw Lab
 
-Start with **A / Start** on a pad, **1 / Space** for WASD or **2** for arrows. For solo practice press **T** or controller **X** immediately. For more fighters, join additional inputs, add bots or invite guests. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Pause and select **Lobby** to leave.
+Use **Solo → Claw Lab** for one player. For more fighters, choose **Versus**, join additional inputs, add bots or invite guests, then press **T** or controller **X** in Cat Select. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Pause and select **Lobby** to leave.
 
 | Drill | What to try |
 | --- | --- |

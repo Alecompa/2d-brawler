@@ -47,7 +47,49 @@ func fresh():
 	g.muted = true
 
 
+func home_paths():
+	fresh()
+	var home = g.roster.home
+	click(125, 146)
+	check(g.ui.page == "Settings" and g.devices.is_empty(), "Settings before joining")
+	key(KEY_ESCAPE)
+	click(155, 90)
+	click(200, 89)
+	check(home.screen == "games" and g.devices == [-1], "Party keyboard choice")
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	key(KEY_SPACE)
+	check(home.screen == "preview" and g.mode == "lobby", "Future games stay in preview")
+	for i in 3:
+		key(KEY_ESCAPE)
+	check(home.screen == "home" and home.cursor_index == 1, "Restore Home focus")
+	key(KEY_LEFT)
+	key(KEY_ENTER)
+	key(KEY_1)
+	key(KEY_B)
+	key(KEY_ESCAPE)
+	var seats = g.devices.duplicate()
+	click(260, 100)
+	click(50, 115)
+	check(home.screen == "challenges", "Challenge preview")
+	key(KEY_ESCAPE)
+	click(70, 50)
+	check(g.mode == "play" and g.devices == [-1] and g.sim.practice, "Solo uses first human")
+	g.lobby()
+	check(g.devices == seats and home.screen == "solo", "Return with seats intact")
+	click(70, 70)
+	key(KEY_ENTER)
+	check(g.sim.lab and g.devices == [-1], "Map Lab from Solo")
+	g.lobby()
+	check(g.devices == seats, "Map Lab returns seats")
+	fresh()
+	key(KEY_SPACE)
+	key(KEY_SPACE)
+	check(g.devices == [-2, g.BOT] and g.mode == "ready", "One player versus bot")
+
+
 func run():
+	home_paths()
 	fresh()
 	g.connection(5, true)
 	g.connection(7, true)
@@ -60,6 +102,7 @@ func run():
 		g.roster.title and g.devices.is_empty() and g.sim.players.is_empty(),
 		"No seat on connection, drift or release"
 	)
+	pad(7, JOY_BUTTON_DPAD_LEFT)
 	pad(7, JOY_BUTTON_START)
 	check(
 		g.devices == [7] and not g.roster.title and g.mode == "lobby", "Only initiating pad joins"
@@ -116,8 +159,8 @@ func run():
 		g.sim.next()
 		check(g.sim.map == g.sim.Arenas.FREIGHT, "Single map loops")
 	fresh()
-	click(120, 130)
-	check(not g.roster.title and g.devices.is_empty(), "Mouse enters empty lobby")
+	click(54, 100)
+	check(g.roster.home.screen == "input" and g.devices.is_empty(), "Click waits for an input")
 	key(KEY_2)
 	key(KEY_B)
 	key(KEY_B)

@@ -80,6 +80,8 @@ func tabs(g):
 		and not g.roster.title
 		and page in ["Bots", "Arena", "Rules", "Settings", "Network"]
 	):
+		if g.roster.home.party and g.net.role == "local":
+			return ["Bots", "Arena", "Settings"]
 		return (
 			(["Bots"] if g.net.role != "client" else []) + ["Arena", "Rules", "Settings", "Network"]
 		)
@@ -701,7 +703,7 @@ func handle(g, e):
 	if n == JOY_BUTTON_START and g.net.role == "client" and g.mode != "lobby":
 		open("Settings" if page == "" else "")
 		return true
-	if key == KEY_F10 and not g.roster.title:
+	if key == KEY_F10:
 		open("Settings" if page == "" else "")
 		return true
 	var screen = page if page else base(g)

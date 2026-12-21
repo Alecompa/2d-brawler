@@ -1,6 +1,6 @@
 # Network play
 
-Use the same project version on all computers. Unzip it, import `project.godot` into Godot 4.7.2 and press **F5**. At the title, join with **A / Start** on a pad or **1 / 2** for a keyboard. Use the game window for all shortcuts. Playing on one computer still works without a network session.
+Use the same project version on all computers. Unzip it, import `project.godot` into Godot 4.7.2 and press **F5**. Choose **Versus** on the home screen and join with **A / Start** on a pad or **1 / 2** for a keyboard. Use the game window for all shortcuts. Playing on one computer still works without a network session.
 
 1. On the host computer, press **H** in the lobby. The network panel shows local IPv4 addresses. Choose the host's Wi-Fi or Ethernet address for a shared LAN. Press **N** to close the panel.
 2. On each other computer, press **J** in the lobby. Type or paste the host IPv4 address without a port, then press **Enter**. Wait for the **YOU** seat. Each guest has one fighter and can press **1** for WASD, **2** for arrows, or **A** on a controller in the lobby.

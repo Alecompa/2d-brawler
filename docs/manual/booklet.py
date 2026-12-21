@@ -294,9 +294,9 @@ def join():
     type_at(319,263,"Pad Y opens Bots.",12,"bold",INK,"center")
     type_at(319,276,"Key B adds a bot.",11,"regular",INK,"center")
     for n,(tag,body) in enumerate([
-        ("Claim a seat","Press A on your own pad. Sharing a keyboard? Press 1 for WASD or 2 for the arrow keys. You can mix pads and keys."),
+        ("Claim a seat","Choose Versus. Press A on your pad, 1 for WASD or 2 for arrows. Friends can join with their own controls."),
         ("Find your colour","Use left or right to pick a cat and up or down for colour. Click the left stick for Wardrobe. Costumes never change your speed."),
-        ("Pick a fight","In Arena, select maps in the order you want. Choose All arenas to shuffle. Start or Space begins the match. Alone? Try Map Lab.")
+        ("Pick a fight","In Arena, pick maps in order or choose All arenas to shuffle. Start or Space begins play. VS Bot adds a rival.")
     ]):
         y=307+n*53
         dot(34,y-5,11,INK)
@@ -443,7 +443,7 @@ def hazard():
         label(198,y+15,title)
         lines(198,y+34,185,body,12.4,14,5)
     type_at(22,430,"Still learning the route?",14,"italic",TEAL)
-    type_at(22,446,"Play alone without bots for Map Lab. F8 resets the stage.",12.7)
+    type_at(22,446,"Choose Solo, then Map Lab. F8 resets the stage.",12.7)
     c.showPage()
 
 

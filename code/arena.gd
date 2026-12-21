@@ -130,6 +130,8 @@ func _ready():
 	crt.material.shader = preload("res://assets/shaders/crt.gdshader")
 	add_child(crt)
 	lobby()
+	if quick_lab:
+		roster.home.go(self, "input")
 	Input.joy_connection_changed.connect(connection)
 
 
@@ -278,6 +280,7 @@ func connection(id, connected):
 
 
 func lobby():
+	roster.home.restore(self)
 	collection.token = ""
 	series.reset()
 	if sim.lab:
@@ -320,6 +323,7 @@ func reset_view():
 
 
 func open_lab(index):
+	roster.home.borrow_seat(self)
 	if net.role != "local" or devices.size() != 1 or devices[0] == BOT or missing():
 		return
 	if not sim.lab:
@@ -347,6 +351,7 @@ func lab_equip(d):
 
 
 func train():
+	roster.home.borrow_seat(self)
 	if net.role == "client" or devices.is_empty() or missing():
 		return
 	set_debug(false)
@@ -426,13 +431,6 @@ func _input(e):
 	if highlights.automatic and mode == "over":
 		if highlights.skip(e):
 			highlights.automatic = false
-		return
-	if roster.title and ui.page == "":
-		roster.start_input(self, e)
-		if quick_lab and not roster.title:
-			quick_lab = false
-			if not devices.is_empty():
-				open_lab(0)
 		return
 	if ui.handle(self, e):
 		return
