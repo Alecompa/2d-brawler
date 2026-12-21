@@ -12,6 +12,7 @@ const TINTS = ["Rose", "Ice", "Gold", "Lime", "Lilac", "Peach", "Mint", "Snow"]
 const ACCENTS = {
 	"Play": 6,
 	"Train": 1,
+	"Sides": 1,
 	"Bots": 4,
 	"Arena": 5,
 	"Rules": 2,
@@ -35,6 +36,8 @@ var selecting_color = {}
 var remote_colors = 0
 var remote_hot = false
 var remote_pick = false
+var lineup = preload("res://code/party_night/teams.gd").new()
+var remote_lineup = preload("res://code/party_night/teams.gd").new()
 var hover = -1
 
 
@@ -110,11 +113,21 @@ func picking(g):
 	return remote_pick if g.net.role == "client" else home.picking()
 
 
+func teams(g):
+	return remote_lineup.active if g.net.role == "client" else home.teams()
+
+
+func setup(g):
+	return remote_lineup if g.net.role == "client" else lineup
+
+
 func playable(g):
-	return hot(g) or picking(g)
+	return hot(g) or picking(g) or teams(g)
 
 
 func actions(g):
+	if teams(g) and g.net.role != "client":
+		return ["Play", "Sides", "Bots", "Arena", "Rules", "Settings", "Network", "Back", "Exit"]
 	if playable(g) and g.net.role == "host":
 		return ["Play", "Bots", "Arena", "Rules", "Settings", "Network", "Back", "Exit"]
 	if home.party and not home.playable() and g.net.role == "local":
@@ -143,6 +156,10 @@ func activate(g, row, d):
 		g.ui.open("Exit game?")
 	elif row == "Rules":
 		g.ui.open("Rules")
+	elif row == "Sides" and teams(g):
+		if g.net.role != "client":
+			lineup.cycle(d)
+			g.play("team_swap")
 	elif row == "Train" and home.party and g.net.role != "local":
 		g.net.say("DISCONNECT TO CHANGE GAME")
 	elif row == "Train" and home.party:
@@ -150,6 +167,11 @@ func activate(g, row, d):
 		home.go(g, "games", home.game_type)
 	elif row == "Play" and home.party and not home.playable():
 		home.go(g, "preview")
+	elif row == "Play" and teams(g):
+		if g.devices.any(func(id): return id != g.BOT):
+			g.launch()
+		else:
+			g.net.say("JOIN FIRST")
 	elif row == "Play" and can_explore(g):
 		g.bots(1)
 		g.launch()
@@ -381,7 +403,7 @@ func handle(g, e, n, key):
 	if key == KEY_SPACE or n == JOY_BUTTON_START:
 		activate(g, "Play", 1)
 	elif key == KEY_T or n == JOY_BUTTON_X:
-		activate(g, "Train", 1)
+		activate(g, "Sides" if teams(g) else "Train", 1)
 	elif n == JOY_BUTTON_Y:
 		driver = id
 		focus = false
@@ -544,6 +566,8 @@ func draw(g):
 		g.label(status, 82, 8, g.DIM, 1, true)
 	for i in 4:
 		card(g, i)
+		if teams(g) and g.wardrobe.cards[i] == null:
+			g.TeamArt.card(g, setup(g), i)
 	var rows = actions(g)
 	g.box(0, 122, 320, 58, g.INK)
 	var party = g.sim.party
@@ -556,12 +580,17 @@ func draw(g):
 		if rotation.is_empty():
 			stage = "Split Summit" if g.devices.size() >= 3 else "Sunset Relay"
 		summary = "Hot Potato   /   %s   /   %s" % [g.sim.goal_label(), stage]
+	elif teams(g):
+		var fire = "FRIENDLY FIRE ON" if setup(g).friendly else "FRIENDLY FIRE OFF"
+		summary = "2 VS 2  /  %s  /  %s" % [g.sim.goal_label(), fire]
 	elif picking(g):
 		summary = "Loser's Pick   /   %s   /   %s" % [g.sim.goal_label(), rotation_label(g)]
 	elif party_night:
 		summary = home.PARTY[home.game_type] + "   /   " + rotation_label(g)
 	g.label(summary, 160, STRIP_Y + 19, g.GOLD, 1, true)
 	var play_text = "Preview" if party_night and not playable(g) else "VS Bot" if can_explore(g) else "Play"
+	if teams(g):
+		play_text = "Play"
 	for i in rows.size():
 		var r = button_rect(rows.size(), i)
 		var row = rows[i]
@@ -589,7 +618,7 @@ func draw(g):
 			caption = "Game"
 		var left = roundi(r.get_center().x - (caption.length() * 4 + 7) * 0.5)
 		var y = roundi(r.get_center().y - 3)
-		g.icon(row, left, y, g.INK if lit else g.PALETTE[ACCENTS[row]])
+		g.icon("Train" if row == "Sides" else row, left, y, g.INK if lit else g.PALETTE[ACCENTS[row]])
 		g.label(caption, left + 8, y, g.INK if lit else g.MILK)
 	var pad = g.ui.pad_active(g)
 	var tips = [["A", "MENU"], ["LB/RB", "TABS"]] if pad else [["ENTER", "MENU"]]
@@ -605,6 +634,9 @@ func draw(g):
 			if pad
 			else [["B/-", "BOTS"], ["SPACE", play_text]]
 		)
+	if teams(g) and not focus and not guest:
+		tips = [["X" if pad else "T", "SIDES"], ["A" if pad else "ENTER", "MENU"],
+			["START" if pad else "SPACE", "PLAY"]]
 	# The menu owner steers the strip. Other players can still edit their cards.
 	var hints = card_hints(g, pad)
 	if not focus and hints.is_empty() and not guest:

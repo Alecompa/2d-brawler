@@ -50,6 +50,7 @@ func record(g):
 	return {
 		map = s.map,
 		potato = s.potato.snapshot(),
+		teams = s.teams.snapshot() if s.teams.active else [],
 		glitch = s.party.glitch,
 		looks = g.collection.looks.duplicate(true),
 		skins = s.party.skins.duplicate(),
@@ -122,7 +123,7 @@ func sample(g, dt):
 		recent.pop_front()
 	if alive < last_alive:
 		var rank = power + s.shots.size() + 20 * (last_alive - alive)
-		var final = alive <= 1 and s.champion() >= 0
+		var final = (alive <= 1 or (s.teams.active and g.mode == "result")) and s.champion() >= 0
 		if final:
 			finish = recent.duplicate()
 			final_hit = finish.size() - 1

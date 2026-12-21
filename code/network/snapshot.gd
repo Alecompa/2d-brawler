@@ -4,6 +4,7 @@ extends RefCounted
 # Bump VERSION for any incompatible wire change.
 const VERSION = 28
 const Arenas = preload("res://assets/maps/arenas.gd")
+const Teams = preload("res://code/party_night/teams.gd")
 const Pick = preload("res://code/party_night/losers_pick.gd")
 const Potato = preload("res://code/party_night/hot_potato.gd")
 enum {
@@ -157,6 +158,10 @@ static func pack(game, generation, clock, events):
 		state.append([Potato.TAG, s.potato.snapshot()])
 	elif s.pick.active or (game.mode == "lobby" and game.roster.picking(game)):
 		state.append([Pick.TAG, s.pick.snapshot()])
+	elif s.teams.active:
+		state.append([Teams.TAG, s.teams.snapshot()])
+	elif game.mode == "lobby" and game.roster.teams(game):
+		state.append([Teams.TAG, game.roster.setup(game).snapshot()])
 	return state
 
 
@@ -171,6 +176,8 @@ static func compatible(state):
 	if state[MAP] == Arenas.TRAINING or state[PRACTICE]:
 		return false
 	var count = state[DEVICES].size()
+	if tail[0] == Teams.TAG:
+		return Teams.valid(tail[1], state[DEVICES], state[MODE], state[SCORES])
 	if tail[0] == Pick.TAG:
 		return Pick.valid(tail[1], count, state[MODE])
 	return tail[0] == Potato.TAG and state[MODE] != "pick" and Potato.valid(
@@ -188,6 +195,9 @@ static func restore_values(target, values):
 
 static func restore_round(game, state):
 	var s = game.sim
+	var teams = state[COUNT][1] if state.size() > COUNT and state[COUNT][0] == Teams.TAG else []
+	game.roster.remote_lineup.restore(teams)
+	s.teams.restore(teams if state[MODE] != "lobby" else [])
 	game.roster.remote_hot = state.size() > COUNT and state[COUNT][0] == Potato.TAG
 	game.roster.remote_pick = state.size() > COUNT and state[COUNT][0] == Pick.TAG
 	s.pick.restore(state[COUNT][1] if game.roster.remote_pick else [])

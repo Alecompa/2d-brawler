@@ -198,6 +198,9 @@ func choices(g, screen):
 		"Rules":
 			if g.roster.hot(g):
 				return ["Victory", "Target", "Arena toys", "Ghost cats", "Back"]
+			if g.roster.teams(g):
+				return ["Victory", "Target", "Friendly fire", "Starting kit", "Overcharge",
+					"Arena toys", "Ghost cats", "Ghost nudges", "Game set", "Back"]
 			if g.roster.picking(g):
 				return ["Victory", "Target", "Starting kit", "Overcharge", "Arena toys",
 					"Ghost cats", "Ghost nudges", "Glitch pool", "Game set", "Back"]
@@ -290,6 +293,8 @@ func value(g, row):
 			return "Follow" if g.camera.dynamic else "Full map"
 		"Lab arena":
 			return s.NAMES[s.map]
+		"Friendly fire":
+			return flag(g.roster.setup(g).friendly)
 		"Mode":
 			return party.VARIANTS[party.variant]
 		"Victory":
@@ -303,7 +308,7 @@ func value(g, row):
 		"Game set":
 			return "Expanded" if s.combat.preview else "Original"
 		"Starting kit":
-			if not g.roster.picking(g) and party.variant == party.Variant.ARMS_RACE:
+			if not g.roster.playable(g) and party.variant == party.Variant.ARMS_RACE:
 				return "By score"
 			return "Empty" if s.starter < 0 else s.GUNS[s.starter]
 		"Glitch pool":
@@ -476,6 +481,9 @@ func act(g, row, d, device):
 		"Exit game":
 			g.net.leave()
 			g.get_tree().quit()
+		"Friendly fire":
+			if g.mode == "lobby" and g.roster.teams(g) and g.net.role != "client":
+				g.roster.lineup.friendly = not g.roster.lineup.friendly
 		"Mode":
 			party.variant = posmod(party.variant + d, party.VARIANTS.size())
 		"Victory":
@@ -489,7 +497,7 @@ func act(g, row, d, device):
 			if not s.combat.available(s.lab_weapon):
 				s.lab_weapon = 0
 		"Starting kit":
-			if g.roster.picking(g) or party.variant != party.Variant.ARMS_RACE:
+			if g.roster.playable(g) or party.variant != party.Variant.ARMS_RACE:
 				s.cycle_starter(d)
 		"Glitch pool":
 			pool_parent = page

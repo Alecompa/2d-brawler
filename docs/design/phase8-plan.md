@@ -2,7 +2,7 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Solo challenges](phase9-plan.md) · [Playtests](../playtesting.md) · [More ideas](ideas.md)
 
-The [Claw Lab update](../playtesting.md#claw-lab) shipped before Phase 8. Hot Potato passed its first player review. Batch 2 is ready for playtesting on the Phase 8 worktree. Use the source shortcuts for each iteration and wait for review before Batch 3 or merging.
+The [Claw Lab update](../playtesting.md#claw-lab) shipped before Phase 8. Hot Potato passed its first player review. Loser’s Pick passed player review. Batch 3 is ready for player review on the Phase 8 worktree. Use the source shortcuts for each iteration and wait for review before Batch 4 or merging.
 
 **Proposal for review.** Start with one mode that friends can explain in a sentence. Make the second game easy to set up without making the first game harder to start. Keep Classic and existing lobby defaults intact. All timings below are starting values for playtests.
 
@@ -126,6 +126,34 @@ All 36 seeded rounds then finished within 10.27 seconds. The previously stalled 
 Use four seats with optional bots. Choose sides in Cat Select. Pair team emblems with seat colours and retain the wardrobe silhouette. Start with friendly fire off and test an explicit toggle. Credit the surviving side once, handle a simultaneous wipe as a draw and show the winning pair together on the podium. Check team assignments on rematch and return to setup if a missing seat leaves teams uneven.
 
 **Review** · Try a mixed keyboard and pad couch, one human with three bots and two LAN pairs. Check friendly projectiles, explosions, throws, catches, teammate targeting and mirrored scores. Keep Hot Potato free-for-all until the chase works on its own.
+
+### Play Batch 3
+
+Double-click [Play Teams.command](../../Play%20Teams.command) on macOS. Like the other Phase 8 shortcuts it reads the latest source and uses the separate `dist/party-profile/` saves. Press **Start / Space** with one player to get a bot partner and two bot opponents. For normal entry, choose **Party Night → Teams**.
+
+- **Sun vs Moon** · Look for the gold sun or turquoise crescent beside each cat. Each player keeps their seat colour and outfit. The same emblems appear over the cats, on the four player panels, beside the score and in replays.
+- **Sides** · The host can press **T** on the keyboard, **X** on a pad or use the Sides button. Cycle through all six balanced assignments including reversed colours. Seats 1 and 3 start together against 2 and 4. Press once to put 1 and 2 on Sun together. Add a second keyboard with **2**, join on a pad, or choose **Network → Host LAN / Join LAN** on matching revisions. Play fills open seats with bots.
+- **Rules → Friendly fire** starts off. Shots can pass through a partner. A teammate can catch a thrown weapon or shoot a partner free of a bubble. Self-damage and ownerless arena hazards stay live. Bots choose opponents as targets even with friendly fire on. Teams uses Classic combat and the selected kit, without changing the saved Versus variant. With no arena selection the first match opens on Split Summit.
+- **Scoring** · The surviving side earns one point whether one or both cats survive. A simultaneous wipe gives neither side a point. Fixed-round ties continue to overtime. The pair shares one series win, and both players receive their own win credit, including an eliminated teammate. Both winners dance with crowns. Rematch keeps the teams. If a local seat or LAN peer leaves during play, return to Cat Select. The remaining cats keep their emblems and the new seat inherits the vacant side.
+
+### Batch 3 playtest
+
+The seeded four-bot trial covered all 21 competitive arenas, three levels and both friendly fire settings. Each combination ran once with the default seats and Expanded combat. All 126 rounds finished before the 60-second cutoff. The median round lasted 2.07 seconds. Use these samples to check for stalls. More seeds and rotated seats are needed to judge balance.
+
+| Friendly fire | Sun wins | Moon wins | Draws | Longest round |
+| --- | ---: | ---: | ---: | ---: |
+| Off | 29 | 34 | 0 | 11.33 s |
+| On | 28 | 34 | 1 | 11.33 s |
+
+The review folder `dist/teams-review/` contains two in-game recordings from those seeds, the side change and point cues, and the test results. Split Summit shows Sun earning a single point with both players on the podium. Cinder Pit shows the simultaneous wipe with friendly fire on. The clips use a one-point target and skip the automatic replay. The regular shortcut keeps the current target and replay preferences.
+
+**Review** · Try switching a keyboard and controller onto the same side. Can both players find their partner when the four cats cross at the centre? Can they explain why the Cinder Pit score stays at 0–0?
+
+### Batch 3 checks and Phase 11 handoff
+
+- All 16 quick suites and all 60 affected suites passed on Godot 4.7.2. The tests cover all six lineups, keyboard, mouse, simulated pads, combat with friendly fire on and off, fixed-round overtime, score validation, CRT, replay and the paired podium. Separate checks exercised all three source shortcuts and a final KO replay with matching outfits, the follow camera and two surviving partners.
+- Both the two-process session with two bots and the four-process session with two human pairs used ENet loopback, 50 ms delay and 10% loss. They exercised a draw, one surviving teammate, mirrored scores, local profile credit, rematch and a peer leaving during play. The existing LAN arrangement uses one seat per guest. Real controllers and separate computers remain for hands-on play.
+- The optional last snapshot slot is `["teams/1", [sides, friendly]]`. The host sends all four assignments, including open seats in Cat Select. During play each pair must have matching scores and there must be four seats. Team series entries use indices 0 and 1 for Sun and Moon. Replays record the assignment and friendly fire switch. The base 37 slots, protocol 28, RPCs and Steam transport are unchanged. A baseline `aebcb1f` guest rejected the Teams host with **GAME VERSION MISMATCH** and restored its local seat. Confirm the optional tags with Phase 11 before integration.
 
 ## 4 · Save a party
 

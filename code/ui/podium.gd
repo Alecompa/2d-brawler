@@ -157,10 +157,14 @@ func draw(g, ui, rows):
 	var tags = []
 	for seat in count:
 		tags.append(("B%d" if g.devices[seat] == g.BOT else "P%d") % (seat + 1))
-	g.label("%s  %s WINS" % [tags[winner], name], 160, 5, g.GOLD, 2, true)
 	g.label("MATCH %d" % maxi(1, series.games), 34, 8, g.MINT, 1, true)
 	g.label("STREAK %d" % maxi(1, series.streak), 284, 8, g.PINK, 1, true)
 	g.box(0, 21, 320, 1, g.VIOLET)
+	if s.teams.active:
+		g.TeamArt.podium(g, self, tags)
+		footer(g, ui, rows)
+		return
+	g.label("%s  %s WINS" % [tags[winner], name], 160, 5, g.GOLD, 2, true)
 	for i in count:
 		var id = order[i]
 		var place = order.find_custom(func(seat): return s.scores[seat] == s.scores[id])
@@ -193,6 +197,10 @@ func draw(g, ui, rows):
 		if s.potato.active:
 			award = "%d TAGS" % s.party.stats[id][8]
 		g.label(award, x, 123, g.DIM, 1, true)
+	footer(g, ui, rows)
+
+
+func footer(g, ui, rows):
 	g.box(0, 144, 320, 36, g.INK)
 	for i in rows.size():
 		var rect = Rect2(160 - 38 * rows.size() + i * 76, 147, 74, 15)

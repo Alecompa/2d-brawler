@@ -10,6 +10,7 @@ const FIRE = 64
 const DASH = 128
 const THROW = 256
 const MEOW = 512
+var teams = preload("res://code/party_night/teams.gd").new()
 var pick = preload("res://code/party_night/losers_pick.gd").new()
 var potato = preload("res://code/party_night/hot_potato.gd").new()
 var party = preload("res://code/gameplay/party.gd").new()
@@ -91,6 +92,8 @@ func start(count, seed_value, first = -1, stages = []):
 func champion():
 	if scores.is_empty() or practice:
 		return -1
+	if teams.active:
+		return teams.champion(self)
 	var best = scores.max()
 	if (round_no if party.fixed_rounds else best) < tune.Wins or scores.count(best) != 1:
 		return -1
@@ -374,7 +377,7 @@ func emit(kind, pos, id = -1):
 
 
 func kill(p, source = -1, kind = ""):
-	if not p.alive:
+	if not p.alive or teams.protected_from(source, p.id):
 		return
 	if source == p.id:
 		party.stats[p.id][7] += 1
@@ -604,6 +607,9 @@ func advance_loot(dt):
 
 
 func resolve_round():
+	if teams.active:
+		teams.resolve(self)
+		return
 	# Two survivors are enough to continue. None means a draw.
 	var survivor = -1
 	for p in players:

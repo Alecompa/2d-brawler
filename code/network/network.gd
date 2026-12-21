@@ -309,7 +309,7 @@ func disconnected(id):
 	var i = game.devices.find(REMOTE - id)
 	if i < 0:
 		return
-	if game.mode == "lobby":
+	if game.mode == "lobby" or game.sim.teams.active:
 		game.remove_seat(i)
 		game.lobby()
 	else:

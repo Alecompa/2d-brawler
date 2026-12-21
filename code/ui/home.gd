@@ -25,8 +25,12 @@ func picking():
 	return party and game_type == 1
 
 
+func teams():
+	return party and game_type == 2
+
+
 func playable():
-	return hot() or picking()
+	return hot() or picking() or teams()
 
 
 func go(g, dest, at = 0):

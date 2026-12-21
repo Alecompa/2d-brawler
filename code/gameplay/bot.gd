@@ -74,6 +74,7 @@ func controls(sim, p, dt):
 			for q in sim.players:
 				if (
 					q != p
+					and not sim.teams.allies(p.id, q.id)
 					and q.alive
 					and q.stomp_guard <= 0
 					and absf(p.pos.x - q.pos.x) <= 21
@@ -134,7 +135,7 @@ func defend(sim, p):
 	var threat = null
 	var eta = LOOKAHEAD[level]
 	for shot in sim.shots:
-		if shot.has("field"):
+		if sim.teams.protected_from(shot.owner, p.id) or shot.has("field"):
 			continue
 		if not shot.thrown and shot.gun == Sim.Combat.TUNA and shot.banks > 0:
 			if (
@@ -253,6 +254,8 @@ func decide(sim, p):
 		return Sim.UP | Sim.FIRE
 	if sim.combat.preview and p.perfect and sim.combat.enabled("Throw"):
 		for other in sim.players:
+			if sim.teams.allies(p.id, other.id):
+				continue
 			if other.id != p.id and other.alive and absf(other.pos.y - p.pos.y) < 24:
 				return Sim.THROW | (Sim.RIGHT if other.pos.x > p.pos.x else Sim.LEFT)
 	var counter = defend(sim, p)
@@ -263,7 +266,7 @@ func plan(sim, p):
 	var enemy = null
 	var best = INF
 	for other in sim.players:
-		if not other.alive or other.id == p.id:
+		if not other.alive or other.id == p.id or sim.teams.allies(p.id, other.id):
 			continue
 		var dist = other.pos.distance_to(p.pos)
 		if dist < best:

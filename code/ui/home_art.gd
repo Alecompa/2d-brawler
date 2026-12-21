@@ -25,7 +25,7 @@ func rects(screen):
 			return [Rect2(13,40,126,21), Rect2(13,64,126,21),
 				Rect2(13,102,126,21), Rect2(13,126,126,21)]
 		"games":
-			return [Rect2(13,40,126,26), Rect2(13,70,126,26), Rect2(13,121,126,24)]
+			return [Rect2(13,40,126,26), Rect2(13,70,126,26), Rect2(13,100,126,26)]
 	return [Rect2(105,139,110,15)]
 
 
@@ -82,7 +82,8 @@ func scene(g, cx, cy, index, active = true):
 		g.stamp(["....xx","...xx.","..xx..",".xxxxx","...xx.","..xx..",".xx...","xx...."],cx-6,cy-10,{"x":g.GOLD},2)
 	elif index == 4:
 		for side in 2:
-			var c = g.MINT if side else g.PINK
+			var c = g.TeamArt.tint(g, side)
+			g.TeamArt.emblem(g, side, cx-22+44*side, cy-14)
 			var x = cx-22+44*side
 			g.ledge(x-19,cy+12,38,c)
 			cat(g,x+8,cy+12,c,1-2*side)
@@ -165,8 +166,6 @@ func picker(g, m):
 	g.label("PRACTICE" if solo else "PLAY NOW",14,30,g.MINT)
 	if solo:
 		g.label("COMING SOON",14,92,g.DIM)
-	else:
-		g.label("COMING SOON",14,109,g.DIM)
 	for row in bounds.size():
 		var title = m.SOLO[row] if solo else m.PARTY[row]
 		button(g,bounds[row],title,row==i,g.VIOLET,2)
@@ -177,7 +176,7 @@ func picker(g, m):
 	var desc = PRACTICE[i].slice(1) if solo else DESCRIPTIONS[i]
 	for j in 2:
 		g.label(desc[j],228,109+9*j,g.MILK,1,true)
-	var info = "4 PLAYERS" if i==2 else "2-4 PLAYERS"
+	var info = "2 VS 2   /   BOTS FILL IN" if i==2 else "2-4 PLAYERS"
 	if solo:
 		info = ["FREE PRACTICE","21 ARENAS","TIME TRIALS","CITY RUN"][i]
 	g.label(info,228,134,g.DIM,1,true)

@@ -170,9 +170,11 @@ func begin():
 func finish(g):
 	if token.is_empty() or g.sim.practice or g.sim.lab or g.devices.size() < 2:
 		return
+	var winner = g.sim.champion()
 	for i in g.devices.size():
 		var a = g.sim.party.stats[i]
-		var gains = [0,0,0,a[0],a[4],a[1],a[2],int(g.sim.champion() == i),1]
+		var won = winner == i or g.sim.teams.allies(i, winner)
+		var gains = [0,0,0,a[0],a[4],a[1],a[2],int(won),1]
 		if g.devices[i] <= g.net.REMOTE:
 			g.net.credit.rpc_id(g.net.REMOTE - g.devices[i],token,ticks,gains)
 		elif g.devices[i] != g.BOT:

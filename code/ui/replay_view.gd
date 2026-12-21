@@ -25,6 +25,7 @@ func screen_pos(body):
 
 func load_frame(g, frame, focus, push):
 	sky = g.sky
+	sim.teams.restore(frame.get("teams", []))
 	sim.potato.restore(frame.get("potato", []))
 	sim.party.glitch = frame.get("glitch", 0)
 	sim.party.rules = g.sim.party.rules
