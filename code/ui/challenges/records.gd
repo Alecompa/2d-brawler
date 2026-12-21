@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Attempt = preload("res://code/gameplay/challenges/attempt.gd")
+const Ballet = Attempt.Precision.Ballet
 const Recording = preload("res://code/gameplay/challenges/recording.gd")
 var room = Recording.Room
 const FORMAT = 1
@@ -75,10 +77,19 @@ func read_run(file, profile):
 	var last = 0
 	for i in range(0, size, 2):
 		var tick = times.decode_u16(i)
+		if room == Ballet:
+			# Shorter clears pad unused bars with zero. Only the last
+			# recorded bar can be partial.
+			if not tick and last >= Ballet.TARGETS.back():
+				continue
+			if last != splits.size() * Ballet.BAR or tick > last + Ballet.BAR:
+				return {}
 		if tick <= last or tick > room.LIMIT:
 			return {}
 		splits.append(tick)
 		last = tick
+	if room == Ballet and last < Ballet.TARGETS.back():
+		return {}
 	var result = {ticks = last, splits = splits, track = PackedByteArray()}
 	var bytes = last * Recording.STRIDE
 	if src.get_length() - src.get_position() == bytes + 4:
@@ -98,7 +109,7 @@ func write_run(profile, record):
 	if not dst:
 		return false
 	var times = PackedByteArray()
-	times.resize(record.splits.size() * 2)
+	times.resize(room.SPLITS.size() * 2)
 	for i in record.splits.size():
 		times.encode_u16(i * 2, record.splits[i])
 	dst.store_buffer((identity(profile) + ":Clear").to_ascii_buffer())
@@ -123,7 +134,7 @@ func times(profile):
 		var ranks = [first] if first else []
 		if first and profile >= 0:
 			for tick in read_times(profile, path(profile) + ".times"):
-				if tick > first and ranks.size() < TOP:
+				if Attempt.better(first, tick, room) and ranks.size() < TOP:
 					ranks.append(tick)
 		boards[profile] = ranks
 	return boards[profile]
@@ -145,7 +156,8 @@ func read_times(profile, file):
 	var ranks = []
 	for at in range(0, size, 2):
 		var tick = data.decode_u16(at)
-		if tick < room.SPLITS.size() or tick > room.LIMIT or (ranks and tick <= ranks.back()):
+		var minimum = Ballet.TARGETS.back() if room == Ballet else room.SPLITS.size()
+		if tick < minimum or tick > room.LIMIT or (ranks and not Attempt.better(ranks.back(), tick, room)):
 			return []
 		ranks.append(tick)
 	return ranks
@@ -172,13 +184,16 @@ func submit(profile, run):
 	if run.room != room or run.verdict != "Clear" or run.practice:
 		return
 	var ranks = times(profile)
-	if run.ticks in ranks or (ranks.size() == TOP and run.ticks > ranks.back()):
+	if run.ticks in ranks or (ranks.size() == TOP and Attempt.better(ranks.back(), run.ticks, room)):
 		return
-	if run.crossings.size() != room.SPLITS.size() or run.crossings.back() != run.ticks:
+	var count = ceili(float(run.ticks) / Ballet.BAR) if room == Ballet else room.SPLITS.size()
+	if room == Ballet and run.ticks < Ballet.TARGETS.back():
+		return
+	if run.crossings.size() != count or run.crossings.back() != run.ticks:
 		return
 	if not Recording.valid(run.recording.data, run.ticks, room):
 		return
-	ranks.insert(ranks.bsearch(run.ticks), run.ticks)
+	ranks.insert(ranks.bsearch_custom(run.ticks, func(a, b): return Attempt.better(a, b, room)), run.ticks)
 	if ranks.size() > TOP:
 		ranks.pop_back()
 	if ranks[0] == run.ticks:

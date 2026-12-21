@@ -3,7 +3,8 @@ extends RefCounted
 const Sprint = preload("res://assets/challenges/sunset_sprint.gd")
 const Lava = preload("res://assets/challenges/floor_is_lava.gd")
 const Delivery = preload("res://assets/challenges/delivery_cat.gd")
-const ROOMS = [Sprint, Lava, Delivery]
+const Precision = preload("res://code/gameplay/challenges/precision.gd")
+const ROOMS = [Sprint, Lava, Delivery] + Precision.ROOMS
 const EXTRA_CUES = ["lava_burn", "courier_drop", "courier_tick", "courier_out"]
 var carrying = false
 var parcel = Vector2.ZERO
@@ -14,14 +15,19 @@ var cue = ""
 
 
 static func valid(room):
-	if not room.valid() or room.CUES.size() != room.sensors().size() or room.SPLITS.size() != room.CUES.size():
+	if not room.valid() or room.SPLITS.size() != room.CUES.size():
+		return false
+	if room not in Precision.ROOMS and room.CUES.size() != room.sensors().size():
 		return false
 	if room != Sprint:
 		for f in room.DECKS:
 			if f[0] < 0 or f[0] >= f[2] or f[2] > 320 or f[1] < 0 or f[1] > 160:
 				return false
 	var last = 0
-	for target in room.TARGETS:
+	var targets = room.TARGETS.duplicate()
+	if room == Precision.Ballet:
+		targets.reverse()
+	for target in targets:
 		if target <= last or target > room.LIMIT:
 			return false
 		last = target

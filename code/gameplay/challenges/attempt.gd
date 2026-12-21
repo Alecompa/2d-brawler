@@ -5,6 +5,8 @@ const Room = Recording.Room
 # Collision uses simulation units. Players store their feet, sensors use centres.
 const BODY = Vector2(16, 24)
 const Routes = preload("res://code/gameplay/challenges/routes.gd")
+const Precision = Routes.Precision
+var precision
 var route = Routes.new()
 var room
 var course
@@ -23,22 +25,26 @@ var crossings = []
 
 func _init(definition = Room):
 	room = definition
-	course = room.sensors().map(func(rect): return Rect2(rect.position * 4, rect.size * 4))
+	course = [] if room in Precision.ROOMS else room.sensors().map(func(rect): return Rect2(rect.position * 4, rect.size * 4))
 	sensors = course.duplicate()
 
 
-static func time_text(value):
+static func time_text(value, definition = Room):
 	@warning_ignore("integer_division")
-	var hundredths = (value * 100 + Room.HZ - 1) / Room.HZ
+	var hundredths = (value * 100 + (0 if definition == Precision.Ballet else Room.HZ - 1)) / Room.HZ
 	@warning_ignore("integer_division")
 	return "%d.%02d" % [hundredths / 100, hundredths % 100]
 
 
 static func medal(value, definition = Room):
 	for i in definition.TARGETS.size():
-		if value <= definition.TARGETS[i]:
+		if better(value, definition.TARGETS[i], definition) or value == definition.TARGETS[i]:
 			return definition.MEDALS[i]
 	return "Clear"
+
+
+static func better(a, b, definition):
+	return a > b if definition == Precision.Ballet else a < b
 
 
 func reset(sim, held):
@@ -64,7 +70,7 @@ func reset(sim, held):
 	rules["Arena toys"] = false
 	rules.Overcharge = false
 	sim.party.rules = rules.duplicate()
-	sim.start(1, room.SEED, room.ARENA)
+	sim.start(2 if room == Precision.Sender else 1, room.SEED, room.ARENA)
 	route.reset(sim, room)
 	sim.loot.clear()
 	sim.stations.clear()
@@ -76,6 +82,9 @@ func reset(sim, held):
 	p.last_pos = p.pos
 	p.home = p.pos
 	p.buffer = -1.0
+	if room in Precision.ROOMS:
+		precision = Precision.new()
+		precision.setup(sim, room)
 
 
 # Clip the swept body against both axes. Return the first contact fraction.
@@ -154,8 +163,15 @@ func step(sim, mask):
 	practice = practice or not standard(sim)
 	ticks += 1
 	var last = sim.players[0].pos
-	route.advance(sim, self, mask)
-	sim.tick([mask], 1.0 / room.HZ)
+	var inputs = [mask]
+	if precision:
+		inputs = precision.inputs(sim, self, mask)
+	else:
+		route.advance(sim, self, mask)
+	sim.tick(inputs, 1.0 / room.HZ)
 	sim.players[0].last_pos = last
 	recording.append_tick(sim.players[0], mask)
-	resolve(sim.players[0], sim.bounds.y)
+	if precision:
+		precision.resolve(sim, self)
+	else:
+		resolve(sim.players[0], sim.bounds.y)

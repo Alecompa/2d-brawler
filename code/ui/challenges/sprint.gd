@@ -16,7 +16,7 @@ const RESUME = Rect2(93, 83, 134, 16)
 var art = preload("res://code/rendering/challenges/sprint.gd").new()
 var run = Attempt.new()
 var records = Records.new()
-var stores = [records, Records.new(Routes.Lava), Records.new(Routes.Delivery)]
+var stores = [records]
 var hidden = {}
 var rival = {}
 var profile = -1
@@ -27,6 +27,11 @@ var couch
 var dynamic
 var focus = 0
 var finished_at = 0.0
+
+
+func _init():
+	for entry in Routes.ROOMS.slice(1):
+		stores.append(Records.new(entry))
 
 
 func human(g):
@@ -103,7 +108,7 @@ func enter(g):
 
 
 func silence(g):
-	for cue in room.CUES + Routes.EXTRA_CUES + ["sprint_miss"]:
+	for cue in room.CUES + Routes.EXTRA_CUES + Routes.Precision.EXTRA + ["sprint_miss"]:
 		g.mixer.sounds[cue].stop()
 
 
@@ -151,6 +156,8 @@ func step(g, mask):
 	run.step(g.sim, mask)
 	if not run.ticks:
 		return
+	if run.precision and run.precision.cue:
+		g.play(run.precision.cue)
 	if run.route.cue:
 		g.play(run.route.cue)
 	if run.verdict != "":
@@ -166,7 +173,8 @@ func step(g, mask):
 	for event in g.sim.events:
 		g.effect(event)
 	for i in range(before, run.passed):
-		g.play(room.CUES[i])
+		if room != Routes.Precision.Ballet or run.ticks % Routes.Precision.Ballet.BAR == 0:
+			g.play(room.CUES[i])
 
 
 func options(g):
@@ -303,10 +311,10 @@ func card(g):
 		var c = art.METALS[i]
 		art.medal(g, 179, y, c)
 		g.label(room.MEDALS[i], 191, y, c)
-		g.label(Attempt.time_text(room.TARGETS[i]), 239, y, g.MILK)
+		g.label(Attempt.time_text(room.TARGETS[i]) + ("+" if room == Routes.Precision.Ballet and i else ""), 239, y, g.MILK)
 	g.box(172, 92, 96, 1, g.VIOLET)
 	g.label(records.label_for(id), 173, 99, g.MINT)
-	g.label(Attempt.time_text(best) if best else "--.--", 239, 99, g.MINT)
+	g.label(Attempt.time_text(best, room) if best else "--.--", 239, 99, g.MINT)
 	g.label(room.OBJECTIVE, 160, 116, g.MILK, 1, true)
 	var buttons = card_buttons(g)
 	var actions = ["Play", "Ghost off" if hidden.get(id, false) else "Ghost on"]
@@ -333,7 +341,7 @@ func draw(g):
 	if g.paused:
 		g.plate(72, 26, 176, 121, g.MINT)
 		g.label("Paused", 160, 39, g.MILK, 2, true)
-		g.label(Attempt.time_text(run.ticks), 160, 56, g.GOLD, 2, true)
+		g.label(Attempt.time_text(run.ticks, room), 160, 56, g.GOLD, 2, true)
 		if g.missing():
 			g.label("Reconnect controller", 160, 93, g.PINK, 1, true)
 	else:

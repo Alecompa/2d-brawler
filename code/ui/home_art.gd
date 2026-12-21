@@ -9,7 +9,7 @@ const DESCRIPTIONS = [
 const PRACTICE = [
 	["Claw Lab", "Hit targets, ride lifts and", "try every weapon."],
 	["Map Lab", "Explore all 21 arenas.", "Reset lifts and traps at will."],
-	["Challenges", "Race three solo routes.", "Beat the clock for gold."],
+	["Challenges", "Try six solo challenges.", "Chase a gold medal."],
 	["Arcade", "Fight through the city.", "Beat the rooftop boss."]
 ]
 

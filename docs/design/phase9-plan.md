@@ -2,9 +2,27 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
-**Batch 3 · Routes in review.** Batch 2 is approved. Choose **Solo → Challenges**. All three courses are open. Click the arrows by the room name, use Up / Down, W / S, brackets or LB / RB. Play stays centered. Left / Right selects Ghost when available. Rooms returns to your selected course.
+**Batch 4 · Precision in review.** Batch 3 is approved. Choose **Solo → Challenges** to play all six rooms. Use the arrows on the card, Up / Down, W / S, brackets or LB / RB to change rooms. Left / Right selects Ghost once a best is available. Results open on Splits. Click My times or use Left / Right or LB / RB to switch tabs.
 
 Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade keeps its separate preview on this branch.
+
+### Batch 4 playtest notes
+
+The first fresh input starts the clock. Restart uses R on keyboard (F8 if R is bound to gameplay) and Back on a pad. The bow and bat use the existing Fire binding (H, apostrophe or X / RT by default). Use the same shortcuts to retry from results. Each room has a separate board and ghost. Existing race times and tracks retain their original format.
+
+- **One Arrow** uses Petal Pass. Tap Down to start without moving off the ledge. Each ring tests the same arrow when it crosses the ring plane. The rims turn mint and the plaque reads FIRE when a level shot from your current stance will line up. Jump into the early window or wait on the ledge. An arrow that misses, flies the wrong way or disappears ends the attempt. The time limit is 15 seconds.
+- **Bullet Ballet** uses Neon Concert. Jump the low sweeps and move between the dashed lines for falling notes. The arrows appear 84 ticks (0.70 s) before each attack. Watch the countdown line shrink. The 14 waves leave progressively narrower gaps. Attacks are disabled. The run ends on contact, a fall or the last beat. Eight seconds earns a place on the board. The four split rows show completed four-second bars and the last partial bar. Longer times rank higher. Survival times round down to keep a near miss below the medal threshold.
+- **Return to Sender** uses Split Summit. The shooter fires at tick 138. Use the dashed line to pick a platform or jump from the starting ledge. Face right and tap Fire before impact. Holding Fire gives one swing. The same projectile must change owner, carry the return flag and knock out its shooter. A direct hit, a substituted projectile or a shot that leaves the arena cannot score.
+
+| Room | Gold | Silver | Bronze | Scripted results at 120 Hz |
+| --- | --- | --- | --- | --- |
+| One Arrow | 1.50 s | 3.00 s | 6.00 s | Jump 161 ticks (1.35 s), standing 312 (2.60 s), early miss 35 (0.30 s) |
+| Bullet Ballet | 16 s | 12 s | 8 s | Full routine 1,920 ticks (16.00 s), bronze 1,106 (9.21 s), first sweep 135 (1.12 s) |
+| Return to Sender | 1.65 s | 2.20 s | 3.00 s | Forward dash 192 ticks (1.60 s), middle platform 240 (2.00 s), jump return 334 (2.79 s) |
+
+**Review focus** · Can players read the early arrow window? Is the next safe lane clear with the sound off? Does the forward platform feel worth the risk for six ticks of gold margin? Keep the timed targets provisional until hands-on review.
+
+[Recorded inputs](../../tests/fixtures/precision.gd) · [Simulation and controls](../../tests/precision_tests.gd) · [Graphics](../../tests/rendering/precision_tests.gd). Use `./tests/run.sh only precision rendering/precision --capture` with `FUSE_PRECISION_FILM=1` for motion captures. The source shortcuts and dashboard stay under ignored `dist/`.
 
 ### Batch 3 playtest notes
 

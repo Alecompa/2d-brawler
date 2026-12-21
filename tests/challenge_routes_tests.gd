@@ -38,7 +38,7 @@ func simulations():
 		check(Routes.valid(room), room.TITLE + " metadata")
 		for i in 3:
 			check(A.medal(room.TARGETS[i], room) == room.MEDALS[i], "Inclusive medal")
-			check(A.medal(room.TARGETS[i] + 1, room) != room.MEDALS[i], "Strict cutoff")
+			check(A.medal(room.TARGETS[i] + (-1 if room == Routes.Precision.Ballet else 1), room) != room.MEDALS[i], "Strict cutoff")
 	for i in F.CASES.size():
 		var pair = F.CASES[i]
 		var room = Routes.Lava if i < 3 else Routes.Delivery
@@ -135,7 +135,8 @@ func test():
 	play(F.EXPIRE)
 	check(a.verdict == "Fuse out" and sprint.records.times(2) == [294,336,387], "Fuse failure excluded")
 	key(KEY_ESCAPE)
-	key(KEY_DOWN)
+	for i in range(2, Routes.ROOMS.size()):
+		key(KEY_DOWN)
 	check(sprint.room == Routes.Sprint and g.sim == couch and g.devices == roster, "Wrap and restore")
 	for i in 3:
 		var db = Records.new(Routes.ROOMS[i])

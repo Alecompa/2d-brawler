@@ -16,6 +16,10 @@ func check(ok, label):
 		push_error(label)
 
 
+func prefix():
+	return "routes-"
+
+
 func frame(name, dt = 0.0, pause = false):
 	await process_frame
 	g.paused = pause
@@ -23,7 +27,7 @@ func frame(name, dt = 0.0, pause = false):
 	await RenderingServer.frame_post_draw
 	var image = root.get_texture().get_image()
 	check(image.get_size() == Vector2i(320,180), "Native grid")
-	check(Capture.save(image, "routes-" + name) == OK, "Save " + name)
+	check(Capture.save(image, prefix() + name) == OK, "Save " + name)
 	return image
 
 
@@ -49,6 +53,7 @@ func movie(pair, film):
 	var serial = 0
 	for i in range(-20, pair[2] + 68, 4):
 		if i >= 0:
+			g.paused = false
 			for j in range(i, mini(i + 4, pair[2])):
 				sprint.step(g, masks[j])
 		if film:
@@ -64,6 +69,10 @@ func movie(pair, film):
 
 
 func run():
+	await capture_rooms(1, ["lava", "delivery"], [F.CASES.slice(0, 3), F.CASES.slice(3)], "FUSE_ROUTES_FILM")
+
+
+func capture_rooms(first, slugs, groups, flag):
 	g = load("res://scenes/arena.tscn").instantiate()
 	g.bindings.path = "user://routes-%d.cfg" % OS.get_process_id()
 	g.sprint.records.folder = "user://routes-render-%d" % OS.get_process_id()
@@ -76,19 +85,22 @@ func run():
 	home.select(g, -2)
 	home.cursor_index = 2
 	home.select(g, -2)
-	var film = Capture.enabled() and OS.get_environment("FUSE_ROUTES_FILM") == "1"
-	for index in [1, 2]:
-		var slug = "lava" if index == 1 else "delivery"
+	var film = Capture.enabled() and OS.get_environment(flag) == "1"
+	for i in first - 1:
+		click(297, 39)
+	for n in groups.size():
+		var index = first + n
+		var slug = slugs[n]
 		click(297, 39)
 		check(g.sprint.room_index == index, "Pointer room")
 		await frame(slug + "-card")
 		click(160, 146)
 		await frame(slug + "-start")
-		for i in ([0,1,2] if index == 1 else [3,4,5,6]):
+		for pair in groups[n]:
 			if g.sprint.run.verdict:
 				key(KEY_ENTER)
 				check(g.sprint.tab == 0 and not g.sprint.run.ticks, "Restart from leaderboard")
-			await movie(F.CASES[i], film)
+			await movie(pair, film)
 		key(KEY_R)
 		g.sprint.pause(g)
 		await frame(slug + "-pause", 0, true)
@@ -99,7 +111,7 @@ func run():
 		await frame(slug + "-off")
 		click(250, 146)
 	click(21, 39)
-	check(g.sprint.room_index == 1, "Previous room")
+	check(g.sprint.room_index == first + groups.size() - 2, "Previous room")
 	click(292, 12)
 	check(home.screen == "solo", "Back to Solo")
 	print("Route renders: ", failures, " failures")
