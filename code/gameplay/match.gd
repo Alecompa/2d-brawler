@@ -27,7 +27,7 @@ const TRAINING = Arenas.TRAINING
 var dojo = preload("res://code/gameplay/claw_lab.gd").new()
 var bounds: Vector2:
 	get:
-		return dojo.Plans.SIZE * 4 if dojo.layout >= 0 else Arenas.SIZES[map]
+		return dojo.Plans.SIZE * 4 if dojo.active else Arenas.SIZES[map]
 
 const GUNS = Combat.NAMES
 const LOAD = Combat.AMMO
@@ -194,7 +194,7 @@ func next(chosen = -1):
 		}
 		p.aim.x = p.face
 		players.append(p)
-	if dojo.layout >= 0:
+	if dojo.active:
 		if dojo.partner:
 			dojo.setup_partner(self)
 		dojo.stock(self)
@@ -289,7 +289,7 @@ func boxes_enabled():
 
 
 func refill(item):
-	if dojo.layout >= 0:
+	if dojo.active:
 		item.gun = combat.cycle(item.gun)
 		item.ammo = LOAD[item.gun]
 		return
@@ -310,7 +310,7 @@ func prize():
 
 
 func refill_delay(item):
-	if dojo.layout >= 0:
+	if dojo.active:
 		return 1.5
 	if map == TRAINING:
 		return 4.0

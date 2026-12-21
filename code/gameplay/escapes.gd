@@ -60,7 +60,7 @@ static func ball_step(sim, shot, dt):
 	if not p.alive or shot.get("cancelled", false):
 		return true
 	var dest = shot.pos.move_toward(shot.target, SPEED * dt)
-	if sim.dojo.layout >= 0 and dest != shot.pos:
+	if sim.dojo.active and dest != shot.pos:
 		sim.dojo.strike(sim, shot, dest)
 	shot.pos = dest
 	if shot.pos == shot.target:

@@ -1,7 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
-const VERSION = 26
+const VERSION = 27
 var local_seats = []
 var local_looks = []
 const STEP = 1.0 / 120
@@ -549,7 +549,8 @@ func publish():
 		game.series.snapshot() if game.mode == "over" else [],
 		s.elapsed,
 		s.combat.preview,
-		game.collection.looks.map(func(parts): return PackedByteArray(parts))
+		game.collection.looks.map(func(parts): return PackedByteArray(parts)),
+		s.dojo.snapshot()
 	]
 	# Protocol 11 permits extra lobby metadata after the party settings.
 	if game.mode == "lobby":
@@ -571,8 +572,11 @@ func snapshot(data: Array):
 	if typeof(data[3]) != TYPE_INT or data[3] <= 0 or data[3] > 65536:
 		return
 	var state = bytes_to_var(data[2].decompress(data[3], FileAccess.COMPRESSION_ZSTD))
-	if not state is Array or state.size() != 35 or state[0] != VERSION:
+	if not state is Array or state.size() != 36 or state[0] != VERSION:
 		leave("GAME VERSION MISMATCH")
+		return
+	if not game.sim.dojo.valid_snapshot(state[35], state[5] == game.sim.TRAINING):
+		leave("INVALID TRAINING STATE")
 		return
 	if state[2] <= last_frame:
 		return
@@ -584,7 +588,8 @@ func snapshot(data: Array):
 	if data[1] > 0:
 		rtt = maxi(0, last_receive - data[1])
 	last_frame = state[2]
-	var changed = generation != state[1]
+	var training = not state[35].is_empty()
+	var changed = generation != state[1] or game.sim.dojo.active != training
 	generation = state[1]
 	var s = game.sim
 	var old_players = s.players
@@ -622,6 +627,9 @@ func snapshot(data: Array):
 		serial = 0
 		outbox.clear()
 		s.map = state[5]
+		s.dojo.active = training
+		s.dojo.partner = 0
+		s.dojo.reset(training)
 		s.machines.reset(s)
 		s.scenery.reset(s)
 		game.reset_view()
@@ -658,6 +666,7 @@ func snapshot(data: Array):
 	for i in state[22].size():
 		s.party.rules[s.party.rules.keys()[i]] = state[22][i]
 	s.machines.restore(s, state[29])
+	s.dojo.restore(state[35], s.machines.time)
 	s.party.glitch = state[23]
 	s.party.toy_ready = state[24]
 	if not state[25].is_empty():

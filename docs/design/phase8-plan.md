@@ -2,7 +2,7 @@
 
 [Roadmap](../roadmap.md) · [Playtests](../playtesting.md) · [More ideas](ideas.md)
 
-**Before Phase 8.** The two [Claw Lab layouts](../playtesting.md#claw-lab) are in local playtesting. Choose a course and review the target and platform spacing before starting Party Night.
+**Before Phase 8** · Playtest the [hybrid Claw Lab](../playtesting.md#claw-lab). Check the long firing lane, return jumps, follow camera and target scoring with friends before merging. Party Night remains on hold.
 
 **Proposal for review.** Start with one mode that friends can explain in a sentence. Make the second game easy to set up without making the first game harder to start. Keep Classic and existing lobby defaults intact. All timings below are starting values for playtests.
 

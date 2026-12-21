@@ -17,7 +17,7 @@
 
 ![Home menu with Versus, Party Night and Solo](docs/previews/home.png)
 
-**Solo** opens [Claw Lab](docs/playtesting.md#claw-lab) for training or Map Lab to explore a stage. In local Claw Lab, pause and change **Course** to compare Rail Yard and Deep Shaft. Pick **Partner** to practise catches or defence alone. Returning from a lab restores the local seats. Challenges and Arcade show previews. **Party Night** lets you browse Hot Potato, Loser's Pick and Teams, choose cats and preview the setup. These three games are still in development.
+**Solo** opens [Claw Lab](docs/playtesting.md#claw-lab) for training or Map Lab to explore a stage. In Claw Lab, climb the three weapon racks or drop through the spawn deck with **Down + Jump** to reach the range. Use **Pause → Partner** for solo drills. For multiplayer, join seats in **Versus**, then press **T** or controller **X**. Returning from a lab restores the local seats. Challenges and Arcade show previews. **Party Night** lets you browse Hot Potato, Loser's Pick and Teams, choose cats and preview the setup. These three games are still in development.
 
 ![Cat Select with a controller, WASD, a bot and an open seat](docs/previews/lobby.png)
 
@@ -105,7 +105,7 @@ The podium shows each cat's round points, match award, match wins and total poin
 
 ## Development roadmap
 
-**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 26.
+**Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 27.
 
 [Phase 8 · Party nights](docs/design/phase8-plan.md) is in planning. The first proposed playtest is Hot Potato, a chase where tagging another cat passes a ticking bomb. See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 

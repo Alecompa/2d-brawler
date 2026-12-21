@@ -6,7 +6,7 @@ const RESET = 1.1
 const PARTNERS = ["Off", "Dummy", "Pitch", "Fire"]
 var partner = 0
 var interval = 0.0
-var layout = -1
+var active = false
 var targets = []
 var hits = [0, 0, 0, 0]
 
@@ -16,11 +16,11 @@ func reset(stage_is_lab):
 	hits.fill(0)
 	interval = 1.5
 	if not stage_is_lab:
-		layout = -1
+		active = false
 		partner = 0
-	if layout < 0:
+	if not active:
 		return
-	for spec in Plans.TARGETS[layout]:
+	for spec in Plans.TARGETS:
 		var origin = Vector2(spec[0], spec[1]) * 4
 		var travel = Vector2(spec[2], spec[3]) * 4
 		targets.append({
@@ -59,9 +59,9 @@ func partner_input(s, dt):
 
 func decks():
 	var out = []
-	for row in Plans.DECKS[layout]:
+	for row in Plans.DECKS:
 		out.append([row[0] * 4, row[1] * 4, row[2] * 4])
-	for row in Plans.CARRIERS[layout]:
+	for row in Plans.CARRIERS:
 		out.append([row[0] * 4, row[1] * 4, (row[0] + row[2]) * 4])
 	return out
 
@@ -70,7 +70,7 @@ func stock(s):
 	for gun in s.combat.gun_count():
 		if not s.combat.available(gun):
 			continue
-		var rack = Plans.RACKS[layout][gun / 6]
+		var rack = Plans.RACKS[gun / 6]
 		var point = Vector2(rack[0] + 26 * (gun % 6), rack[1] - 4)
 		s.loot.append({
 			pos = point * 4, gun = gun, ammo = s.LOAD[gun], wait = 0.0, fixed = true
@@ -79,8 +79,8 @@ func stock(s):
 
 
 func place(s, slot):
-	var i = slot - Plans.DECKS[layout].size()
-	var spec = Plans.CARRIERS[layout][i]
+	var i = slot - Plans.DECKS.size()
+	var spec = Plans.CARRIERS[i]
 	var wave = sin(TAU * s.machines.time / spec[5]) * (-1 if i == 1 else 1)
 	var delta = Vector2(spec[3], spec[4]) * (4 * wave)
 	var base = s.machines.base[slot]
@@ -96,6 +96,45 @@ func advance(time, dt):
 		t.last = t.pos
 		t.pos = t.origin + t.travel * sin(time * (1.7 + 0.25 * (i % 4)))
 		t.cooldown = maxf(0, t.cooldown - dt)
+
+
+# A single packed value per plate keeps credit and rearm time together
+# even when the hit effect never reaches the client.
+func snapshot():
+	var data = PackedInt32Array()
+	if active:
+		data.append_array(PackedInt32Array(hits))
+		for t in targets:
+			var ms = maxi(1, roundi(t.cooldown * 1000))
+			data.append(((ms << 2) | t.owner) if t.cooldown > 0 else 0)
+	return data
+
+
+func valid_snapshot(data, training):
+	if not data is PackedInt32Array:
+		return false
+	if data.is_empty():
+		return true
+	if not training or data.size() != hits.size() + Plans.TARGETS.size():
+		return false
+	for i in data.size():
+		if data[i] < 0 or (i >= hits.size() and (data[i] >> 2) > RESET * 1000):
+			return false
+	return true
+
+
+func restore(data, time):
+	if not active:
+		return
+	for i in hits.size():
+		hits[i] = data[i]
+	advance(time, 0.0)
+	for i in targets.size():
+		var t = targets[i]
+		var code = data[hits.size() + i]
+		t.cooldown = (code >> 2) * 0.001
+		t.owner = (code & 3) if code else -1
+		t.last = t.pos
 
 
 func hit(s, t, owner):

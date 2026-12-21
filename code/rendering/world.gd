@@ -25,7 +25,7 @@ func _draw():
 			for y in range(roundi(sim.bounds.y * 0.04), roundi(sim.bounds.y * 0.25), 12):
 				box(x, y, 2, 8, Color(MINT, 0.42))
 				box(x, y, 2, 2, MINT)
-	if sim.dojo.layout >= 0:
+	if sim.dojo.active:
 		bunker.paint(self, sim, game.render_fraction(), hitboxes)
 	elif sim.map == sim.TRAINING:
 		for x in range(8, 320, 8):

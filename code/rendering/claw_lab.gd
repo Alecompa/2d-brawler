@@ -17,16 +17,15 @@ const PLATE = [
 	"#wrrwwwwwrrw#", ".#wrrwwwrrw#.", ".#wwrrrrrww#.", "..##wwwww##..",
 	"....#####...."
 ]
-var layout = -1
-var accent = MINT
+const RANGE_LIGHT = Color("35e2d4")
+const ACCENT = Color("ff9046")
+var active = false
 
 
-func select(index):
-	if layout == index:
-		return
-	layout = index
-	accent = Color("33ddcf") if layout == 0 else Color("ff9046")
-	queue_redraw()
+func select(enabled):
+	if active != enabled:
+		active = enabled
+		queue_redraw()
 
 
 func lamp(x, y, width, tint):
@@ -48,14 +47,14 @@ func fan(x, y):
 	for i in range(-20, 21, 5):
 		box(x - 24, y + i, 48, 1, INK)
 	plate(x - 5, y - 5, 11, 11, STEEL, INK)
-	box(x - 1, y - 1, 3, 3, accent.darkened(0.5))
+	box(x - 1, y - 1, 3, 3, ACCENT.darkened(0.5))
 
 
 func conduit(x, width):
-	box(x, 0, width, 402, INK)
-	box(x + 2, 0, width - 4, 402, Color("252342"))
-	box(x + 3, 0, 2, 402, STEEL)
-	for y in range(34, 400, 76):
+	box(x, 0, width, 438, INK)
+	box(x + 2, 0, width - 4, 438, Color("252342"))
+	box(x + 3, 0, 2, 438, STEEL)
+	for y in range(34, 436, 76):
 		box(x - 2, y, width + 4, 8, INK)
 		box(x - 1, y + 1, width + 2, 4, STEEL)
 		for edge in [x, x + width - 2]:
@@ -70,13 +69,13 @@ func signboard(x, y, title, tint):
 
 
 func _draw():
-	if layout < 0:
+	if not active:
 		return
-	box(-32, -40, 832, 510, RECESS)
-	var pipe = Color("342038") if layout else Color("122d3d")
-	var back = Color("20152c") if layout else Color("13162f")
-	for row in 13:
-		for col in 13:
+	box(-32, -40, 1024, 620, RECESS)
+	var pipe = Color("342038")
+	var back = Color("20152c")
+	for row in 14:
+		for col in 16:
 			var x = col * 68 - (34 if row % 2 else 0)
 			var y = row * 34
 			box(x, y, 67, 33, back)
@@ -84,74 +83,90 @@ func _draw():
 			for j in [3, 62]:
 				box(x + j, y + 3, 2, 2, RECESS)
 	for y in [27, 127, 235, 343]:
-		box(0, y, 768, 14, INK)
-		box(0, y + 2, 768, 9, pipe)
-		box(0, y + 3, 768, 1, accent.darkened(0.7))
-		for x in range(20, 768, 47):
+		box(0, y, 960, 14, INK)
+		box(0, y + 2, 960, 9, pipe)
+		box(0, y + 3, 960, 1, ACCENT.darkened(0.7))
+		for x in range(20, 960, 47):
 			box(x, y - 1, 6, 16, INK)
 			box(x + 1, y, 3, 13, STEEL)
-	if layout == 0:
-		for x in [20, 146, 251, 506, 612, 741]:
-			conduit(x, 13)
-		for x in [86, 312, 456, 682]:
-			fan(x, 202)
-			fan(x, 321)
-		for i in 3:
-			var x = 128 + i * 256
-			signboard(x, 48, ["SPEED", "YARD", "RANGE"][i], accent)
-			for y in [92, 238, 302]:
-				label("0" + str(i + 1), x, y, pipe, 5, true)
-			for y in [112, 256, 364]:
-				lamp(x + 36, y, 19, accent)
-				lamp(x - 56, y, 19, accent)
-		signboard(384, 316, "ARMORY", GOLD)
-	else:
-		for x in [185, 383, 581]:
-			box(x - 35, 0, 70, 402, INK)
-			for dx in [-26, -19, 17, 24]:
-				box(x + dx, 0, 3, 402, STEEL)
-				box(x + dx, 0, 1, 402, pipe)
-			for y in range(8, 404, 27):
-				box(x - 32, y, 64, 3, NAVY)
-				box(x - 12, y + 5, 24, 11, pipe)
-				box(x - 9, y + 8, 18, 3, accent.darkened(0.6))
-		for x in [16, 136, 257, 498, 619, 739]:
-			conduit(x, 12)
-		for x in [76, 692]:
-			fan(x, 121)
-			fan(x, 306)
-			signboard(x, 55, "LIFT", accent)
-		signboard(384, 47, "SHAFT", accent)
-		for i in 3:
-			signboard(384, 194 + i * 72, ["POWER", "TOOLS", "BASICS"][i], GOLD)
-	for x in range(8, 768, 96):
-		lamp(x, 17, 35, accent)
+	for x in [283, 480, 677]:
+		box(x - 35, 0, 70, 438, INK)
+		for dx in [-26, -19, 17, 24]:
+			box(x + dx, 0, 3, 438, STEEL)
+			box(x + dx, 0, 1, 438, pipe)
+		for y in range(8, 440, 27):
+			box(x - 32, y, 64, 3, NAVY)
+			box(x - 12, y + 5, 24, 11, pipe)
+			box(x - 9, y + 8, 18, 3, ACCENT.darkened(0.6))
+	for x in [16, 112, 232, 353, 595, 716, 836, 932]:
+		conduit(x, 12)
+	for x in [172, 788]:
+		fan(x, 157)
+		fan(x, 342)
+		signboard(x, 91, "LIFT", ACCENT)
+	signboard(480, 83, "SHAFT", ACCENT)
+	for i in 3:
+		signboard(480, 230 + i * 72, ["POWER", "TOOLS", "BASICS"][i], GOLD)
+	for x in range(8, 960, 96):
+		lamp(x, 17, 35, ACCENT)
 		for i in 96:
 			var sag = roundi(15 * sin(PI * i / 96.0))
 			box(x + i, 3 + sag, 1, 2, INK)
 			box(x + i, 2 + sag / 2, 1, 1, STEEL)
-	for lift in Plans.CARRIERS[layout]:
+	for lift in Plans.CARRIERS:
 		for dx in [6, lift[2] - 6]:
 			if lift[4]:
 				box(lift[0] + dx, lift[1] - lift[4], 2, lift[4] * 2, VIOLET)
 		if lift[3]:
 			box(lift[0] - lift[3], lift[1] + 3, 2 * lift[3] + lift[2], 2, VIOLET)
-	for i in Plans.DECKS[layout].size():
-		var ledge = Plans.DECKS[layout][i]
+	for x in [65, 895]:
+		fan(x, 161)
+		fan(x, 285)
+		for y in [90, 207, 362]:
+			lamp(x - 15, y, 30, ACCENT)
+	shooting_range()
+	for ledge in Plans.DECKS:
 		deck(self, ledge[0], ledge[1], ledge[2] - ledge[0], false)
-	for x in range(0, 768, 32):
-		box(x, 410, 31, 23, STEEL)
-		box(x + 2, 412, 27, 20, INK)
+
+
+func shooting_range():
+	var floor_y = Plans.RANGE_FLOOR
+	box(0, 445, 960, 70, Color("10192e"))
+	for x in range(0, 960, 60):
+		box(x, 448, 59, 64, Color("15263a"))
+		box(x + 2, 448, 55, 62, Color("10192e"))
+		for j in 6:
+			box(x + 4, 480 + j * 5, 51, 2, Color("182238"))
+		if x % 120 == 0:
+			lamp(x + 46, 451, 28, RANGE_LIGHT)
+	for x in range(0, 960, 32):
+		box(x, floor_y + 8, 31, 23, STEEL)
+		box(x + 2, floor_y + 10, 27, 20, INK)
 		for j in 5:
-			box(x + 4, 414 + j * 3, 23, 1, pipe)
+			box(x + 4, floor_y + 12 + j * 3, 23, 1, Color("19314a"))
 		if x % 96 == 0:
-			box(x + 4, 414, 23, 2, accent)
-	for x in range(0, 768, 8):
-		box(x, 404, 1, 4 if x % 32 == 0 else 2, LAMP)
+			box(x + 4, floor_y + 12, 23, 2, RANGE_LIGHT)
+	for x in range(0, 960, 8):
+		box(x, floor_y + 2, 1, 4 if x % 32 == 0 else 2, LAMP)
+	signboard(480, 470, "RANGE", RANGE_LIGHT)
+	for side in [-1, 1]:
+		for i in 3:
+			var x = 480 + side * 16
+			for j in 4:
+				box(x + j - 1, 418 + i * 5 - j, 2, 1, RANGE_LIGHT)
+				box(x - j, 418 + i * 5 - j, 2, 1, RANGE_LIGHT)
+		for dist in [100, 200, 300, 400]:
+			var x = 480 + side * dist
+			label(str(dist), x, floor_y - 23, Color("367783"), 1, true)
+			box(x, floor_y - 14, 1, 14, Color("285366"))
+		for i in 3:
+			var x = 480 + side * (48 + i * 7)
+			for j in 9:
+				box(x - side * abs(j - 4), 465 + j, 2, 1, RANGE_LIGHT.darkened(i * 0.23))
 
 
 func deck(g, x, y, w, moving):
-	var trim = GOLD if moving else accent
+	var trim = GOLD if moving else (RANGE_LIGHT if y > 438 else ACCENT)
 	g.box(x - 1, y, w + 2, 9, INK)
 	g.box(x, y + 2, w, 5, STEEL)
 	g.box(x, y, w, 2, trim.darkened(0.32))

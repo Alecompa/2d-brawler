@@ -12,7 +12,6 @@ var series = preload("res://code/gameplay/series.gd").new()
 var brains = []
 var crt = ColorRect.new()
 var quick_claw = "--claw-lab" in OS.get_cmdline_user_args()
-var claw_layout = 1 if "--deep-shaft" in OS.get_cmdline_user_args() else 0
 var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
 var collection = Closet.new()
 var wardrobe = preload("res://code/ui/wardrobe.gd").new()
@@ -158,7 +157,7 @@ func update_view(dt):
 	update_display()
 	var scale_factor = maxf(1, get_window().get_final_transform().get_scale().x)
 	var source = highlights.view if highlights.showing else self
-	world.bunker.select(source.sim.dojo.layout)
+	world.bunker.select(source.sim.dojo.active)
 	if world.game != source:
 		world.game = source
 		world.poses = Poses.new()
@@ -277,7 +276,7 @@ func lobby():
 	roster.home.restore(self)
 	collection.token = ""
 	series.reset()
-	if sim.dojo.layout >= 0:
+	if sim.dojo.active:
 		camera.dynamic = bindings.dynamic
 	if sim.lab:
 		sim.lab = false
@@ -337,7 +336,7 @@ func open_lab(index):
 
 func lab_equip(d):
 	var player = sim.players[0]
-	if sim.dojo.layout >= 0:
+	if sim.dojo.active:
 		sim.lab_weapon = player.gun if player.gun >= 0 or d > 0 else 0
 	sim.lab_weapon = posmod(sim.lab_weapon + d, sim.combat.gun_count())
 	while not sim.combat.available(sim.lab_weapon):
@@ -358,8 +357,7 @@ func train():
 		camera.dynamic = bindings.dynamic
 	wardrobe.clear()
 	sim.practice = true
-	# Keep protocol 26 training compatible until a layout is chosen.
-	sim.dojo.layout = claw_layout if net.role == "local" else -1
+	sim.dojo.active = true
 	if devices.size() != 1 or net.role != "local":
 		sim.dojo.partner = 0
 	sim.start(devices.size() + int(sim.dojo.partner != 0), randi(), Sim.TRAINING)
@@ -479,7 +477,7 @@ func _input(e):
 		return
 	var key = e.keycode if e is InputEventKey and e.pressed and not e.echo else 0
 	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
-	if sim.dojo.layout >= 0 and not debug and not paused:
+	if sim.dojo.active and net.role != "client" and not debug and not paused:
 		if key == KEY_F8:
 			train()
 			return
@@ -1006,7 +1004,7 @@ func menu():
 
 
 func seats():
-	box(0, 0, devices.size() * 80 if sim.dojo.layout >= 0 else 320, 17, INK)
+	box(0, 0, devices.size() * 80 if sim.dojo.active else 320, 17, INK)
 	for i in 4:
 		var x = i * 80
 		if i >= devices.size():
@@ -1028,10 +1026,10 @@ func seats():
 			)
 		if not sim.practice:
 			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
-		elif sim.dojo.layout >= 0:
+		elif sim.dojo.active:
 			label("DASH", x + 34, 2, DIM if p.spent or not sim.movement.enabled("Dash") else c)
 			stamp([".rrr.", "r...r", "r.r.r", "r...r", ".rrr."], x + 32, 8, {"r": PINK})
-			label("%03d" % sim.dojo.hits[i], x + 39, 8, MILK)
+			label("%03d" % mini(999, sim.dojo.hits[i]), x + 39, 8, MILK)
 		elif sim.movement.enabled("Dash"):
 			label("DASH", x + 34, 5, DIM if p.spent else c)
 		if not p.alive:

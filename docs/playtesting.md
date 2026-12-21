@@ -136,24 +136,22 @@ Press controller **Back** to open tuning, then use **LB / RB** to cycle Tuning, 
 
 ## Claw Lab
 
-### Local course comparison
+The underground lab spans 960 × 540 art pixels. Open **Solo → Claw Lab** or run `godot --path . -- --claw-lab` and choose an input. For group play, join up to four seats in **Versus**, including bots or [LAN guests](network.md). The host presses **T** or controller **X** in Cat Select.
 
-Open **Pause → Course** with Esc or Start. Use left and right or click the arrows, then resume. Changing course or partner restarts the drill and keeps your selected weapon. **Lab camera** switches between Follow and Full map. Both layouts span 768 × 432 art pixels. Hosting a LAN session still uses the original course for protocol 26.
-
-| Course | Try this |
+| Route | What to try |
 | --- | --- |
-| Rail Yard | Start with the target on your right. Drop through to the armoury with Down + Jump. Sprint the bottom lane, ride a short lift and cross the top gaps with a dash. |
-| Deep Shaft | Jump up through the central racks, then cross to a side lift. Try the zigzag route against the outer wall and drop onto the moving platform above the racks. |
+| Armory | Shoot the opening plate. Jump up through Basics, Tools and Power. Take a weapon, then return to the same spot after 1.5 seconds for a fresh one. |
+| Range | Stand still on the spawn deck and press Down + Jump. Shoot past the moving pink plates to the red end plate. Turn around and try the other side. Hold Jump to land on a cyan step, then jump again to return. |
+| Shaft | Ride the two counter-moving lifts, dash to a side wall and climb the zigzag ledges. Cross the moving shuttle above the Power rack. |
+| Shared screen | Split up between the top platform and the range. Check that the camera keeps everyone visible. Shoot two different plates and compare individual hit counts across machines. |
 
-**F8** resets the course. **F9** and **Shift + F9** cycle the first player's weapon unless F9 is bound to an action. Pause for the same controls on a pad. The [field guide](field-guide.md#claw-lab) covers scoring and refills.
+**Pause → Lab camera** switches between Follow and Full map. Follow opens up below the armory. With a single cat it looks down the lane in the direction you face. **F8** resets the lab. **F9** and **Shift + F9** cycle the first player's weapon unless F9 is bound to an action. The host controls shortcuts and pause options in network play. The [field guide](field-guide.md#claw-lab) covers scoring and refills.
 
-With one seat, try **Pause → Partner**. Pick **Dummy** for a stationary armed cat, **Pitch** to catch thrown blasters, or **Fire** for deflections and slides. Use **Off** to practise climbing without the second cat in the camera. For a live opponent, add a friend or bot in Cat Select.
-
-For direct launch run `godot --path . -- --claw-lab` or add `--deep-shaft` for the second layout. Choose the input to start.
+With one local seat, try **Pause → Partner**. Pick **Dummy** for a stationary armed cat, **Pitch** to catch thrown blasters, or **Fire** for deflections and slides. Changing partner restarts the drill with your selected weapon. Choose **Off** to practise climbing alone.
 
 ### Training controls
 
-Use **Solo → Claw Lab** for one player. For more fighters, choose **Versus**, join additional inputs, add bots or invite guests, then press **T** or controller **X** in Cat Select. Eliminated cats return on the next 120 Hz tick. The score stays at zero. Pause and select **Lobby** to leave.
+Eliminated cats return on the next 120 Hz tick. The HUD tracks individual target hits. Match scores stay at zero. Pause and select **Lobby** to leave.
 
 | Drill | What to try |
 | --- | --- |

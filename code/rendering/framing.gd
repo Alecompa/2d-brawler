@@ -62,26 +62,34 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 	var rising = 0.0
 	var travel = 0.0
 	var count = 0
+	var facing = 0
+	var in_range = false
 	for p in sim.players:
 		if not p.alive:
 			continue
 		var feet = p.last_pos.lerp(p.pos, alpha) * 0.25
 		# Falling below the last ledge should never drag the camera into the void.
-		feet.y = minf(feet.y, size.y * 0.87)
+		if sim.dojo.active:
+			feet.y = minf(feet.y, sim.dojo.Plans.RANGE_FLOOR)
+			in_range = in_range or feet.y > sim.dojo.Plans.RANGE_FLOOR - 60
+		else:
+			feet.y = minf(feet.y, size.y * 0.87)
 		lo = lo.min(feet - Vector2(9, 18))
 		hi = hi.max(feet + Vector2(9, 1))
 		rising += clampf(-p.v.y / 900.0, 0, 1)
 		if sim.map == sim.Arenas.TRAIN:
 			travel += clampf(p.v.x / sim.tune.Speed, -1.0, 1.0)
+		facing = p.face
 		count += 1
 	if count == 0:
 		return
 	var span = hi - lo
 	var margin = tuning.Margin
 	var cap = maxf(fit, tuning["Max zoom %"] * 0.01)
-	if sim.dojo.layout >= 0:
-		# Leave a full lane visible for leading targets and spotting landings.
-		cap = minf(cap, 1.0)
+	if sim.dojo.active:
+		# Open up below the armory. A full jump from the range floor stays
+		# below this threshold so the lens holds steady during drills.
+		cap = 0.5 if in_range else 1.0
 	var wanted = clampf(minf((320 - 2 * margin) / span.x, (144 - 1.5 * margin) / span.y), fit, cap)
 	# Quarter levels frame the same view at every window size. Hysteresis
 	# avoids jumping between levels near a boundary.
@@ -107,11 +115,23 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 	# Lead a chase by roughly one rider width so the next cab edge is in
 	# view. Opposite directions cancel. The safety clamp still protects both.
 	aim.x += travel * 16.0 / count
+	if in_range and count == 1:
+		# Include the far bullseye from either spawn column. Keep the
+		# shooter in view while the lens widens or turns around.
+		var end = size.x if facing > 0 else 0.0
+		var half_lane = MID.x / cap
+		var lead = (MID.x - 36) / zoom
+		var edge_margin = tuning["Dead zone"] / cap
+		aim.x += facing * clampf(absf(end - aim.x) - half_lane + edge_margin, 0, lead)
 	var zone = Vector2.ONE * tuning["Dead zone"] / zoom
 	if fresh:
 		center = aim
 	var target = center.clamp(aim - zone, aim + zone)
-	center = center.lerp(target, 1 - exp(-tuning["Pan speed"] * dt))
+	var pan = tuning["Pan speed"]
+	if in_range and count == 1:
+		# Ease a full turn across the range, keeping quick taps readable.
+		pan *= 0.5
+	center = center.lerp(target, 1 - exp(-pan * dt))
 	var safe = Vector2(155, 69) / zoom
 	center = center.clamp(hi - safe, lo + safe)
 	# Keep the view inside the stage except for a few pixels of side padding.

@@ -206,11 +206,11 @@ func choices(g, screen):
 		"Arena":
 			return ["All arenas"] + g.sim.NAMES.slice(0, g.sim.TRAINING)
 		"Pause":
-			if g.sim.dojo.layout >= 0:
-				var drills = ["Resume", "Course", "Lab weapon", "Lab camera"]
-				if g.devices.size() == 1:
+			if g.sim.dojo.active:
+				var drills = ["Resume", "Lab weapon", "Lab camera"]
+				if g.net.role == "local" and g.devices.size() == 1:
 					drills.append("Partner")
-				return drills + ["Reset course", "Settings", "Tuning", "Lobby"]
+				return drills + ["Reset lab", "Settings", "Tuning", "Lobby"]
 			if g.sim.lab:
 				return [
 					"Resume",
@@ -276,10 +276,8 @@ func value(g, row):
 			return "< " + g.Brain.LEVELS[g.bindings.bot_level] + " >"
 		"Partner":
 			return "< " + s.dojo.PARTNERS[s.dojo.partner] + " >"
-		"Course":
-			return "< " + s.dojo.Plans.NAMES[g.claw_layout] + " >"
 		"Lab weapon":
-			if s.dojo.layout >= 0:
+			if s.dojo.active:
 				var gun = s.players[0].gun
 				return "< " + (s.GUNS[gun] if gun >= 0 else "Empty") + " >"
 			return "< " + s.GUNS[s.lab_weapon] + " >"
@@ -436,18 +434,15 @@ func act(g, row, d, device):
 		"Lab arena":
 			open(row)
 			index = s.map
-		"Course", "Partner":
+		"Partner":
 			var weapon = s.players[0].gun
-			if row == "Course":
-				g.claw_layout = posmod(g.claw_layout + d, s.dojo.Plans.NAMES.size())
-			else:
-				s.dojo.partner = posmod(s.dojo.partner + d, s.dojo.PARTNERS.size())
+			s.dojo.partner = posmod(s.dojo.partner + d, s.dojo.PARTNERS.size())
 			g.train()
 			g.paused = true
 			if weapon >= 0 and weapon < s.GUNS.size() and s.combat.available(weapon):
 				s.players[0].gun = weapon
 				s.players[0].ammo = s.LOAD[weapon]
-		"Reset course":
+		"Reset lab":
 			g.train()
 		"Reset map":
 			g.open_lab(s.map)

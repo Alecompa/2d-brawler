@@ -125,7 +125,10 @@ func _process(_dt):
 			a.sim.starter = 5
 			a.sim.combat.values["Throw speed"] = 1300
 			a.sim.party.rules.Glitches = 5
+			a.sim.combat.preview = true
 			a.train()
+			a.sim.dojo.hit(a.sim, a.sim.dojo.targets[0], 3)
+			a.sim.events.clear()
 			a.brains[2].delay = 100
 		elif phase == 4 and a.sim.players[3].spent and a.sim.players[3].gun == -1:
 			phase = 5
@@ -190,6 +193,15 @@ func _process(_dt):
 			if a.sim.map == a.sim.TRAINING and not lab:
 				if (
 					not a.sim.practice
+					or not a.sim.dojo.active
+					or a.sim.bounds != Vector2(3840, 2160)
+					or a.sim.machines.movers.size() != 3
+					or a.sim.fixed_count != 18
+					or a.sim.dojo.targets.size() != 22
+					or a.sim.dojo.hits[3] != 1
+					or a.sim.dojo.targets[0].owner != 3
+					or a.sim.dojo.targets[0].cooldown <= 0
+					or a.sim.dojo.targets[4].pos == a.sim.dojo.targets[4].origin
 					or a.sim.movement.values["Dash speed"] != 1750
 					or a.sim.movement.enabled("Cling")
 					or a.sim.combat.values["Throw speed"] != 1300
@@ -218,6 +230,7 @@ func _process(_dt):
 				saw_pause
 				and synced
 				and saw_round
+				and not a.sim.dojo.active and a.sim.dojo.targets.is_empty()
 				and lab
 				and thrown
 				and slow

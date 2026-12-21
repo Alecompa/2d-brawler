@@ -15,14 +15,14 @@ func check(ok, msg):
 		failures += 1
 
 
-func exercise(layout):
+func exercise():
 	var s = Sim.new()
 	s.practice = true
 	s.combat.preview = true
-	s.dojo.layout = layout
+	s.dojo.active = true
 	s.start(1, 2026, Sim.TRAINING)
 	var p = s.players[0]
-	check(s.bounds == Vector2(3072, 1728) and s.dojo.targets.size() == 14, "Course dimensions")
+	check(s.bounds == Vector2(3840, 2160) and s.dojo.targets.size() == 22, "Course dimensions")
 	check(s.machines.surfaces == s.floors and s.machines.movers.size() == 3, "Carriers")
 	check(s.loot.size() == 18, "Expanded arsenal")
 	s.tick([Sim.FIRE], DT)
@@ -38,8 +38,33 @@ func exercise(layout):
 	round_hit.pos = moving.pos - Vector2(90, 0)
 	s.tick([0], DT)
 	check(moving.cooldown > 0 and s.dojo.hits[0] == 2, "Fast shot crosses moving plate")
+	var packet = s.dojo.snapshot()
+	check(s.dojo.valid_snapshot(packet, true), "Plate state is valid")
+	check(not s.dojo.valid_snapshot(packet, false), "Reject plate state outside training")
+	check(not s.dojo.valid_snapshot(packet.slice(0, 5), true), "Reject incomplete plate state")
+	s.dojo.reset(true)
+	s.dojo.restore(packet, s.machines.time)
+	moving = s.dojo.targets[4]
+	check(moving.cooldown > 0 and moving.owner == 0, "Restored moving plate")
 	s.scenery.blast(s, moving.pos, 0)
 	check(s.dojo.hits[0] == 2, "No double award while rearming")
+	s.next(s.TRAINING)
+	p = s.players[0]
+	s.tick([0], DT)
+	s.tick([Sim.DOWN | Sim.JUMP], DT)
+	for i in 72:
+		s.tick([0], DT)
+	check(p.ground and p.pos.y == 514 * 4, "Drop directly to firing lane")
+	s.tick([Sim.FIRE], DT)
+	for i in 235:
+		s.tick([0], DT)
+	check(s.dojo.targets[15].cooldown > 0, "Blaster reaches far plate from spawn column")
+	p.pos = Vector2(355, 514) * 4
+	p.v = Vector2.ZERO
+	for y in [476, 438]:
+		for i in 100:
+			s.tick([Sim.JUMP if i < 50 else 0], DT)
+		check(p.ground and p.pos.y == y * 4, "Jump out of range via return step")
 	s.next(s.TRAINING)
 	var slot = s.machines.movers[1]
 	var f = s.floors[slot]
@@ -67,6 +92,25 @@ func exercise(layout):
 	check(s.dojo.targets.is_empty() and s.bounds == s.Arenas.SIZES[0], "Exit clears lab")
 
 
+func range_navigation():
+	var s = Sim.new()
+	s.practice = true
+	s.combat.preview = true
+	s.dojo.active = true
+	for x in [80, 480, 880]:
+		for level in 3:
+			var bot = preload("res://code/gameplay/bot.gd").new(32 + level)
+			bot.level = level
+			s.start(2, 986, Sim.TRAINING)
+			var p = s.players[1]
+			p.pos = Vector2(x, 514) * 4
+			for i in 1800:
+				s.tick([0, bot.controls(s, p, DT)], DT)
+				if p.gun >= 0:
+					break
+			check(p.gun >= 0, "Bot %d from %d at %s cannot reach armory" % [level, x, p.pos / 4])
+
+
 func press(g, code, pad = false):
 	var e
 	if pad:
@@ -81,8 +125,8 @@ func press(g, code, pad = false):
 
 
 func run():
-	for layout in 2:
-		exercise(layout)
+	exercise()
+	range_navigation()
 	var g = load("res://scenes/arena.tscn").instantiate()
 	g.bindings.path = "user://claw-nav-%d.cfg" % OS.get_process_id()
 	root.add_child(g)
@@ -96,11 +140,9 @@ func run():
 	press(g, KEY_ESCAPE)
 	press(g, KEY_DOWN)
 	press(g, KEY_RIGHT)
-	check(g.paused and s.dojo.layout == 1, "Keyboard switches course")
+	press(g, JOY_BUTTON_DPAD_RIGHT, true)
+	check(g.paused and s.players[0].gun == 2, "Pad cycles weapons")
 	press(g, JOY_BUTTON_DPAD_LEFT, true)
-	check(g.paused and s.dojo.layout == 0, "Pad switches course")
-	press(g, KEY_DOWN)
-	press(g, KEY_RIGHT)
 	check(s.players[0].gun == 1, "Equip in place")
 	press(g, KEY_DOWN)
 	press(g, KEY_DOWN)
@@ -130,16 +172,14 @@ func run():
 	g.toggle_device(-1)
 	g.bots(1)
 	g.bots(1)
-	for layout in 2:
-		g.claw_layout = layout
-		g.train()
-		for i in 720:
-			g.step_game(DT)
-		check(g.mode == "play" and s.players.size() == 4 and s.scores == [0,0,0,0], "Four seats")
+	g.train()
+	for i in 720:
+		g.step_game(DT)
+	check(g.mode == "play" and s.players.size() == 4 and s.scores == [0, 0, 0, 0], "Four seats")
 	g.lobby()
 	g.net.role = "host"
 	g.train()
-	check(s.dojo.layout == -1 and s.bounds == Vector2(1280,720), "Protocol 26 host geometry")
+	check(s.dojo.active and s.bounds == Vector2(3840, 2160), "Host geometry")
 	g.net.role = "local"
 	g.free()
 	print("Claw Lab training: ", failures, " failures")

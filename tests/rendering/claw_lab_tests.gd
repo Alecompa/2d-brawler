@@ -28,37 +28,58 @@ func run():
 	game.set_physics_process(false)
 	game.roster.title = false
 	game.toggle_device(-2)
-	for layout in 2:
-		game.claw_layout = layout
-		game.train()
-		game.camera.dynamic = false
-		var s = game.sim
-		for i in 45:
-			s.tick([0], 1.0 / 120)
-		var full = await snap(str(layout))
-		for i in 35:
-			s.tick([0], 1.0 / 120)
-		var next = await snap(str(layout) + "-motion")
-		if full.get_data() == next.get_data():
-			push_error("Claw Lab machinery did not animate")
+	game.train()
+	game.camera.dynamic = false
+	var s = game.sim
+	for i in 45:
+		s.tick([0], 1.0 / 120)
+	var full = await snap("hybrid")
+	for i in 35:
+		s.tick([0], 1.0 / 120)
+	var next = await snap("motion")
+	if full.get_data() == next.get_data():
+		push_error("Claw Lab machinery did not animate")
+		failures += 1
+	game.camera.dynamic = true
+	game.camera.fresh = true
+	await snap("spawn")
+	s.tick([s.DOWN | s.JUMP], 1.0 / 120)
+	for i in 200:
+		s.tick([0], 1.0 / 120)
+		game.camera.update(s, 1.0 / 120, 4, false)
+	await snap("range")
+	var cam = game.camera
+	for x in [404, 924]:
+		var screen_x = x * cam.zoom + cam.offset.x
+		if screen_x < 5 or screen_x > 315:
+			push_error("Range camera cropped a spawn or target")
 			failures += 1
-		game.camera.dynamic = true
-		game.camera.fresh = true
-		await snap(str(layout) + "-spawn")
-		await snap(str(layout) + "-pause", true)
-		var click = InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		click.position = game.ui.pointer[1].get_center()
-		click.pressed = true
-		game._input(click)
-		if s.dojo.layout != 1 - layout or not game.paused:
-			push_error("Mouse did not switch course")
-			failures += 1
-		game.claw_layout = layout
-		game.sim.dojo.partner = 2
-		game.train()
-		await snap(str(layout) + "-partner")
-		game.sim.dojo.partner = 0
+	game.hitboxes = true
+	await snap("hitboxes")
+	game.hitboxes = false
+	await snap("pause", true)
+	var click = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = game.ui.pointer[2].get_center()
+	click.pressed = true
+	game._input(click)
+	if game.camera.dynamic or not game.paused:
+		push_error("Mouse did not switch camera")
+		failures += 1
+	game.camera.dynamic = true
+	game.sim.dojo.partner = 2
+	game.train()
+	await snap("partner")
+	game.lobby()
+	game.roster.home.go(game, "lobby")
+	game.toggle_device(-1)
+	game.bots(1)
+	game.bots(1)
+	game.train()
+	for i in 180:
+		game.step_game(1.0 / 120)
+		game.camera.update(s, 1.0 / 120, 4, false)
+	await snap("squad")
 	game.lobby()
 	await snap("exit")
 	print("Claw Lab renders: ", failures, " failures")
