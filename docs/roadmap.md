@@ -14,7 +14,7 @@
 | 6 · Wardrobe | [Eight outfits](field-guide.md#collection), five mixable visual layers, voices and celebrations, four local profiles and Guest. |
 | 7 · World expansion | [21 arenas](playtesting.md#map-lab), including four variants and Lucky Freight. Contested crowns and throwable prize boxes keep special gear scarce. |
 
-**In playtest before Phase 8** · [Claw Lab](playtesting.md#claw-lab) combines the vertical shaft and a full-width underground shooting range. Solo, bots, local seats and LAN guests use the same arena. The playtest uses [LAN protocol 27](network.md). The [release checks](playtesting.md#combined-checks) cover bots, local controls, weapon interactions, snapshots, replay, graphics and loopback multiplayer.
+**[Claw Lab](playtesting.md#claw-lab)** is available in Solo and Versus. Its 22 targets, three weapon racks, lifts and underground firing lane support up to four seats including bots and [LAN guests on protocol 27](network.md). The [release checks](playtesting.md#combined-checks) cover bots, local controls, weapon interactions, snapshots, replay, graphics and loopback multiplayer.
 
 The home screen opens Versus, Party Night and Solo. Versus and both labs are playable. Party Night, Challenges and Arcade currently preview the planned modes.
 

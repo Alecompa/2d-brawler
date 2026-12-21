@@ -10,7 +10,7 @@
 
 ![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
-Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, 1,640 combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](#weapon-drills) separately. Use two physical controllers and separate computers for the hands-on checks.
+Run `./tests/run.sh all` after [importing the project](../AGENTS.md#verification). The automated checks include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. Run the [2,592-duel sweep](#weapon-drills) separately. Use two physical controllers and separate computers for the hands-on checks.
 
 ## Wardrobe
 
@@ -34,7 +34,7 @@ Start on Outfit for a complete set. Mix parts without leaving the card. A locked
 
 ## Weapon drills
 
-Run `godot --headless --path . --script tools/weapon_sweep.gd` for all ordered starting pairs on Claw Lab and Sunset Relay. Save `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json`. The JSON report lists non-mirror wins in weapon order, timeouts and median fight length in ticks. Report the seed, seats, input tick, expected ownership, actual ammo and replay for a disputed outcome. The 175 checks in `tests/weapon_interactions_tests.gd` cover specific collisions that a duel can miss.
+Run `godot --headless --path . --script tools/weapon_sweep.gd` for all ordered starting pairs on the original compact training fixture and Sunset Relay. The sweep keeps the original spawn distances for comparison across releases. Use `tests/claw_lab_tests.gd` for the playable lab. Save `user://weapon-sweep.json` before another run. Compare two runs with `python3 tools/weapon_report.py before.json after.json`. The JSON report lists non-mirror wins in weapon order, timeouts and median fight length in ticks. Report the seed, seats, input tick, expected ownership, actual ammo and replay for a disputed outcome. The 175 checks in `tests/weapon_interactions_tests.gd` cover specific collisions that a duel can miss.
 
 Join with two players and open [Claw Lab](#claw-lab) with **T**. Use **V** and **K** to change the kit. For the lift, select Sunset Relay with Arena toys enabled. Press **F5** in Expanded to tune the tricks. Compare the [weapon settings](field-guide.md#expanded-arsenal) and [interaction rulings](field-guide.md#rulings).
 
@@ -73,7 +73,7 @@ Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a cli
 
 Launch [Play Map Lab.command](../Play%20Map%20Lab.command) on macOS and choose a keyboard or pad. In the regular game, open **Solo → Map Lab** and choose a map. The first human takes the lab seat. Returning to the lobby restores the other local players and bots. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
 
-Turn **Rules → Arena toys** off to compare fixed routes. Falling onto the rails in Midnight Express is still lethal. The switch is shared with the host's **Settings → Party** page. Claw Lab stays a separate movement course.
+Turn **Rules → Arena toys** off to compare fixed routes. Falling onto the rails in Midnight Express is still lethal. The switch is shared with the host's **Settings → Party** page. Claw Lab’s lifts and shuttle work independently of Arena toys.
 
 | Arena | What to try | How to counter it |
 | --- | --- | --- |
@@ -135,6 +135,8 @@ Open **Tuning → Debug text** or **Settings → Display → Debug text**. These
 Press controller **Back** to open tuning, then use **LB / RB** to cycle Tuning, Combat, Movement and Camera. Up/down selects a row, left/right adjusts it and **A** activates a button or toggles a feature in the movement and combat panels. **B** closes the panel. Pause first to freeze play.
 
 ## Claw Lab
+
+![The three racks, vertical routes and cyan range in full-map view](previews/claw-lab.png)
 
 The underground lab spans 960 × 540 art pixels. Open **Solo → Claw Lab** or run `godot --path . -- --claw-lab` and choose an input. For group play, join up to four seats in **Versus**, including bots or [LAN guests](network.md). The host presses **T** or controller **X** in Cat Select.
 

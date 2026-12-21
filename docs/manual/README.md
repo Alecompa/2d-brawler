@@ -4,15 +4,18 @@
 
 Open the PDF in single-page mode on a phone, or use your printer’s booklet setting for two folded sheets. Pages are in reading order. Print the back page separately for a fresh five-match scorecard.
 
+Page 4 shows the [Claw Lab map](../previews/claw-lab.png), the firing range and three combat drills. For more exercises see the [training guide](../playtesting.md#claw-lab).
+
 ## Rebuild
 
-[booklet.py](booklet.py) combines the comic illustrations with six [game screenshots](../previews/) and six [action frames](frames/) captured in Godot. The instructions, control table and scorecard remain selectable. The artwork was generated with ImageGen using the original Fuse Cats cover as the character reference. Rebuilding the booklet works offline.
+[booklet.py](booklet.py) combines the comic illustrations with seven [game screenshots](../previews/) and six [action frames](frames/) captured in Godot. The instructions, control table and scorecard remain selectable. The artwork was generated with ImageGen using the original Fuse Cats cover as the character reference. Rebuilding the booklet works offline.
 
 The [cover](art/cover.jpg) fills the square between the two title bands. [Moves](art/moves.jpg) and [Arenas](art/arenas.jpg) each contain four illustrations. The PDF clips each sheet to one panel at a time, reading across the top row first. Keep the gutters centred if you replace a sheet. The gameplay images are separate from these illustrations so they can be updated independently.
 
 1. Use Python 3 with `reportlab`, `Pillow`, `pypdf` and `pypdfium2`.
 2. Point `FUSE_FONTS` to a directory with `BebasNeue-Bold.ttf`, `SourceSans3-SemiBold.ttf`, `SourceSans3-Black.ttf` and `SourceSans3-BlackItalic.ttf`. The default is `/Library/Fonts`. The PDF embeds subsets of [Bebas Neue](https://github.com/dharmatype/Bebas-Neue) and [Source Sans 3](https://github.com/adobe-fonts/source-sans).
-3. From the project root run `python3 docs/manual/booklet.py`. The script builds the PDF, checks text extraction on all eight pages and renders the preview. If you replace the Lucky Freight screenshot, check the arrow positions on page 6.
+3. To refresh the lab map, run `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics` and copy `claw-hybrid.png` from the temporary Fuse Cats user data folder to `docs/previews/claw-lab.png`.
+4. From the project root run `python3 docs/manual/booklet.py`. The script builds the PDF, checks text extraction on all eight pages and renders the preview. If you replace the Lucky Freight screenshot, check the arrow positions on page 6.
 
 ## Reference shelf
 

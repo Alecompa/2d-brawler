@@ -17,7 +17,7 @@ Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls
 
 Run `./tests/run.sh` for the headless checks. `./tests/run.sh graphics` uses a real display. `./tests/run.sh network` needs UDP 28741 available. `./tests/run.sh all` runs all three. Set `GODOT` to an executable path if needed. On first checkout import the project in Godot or run `godot --headless --import` to populate its cache. Check the logs for script errors as well as exit codes.
 
-The runner uses a temporary home and keeps it on failure. Use `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics` to retain the captures after success. Use a dedicated test directory. Look under Godot’s Fuse Cats user data for `cover.png`, `preview-29.png` (lobby), `preview-30.png` (arena picker), `preview-31.png` (rules), `preview-34.png` (bots), `preview-9.png` (podium) and `lab-gallery.png` (arenas).
+The runner uses a temporary home and keeps it on failure. Use `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics` to retain the captures after success. Use a dedicated test directory. Look under Godot’s Fuse Cats user data for `cover.png`, `preview-29.png` (lobby), `preview-30.png` (arena picker), `preview-31.png` (rules), `preview-34.png` (bots), `preview-9.png` (podium), `lab-gallery.png` (arenas), `claw-hybrid.png` (Claw Lab overview) and `claw-range.png` (firing lane).
 
 New headless tests go in `tests/*_tests.gd` and graphics tests in `tests/rendering/*_tests.gd`. Use isolated preferences in tests that save settings. The network runner launches separate processes over loopback. Simulated pad events and loopback tests leave physical controllers and separate computers for hands-on testing.
 

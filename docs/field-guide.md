@@ -8,7 +8,9 @@ Choose **Rules → Game set** before a match. **Expanded** adds eight weapons an
 
 In [Claw Lab](playtesting.md#claw-lab), each enabled weapon has its own station. Expanded stocks all 18 by default. A station refills in 1.5 seconds. Ammo and recoil work as in a match. The local player or host can use **Pause → Lab weapon** to give the first player a fresh weapon in place. All players can use the racks.
 
-Drop through the spawn deck with **Down + Jump** to reach the long range. The floor markings measure art pixels from the middle. Six of the 22 plates are in this lane. Red bullseyes stay still. Pink ones follow dotted rails. A hit awards one mark on your HUD and the plate resets after 1.1 seconds. Blaster shots, arrows and pellets stop on contact, rockets explode, and returning weapons keep travelling. Melee, dashes and blasts also count. Practise stealing, trapping or catching with a partner. The targets have no inventory or player physics.
+Stand still and press **Down + Jump** on the spawn deck to reach the long range. The floor markings measure art pixels from the middle. Six of the 22 plates are in this lane. Red bullseyes stay still. Pink ones follow dotted rails. A hit awards one mark on your HUD and the plate resets after 1.1 seconds. Blaster shots, arrows and pellets stop on contact, rockets explode, and returning weapons keep travelling. Melee, dashes and blasts also count. Targets have no inventory or player physics.
+
+In Solo, open **Pause → Partner**. Choose **Dummy** for stealing or trapping, **Pitch** for perfect catches and **Fire** for dodging shots.
 
 ## Weapon rotation
 

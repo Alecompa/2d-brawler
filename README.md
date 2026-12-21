@@ -17,7 +17,7 @@
 
 ![Home menu with Versus, Party Night and Solo](docs/previews/home.png)
 
-**Solo** opens [Claw Lab](docs/playtesting.md#claw-lab) for training or Map Lab to explore a stage. In Claw Lab, climb the three weapon racks or drop through the spawn deck with **Down + Jump** to reach the range. Use **Pause → Partner** for solo drills. For multiplayer, join seats in **Versus**, then press **T** or controller **X**. Returning from a lab restores the local seats. Challenges and Arcade show previews. **Party Night** lets you browse Hot Potato, Loser's Pick and Teams, choose cats and preview the setup. These three games are still in development.
+**Solo** opens [Claw Lab](#claw-lab) for training or [Map Lab](docs/playtesting.md#map-lab) to explore a stage. Returning from a lab restores the local seats. Challenges and Arcade show previews. **Party Night** lets you browse Hot Potato, Loser's Pick and Teams, choose cats and preview the setup.
 
 ![Cat Select with a controller, WASD, a bot and an open seat](docs/previews/lobby.png)
 
@@ -86,6 +86,16 @@ The final knockout plays once in slow motion. Skip with a click, **Enter**, **Sp
 The podium shows each cat's round points, match award, match wins and total points. The streak counts consecutive match victories by the champion. **Rematch** keeps the series going. **Lobby** clears the series.
 
 ![Four animated podium places with scores after three matches](docs/previews/podium.png)
+
+## Claw Lab
+
+![Underground training arena with two lifts, three weapon racks and a full-width shooting range](docs/previews/claw-lab.png)
+
+Choose **Solo → Claw Lab** to practise alone. For up to four players, join **Versus**, add friends or bots, then press **T** or controller **X** in Cat Select. In a [LAN session](docs/network.md), the host starts the lab.
+
+- **Shoot** · Stand still on the spawn deck and press **Down + Jump**. Aim past the moving pink targets to hit a red bullseye at the far end. Each cat has a hit counter and respawns immediately.
+- **Climb** · Hold Jump to reach a cyan step, then jump back to the armory. The three racks stock all 18 weapons in Expanded. Ride a lift up to the moving shuttle.
+- **Practise a catch** · In Solo, use **Pause → Partner → Pitch**. Tap Grab just before the weapon hits. Try the other [training drills](docs/playtesting.md#claw-lab) or see page 4 of the [rulebook](docs/manual/Fuse-Cats.pdf).
 
 ## Explore the game
 

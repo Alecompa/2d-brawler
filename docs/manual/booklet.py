@@ -24,7 +24,7 @@ PDF = HERE / "Fuse-Cats.pdf"
 c = Canvas(str(PDF), pagesize=(W, H), pageCompression=1, invariant=True)
 c.setTitle("Fuse Cats  /  Instruction Booklet")
 c.setAuthor("Fuse Cats")
-c.setSubject("1-4 players  /  Controls, rules, moves and scorecard")
+c.setSubject("1-4 players  /  Controls, Claw Lab, moves and scorecard")
 
 
 def ink(fill, line=None, weight=1):
@@ -227,22 +227,26 @@ def controls():
     c.showPage()
 
 
-def tricks():
-    inside(4,"EXPANDED RULES","Three dirty tricks")
-    lines(22,99,365,"Press T in the lobby to practise in Claw Lab. Watch the pink cat in the screenshots, then swap places with a friend.",13,15,2)
-    shot("late-catch-20",23,132,165)
-    label(205,145,"Perfect catch")
-    lines(205,163,180,"Tap Grab just before a thrown weapon hits. Gold sparks mean your next throw goes faster. Send it straight back!",12.2,14,5)
+def lab():
+    inside(4,"TRAINING   /   EXPANDED RULES","Claw Lab")
+    lines(22,97,364,"Choose Solo / Claw Lab. With friends or bots, join in Versus and have the host press T on the keyboard or X on the pad in Cat Select.",12.6,14,2)
+    shot("claw-lab",23,124,174)
+    label(211,138,"Take aim!",TEAL)
+    lines(211,155,175,"Climb for all 18 weapons. On the spawn deck, stand still and press Down + Jump to reach the range. Red targets stay put. Pink ones move. Each hit counts!",12,13.4,6)
+    box(22,233,364,1.4,INK)
 
-    panel("stomp",23,231,104)
-    shot("head-stomp-28",141,231,135)
-    type_at(208,329,"HOLD DOWN",12,"bold",TEAL,"center")
-    label(290,246,"Head stomp")
-    lines(290,263,96,"Hold Down as you land on a rival’s head. They see stars. You bounce clear!",12.1,13.8,6)
+    shot("late-catch-20",23,245,137)
+    label(175,259,"Perfect catch")
+    lines(175,275,211,"Set Partner to Pitch in Solo. Tap Grab just before impact. Gold sparks speed up your next throw!",12,13.6,3)
 
-    shot("fake-out-18",23,362,165)
-    label(205,371,"Play dead")
-    lines(205,389,180,"Hold Down and Meow to flop beneath a passing bullet. Release Meow to spring up. Watch out for low shots!",12.2,14,5)
+    panel("stomp",23,317,61)
+    shot("head-stomp-28",97,318,101)
+    label(212,330,"Head stomp")
+    lines(212,347,173,"Hold Down as you land on a rival’s head. They see stars. You bounce clear!",12,13.8,3)
+
+    shot("fake-out-18",23,388,137)
+    label(175,401,"Play dead")
+    lines(175,417,211,"Hold Down and Meow to duck a bullet. Release Meow to spring up. Watch out for low shots!",12,13.6,3)
     c.showPage()
 
 
@@ -331,7 +335,7 @@ if __name__ == "__main__":
     cover()
     join()
     controls()
-    tricks()
+    lab()
     weapons()
     delivery()
     hazard()
@@ -342,6 +346,8 @@ if __name__ == "__main__":
     for page, term in zip(doc.pages, ("FUSE", "seat", "Move", "Perfect", "Boomerang", "Grab", "Orbit", "Replay")):
         assert term in page.extract_text()
     controls_text = " ".join(doc.pages[2].extract_text().split())
+    lab_text = " ".join(doc.pages[3].extract_text().split())
+    assert all(term in lab_text for term in ("Claw Lab", "Down + Jump", "Partner to Pitch", "Head stomp", "Play dead"))
     delivery_text = " ".join(doc.pages[5].extract_text().split())
     assert "Fire X or RT H Apostrophe" in controls_text and "Throw RB F O" in controls_text
     assert "Y on the pad or G" in delivery_text and "RB on the pad or F" in delivery_text
@@ -350,7 +356,7 @@ if __name__ == "__main__":
     # A proof strip for the repository, rendered directly from the final PDF.
     with pdfium.PdfDocument(PDF) as proof:
         strip = Image.new("RGB", ((W * 2 + 10) * 3 - 10, H * 2), INK)
-        for i, index in enumerate((0, 4, 5)):
+        for i, index in enumerate((0, 3, 5)):
             page = proof[index]
             strip.paste(page.render(scale=2).to_pil(), (i * (W * 2 + 10), 0))
         strip.save(HERE / "preview.png", optimize=True)
