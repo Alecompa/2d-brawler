@@ -2,9 +2,9 @@
 
 Godot 4.7.2, GDScript, one main scene. Start at [README](README.md) for controls and [the roadmap](docs/roadmap.md) for planned work. Check the current branch and working tree before changing anything. Follow the [parallel development plan](docs/roadmap.md#parallel-development) when working on [Party Night](docs/design/phase8-plan.md), [Solo challenges](docs/design/phase9-plan.md), [Arcade](docs/design/phase10-plan.md) or [builds and online play](docs/design/phase11-plan.md). Keep the relevant plan, [field guide](docs/field-guide.md) and playtest notes current as mechanics change.
 
-### Current development order
+### Parallel development
 
-Finish Phase 11 online play and polish first. After each tested Phase 11 batch, bring the local Phase 8, 9 and 10 worktrees forward to the same commit with a clean fast-forward. Check all three for edits and divergent commits first. Preserve any independent work and report conflicts. Leave the older worktrees alone. Resume parallel mode development after Phase 11 polishing.
+Phases 8–11 can run in parallel. Use the linked worktree for your phase and keep the primary checkout on `main`. Bring reviewed changes forward from `main` before integration tests. Only fast-forward a worktree after checking its branch, clean status and ancestry. Preserve independent commits and edits, coordinate conflicts with the owning chat and leave older worktrees alone.
 
 Portable builds run without Steam. The [Steam test guide](docs/design/steam-playtest.md) covers the optional extension, disposable build staging and live checks. Keep Steam packages in ignored local output and private playtests. Running the live host check uses a signed-in account and can show Spacewar presence. Use offline and loopback tests by default.
 

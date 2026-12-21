@@ -31,7 +31,7 @@ Keep the 320 × 180 art grid, shared screen and equal competitive hitboxes. Each
 
 ## Parallel development
 
-Work in Phase 11 first. Keep the primary checkout on `main` for approved changes. After the online play and polish pass, resume the three paused modes in separate chats using the linked worktrees and starter messages below.
+Use one chat and linked worktree per phase. Party Night, Solo challenges and Arcade can start while Phase 11 awaits a two-account Steam playtest. Keep the primary checkout on `main` for shared changes.
 
 | Phase and plan | Local branch | First independent review |
 | --- | --- | --- |
@@ -42,8 +42,8 @@ Work in Phase 11 first. Keep the primary checkout on `main` for approved changes
 
 ### What to bring forward
 
-1. **Finish Phase 11 first.** Keep Party Night, Solo and Arcade paused. Fast-forward their clean worktrees after each tested Phase 11 batch so parallel work resumes with the latest transport, menus, polish and builds. The default branch remains the approved baseline.
-2. **Prove invitations in Classic first.** Phase 11 Batch 2 tests [two friends using Spacewar 480](design/steam-playtest.md). Keep ENet as the baseline. Once that path works, integrate the approved transport once and test Party Night with it. Both Solo modes remain playable offline.
+1. **Start from the shared baseline.** All four branches include the desktop workflow, protocol 28 and optional Steam transport. Fast-forward clean branches from `main` when possible. If a branch has independent commits or local edits, coordinate integration with its owner.
+2. **Prove invitations in Classic first.** Phase 11 Batch 2 tests [two friends using Spacewar 480](design/steam-playtest.md). Test Party Night on ENet during development and add a Steam session after Classic passes. Both Solo modes remain playable offline.
 3. **Choose a candidate for each evening.** For one feature, share that branch’s reviewed build set. To combine several unfinished features, use a temporary integration branch from current `main` and merge only the agreed commits there. Build and test that exact revision. Record the included commits. Keep temporary integration changes out of the four development branches. Give every friend the same commit and flavour for their OS.
 4. **Promote stable work independently.** Bring each reviewed merge into the remaining worktrees before their next integration test. Start the Steam Playtest account and app setup when useful. Final release checks follow the combined build.
 
@@ -80,7 +80,7 @@ Work in Phase 11 first. Keep the primary checkout on `main` for approved changes
 
 **11 · Friend playtests and release**
 
-> Work in `codex/phase-11-online-builds`. Read AGENTS.md, docs/roadmap.md, docs/design/phase11-plan.md and docs/design/steam-playtest.md. Review the two-account Steam 480 test before expanding the scope. Verify invitation, seat assignment, Classic, rematch and return to LAN. Resolve issues from the playtest and keep the three paused worktrees synchronized. Begin mixed couch and online recovery after Batch 2 approval.
+> Work in `codex/phase-11-online-builds`. Read AGENTS.md, docs/roadmap.md, docs/design/phase11-plan.md and docs/design/steam-playtest.md. Review the two-account Steam 480 test before expanding the scope. Verify invitation, seat assignment, Classic, rematch and return to LAN. Resolve issues from the playtest and coordinate protocol changes with Party Night. Begin mixed couch and online recovery after Batch 2 approval.
 
 ## Next playtests
 

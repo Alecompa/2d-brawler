@@ -126,7 +126,7 @@ In a Steam or LAN match, tap **Select / View / Back** or **Tab** to toggle the p
 
 **Phases 5–7 are complete.** The current build includes 18 weapons, eight outfits, 21 arenas and the printable rulebook. LAN players need the same build with protocol 28.
 
-Phase 11 is active. Three modes follow the online polish pass. [Party Night](docs/design/phase8-plan.md) starts with Hot Potato, [Solo challenges](docs/design/phase9-plan.md) with a rooftop time trial and [Arcade](docs/design/phase10-plan.md) with a rival duel on Midnight Express. [Phase 11](docs/design/phase11-plan.md) adds private Steam invitation tests alongside [local and LAN play](docs/network.md).
+Three modes can now develop in parallel with Steam playtesting. [Party Night](docs/design/phase8-plan.md) starts with Hot Potato, [Solo challenges](docs/design/phase9-plan.md) with a rooftop time trial and [Arcade](docs/design/phase10-plan.md) with a rival duel on Midnight Express. [Phase 11](docs/design/phase11-plan.md) adds private Steam invitation tests alongside [local and LAN play](docs/network.md).
 
 See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 

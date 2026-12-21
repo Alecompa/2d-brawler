@@ -2,7 +2,7 @@
 
 [Four-branch plan](../roadmap.md#parallel-development) · [Steam setup and first test](steam-playtest.md) · [Current LAN guide](../network.md) · [Test guide](../playtesting.md#automated-checks)
 
-**Batch 2 in friend review.** Finish online play and polish before parallel development resumes. First goal — a friend on another home network opens the same build, accepts an invitation, sees their own cat, plays Classic and rematches without typing an IP address. Keep local play, bots, the two labs and direct LAN usable without Steam.
+**Batch 2 in friend review.** The desktop workflow and optional Steam transport are on `main`. Other phases can proceed while the two-account test is pending. First goal — a friend on another home network opens the same build, accepts an invitation, sees their own cat, plays Classic and rematches without typing an IP address. Keep local play, bots, the two labs and direct LAN usable without Steam.
 
 The portable builds use Godot 4.7.2, protocol 28 and ENet. [GodotSteam checks](steam-playtest.md#batch-1--compatibility) run separately. Steam 480 builds add invitations and P2P transport. Two-account play remains the acceptance test.
 
@@ -47,7 +47,7 @@ The [builder](../../tools/desktop/build.py) stages only tracked runtime inputs f
 ### Automation and acceptance
 
 - The [workflow](../../.github/workflows/desktop.yml) runs quick Linux tests for pull requests. Pushes to `main`, `codex/phase-*` and `codex/integration-*` run quick tests and the three native jobs. Documentation-only changes skip CI. New runs supersede older ones on the same ref.
-- The workflow must reach the default branch and each active worktree before they can use it. After integration, **Run workflow** selects a branch or tag. Use a tag for a fixed revision. No release, Steam upload or signing secrets are involved.
+- Use **Run workflow** to build a pushed branch or tag. Use a tag for a fixed revision. GitHub retains portable packages for seven days. Only `codex/phase-11-online-builds` also verifies the private Steam build, which stays off the artifact list.
 - CI checks the editor and templates against [pinned SHA-512 digests](../../tools/desktop/SHA512SUMS), including on cache hits. The native release test uses an isolated profile, verifies the title, wardrobe, music, ambience and shaders, then starts a match against a bot. Require the exact build ID and asset count in the success marker.
 - For manual review check actual display, audio, physical controllers, LAN and Mac downloaded-app launch. Run `./tests/run.sh all` before merging. See [the playtest checklist](../playtesting.md) for graphics and network coverage.
 
