@@ -20,11 +20,22 @@ for name, face in dict(title="BebasNeue-Bold", regular="SourceSans3-SemiBold",
 W, H = 408, 492
 INK, PAPER, SKY, PINK, GOLD = "#15223c", "#fff3d4", "#48cece", "#f54755", "#ffba32"
 RED, TEAL, SHADE, WHITE = "#b82e43", "#00666e", "#eeddb1", "#fffdfa"
-PDF = HERE / "Fuse-Cats.pdf"
-c = Canvas(str(PDF), pagesize=(W, H), pageCompression=1, invariant=True)
-c.setTitle("Fuse Cats  /  Instruction Booklet")
-c.setAuthor("Fuse Cats")
-c.setSubject("1-4 players  /  Controls, Claw Lab, Party Night, Solo Challenges and scorecard")
+def build(filename, title, pages, checks):
+    global c
+    path = HERE / filename
+    c = Canvas(str(path), pagesize=(W, H), pageCompression=1, invariant=True)
+    c.setTitle("Fuse Cats  /  " + title)
+    c.setAuthor("Fuse Cats")
+    for draw in pages:
+        draw()
+    c.save()
+    doc = PdfReader(str(path))
+    assert len(doc.pages) == len(checks)
+    text = [" ".join(page.extract_text().split()) for page in doc.pages]
+    for number, (page, term) in enumerate(zip(text, checks), 1):
+        assert term in page, (filename, number, term)
+    print(f"{filename} · {len(text)} pages verified")
+    return text
 
 
 def ink(fill, line=None, weight=1):
@@ -311,7 +322,7 @@ def party_tip(title, text):
 
 
 def potato():
-    inside(8,"PARTY NIGHT    /    2-4 CATS","Hot Potato")
+    inside(2,"PARTY NIGHT    /    2-4 CATS","Hot Potato")
     lines(22,99,364,"Find the bomb. If it’s yours, tag a cat before it bursts! Pick Party Night on the home screen. Start or Space adds a bot if you’re alone.",13.1,15,3)
     shot("hot-ready",23,144,174)
     shot("hot-pass",211,144,174)
@@ -326,7 +337,7 @@ def potato():
 
 
 def pick():
-    inside(9,"PARTY NIGHT    /    2-4 CATS","Loser’s Pick")
+    inside(3,"PARTY NIGHT    /    2-4 CATS","Loser’s Pick")
     lines(22,99,364,"Start with a Classic round. The first cat out has five seconds to pick a twist for the next round. A bot makes its own choice.",13.1,15,2)
     shot("pick-opening",60,128,288)
     type_at(204,310,"LEFT OR RIGHT TO CHOOSE    /    JUMP TO LOCK IN",12,"bold",TEAL,"center",362)
@@ -337,7 +348,7 @@ def pick():
 
 
 def teams():
-    inside(10,"PARTY NIGHT    /    2 AGAINST 2","Sun vs Moon")
+    inside(4,"PARTY NIGHT    /    2 AGAINST 2","Sun vs Moon")
     lines(22,99,364,"Look for the gold sun or turquoise moon beside your cat. In Teams, the host can press T or controller X to change the pairs. Play fills open seats with bots.",13.1,15,3)
     shot("teams-pairs",23,150,174)
     shot("teams-podium",211,150,174)
@@ -352,7 +363,7 @@ def teams():
 
 
 def presets():
-    inside(11,"PARTY NIGHT    /    HOST CONTROLS","Save a party")
+    inside(5,"PARTY NIGHT    /    HOST CONTROLS","Save a party")
     lines(22,99,364,"Set rules and arena order. In Cat Select press P or click the right stick. Pick a slot and choose Save here.",13.1,15,2)
     shot("presets-preview",60,128,288)
     type_at(204,310,"UP AND DOWN FOR SLOTS    /    LEFT AND RIGHT FOR ACTIONS",11,"bold",TEAL,"center",362)
@@ -363,7 +374,7 @@ def presets():
 
 
 def challenges():
-    inside(12,"SOLO    /    PERSONAL BESTS","Chase the gold")
+    inside(6,"SOLO    /    PERSONAL BESTS","Chase the gold")
     lines(22,99,364,"Choose Solo / Challenges. Start anywhere on the top row. Gold opens the next level in the same column.",13,15,2)
     shot("pilot-l3s1-locked",23,131,174)
     shot("pilot-skyline-result",211,131,174)
@@ -377,8 +388,8 @@ def challenges():
     c.showPage()
 
 
-def solo_page(page,title,shots,rows,tip):
-    inside(page,"SOLO    /    CHALLENGES",title)
+def solo_page(page,title,shots,rows,tip,section="CHALLENGES"):
+    inside(page,"SOLO    /    " + section,title)
     for i, (frame, caption) in enumerate(shots):
         x = 23 + i * 188
         shot(frame, x, 94, 174)
@@ -392,19 +403,19 @@ def solo_page(page,title,shots,rows,tip):
 
 
 def courses():
-    solo_page(13,"Run the rooftops",
+    solo_page(7,"Run the rooftops",
         [("pilot-skyline-060","FOLLOW THE GOLD GATE"),("pilot-crater-105","RIDE THE LIFTS")],
         [("Sunset Sprint","Pass each numbered gate in order. The lit gate points to the next one. Reach the bell after the last gate."),
          ("Floor Is Lava","Flip the switches in order. The exit opens after the last one. Leave a sinking lift before your paws touch the lava."),
          ("Delivery Cat","Grab the box by touching it. Scan it at each marked stop and reach the chute before the nine-second fuse runs out.")],
         ("DROP","Stand on a platform and press Down and Jump together to drop through it."))
-    solo_page(14,"Hit the beat",
+    solo_page(8,"Hit the beat",
         [("pilot-seven-060","ONE ARROW"),("pilot-coda-105","BULLET BALLET")],
         [("One Arrow","Send one arrow through every moving ring. Watch for mint rims. Jump for an earlier shot or wait on the perch."),
          ("Bullet Ballet","Move into each gap and jump low sweeps. Longer runs win. The last routine lasts 28 seconds."),
          ("Return to Sender","Face the shooter. Tap Fire just before impact to bat the shot back. Change height and swing again after a shield breaks.")],
         ("TIMING","Release Fire after each return. Holding the button will not swing the bat again."))
-    solo_page(15,"Outplay the rivals",
+    solo_page(9,"Outplay the rivals",
         [("pilot-locks-060","WATCH FOR THE KEYS"),("pilot-volley-042","WATCH THE FIRING LANES")],
         [("Cat Burglar","Move close to each guard and tap Grab to steal. A loose weapon earns no key. Everyone must stay alive. In the last market, open safe A, then safe B, then leave by the paw door."),
          ("Nine Seconds","Use your blaster to defeat three rivals before time runs out. Aim as their shields drop to fire. On the final level a second squad arrives. Both waves share your nine rounds and the same nine seconds.")],
@@ -412,7 +423,7 @@ def courses():
 
 
 def back():
-    open_page(16,"Scorecard")
+    open_page(8,"Scorecard")
     box(0,0,W,105,INK)
     box(0,105,W,5,PINK)
     type_at(22,28,"FUSE CATS    /    MATCH RECORD",11,"bold",SKY)
@@ -438,38 +449,86 @@ def back():
     c.showPage()
 
 
-if __name__ == "__main__":
-    cover()
-    join()
-    controls()
-    lab()
-    weapons()
-    delivery()
-    hazard()
-    potato()
-    pick()
-    teams()
-    presets()
-    challenges()
-    courses()
-    back()
-    c.save()
-    doc = PdfReader(str(PDF))
-    assert len(doc.pages) == 16
-    for page, term in zip(doc.pages, ("FUSE", "seat", "Move", "Perfect", "Boomerang", "Grab", "Orbit", "Hot Potato", "Pick", "Sun vs Moon", "Save a party", "Chase the gold", "Sunset Sprint", "One Arrow", "Nine Seconds", "Replay")):
-        assert term in page.extract_text()
-    controls_text = " ".join(doc.pages[2].extract_text().split())
-    lab_text = " ".join(doc.pages[3].extract_text().split())
-    assert all(term in lab_text for term in ("Claw Lab", "Down + Jump", "Partner to Pitch", "Head stomp", "Play dead"))
-    delivery_text = " ".join(doc.pages[5].extract_text().split())
-    assert "Fire X or RT H Apostrophe" in controls_text and "Throw RB F O" in controls_text
-    assert "Y on the pad or G" in delivery_text and "RB on the pad or F" in delivery_text
-    print("All sixteen pages have extractable text. Controls and prize box bindings checked.")
+def companion_cover():
+    open_page(1, "Party Night & Solo", INK)
+    type_at(18,19,"FUSE CATS    /    FC 02",11,"bold",GOLD)
+    type_at(390,19,"MODE GUIDE",11,"bold",PAPER,"right")
+    box(0,30,W,96,SKY)
+    screen(8,38,392,80,TEAL,5,.65)
+    box(18,48,372,62,INK)
+    type_at(204,97,"Party Night & Solo",52,"title",PAPER,"center",362)
+    box(0,126,W,4,PINK)
+    panel("pitch",20,147,178)
+    panel("rival",210,147,178)
+    type_at(20,356,"PICK YOUR GAME",20,"italic",PAPER)
+    for i, (n, name, page, color) in enumerate([
+        ("02","Party Night","PASS THE FUSE",GOLD),
+        ("06","Challenges","CHASE A MEDAL",SKY),
+        ("10","Arcade","DELIVER THE SUNRISE",GOLD),
+        ("12","Play online","INVITE A FRIEND",SKY)
+    ]):
+        y = 382 + 28*i
+        box(20,y-16,32,21,color)
+        type_at(36,y,n,14,"bold",INK,"center")
+        type_at(62,y,name,18,"title",PAPER)
+        type_at(386,y-1,page,11,"bold",color,"right")
+    c.showPage()
 
-    # A proof strip for the repository, rendered directly from the final PDF.
-    with pdfium.PdfDocument(PDF) as proof:
-        strip = Image.new("RGB", ((W * 2 + 10) * 3 - 10, H * 2), INK)
-        for i, index in enumerate((0, 3, 9)):
-            page = proof[index]
-            strip.paste(page.render(scale=2).to_pil(), (i * (W * 2 + 10), 0))
-        strip.save(HERE / "preview.png", optimize=True)
+
+def arcade():
+    solo_page(10,"The Last Delivery",
+        [("delivery-freight","PICK A ROUTE"),("delivery-dawn","FREE THE SUNRISE")],
+        [("Eight stops",
+          "Start at Solo / Arcade. Win a fight, then pick a route. The prize on the card is your starting weapon for the next showdown."),
+         ("Beat Zip twice",
+          "On Midnight Express, drop through the roof to dodge the sign. Losing one exchange costs no retry. Win two to take the duel."),
+         ("Keep your ticket",
+          "At a break, choose Save + quit. Press Down at a fork to reach it. Resume uses that save. Save again before leaving.")],
+        ("NIGHT","Finish Day to unlock Night Shift. You get one retry and Zip gets the kit you passed up."),"ARCADE")
+    solo_page(11,"Break the blockade",
+        [("delivery-crane-open0","CLAMP    /    EXPOSED LATCH"),("delivery-roof-sweep2","POSTMASTER    /    SWEEP")],
+        [("Clamp",
+          "Clear the striped landing zone. Jump onto an arm or fire up at the mint latch. On Night Shift, wait for the second slam."),
+         ("The Postmaster",
+          "Dodge the striped column and jump onto the sign to clear the scanner. Fire at the parcel when the hatch opens. Move inward when a wing flashes. Both refills stay on the middle deck.")],
+        ("PRACTISE","Try Crane lab or Roof lab. Both leave your saved delivery intact."),"ARCADE")
+
+
+def friends():
+    open_page(12,"Play online")
+    box(0,0,W,108,INK)
+    box(0,108,W,4,SKY)
+    type_at(22,28,"FUSE CATS    /    UP TO FOUR PLAYERS",11,"bold",SKY)
+    type_at(22,80,"Call the crew",46,"title",PAPER)
+    panel("gamepad",274,10,112)
+    for i,(tag,body) in enumerate([
+        ("Get the same build","Pick the same release and edition on every computer. For invites, launch Steam and the Steam edition of Fuse Cats first. Steam may show Spacewar."),
+        ("Host a game","Choose Versus or a Party Night game. Join a seat, open Network and choose Host on Steam, then Invite friend. Leave room for guests before adding bots."),
+        ("Join a friend","Accept from Home or Cat Select. Check the host’s name and pick an input. Once every cat is seated, the host presses Start or Space."),
+        ("On the same network","Choose Host LAN instead. Friends choose Join LAN and enter the host’s local address. Portable works without Steam.")
+    ]):
+        y = 150+i*76
+        label(22,y,tag,RED if i%2==0 else TEAL)
+        lines(22,y+17,364,body,12.9,14.4,3)
+    box(0,451,W,41,INK)
+    type_at(22,477,"TAB  /  SELECT",17,"title",SKY)
+    type_at(386,476,"CHECK PING DURING PLAY",12,"bold",PAPER,"right")
+    c.showPage()
+
+
+if __name__ == "__main__":
+    core = build("Fuse-Cats.pdf", "Instruction Booklet",
+                 [cover, join, controls, lab, weapons, delivery, hazard, back],
+                 ["FUSE", "seat", "Move", "Perfect", "Boomerang", "Grab", "Orbit", "Replay"])
+    assert "Fire X or RT H Apostrophe" in core[2] and "Throw RB F O" in core[2]
+    assert all(term in core[3] for term in ("Claw Lab", "Down + Jump", "Partner to Pitch", "Head stomp", "Play dead"))
+    assert "Y on the pad or G" in core[5] and "RB on the pad or F" in core[5]
+    build("Fuse-Cats-Modes.pdf", "Party Night & Solo",
+          [companion_cover, potato, pick, teams, presets, challenges, courses, arcade, friends],
+          ["MODE GUIDE", "Hot Potato", "Pick", "Sun vs Moon", "Save a party", "Chase the gold",
+           "Sunset Sprint", "One Arrow", "Nine Seconds", "Zip", "Postmaster", "Host on Steam"])
+    strip = Image.new("RGB", (W*3+12, H), INK)
+    for i,(file, index) in enumerate([("Fuse-Cats.pdf",0),("Fuse-Cats-Modes.pdf",0),("Fuse-Cats-Modes.pdf",10)]):
+        with pdfium.PdfDocument(HERE / file) as proof:
+            strip.paste(proof[index].render(scale=1).to_pil(), (i*(W+6),0))
+    strip.save(HERE / "preview.png", optimize=True)

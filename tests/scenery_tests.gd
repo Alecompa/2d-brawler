@@ -1,18 +1,7 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 var g
-var failures = 0
 const STEP = 1.0 / 120
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, msg):
-	if not ok:
-		failures += 1
-		push_error(msg)
 
 
 func key(code):
@@ -41,9 +30,11 @@ func run():
 	root.add_child(g)
 	g.set_physics_process(false)
 	g.muted = true
-	g.quick_lab = true
-	g.roster.home.go(g, "input")
+	g.roster.home.go(g, "home", 2)
 	key(KEY_SPACE)
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	key(KEY_ENTER)
 	var s = g.sim
 	var sc = s.scenery
 	check(
@@ -54,7 +45,7 @@ func run():
 			and g.mode == "play"
 			and not g.camera.dynamic
 		),
-		"Direct launch into full-map practice"
+		"Enter full-map practice through Solo"
 	)
 	for m in s.TRAINING:
 		# Freight keeps just four breakable corner lights so the two prizes stand out.

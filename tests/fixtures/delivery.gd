@@ -5,6 +5,11 @@ const FREIGHT = 20
 const MARKET = 11
 
 
+static func enter(g):
+	g.roster.home.go(g, "solo", 3)
+	g.roster.home.select(g, -2)
+
+
 static func key(g, code):
 	var e = InputEventKey.new()
 	e.pressed = true

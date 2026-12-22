@@ -1,8 +1,8 @@
 # Steam friend playtest
 
-[Phase 11 plan](phase11-plan.md) · [Current LAN instructions](../network.md) · [Parallel development](../roadmap.md#parallel-development)
+[Desktop builds](builds.md) · [Current LAN instructions](../network.md) · [Next playtests](../roadmap.md)
 
-**Batch 2 · Two-account review pending.** Download the **Steam** archive for your platform from [GitHub Releases](https://github.com/Alecompa/2d-brawler/releases). Downloads are public and rooms are invitation-only. The Steam edition includes the [GodotSteam extension](https://godotengine.org/asset-library/asset/2445). Portable and the project checkout run without Steam.
+Download the **Steam** archive for your platform from [GitHub Releases](https://github.com/Alecompa/2d-brawler/releases). Downloads are public and rooms are invitation-only. The Steam edition includes the [GodotSteam extension](https://godotengine.org/asset-library/asset/2445). Portable and the project checkout run without Steam.
 
 ## Which Steam feature do we need?
 
@@ -15,9 +15,9 @@
 
 Try the shared ID first for a small development check. Treat a successful two-account test as the milestone. ID 480 gives us neither a private namespace nor control of what Steam installs or launches for Spacewar. Avoid public discovery and never put test data into Spacewar stats, achievements or Cloud.
 
-## Batch 1 · Compatibility
+## Compatibility
 
-The [isolated check](../../tools/desktop/check_steam.py) tests [GodotSteam 4.24](https://godotengine.org/asset-library/asset/2445) with Steamworks SDK 1.65 on the official Godot 4.7.2 editor and release templates. To repeat it, run `python3 tools/desktop/check_steam.py` from the same environment as the [desktop build](phase11-plan.md#build-locally). Pass `--archive path/to/addon.zip` to reuse the pinned download. The script checks the archive SHA-256, creates a temporary project and deletes it on exit. It leaves the checkout and portable packages Steam-free.
+The [isolated check](../../tools/desktop/check_steam.py) tests [GodotSteam 4.24](https://godotengine.org/asset-library/asset/2445) with Steamworks SDK 1.65 on the official Godot 4.7.2 editor and release templates. To repeat it, run `python3 tools/desktop/check_steam.py` from the same environment as the [desktop build](builds.md#build-locally). Pass `--archive path/to/addon.zip` to reuse the pinned download. The script checks the archive SHA-256, creates a temporary project and deletes it on exit. It leaves the checkout and portable packages Steam-free.
 
 - The probe requires the Steam singleton, lobby methods, overlay invite dialog, join callbacks and relay methods. It checks that `SteamMultiplayerPeer` can be instantiated as a `MultiplayerPeer` and exposes host, client, lobby and peer identity methods. See [the exact API assertions](../../tools/desktop/probe.gd).
 - On the development Mac, a clean headless import crashed during shutdown when Godot discovered the extension during the scan. A subsequent import passed. Pre-registering the extension path in the temporary project’s `.godot/extension_list.cfg` before first launch fixed clean imports. Repeat this staging step when creating the Steam build. Keep generated caches out of Git.
@@ -26,7 +26,7 @@ The [isolated check](../../tools/desktop/check_steam.py) tests [GodotSteam 4.24]
 
 ## 1 · Developer setup
 
-1. Install the [matching stock editor and export templates](phase11-plan.md#build-locally). From a clean checkout run `python3 tools/desktop/build.py --steam`. On a Mac use `python3 tools/desktop/build.py --steam --target all` for all three platforms. For distribution use the [release workflow](phase11-plan.md#publish-a-release). It exports and boots each package on its own OS without signing into Steam.
+1. Install the [matching stock editor and export templates](builds.md#build-locally). From a clean checkout run `python3 tools/desktop/build.py --steam`. On a Mac use `python3 tools/desktop/build.py --steam --target all` for all three platforms. For distribution use the [release workflow](builds.md#publish-a-release). It exports and boots each package on its own OS without signing into Steam.
 2. Run `./tests/run.sh only steam network` to check the admission rules and local packet exchange. The separate processes in [steam_auth.gd](../../tests/network/steam_auth.gd) use ENet with test identities and a real SceneMultiplayer handshake. They do not test Steam routing.
 3. For an optional live check, sign into Steam and run `python3 tools/desktop/check_steam.py --private-host`. This creates and closes four private rooms (Classic and the three Party Night games), starts a bot round in each and checks room availability on return. It sends no invitations. The signed-in account may show Spacewar presence. Do not share raw SDK logs containing account IDs.
 4. Production use requires the game's own identity. The Steam edition passes App ID 480 to `steamInitEx` and pumps callbacks in the fixed tick. No manual app ID file or bundle edits are needed. See [Valve’s initialization rules](https://partner.steamgames.com/doc/sdk/api).

@@ -1,6 +1,8 @@
 # Fuse Cats idea backlog
 
-[Roadmap](../roadmap.md) · [Party nights plan](phase8-plan.md) · [Solo challenges plan](phase9-plan.md) · [Current mechanics](../field-guide.md)
+> Archived after integration. See the [current playtest list](../roadmap.md) for open work.
+
+[Roadmap](roadmap.md) · [Party nights plan](phase8-plan.md) · [Solo challenges plan](phase9-plan.md) · [Current mechanics](../field-guide.md)
 
 These are candidates for playtesting. Keep one clear idea per arena or ruleset. Try one example with friends before adding a full set.
 
@@ -75,4 +77,4 @@ The [Phase 10 plan](phase10-plan.md) starts with a three-stop Arcade run and bui
 
 ## 11 · Release checks
 
-The [Phase 11 plan](phase11-plan.md) covers automatic desktop builds, [Steam invitations](steam-playtest.md), reconnects, accessibility and release checks. Consider favourites, inactive-seat handling and instant rematches after the first group playtest.
+The [Phase 11 plan](phase11-plan.md) covers automatic desktop builds, [Steam invitations](../design/steam-playtest.md), reconnects, accessibility and release checks. Consider favourites, inactive-seat handling and instant rematches after the first group playtest.

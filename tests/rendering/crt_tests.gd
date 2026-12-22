@@ -1,18 +1,6 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const Capture = preload("res://tests/rendering/capture.gd")
-
-var failures = 0
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
-
-
-func _initialize():
-	run.call_deferred()
 
 
 func run():

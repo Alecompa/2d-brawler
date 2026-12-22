@@ -1,6 +1,8 @@
 # Phase 8 · Party nights
 
-[Roadmap and parallel work](../roadmap.md#parallel-development) · [Solo challenges](phase9-plan.md) · [Playtests](../playtesting.md) · [More ideas](ideas.md)
+> Archived after integration. See the [current playtest list](../roadmap.md) for open work.
+
+[Roadmap and parallel work](roadmap.md#parallel-development) · [Solo challenges](phase9-plan.md) · [Playtests](../playtesting.md) · [More ideas](ideas.md)
 
 All four batches passed player review. [Play from source](../playtesting.md#party-night) or see [the rules](../field-guide.md#party-night). This log records the original proposals, the playtest decisions and the final integration checks. The review media directories below are local to the Phase 8 worktree.
 
@@ -15,7 +17,7 @@ Work on Party Night independently of [Solo](phase9-plan.md). Start each batch af
 | 3 · Teams | Four seats, two sides, team scoring and a paired podium | Can players recognise teammates and understand a draw? |
 | 4 · Presets | Save and restore a host setup, then regression-test all four batches | Can another group start a favourite setup without inheriting someone’s identity? |
 
-Keep new rules and presentation in Party Night modules. Limit shared edits to the entry points in the [parallel development plan](../roadmap.md#parallel-development). Party Night owns the gameplay fields in snapshots and replays. Coordinate incompatible protocol changes with [Phase 11](phase11-plan.md), which owns Steam and LAN transport. Start with ENet and repeat the chase through Steam when the adapter lands.
+Keep new rules and presentation in Party Night modules. Limit shared edits to the entry points in the [parallel development plan](roadmap.md#parallel-development). Party Night owns the gameplay fields in snapshots and replays. Coordinate incompatible protocol changes with [Phase 11](phase11-plan.md), which owns Steam and LAN transport. Start with ENet and repeat the chase through Steam when the adapter lands.
 
 ## 1 · Hot Potato
 
@@ -41,7 +43,6 @@ The host owns the carrier, remaining ticks, return lock and elimination order. R
 
 ### Play the candidate
 
-For each iteration, double-click [Play Hot Potato.command](../../Play%20Hot%20Potato.command) on macOS. It opens the current source in Hot Potato Cat Select with the first connected pad or WASD seated. Press **Start / Space** to play. Quit and reopen the same shortcut after edits. It uses a separate local profile in `dist/party-profile/`. Reserve exports for explicit build requests.
 
 Choose **Party Night → Hot Potato**. Press **Space / Start** with one human for an instant bot duel. Add a second keyboard with **2**, join with a pad, or choose **Bots** for up to four seats. **Network → Host LAN / Join LAN** uses ENet on UDP 28741. Use this same candidate on every machine. The host can set the target, victory rule, arena toys and ghosts.
 
@@ -82,7 +83,6 @@ Offer the first eliminated cat three compatible cards between Classic rounds. Tr
 
 ### Play Batch 2
 
-Double-click [Play Losers Pick.command](../../Play%20Losers%20Pick.command) on macOS and press **Start / Space** to face a bot. Quit and reopen the same shortcut to play the latest source. Both shortcuts use the isolated `dist/party-profile/` saves. For regular entry choose **Party Night → Loser's Pick**. Add a second keyboard with **2**, join with pads or use **Network → Host LAN / Join LAN** with this revision on all computers.
 
 - The opener uses Classic combat and the selected rotation. After a round, the first cat out gets five seconds to change **only the next round**. Move with left/right and confirm with Jump. Defaults for P1 are **A/D and Space**. A controller uses the stick, D-pad or shoulders and **A**. A mouse click also locks a card on the picker's machine.
 - The first hand offers **Moon Cats** (half gravity), **One Shot** (one bullet each) and **Hyperdrive** (30% faster). Later deals draw up to three distinct cards from **Rules → Glitch pool**. The other options are Infinite ammo, Sword Night and Random Kit. Disabling Katana removes Sword Night. Smaller pools produce smaller hands.
@@ -127,7 +127,6 @@ Use four seats with optional bots. Choose sides in Cat Select. Pair team emblems
 
 ### Play Batch 3
 
-Double-click [Play Teams.command](../../Play%20Teams.command) on macOS. Like the other Phase 8 shortcuts it reads the latest source and uses the separate `dist/party-profile/` saves. Press **Start / Space** with one player to get a bot partner and two bot opponents. For normal entry, choose **Party Night → Teams**.
 
 - **Sun vs Moon** · Look for the gold sun or turquoise crescent beside each cat. Each player keeps their seat colour and outfit. The same emblems appear over the cats, on the four player panels, beside the score and in replays.
 - **Sides** · The host can press **T** on the keyboard, **X** on a pad or use the Sides button. Cycle through all six balanced assignments including reversed colours. Seats 1 and 3 start together against 2 and 4. Press once to put 1 and 2 on Sun together. Add a second keyboard with **2**, join on a pad, or choose **Network → Host LAN / Join LAN** on matching revisions. Play fills open seats with bots.
@@ -159,7 +158,6 @@ Offer three named local slots for the host’s rules, ordered arena rotation and
 
 ### Play Batch 4
 
-Double-click [Play Save a Party.command](../../Play%20Save%20a%20Party.command) on macOS. It opens the local slots directly from source with the first pad or WASD seated. All four shortcuts share the isolated `dist/party-profile/` directory. A fresh profile opens on Hot Potato with three empty slots. Reopening highlights the first readable slot and waits for **Apply**.
 
 1. Choose **Cat Select** or press **Esc / B**. For a different game use **Back** and choose a Party Night card. Try Teams with **T / X** for a different pairing, **Rules → Target** set to three, and Cinder Pit then Split Summit in **Arena**.
 2. In Teams and Loser’s Pick, **Rules → Weapon pool** toggles the optional weapons in the current game set. Blaster, Bow, Bomb and Scatter stay available. Disabling the starting kit clears it. Hot Potato keeps its chase rules and leaves weapon choices alone.
@@ -188,7 +186,7 @@ The host computer owns the files. A host may apply a slot while guests are seate
 - Phase 11 reviewed the network changes in `d04fa70` against `aebcb1f` and agreed to keep protocol 28. [Snapshot compatibility](../network.md#snapshot-compatibility) documents the three optional tags and older guest behaviour. Preserve exact Steam build matching. Version incompatible mode-specific changes with a new tag and agree on a single protocol change for incompatible shared fields or RPCs. Phase 11 should account for all three departure behaviours when adding reconnection.
 - The player list now closes before the card deal. Replays remember whether each seat was human or a bot when recorded. Changing the rematch target leaves the winning team on the podium. Arena previews hide prize boxes in Hot Potato and refresh when the host changes games.
 - Expanded the bot check for Loser’s Pick to four cats on 21 arenas, six forced single-card pools and three bot levels. All 378 rounds finished within 60 seconds. The longest took 14.11 seconds. Each combination used one seed. More seeds and rotated seats would be needed to judge balance.
-- The [rulebook](../manual/Fuse-Cats.pdf) covers Party Night on pages 8–11. The source shortcuts share the playtest profile within a checkout. A separate checkout has its own profile.
+- The [rulebook](../manual/Fuse-Cats-Modes.pdf) covers Party Night on pages 2–5. The source shortcuts share the playtest profile within a checkout. A separate checkout has its own profile.
 
 ## Release checks
 

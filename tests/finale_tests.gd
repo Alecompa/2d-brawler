@@ -1,17 +1,6 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
-var failures = 0
 var g
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
-
-
-func _initialize():
-	run.call_deferred()
 
 
 func match_end(map):

@@ -1,20 +1,9 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const Synth = preload("res://code/audio/synth.gd")
 const WEAPONS = [
 	"fire0", "fire1", "fire2", "fire3", "fire4", "fire5", "slash", "swing", "fire8", "hook"
 ]
-var failures = 0
-
-
-func check(ok, what):
-	if not ok:
-		push_error(what)
-		failures += 1
-
-
-func _initialize():
-	run.call_deferred()
 
 
 func check_levels(key, stream):

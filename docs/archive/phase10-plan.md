@@ -1,6 +1,8 @@
 # Phase 10 · The Last Delivery
 
-[How to play](../field-guide.md#arcade) · [Playtest checklist](../playtesting.md#arcade) · [Parallel development](../roadmap.md#parallel-development)
+> Archived after integration. See the [current playtest list](../roadmap.md) for open work.
+
+[How to play](../field-guide.md#arcade) · [Playtest checklist](../playtesting.md#arcade) · [Parallel development](roadmap.md#parallel-development)
 
 The eight-stop campaign runs offline in a private Expanded match. Arcade borrows the first local human and returns the original roster, controls, cosmetics, rotation and competitive results on exit. The two practice labs use the campaign boss patterns without spending a saved ticket or awarding records.
 

@@ -250,15 +250,19 @@ func run():
 	progression()
 	g.free()
 	g = load("res://scenes/arena.tscn").instantiate()
-	g.quick_challenges = true
 	g.sprint.records.folder = "user://guest-%d" % OS.get_process_id()
 	root.add_child(g)
 	g.set_physics_process(false)
 	g.set_process(false)
 	g.muted = true
-	check(g.roster.home.screen == "input", "Challenges shortcut asks for input")
+	g.roster.home.go(g, "home", 2)
+	g.roster.home.select(g, null)
+	check(g.roster.home.screen == "input", "Choosing Solo with a mouse asks for input")
 	press(KEY_ENTER)
-	check(g.roster.home.screen == "challenges" and g.devices.size() == 1, "Shortcut goes to picker")
+	press(KEY_DOWN)
+	press(KEY_DOWN)
+	press(KEY_ENTER)
+	check(g.roster.home.screen == "challenges" and g.devices.size() == 1, "Solo opens the picker")
 	g.collection.bind_seat(g, 0, -1)
 	for row in 2:
 		g.sprint.select_level(g, 0, row + 1)

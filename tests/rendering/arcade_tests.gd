@@ -1,20 +1,9 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const Capture = preload("res://tests/rendering/capture.gd")
 const D = preload("res://tests/fixtures/delivery.gd")
 const Ledger = preload("res://code/gameplay/arcade/ledger.gd")
 var g
-var failures = 0
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func snap(label):
@@ -63,7 +52,7 @@ func run():
 	Capture.manual_frames(g)
 	g.muted = true
 	g.crt.visible = false
-	g.roster.home.start_arcade(g)
+	D.enter(g)
 	var r = g.arcade
 	r.run_seed = D.FREIGHT
 	g.step_game(0.62)

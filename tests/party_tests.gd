@@ -1,18 +1,7 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 const Sim = preload("res://code/gameplay/match.gd")
 const DT = 1.0 / 120
-var failures = 0
 var g
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, msg):
-	if not ok:
-		push_error(msg)
-		failures += 1
 
 
 func pad(button, n = 1):

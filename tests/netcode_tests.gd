@@ -1,13 +1,6 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 # Deterministic two-way transport. Exercise production packet encoding, input
 # sampling, gameplay, reconciliation and interpolation without wall-clock sleeps.
-var failures = 0
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 class ScriptedInput extends "res://code/ui/bindings.gd":
@@ -15,10 +8,6 @@ class ScriptedInput extends "res://code/ui/bindings.gd":
 
 	func mask(_id):
 		return keys
-
-
-func _initialize():
-	run.call_deferred()
 
 
 func scene():

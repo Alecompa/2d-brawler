@@ -1,20 +1,9 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const D = preload("res://tests/fixtures/delivery.gd")
 const PAD = 6
 var g
-var failures = 0
 var held = 0
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func key(code):
@@ -287,7 +276,7 @@ func couch_state():
 
 # A low opening must commit to the drop until Zip reaches the running board.
 func sign_dodge():
-	g.roster.home.start_arcade(g)
+	D.enter(g)
 	var r = g.arcade
 	r.run_seed = 12
 	r.route = "freight"
@@ -538,9 +527,8 @@ func pad_restart():
 
 
 func direct_launch():
-	if "--arcade" not in OS.get_cmdline_user_args():
-		g.roster.home.start_arcade(g)
-	check(g.mode == "ticket" and g.arcade.page == "intro", "Direct Arcade entry")
+	D.enter(g)
+	check(g.mode == "ticket" and g.arcade.page == "intro", "Enter Arcade from Solo")
 	key(KEY_2)
 	check(g.devices == [-1] and g.arcade.human == -1, "Arrow seat selected")
 	key(KEY_1)
@@ -549,7 +537,7 @@ func direct_launch():
 	pad(g.ui.OKAY)
 	check(g.mode == "ready" and g.devices == [PAD, g.BOT], "Controller starts Switchyard")
 	pad_restart()
-	check(g.devices == [-2], "Restore original shortcut seat")
+	check(g.devices == [-2], "Restore original keyboard seat")
 	pad(g.ui.OKAY)
 	check(g.arcade.human == PAD, "Solo passes the controller to the opening ticket")
 	pad(g.ui.CANCEL)

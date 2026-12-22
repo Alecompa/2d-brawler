@@ -1,7 +1,6 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 var g
-var failures = 0
 
 
 # Record the actual button/action pairs drawn next to the controller.
@@ -15,16 +14,6 @@ class GuideLabels extends "res://code/rendering/pixels.gd":
 
 	func label(s, _x, _y, _c = MILK, _z = 1, _center = false):
 		labels.append(s)
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, description):
-	if not ok:
-		push_error(description)
-		failures += 1
 
 
 func key(code, repeat = false):

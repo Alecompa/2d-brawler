@@ -1,19 +1,9 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
+const D = preload("res://tests/fixtures/delivery.gd")
 const Ledger = preload("res://code/gameplay/arcade/ledger.gd")
 const Delivery = preload("res://assets/arcade/delivery.gd")
 var g
-var failures = 0
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func branches():
@@ -149,7 +139,7 @@ func run():
 	root.add_child(g)
 	g.set_process(false)
 	g.set_physics_process(false)
-	g.roster.home.start_arcade(g)
+	D.enter(g)
 	branches()
 	ranks()
 	sweeps()

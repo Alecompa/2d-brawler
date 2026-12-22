@@ -1,25 +1,22 @@
-# Fuse Cats instruction booklet
+# Illustrated manuals
 
-[Read the sixteen-page booklet](Fuse-Cats.pdf) · [See the cover and two sample pages](preview.png)
+[Core rules · 8 pages](Fuse-Cats.pdf) · [Party Night & Solo · 12 pages](Fuse-Cats-Modes.pdf)
 
-Open the PDF in single-page mode on a phone, or use your printer’s booklet setting for four folded sheets. Pages are in reading order. Print the back page separately for a fresh five-match scorecard.
+![Both covers and the Arcade boss guide](preview.png)
 
-Page 4 shows the [Claw Lab map](../previews/claw-lab.png), the firing range and three combat drills. For more exercises see the [training guide](../playtesting.md#claw-lab).
-
-Pages 8–11 cover [Party Night](../field-guide.md#party-night). Read the fuse, choose a card, find your teammate and save the host’s setup. Pages 12–15 cover [Solo Challenges](../field-guide.md#solo-challenges), medals, restarts and personal records. Page 16 is the scorecard.
+Both PDFs are in reading order. Print with the booklet setting for two and three folded sheets respectively. The core booklet ends with a reusable scorecard. The companion covers Party Night, Challenges, Arcade, Steam and LAN.
 
 ## Rebuild
 
-[booklet.py](booklet.py) combines the comic illustrations with seven [game screenshots](../previews/) and twenty [gameplay frames](frames/) captured in Godot. The instructions, control table and scorecard remain selectable. The artwork was generated with ImageGen using the original Fuse Cats cover as the character reference. Rebuilding the booklet works offline.
-
-The [cover](art/cover.jpg) fills the square between the two title bands. [Moves](art/moves.jpg) and [Arenas](art/arenas.jpg) each contain four illustrations. The PDF clips each sheet to one panel at a time, reading across the top row first. Keep the gutters centred if you replace a sheet. The gameplay images are separate from these illustrations so they can be updated independently.
+[booklet.py](booklet.py) embeds the original generated comic plates from [art](art/) alongside [Godot frames](frames/) and [arena previews](../previews/). The text, control table and scorecard remain selectable.
 
 1. Use Python 3 with `reportlab`, `Pillow`, `pypdf` and `pypdfium2`.
 2. Point `FUSE_FONTS` to a directory with `BebasNeue-Bold.ttf`, `SourceSans3-SemiBold.ttf`, `SourceSans3-Black.ttf` and `SourceSans3-BlackItalic.ttf`. The default is `/Library/Fonts`. The PDF embeds subsets of [Bebas Neue](https://github.com/dharmatype/Bebas-Neue) and [Source Sans 3](https://github.com/adobe-fonts/source-sans).
 3. To refresh the lab map, run `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh only rendering/claw_lab --capture` and copy `claw-hybrid.png` from the temporary Fuse Cats user data folder to `docs/previews/claw-lab.png`.
 4. For Party Night, run `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh only rendering/hot_potato rendering/losers_pick rendering/teams rendering/presets --capture` and copy the matching `hot-ready`, `hot-pass`, `pick-opening`, `teams-pairs`, `teams-podium` and `presets-preview` PNGs into `frames/`.
 5. For Challenges, run `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh only rendering/pilot --capture` and copy the eight matching `pilot-*.png` files already listed in `frames/` from the temporary profile.
-6. From the project root run `python3 docs/manual/booklet.py`. The script builds the PDF, checks text extraction on all sixteen pages and renders the preview. If you replace the Lucky Freight screenshot, check the arrow positions on page 6.
+6. For Arcade, run `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh only rendering/arcade --capture` and refresh the four matching `delivery-*.png` files.
+7. Run `python3 docs/manual/booklet.py` from the project root to build both booklets, check page counts and text, and render the preview. Check the arrows on page 6 after changing the Lucky Freight image.
 
 ## Reference shelf
 

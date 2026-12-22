@@ -1,6 +1,8 @@
 # Phase 9 · Solo challenges
 
-[Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
+> Archived after integration. See the [current playtest list](../roadmap.md) for open work.
+
+[Roadmap and parallel work](roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
 **Complete in source · 24 levels.** Batch 5 is approved. Choose **Solo → Challenges**. All eight stages start open at Level 1. Gold unlocks the next level in the same column for that profile. Click the medal grid or use Tab or controller Y to change levels. Use the arrows on the card, Up / Down, W / S, brackets or LB / RB to change rooms. Left / Right selects Ghost once a best is available. Results open on Splits. Click My times or use Left / Right or LB / RB to switch tabs.
 
@@ -8,9 +10,8 @@ Claw Lab stays the place to learn a move. Map Lab stays the place to experiment 
 
 ### Level 3 benchmarks
 
-[Play Challenges.command](../../Play%20Challenges.command) launches from source. Click a numbered cell or cycle rows with Tab or Y. Previewing a lock gives a direct route to the preceding level. Each level keeps a separate ID and recording. Existing gold times on Level 2 already unlock Level 3. The 24-cell grid counts the best medal per cell.
 
-Times below are seconds. The final column repeats the ±4 tick input variation test described in the balance pass. The [63 scripted runs](../../tests/fixtures/pilot.gd) include successes and failures for every level. The [roadmap](../roadmap.md#phase-9-playtest-todo) tracks human difficulty and device checks.
+Times below are seconds. The final column repeats the ±4 tick input variation test described in the balance pass. The [63 scripted runs](../../tests/fixtures/pilot.gd) include successes and failures for every level. The [roadmap](roadmap.md#phase-9-playtest-todo) tracks human difficulty and device checks.
 
 | Stage | New route | Gold / silver / bronze | Scripted gold | Gold after timing change |
 | --- | --- | --- | --- | --- |
@@ -50,7 +51,6 @@ Targets are gold / silver / bronze in seconds. Bullet Ballet rewards longer surv
 
 For each [gold recording](../../tests/fixtures/pilot.gd), vary one nonfinal input duration longer than four ticks by ±4 ticks if the following mask differs. Keep subsequent durations fixed and allow 90 idle ticks at the end. 281 of 372 variations still earned gold. This measures sensitivity around one known path, not first-player success. The original Sprint target stays at 4.00 s. The longer Sprint allows 47 ticks beyond the reference run. Sender now allows 12 and 20 ticks for the two returns. No existing gold becomes locked. Check whether players can find the upper turn in Lava and time the second reflection. Compare actual retries before tightening a target further.
 
-Use the source shortcut for the latest routes. `dist/Review Challenges.command` runs the focused checks, captures and audio export with a separate profile. Open `dist/challenges/Challenges.html` to compare levels, clips, medals and 1920 × 1080 frames. No app export is required.
 
 **Batch 5 verification on Godot 4.7.2** · All 10 quick suites, 10 focused suites and 60 affected suites passed in the Phase 9 worktree. This included the runner, native rendering, Arcade entry, both labs, restored couch seats and ENet loopback. The [pilot checks](../../tests/pilot_tests.gd) made 862 assertions. The 47 input sequences replayed in groups of one, two and four ticks with matching verdicts and tracks. Sprint also ran at simulated 30, 60 and 120 rendered FPS. Live collision checks covered simultaneous KOs, trades, the last allowed tick, invalid sources and the shield window. The [picker captures](../../tests/rendering/pilot_tests.gd) show locks, unlocks, both results tabs and the full gold grid. The play shortcuts reloaded records across processes. The offline review contains 47 clips and 294 stills. Browser checks included keyboard and pointer navigation, audio, downloads and layouts from 320 to 1920 pixels wide. Physical controller feel, live speaker levels and human medal difficulty still need hands-on review.
 
@@ -200,13 +200,13 @@ For every batch provide a playable entry through the standard menu, a short capt
 - **Room definitions** in `assets/challenges/` hold a stable ID, revision, seed, base arena, spawn, loadout, enabled mechanics, geometry overrides, triggers, objective, time cap and medal thresholds. Validate unique IDs, ordered gates, bounds and thresholds before loading. Keep the 21 competitive IDs and Claw Lab index unchanged.
 - **Attempt state** in `code/gameplay/challenges/` owns the timer, objective progress, scripted opponents and verdict. Reuse the normal fixed tick, movement and combat. A single runner must bypass last-survivor scoring. Reset actors, RNG, props, platforms, projectiles, timers, camera, trails and input edges on retry. Never write into shared arena definitions.
 - **Presentation and storage** belong in `code/ui/challenges/` and `code/rendering/challenges/`. Route the Solo selection through [home.gd](../../code/ui/home.gd) while the screen can still borrow the right seat. Keep profile files separate from [wardrobe data](../../code/ui/collection.gd). Use the existing mixer and volume settings for new cues.
-- **Parallel work** follows the [shared-file agreement](../roadmap.md#parallel-development). Keep the Arcade entry independent for [Phase 10](phase10-plan.md). Coordinate any shared Solo navigation changes with that worktree. No Party Night dependency, protocol change or new network packet is needed for Solo.
+- **Parallel work** follows the [shared-file agreement](roadmap.md#parallel-development). Keep the Arcade entry independent for [Phase 10](phase10-plan.md). Coordinate any shared Solo navigation changes with that worktree. No Party Night dependency, protocol change or new network packet is needed for Solo.
 
 ## Closing checks
 
 Godot 4.7.2 passed all 58 headless suites and the 10 focused review suites on the combined Challenges, Arcade and Party Night source. The pilot made 1,271 checks, Sprint made 251 and the audio suite checked 126 cues. The play shortcut reloaded 24 personal bests in a second process. All seven soak suites passed, including 2,592 bot duels.
 
-The local review dashboard contains 63 recordings, 430 stills and 35 distinct sounds. Pages 12–15 of the [booklet](../manual/Fuse-Cats.pdf) use native Godot captures. Physical controllers, speaker levels and human difficulty remain on the [roadmap](../roadmap.md#phase-9-playtest-todo).
+The local review dashboard contains 63 recordings, 430 stills and 35 distinct sounds. Pages 12–15 of the [booklet](../manual/Fuse-Cats-Modes.pdf) use native Godot captures. Physical controllers, speaker levels and human difficulty remain on the [roadmap](roadmap.md#phase-9-playtest-todo).
 
 - The pilot checks finishes, failures, retries, medal boundaries and ghost recordings across 24 levels in one-, two- and four-tick input groups. Sprint separately tests playback at simulated 30, 60 and 120 FPS and 100 restarts.
 - Exercise keyboard, pointer, simulated controller, remaps, pause, disconnect and return to the previous level. Check the three-row medal grid and ten-split table at native size.

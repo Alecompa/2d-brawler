@@ -1,17 +1,6 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 var g
-var failures = 0
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, msg):
-	if not ok:
-		push_error(msg)
-		failures += 1
 
 
 func pad(button, device = 6):

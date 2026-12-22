@@ -52,12 +52,12 @@ GROUPS = {
 
 def groups(path):
     name = Path(path).stem
-    if path == "Play Challenges.command" or "/challenges/" in path or (path.startswith("tests/fixtures/") and name in {
+    if "/challenges/" in path or (path.startswith("tests/fixtures/") and name in {
         "sprint", "routes", "precision", "route_alts", "precision_alts", "rivals", "pilot",
         "route_finals", "precision_finals", "rival_finals",
     }):
         return "sprint sprint_records challenge_routes precision pilot rendering/pilot rendering/sprint rendering/challenge_routes rendering/precision foley"
-    if path in {"Play Arcade.command", "tests/fixtures/delivery.gd"}:
+    if path == "tests/fixtures/delivery.gd":
         return "delivery"
     if path.startswith(("assets/arcade/", "code/gameplay/arcade/", "code/ui/arcade/", "code/rendering/arcade/")):
         return "delivery"
@@ -70,7 +70,7 @@ def groups(path):
     if path.startswith("code/party_night/"):
         return ("hot_potato hot_lobby rendering/hot_potato losers_pick pick_lobby "
                 "rendering/losers_pick teams team_lobby rendering/teams presets rendering/presets network replay sound")
-    if path.startswith(("tests/network/", "code/network/")):
+    if path.startswith(("tests/network/", "code/network/")) or path in {"tests/fixtures/party_session.gd", "tests/fixtures/steam.gd"}:
         return "network netcode replay looks"
     if path.startswith(("code/audio/", "assets/audio/", "tools/render_")):
         return "sound ui" if name == "panel" else "sound"

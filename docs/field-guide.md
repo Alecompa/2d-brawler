@@ -1,6 +1,6 @@
 # Fuse Cats field guide
 
-[Controls](../README.md#default-controls) · [Party Night](#party-night) · [Solo Challenges](#solo-challenges) · [Arcade](#arcade) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
+[Controls](../README.md#default-controls) · [Party Night](#party-night) · [Solo Challenges](#solo-challenges) · [Arcade](#arcade) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Core manual](manual/Fuse-Cats.pdf) · [Mode guide](manual/Fuse-Cats-Modes.pdf)
 
 In Cat Select, an input without a seat can press **Up** for **Back**, then **Right** for **Exit**. Once seated, Up and Down change colour. Press **A** on the controller or **Enter** on the keyboard to focus the menu first.
 

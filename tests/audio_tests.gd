@@ -1,17 +1,6 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 var game
-var failures = 0
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, what):
-	if not ok:
-		push_error(what)
-		failures += 1
 
 
 func key(code):

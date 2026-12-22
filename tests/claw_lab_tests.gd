@@ -1,18 +1,7 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const DT = 1.0 / 120
 const Sim = preload("res://code/gameplay/match.gd")
-var failures = 0
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, msg):
-	if not ok:
-		push_error(msg)
-		failures += 1
 
 
 func exercise():
@@ -132,9 +121,9 @@ func run():
 	root.add_child(g)
 	g.set_physics_process(false)
 	g.muted = true
-	g.quick_claw = true
-	g.roster.home.go(g, "input")
+	g.roster.home.go(g, "home", 2)
 	press(g, KEY_1)
+	press(g, KEY_ENTER)
 	check(g.mode == "play" and g.devices == [-2], "Launch into the course with WASD")
 	var s = g.sim
 	press(g, KEY_ESCAPE)

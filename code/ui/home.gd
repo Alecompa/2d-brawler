@@ -66,9 +66,6 @@ func back(g):
 		"home":
 			g.ui.open("Exit game?")
 		"input":
-			g.quick_lab = false
-			g.quick_claw = false
-			g.quick_challenges = false
 			go(g, "home", pending)
 		"games":
 			if changing_game:
@@ -120,35 +117,12 @@ func restore(g):
 	reserved.clear()
 
 
-# The local Arcade shortcut starts with an empty couch. Use the same entry
-# as Solo, with a provisional keyboard seat until the player starts the run.
-func start_arcade(g):
-	go(g, "solo", 3)
-	select(g, -2)
-
-
 func select(g, device):
 	g.play("ui_pick")
 	if screen == "input":
 		if device == null or device < 0:
 			device = cursor_index - 2
 		go(g, "home", pending)
-		if g.quick_challenges:
-			g.quick_challenges = false
-			g.roster.toggle(g, device)
-			go(g, "challenges")
-			return
-		if g.quick_claw:
-			g.quick_claw = false
-			g.roster.toggle(g, device)
-			go(g, "solo")
-			g.train()
-			return
-		if g.quick_lab:
-			g.roster.toggle(g, device)
-			go(g, "solo", 1)
-			g.open_lab(0)
-			return
 	match screen:
 		"challenges":
 			g.sprint.select_card(g)

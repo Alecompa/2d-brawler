@@ -299,13 +299,7 @@ func handle(g, e):
 		if e.device != g.devices[0] and not g.missing():
 			return
 	var key = e.keycode if e is InputEventKey and e.pressed else 0
-	match key:
-		KEY_M:
-			g.mixer.toggle_mute()
-		KEY_C:
-			g.toggle_crt()
-		KEY_F11:
-			g.fullscreen()
+	g.display_shortcuts(key)
 	var n = g.ui.nav(e)
 	var click = e is InputEventMouseButton and e.pressed
 	var back = n == g.ui.CANCEL or (click and e.button_index == MOUSE_BUTTON_RIGHT)

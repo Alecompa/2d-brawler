@@ -1,18 +1,7 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const Capture = preload("res://tests/rendering/capture.gd")
 # Run with a graphics driver. Capture only the virtual game viewport.
-var failures = 0
-
-
-func check(ok, description):
-	if not ok:
-		failures += 1
-		push_error(description)
-
-
-func _initialize():
-	run.call_deferred()
 
 
 func run():

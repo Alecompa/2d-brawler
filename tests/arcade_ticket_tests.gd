@@ -1,21 +1,10 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const D = preload("res://tests/fixtures/delivery.gd")
 const Ledger = preload("res://code/gameplay/arcade/ledger.gd")
 const Delivery = preload("res://assets/arcade/delivery.gd")
 var g
-var failures = 0
 var pad_id
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func pad(button = JOY_BUTTON_A):
@@ -39,10 +28,9 @@ func reopen():
 	if not g.devices:
 		g.toggle_device(-2)
 		g.collection.seats[0] = 2
-	g.roster.home.start_arcade(g)
+	D.enter(g)
 
 
-# Also run these as separate Godot processes through Play Arcade.command.
 func stage(n, night = false):
 	if not g.arcade:
 		reopen()

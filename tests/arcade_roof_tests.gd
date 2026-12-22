@@ -1,20 +1,9 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const D = preload("res://tests/fixtures/delivery.gd")
 const Ledger = preload("res://code/gameplay/arcade/ledger.gd")
 const PAD = 6
 var g
-var failures = 0
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func pad(button = JOY_BUTTON_A, id = PAD):
@@ -199,7 +188,7 @@ func run():
 	g.bindings.impacts = false
 	g.connection(PAD, true)
 	if not g.arcade:
-		g.roster.home.start_arcade(g)
+		D.enter(g)
 	retries()
 	gaps()
 	refill()

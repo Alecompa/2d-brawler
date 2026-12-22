@@ -123,13 +123,7 @@ func handle(g, r, e):
 	if e is InputEventKey and e.echo:
 		return
 	var key = e.keycode if e is InputEventKey and e.pressed else 0
-	match key:
-		KEY_M:
-			g.mixer.toggle_mute()
-		KEY_C:
-			g.toggle_crt()
-		KEY_F11:
-			g.fullscreen()
+	g.display_shortcuts(key)
 	var n = g.ui.nav(e)
 	var current = r.menu(g)
 	if e is InputEventMouse:

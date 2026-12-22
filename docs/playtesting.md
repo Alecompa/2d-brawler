@@ -4,7 +4,7 @@
 
 ## Automated checks
 
-`./tests/run.sh only runner` includes the release packaging tests. Check a [release](design/phase11-plan.md#publish-a-release) on all three platforms. Launch Portable without Steam, then use matching Steam builds for friend invites. CI tests startup offline. Live invitations still need separate accounts.
+`./tests/run.sh only runner` includes the release packaging tests. Check a [release](design/builds.md#publish-a-release) on all three platforms. Launch Portable without Steam, then use matching Steam builds for friend invites. CI tests startup offline. Live invitations still need separate accounts.
 
 Run these commands from the project root with Python 3 and Godot 4.7.2. The runner uses the Python standard library. Import the project in Godot once or run `godot --headless --import`. Set `GODOT` to the executable if it is outside Applications on macOS and unavailable on your PATH.
 
@@ -50,7 +50,7 @@ Run `./tests/run.sh only netcode` for repeatable 83 and 100 ms round trips, both
 
 ## Party Night
 
-Use **Home → Party Night** or start from source with `godot --path . -- --hot-potato`. The other flags are `--losers-pick`, `--teams` and `--save-a-party`. On macOS, the source shortcuts [Hot Potato](../Play%20Hot%20Potato.command), [Loser’s Pick](../Play%20Losers%20Pick.command), [Teams](../Play%20Teams.command) and [Save a Party](../Play%20Save%20a%20Party.command) share a separate profile in `dist/party-profile/`. See the [field guide](field-guide.md#party-night) for controls.
+Choose **Home → Party Night**. See the [field guide](field-guide.md#party-night) for controls.
 
 1. **Hot Potato** · Try a duel on Sunset Relay and four cats on Split Summit. Dash through another cat, turn back immediately, then separate and try again. Check that the first pass keeps the fuse running and the pair cannot tag back for 0.4 seconds. With sound muted, identify the carrier during Ready and the last pass in replay.
 2. **Loser’s Pick** · Set a target of three wins. Choose One Shot, spend both bullets in a duel and throw the empty guns wide. Check for a scoreless draw. Let a deal time out and check for Classic. Empty the glitch pool to skip deals. Restore the pool and confirm that a rematch begins on Classic.
@@ -60,7 +60,7 @@ Use **Home → Party Night** or start from source with `godot --path . -- --hot-
 
 ## Arcade
 
-Open **Solo → Arcade** or use [Play Arcade.command](../Play%20Arcade.command) on macOS. The shortcut launches the current source with its own local profiles in `dist/arcade-profile/`. Keep using the same entry point when testing a save across launches. See the [field guide](field-guide.md#arcade) for scoring and controls.
+Choose **Solo → Arcade**. Use the same profile when testing a save across launches. See the [field guide](field-guide.md#arcade) for scoring and controls.
 
 Run `./tests/run.sh only arcade arcade_ticket arcade_crane arcade_roof arcade_shift rendering/arcade --capture` for focused checks. Automated coverage includes remapped controls, simulated disconnects, both shifts, checkpoint restores, failed saves, rank ties, both boss patterns and rendered warnings. A local integration run also checked Hot Potato with two keyboard seats and two bots, leaving Arcade mid-fight, both labs and a return to Classic.
 
@@ -133,17 +133,17 @@ Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a cli
 
 ## Solo Challenges
 
-Start with [Play Challenges.command](../Play%20Challenges.command) on macOS, or run `godot --path . -- --challenges`. The shortcut uses a separate profile under `dist/sprint-player`. For the normal player profile choose Solo → Challenges in the game.
+Choose **Solo → Challenges**. Use a fresh profile to test unlocks.
 
 1. Choose a first-level stage. Preview Levels 2 and 3. Check that the action leads to the previous level. Earn silver and confirm the next lock stays closed. Earn gold, return to Rooms and check the new medal and unlocked cell. Repeat on Level 2.
 2. Restart during movement, pause, shield changes and the second squad. Compare the next attempt against the ghost. Verify both results tabs and reload the same profile. Check another profile and Guest separately.
 3. Seat two humans and two bots. Play Hot Potato, exit to Solo, retry a challenge, leave an Arcade fight and visit both labs. Start Classic and check the original four seats, profiles, equipment, settings and rotation.
 
-Run `./tests/run.sh only pilot rendering/pilot sprint sprint_records challenge_routes precision --capture` with an isolated test home. The [pilot](../tests/pilot_tests.gd) checks scripted routes, medal cutoffs, unlocks, retries and restored seats. The [capture suite](../tests/rendering/pilot_tests.gd) saves locks, each medal cell, both results tabs and gameplay. See [remaining playtests](roadmap.md#phase-9-playtest-todo) for hands-on checks.
+Run `./tests/run.sh only pilot rendering/pilot sprint sprint_records challenge_routes precision --capture` with an isolated test home. The [pilot](../tests/pilot_tests.gd) checks scripted routes, medal cutoffs, unlocks, retries and restored seats. The [capture suite](../tests/rendering/pilot_tests.gd) saves locks, each medal cell, both results tabs and gameplay. See [remaining playtests](roadmap.md#check) for hands-on checks.
 
 ## Map Lab
 
-Launch [Play Map Lab.command](../Play%20Map%20Lab.command) on macOS and choose a keyboard or pad. In the regular game, open **Solo → Map Lab** and choose a map. The first human takes the lab seat. Returning to the lobby restores the other local players and bots. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
+Open **Solo → Map Lab** and choose a map. The first human takes the lab seat. Returning to the lobby restores the other local players and bots. **F6 / F7** cycle maps, **F8** restores everything and **F9** changes weapon. **Start / Esc** opens the same controls and the camera selector.
 
 Turn **Rules → Arena toys** off to compare fixed routes. Falling onto the rails in Midnight Express is still lethal. The switch is shared with the host's **Settings → Party** page. Claw Lab’s lifts and shuttle work independently of Arena toys.
 
@@ -173,7 +173,7 @@ Turn **Rules → Arena toys** off to compare fixed routes. Falling onto the rail
 
 Flood grates follow the tide. Other broken sections lose collision immediately and return after four simulation seconds. Dotted lights show where the floor will return. The associated dispenser disappears with the floor. Restored sections can be broken again.
 
-[See all 21 arenas](previews/arenas.png) in rotation order. For a direct start use `godot --path . -- --map-lab`.
+[See all 21 arenas](previews/arenas.png) in rotation order.
 
 Select **Lucky Freight** solo. Use **F9** to equip a Boomerang Blade and **F8** to reset the bays. Compare **Arena toys** on and off. Check the two bays in both game sets. In Expanded, try the opening boxes on Switchyard and Sky Market as well. After the first grab those stations revert to ordinary crowns.
 
@@ -210,7 +210,7 @@ Press controller **Back** to open tuning, then use **LB / RB** to cycle Tuning, 
 
 ![The three racks, vertical routes and cyan range in full-map view](previews/claw-lab.png)
 
-The underground lab spans 960 × 540 art pixels. Open **Solo → Claw Lab** or run `godot --path . -- --claw-lab` and choose an input. For group play, join up to four seats in **Versus**, including bots or [LAN guests](network.md). The host presses **T** or controller **X** in Cat Select.
+The underground lab spans 960 × 540 art pixels. Open **Solo → Claw Lab** and choose an input. For group play, join up to four seats in **Versus**, including bots or [LAN guests](network.md). The host presses **T** or controller **X** in Cat Select.
 
 | Route | What to try |
 | --- | --- |

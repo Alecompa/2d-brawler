@@ -1,18 +1,7 @@
-extends SceneTree
+extends "res://tests/fixtures/scene_suite.gd"
 
 const Wire = preload("res://code/network/snapshot.gd")
 var g
-var failures = 0
-
-
-func _initialize():
-	run.call_deferred()
-
-
-func check(ok, label):
-	if not ok:
-		push_error(label)
-		failures += 1
 
 
 func key(code):
