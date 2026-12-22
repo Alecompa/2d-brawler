@@ -1,6 +1,7 @@
 extends RefCounted
 
 # All lengths here are native artwork pixels. Physics runs at four units per pixel.
+const Presentation = preload("res://code/network/presentation.gd")
 const MID = Vector2(160, 90)
 const DEFAULTS = {
 	"Max zoom %": 125,
@@ -67,7 +68,7 @@ func follow(sim, size, fit, dt, scale_factor, alpha):
 	for p in sim.players:
 		if not p.alive:
 			continue
-		var feet = p.last_pos.lerp(p.pos, alpha) * 0.25
+		var feet = Presentation.sample(p, alpha) * 0.25
 		# Falling below the last ledge should never drag the camera into the void.
 		if sim.dojo.active:
 			feet.y = minf(feet.y, sim.dojo.Plans.RANGE_FLOOR)

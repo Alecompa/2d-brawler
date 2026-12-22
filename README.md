@@ -13,7 +13,7 @@
 [**Download Fuse Cats**](https://github.com/Alecompa/2d-brawler/releases) · New releases contain two editions for Windows x86-64, macOS Universal and Linux x86-64. Choose one archive for your platform and extract the whole folder. Everyone in a session needs the same edition and commit. Mac downloads are ad hoc signed and may be blocked by Gatekeeper.
 
 - **Portable** runs local multiplayer, bots, training and LAN without Steam.
-- **Steam** adds experimental friend invites. Launch Steam and Fuse Cats on all computers first. Choose **Versus → Network → Host on Steam → Invite friend**. Steam may show Spacewar because the test uses App ID 480. [Steam playtest guide](docs/design/steam-playtest.md#2--first-evening-with-friends)
+- **Steam** adds experimental friend invites. Launch Steam and Fuse Cats on all computers first. Choose **Versus** or a **Party Night** game, then **Network → Host on Steam → Invite friend**. Steam may show Spacewar because the test uses App ID 480. [Steam playtest guide](docs/design/steam-playtest.md#2--first-evening-with-friends)
 
 For development snapshots, select a successful [Desktop builds run](https://github.com/Alecompa/2d-brawler/actions/workflows/desktop.yml) and extract the artifact and the archive inside. [Build and release guide](docs/design/phase11-plan.md#publish-a-release)
 
@@ -38,7 +38,7 @@ In menus use the D-pad, left stick or arrows. **A / Enter** selects, **B / Esc**
 
 ### Party Night
 
-Choose **Party Night** on the home screen and pick a game. In Cat Select, join friends on the same screen or open **Network** for [LAN play](docs/network.md). Playing solo? Press **Space / Start** to jump in with bots.
+Choose **Party Night** on the home screen and pick a game. In Cat Select, join friends on the same screen or open **Network** for [LAN or Steam play](docs/network.md#party-night). Playing solo? Press **Space / Start** to jump in with bots.
 
 | Game | How to play |
 | --- | --- |

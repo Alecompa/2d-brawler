@@ -2,7 +2,7 @@
 
 ## Steam friend test
 
-Choose matching **Steam** packages from the same [GitHub release](https://github.com/Alecompa/2d-brawler/releases). All players launch Steam and Fuse Cats before the host chooses **Versus → Network → Host on Steam**. Select **Invite friend** or use **Online friends** for a direct invitation. Confirm from the guest's home screen or Versus lobby. Steam may report Spacewar. [Full test and known limits](design/steam-playtest.md).
+Choose matching **Steam** packages from the same [GitHub release](https://github.com/Alecompa/2d-brawler/releases). All players launch Steam and Fuse Cats before the host chooses **Versus** or a **Party Night** game, then **Network → Host on Steam**. Select **Invite friend** or use **Online friends** for a direct invitation. Confirm from the guest's home screen, Versus lobby or Party Night lobby. Steam may report Spacewar. [Full test and known limits](design/steam-playtest.md).
 
 ## LAN
 
@@ -20,7 +20,7 @@ Use the same revision on every computer. **Protocol 28** carries per-seat connec
 
 ## Party Night
 
-On the host, choose **Party Night → a game → Network → Host LAN**. Each guest chooses **Join LAN** from Cat Select. The host can press **P** or click the right stick to apply a saved party while guests are seated. Guests see the resolved game, arena order, kits, rules and sides. Preset names and files stay on the host. [Controls and scoring](field-guide.md#party-night)
+On the host, choose **Party Night → a game → Network**. Choose **Host on Steam** and invite friends, or **Host LAN** and have each guest choose **Join LAN** from Cat Select. Leave seats open until guests arrive. Teams fills empty seats with bots when you start. The host can press **P** or click the right stick to apply a saved party while guests are seated. Guests see the resolved game, arena order, kits, rules and sides. Preset names and files stay on the host. [Controls and scoring](field-guide.md#party-night)
 
 | Game | What stays in sync | If a guest leaves |
 | --- | --- | --- |
@@ -54,18 +54,20 @@ The game has no password and listens on all interfaces while hosting. Use a trus
 
 **Estimated loss** counts missing sequence numbers over the last 120 received updates. Late updates discarded after a newer one count as gaps. Estimates appear after 12 samples. UP measures guest inputs reaching the host. DOWN measures snapshots reaching the guest. The percentages describe gameplay delivery, including test impairments, and do not measure raw Wi-Fi signal or transport-level packet loss. Gaps are cumulative. RX approximates application bytes and accepted packets per second, excluding transport headers.
 
+**Input queue** shows the largest current host queue across guests in milliseconds. **Inputs awaiting ACK** counts a guest’s unconfirmed samples, including time in transit. **Correction** shows the raw local prediction error in art pixels before visual smoothing. A nonzero correction after a late packet is normal.
+
 **Test controls** affect outgoing real-time updates only. Use **[ / ]** for 25 ms delay steps, **− / +** for five percentage points of simulated loss, and **0** to reset both. TEST shows the configured impairment and simulated drops separately. Try 50 ms delay on each side for about 100 ms additional round trip. Reset both devices before playing normally.
 
 ## How synchronization works
 
-The host runs the match at 120 Hz and sends compressed snapshots at 60 Hz. Each guest sends recent input masks at 60 Hz and predicts local movement. After each host update, the guest replays unacknowledged inputs and interpolates remote fighters and shots. The host resolves pickups, hits, deaths and scoring. Closing the host ends the match. There is no host migration, rollback or matchmaking.
+The host runs the match at 120 Hz and sends compressed snapshots at 60 Hz. Each guest sends recent input masks at 60 Hz and predicts local movement. The host skips redundant repeats of a held input when delayed packets arrive. Within the 12-sample history, presses and releases stay in order. This prevents a brief stall from turning into lasting input delay.
+
+After each host update, guests replay unacknowledged movement. Small corrections ease out on screen. Teleports beyond 16 art pixels, respawns and new rounds snap to the new state. Remote cats project their recent movement by at most six ticks, shots by two, both capped at five art pixels. The camera uses the same positions. Projection stops during packet stalls and never changes hit tests. The host resolves pickups, hits, deaths and scoring. Closing the host ends the match. There is no host migration, rollback or matchmaking.
 
 ### Snapshot compatibility
 
 Versus and the labs keep the original 37 fields of protocol 28. Party Night appends a single pair containing a mode tag and its state. The tags are `hot-potato/1`, `losers-pick/1` and `teams/1`. The first two send empty state in Cat Select. Teams sends the four positions and friendly fire setting there too. Gameplay state travels with each snapshot even if an effects packet is lost. During the deal, the picker sends an absolute slot and confirmation through the ordinary input channel. A fresh input generation separates combat from selection.
 
-Older readers reject the extra field with **GAME VERSION MISMATCH**. The new reader also rejects unknown tags and malformed mode samples. Update every computer to the same revision before rejoining. Steam still requires matching build IDs. Live Party Night invitations await the Phase 11 friend test.
-
-The [friend test guide](design/steam-playtest.md) covers invite-only desktop sessions and the differences between App ID 480 and Steam Playtest.
+Older readers reject the extra field with **GAME VERSION MISMATCH**. The new reader also rejects unknown tags and malformed mode samples. Update every computer to the same revision before rejoining. Steam still requires matching build IDs. The [friend checklist](design/steam-playtest.md#2--first-evening-with-friends) covers invitations and separate networks.
 
 [Back to the README](../README.md)

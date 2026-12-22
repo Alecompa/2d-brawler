@@ -44,7 +44,9 @@ Use `FUSE_TEST_HOME=/tmp/fuse-preview ./tests/run.sh graphics --capture` for a c
 
 ![Host rules for the game set, victory condition and starting kit](previews/rules.png)
 
-The [full checks](#automated-checks) include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. A separate two-process run uses simulated Steam identities over ENet to check rejection, retry, snapshots, input and bot takeover. See the [live Steam checks](design/steam-playtest.md). Use two physical controllers and separate computers for the hands-on checks.
+The [full checks](#automated-checks) include simulated pad inputs, 189 four-bot rounds, 3,780 replay frames, combat and wardrobe snapshots, real rendering and two- and four-process UDP loopback. The default Party Night loopback checks two seats over LAN and four through Steam authentication with simulated identities over ENet. Run `FUSE_PARTY_REVERSE=1 ./tests/run.sh network` to switch transports for both sizes. All three modes use 50 ms one-way delay and 10% simulated packet loss. A separate two-process check covers rejection, retry and bot takeover.
+
+Run `./tests/run.sh only netcode` for repeatable 83 and 100 ms round trips, both clean and with ±2 ticks of jitter and 5% loss per direction. The test drives two game scenes, sends one-tick jumps and dashes and checks host queue depth, prediction and visible remote position against the host. Tick times include both simulations and packet processing. They exclude rendering. See the [live Steam checks](design/steam-playtest.md). Use two physical controllers and separate computers for the hands-on checks.
 
 ## Party Night
 

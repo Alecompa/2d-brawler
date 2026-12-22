@@ -13,10 +13,15 @@ echo "Network test logs in $logs"
 run_case() {
     script=$1
     shift
+    variant=""
+    if [ "$1" = "--steam" ]; then
+        variant="--steam"
+        shift
+    fi
     pids=""
     for role in "$@"; do
-        prefix="$logs/$script-$role"
-        "$GODOT" --headless --path . --log-file "$prefix.log" --script "tests/network/$script.gd" -- "$role" >"$prefix.txt" 2>&1 &
+        prefix="$logs/$script$variant-$role"
+        "$GODOT" --headless --path . --log-file "$prefix.log" --script "tests/network/$script.gd" -- "$role" $variant >"$prefix.txt" 2>&1 &
         pids="$pids $!"
         sleep 0.4
     done
@@ -24,17 +29,20 @@ run_case() {
     for pid in $pids; do
         wait "$pid" || result=1
     done
-    cat "$logs/$script-"*.txt
-    if grep -q 'ERROR:' "$logs/$script-"*.txt; then result=1; fi
+    cat "$logs/$script$variant-"*.txt
+    if grep -q 'ERROR:' "$logs/$script$variant-"*.txt; then result=1; fi
     return "$result"
 }
 run_case network_tests host client
 run_case network_many host a b c
 run_case steam_auth host client
-run_case potato host2 guest2
-run_case potato host4 a4 b4 c4
-run_case pick host2 guest2
-run_case pick host4 a4 b4 c4
-run_case teams host2 guest2
-run_case teams host4 a4 b4 c4
+for mode in potato pick teams; do
+    if [ "${FUSE_PARTY_REVERSE:-0}" = 1 ]; then
+        run_case "$mode" --steam host2 guest2
+        run_case "$mode" host4 a4 b4 c4
+    else
+        run_case "$mode" host2 guest2
+        run_case "$mode" --steam host4 a4 b4 c4
+    fi
+done
 run_case presets host client

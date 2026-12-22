@@ -25,7 +25,7 @@
 | [8 · Party nights](design/phase8-plan.md) | Complete in source | Hot Potato, Loser’s Pick, Sun vs Moon teams and saved host setups. [Playtest all four](playtesting.md#party-night). |
 | [9 · Solo challenges](design/phase9-plan.md) | Complete in source | Eight stages, 24 levels, instant retries, medal grid, splits, personal ghosts and per-level top fives. [Playtest TODO](#phase-9-playtest-todo). |
 | [10 · Arcade](design/phase10-plan.md) | Complete in source | [The Last Delivery](field-guide.md#arcade) has eight stops, branching routes, two bosses, local records and an unlockable Night Shift. |
-| [11 · Friend playtests and release](design/phase11-plan.md) | Batch 2 in friend review | Six desktop downloads per release and invite-only Steam lobbies. Follow with reconnects, Steam Playtest distribution, accessibility and clean installs. |
+| [11 · Friend playtests and release](design/phase11-plan.md) | Batch 2 in friend review | Six downloads per release, Steam invites, Party Night sessions and guest movement smoothing. Follow with reconnects, Steam Playtest distribution, accessibility and clean installs. |
 
 Keep the 320 × 180 art grid, shared screen and equal competitive hitboxes. Each new mechanic needs a readable warning, a counter and a solo drill. Update this page at the end of each reviewed batch.
 
@@ -47,12 +47,12 @@ Use one chat and linked worktree per phase. Keep the primary checkout on `main` 
 | [8 · Party Night](design/phase8-plan.md) | `codex/phase-8-party-nights` | Hot Potato with two and four seats, timed handoffs, bots and ENet LAN |
 | [9 · Solo challenges](design/phase9-plan.md) | `codex/phase-9-solo-challenges` | Complete in source · [24 levels](field-guide.md#solo-challenges) |
 | [10 · Arcade](design/phase10-plan.md) | `codex/phase-10-arcade` | Switchyard, a choice of two routes and a rival duel on Midnight Express |
-| [11 · Friend playtests and release](design/phase11-plan.md) | `codex/phase-11-online-builds` | [Batch 2 in review](design/steam-playtest.md#2--first-evening-with-friends) · Two-account Steam invitation and Classic match |
+| [11 · Friend playtests and release](design/phase11-plan.md) | `codex/phase-11-online-builds` | [Batch 2 in review](design/steam-playtest.md#2--first-evening-with-friends) · Retest Classic and Party Night with friends at 80–100 ms |
 
 ### What to bring forward
 
 1. **Start from the shared baseline.** All four branches include the desktop workflow, protocol 28 and optional Steam transport. Fast-forward clean branches from `main` when possible. If a branch has independent commits or local edits, coordinate integration with its owner.
-2. **Prove invitations in Classic first.** Phase 11 Batch 2 tests [two friends using Spacewar 480](design/steam-playtest.md). Test Party Night on ENet during development and add a Steam session after Classic passes. Both Solo modes remain playable offline.
+2. **Check invitations and latency.** Follow the [Steam friend checklist](design/steam-playtest.md). Compare Classic and all three Party Night modes on the same build. Both Solo modes remain playable offline.
 3. **Choose a candidate for each evening.** For one feature, share that branch’s reviewed build set. To combine several unfinished features, use a temporary integration branch from current `main` and merge only the agreed commits there. Build and test that exact revision. Record the included commits. Keep temporary integration changes out of the four development branches. Give every friend the same commit and flavour for their OS.
 4. **Promote stable work independently.** Bring each reviewed merge into the remaining worktrees before their next integration test. Start the Steam Playtest account and app setup when useful. Final release checks follow the combined build.
 

@@ -150,8 +150,8 @@ func requested(room, sender):
 	if not available or not room or not sender or sender == account or invitation:
 		return
 	var g = net.game
-	if net.role != "local" or busy() or g.mode != "lobby" or g.roster.home.party:
-		net.say("RETURN TO VERSUS FOR INVITES")
+	if net.role != "local" or busy() or g.mode != "lobby" or (g.roster.home.party and g.roster.home.screen != "lobby"):
+		net.say("RETURN TO LOBBY FOR INVITES")
 		return
 	if net.panel or net.editing or g.debug or g.audio_panel.opened or g.ui.capturing:
 		net.say("CLOSE SETTINGS AND ASK FOR A NEW INVITE")

@@ -934,7 +934,7 @@ func render_fraction():
 
 
 func screen_pos(body):
-	return (body.last_pos.lerp(body.pos, render_fraction()) * 0.25).round()
+	return (net.Presentation.sample(body, render_fraction()) * 0.25).round()
 
 
 func _draw():

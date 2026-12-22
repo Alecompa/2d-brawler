@@ -1,6 +1,7 @@
 extends Node
 # Host owns the simulation. Remote seats are encoded below the local device IDs.
 const PORT = 28741
+const Presentation = preload("res://code/network/presentation.gd")
 const Traffic = preload("res://code/network/traffic.gd")
 const Overlay = preload("res://code/ui/connection_panel.gd")
 var inbound = Traffic.new()
@@ -386,12 +387,7 @@ func client_tick():
 	if own < 0:
 		return
 	for i in range(blends.size() - 1, -1, -1):
-		var b = blends[i]
-		var body = b[0]
-		body.last_pos = body.pos
-		body.pos = body.pos.lerp(b[1], 1.0 / b[2])
-		b[2] -= 1
-		if b[2] <= 0:
+		if Presentation.advance_remote(blends[i]):
 			blends.remove_at(i)
 	var keys = 0 if pad == null else game.controls(pad)
 	if game.paused or game.mode != "play":
@@ -408,6 +404,7 @@ func client_tick():
 		send_packet(1, [generation, serial, now(), masks, rtt, inbound.loss_percent()])
 	if game.mode == "play" and not game.paused:
 		predict(keys)
+		Presentation.advance_local(game.sim.players[own])
 
 
 func predict(keys):
@@ -450,10 +447,18 @@ func command(data: Array):
 	link.latest = seq
 	link.seen = now()
 	link.stamp = data[2]
-	if link.queue.size() > 12:
+	# A missing packet already cost real ticks playing the held mask. Do
+	# not play that same hold a second time when redundant history arrives.
+	# Preserve edges within the 12-sample recovery window. When a packet
+	# ends with a new action, it can replace the last redundant hold now.
+	var keep = 2 if link.queue[seq] == link.held else 1
+	if link.queue.size() > keep:
 		for n in link.queue.keys():
-			if n < seq - 5:
-				link.queue.erase(n)
+			if link.queue.size() <= keep:
+				break
+			if link.queue.size() <= 12 and link.queue[n] != link.held:
+				break
+			link.queue.erase(n)
 	received += 1
 	bytes += masks.size() * 4 + 36
 
@@ -635,14 +640,15 @@ func snapshot(data: Array):
 	if smooth:
 		for p in s.players:
 			if p.id != own and p.alive and old_players[p.id].alive:
-				interpolate(p, old_players[p.id], gap)
+				if Presentation.track(p, old_players[p.id], gap, inbound.ping, false):
+					blends.append(p)
 		if not old_shots.is_empty() and not s.shots.is_empty():
 			var previous = {}
 			for shot in old_shots:
 				previous[shot.uid] = shot
 			for shot in s.shots:
-				if previous.has(shot.uid):
-					interpolate(shot, previous[shot.uid], gap)
+				if previous.has(shot.uid) and Presentation.track(shot, previous[shot.uid], gap, 0, true):
+					blends.append(shot)
 	for e in state[Wire.EVENTS]:
 		game.effect(e)
 	for n in pending.keys():
@@ -652,14 +658,7 @@ func snapshot(data: Array):
 			predict(pending[n])
 	if smooth:
 		error_px = s.players[own].pos.distance_to(old_players[own].pos) * 0.25
-
-
-func interpolate(body, prior, gap):
-	if body.pos.distance_to(prior.pos) > 120:
-		return
-	blends.append([body, body.pos, mini(gap, 4)])
-	body.pos = prior.pos
-	body.last_pos = prior.pos
+		Presentation.reconcile(s.players[own], old_players[own])
 
 
 func handle(e):

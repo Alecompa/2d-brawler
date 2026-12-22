@@ -2,7 +2,7 @@
 
 [Four-branch plan](../roadmap.md#parallel-development) · [Steam setup and first test](steam-playtest.md) · [Current LAN guide](../network.md) · [Test guide](../playtesting.md#automated-checks)
 
-**Batch 2 in friend review.** The desktop workflow and optional Steam transport are on `main`. Other phases can proceed while the two-account test is pending. First goal — a friend on another home network opens the same build, accepts an invitation, sees their own cat, plays Classic and rematches without typing an IP address. Keep local play, bots, the two labs and direct LAN usable without Steam.
+**Batch 2 in friend review.** The desktop workflow and optional Steam transport are on `main`. A friend test reported noticeable delay at 80–100 ms. The next review covers input latency, remote movement and all three Party Night games on separate connections. Keep local play, bots, the two labs and direct LAN usable without Steam.
 
 The portable builds use Godot 4.7.2, protocol 28 and ENet. [GodotSteam checks](steam-playtest.md#batch-1--compatibility) run separately. Steam 480 builds add invitations and P2P transport. Two-account play remains the acceptance test.
 
@@ -67,7 +67,11 @@ The [Steam adapter](../../code/network/steam_session.gd) owns private lobbies, i
 
 **Batch 2 connection polish** · Protocol 28 adds per-seat connection metrics. Check Select / Tab on a guest and host and verify [network diagnostics](../network.md#network-diagnostics) with simulated loss. Keep all players on the same revision. The earlier protocol 27 builds are superseded.
 
-On Apple Silicon, two signed-in private host cycles passed with App ID 480, including a bot match, lobby reopening and teardown. The loopback test exercises the handshake with simulated identities. Real guest acceptance, relay behavior, cross-platform matches and rematches need two accounts. Reservation and reconnect remain in Batch 3.
+Signed-in App ID 480 host checks passed in Classic, Hot Potato, Loser’s Pick and Teams, including bot matches, lobby reopening and teardown. The [loopback checks](../playtesting.md#automated-checks) exercise the handshake with simulated identities. Real guest acceptance, internet routing, cross-platform matches and rematches still need a friend retest.
+
+The host trims repeated input after stalls. Guests replay movement and smooth small corrections. [Presentation](../../code/network/presentation.gd) limits how far the renderer can project remote actors between snapshots. This keeps collision, scores and Party Night decisions on the host. Protocol 28 and the RPCs are unchanged.
+
+Reservation and reconnect remain in Batch 3.
 
 Follow the [Steam setup and invite flow](steam-playtest.md). Keep the original host authoritative at 120 Hz, with 60 Hz compressed snapshots, guest input history, local prediction and remote interpolation. Steam supplies account identity, invitations and a packet route. The host still runs the match.
 

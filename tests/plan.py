@@ -71,7 +71,7 @@ def groups(path):
         return ("hot_potato hot_lobby rendering/hot_potato losers_pick pick_lobby "
                 "rendering/losers_pick teams team_lobby rendering/teams presets rendering/presets network replay sound")
     if path.startswith(("tests/network/", "code/network/")):
-        return "network replay looks"
+        return "network netcode replay looks"
     if path.startswith(("code/audio/", "assets/audio/", "tools/render_")):
         return "sound ui" if name == "panel" else "sound"
     if path.startswith(("assets/shaders/", "code/rendering/framing.")):

@@ -71,4 +71,11 @@ static func debug_lines(g, net):
 		net.jitter_ms(),
 		"PEAK %d B" % net.peak if net.role == "host" else "CORRECTION %.1f PX" % net.error_px
 	])
+	if net.role == "host":
+		var queued = 0
+		for link in net.links.values():
+			queued = maxi(queued, link.get("queue", {}).size())
+		lines.append("INPUT QUEUE   %d MS MAX" % roundi(queued * net.STEP * 1000))
+	else:
+		lines.append("INPUTS AWAITING ACK   %d" % net.pending.size())
 	return lines

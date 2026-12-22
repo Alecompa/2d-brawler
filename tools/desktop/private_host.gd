@@ -18,7 +18,10 @@ func run():
 		return
 	game.roster.home.go(game, "lobby")
 	game.toggle_device(-2)
-	for attempt in 2:
+	for variant in ["Classic", "Hot Potato", "Losers Pick", "Teams"]:
+		game.roster.home.party = variant != "Classic"
+		game.roster.home.game_type = ["Hot Potato", "Losers Pick", "Teams"].find(variant)
+		game.roster.home.go(game, "lobby")
 		game.ui.open("Network")
 		game.ui.act(game, "Host on Steam", 1, -2)
 		var expires = Time.get_ticks_msec() + 18000
@@ -40,7 +43,14 @@ func run():
 			print("FAIL start")
 			quit(1)
 			return
+		var flags = [game.sim.potato.active, game.sim.pick.active, game.sim.teams.active]
+		if flags != [variant == "Hot Potato", variant == "Losers Pick", variant == "Teams"]:
+			print("FAIL wrong mode ", variant)
+			quit(1)
+			return
 		game.lobby()
+		while game.devices.size() > 2:
+			game.bots(-1)
 		await create_timer(0.6).timeout
 		if "|lobby|2" not in s.advertised:
 			print("FAIL reopen")
@@ -52,6 +62,6 @@ func run():
 			print("FAIL teardown")
 			quit(1)
 			return
-		print("PASS Steam private room ", attempt + 1, " / play / lobby / leave")
+		print("PASS Steam private room ", variant, " / play / lobby / leave")
 		await create_timer(0.6).timeout
 	quit()
