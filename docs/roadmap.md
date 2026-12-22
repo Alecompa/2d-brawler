@@ -16,18 +16,27 @@
 
 **[Claw Lab](playtesting.md#claw-lab)** is available in Solo and Versus. Its 22 targets, three weapon racks, lifts and underground firing lane support up to four seats including bots and [LAN guests on protocol 28](network.md). The [release checks](playtesting.md#combined-checks) cover bots, local controls, weapon interactions, snapshots, replay, graphics and loopback multiplayer.
 
-**[Party Night](field-guide.md#party-night)** is playable from source. Choose Hot Potato, Loser’s Pick or Teams and save up to three host setups. Use the same revision on every LAN machine. Earlier builds lack the new modes.
+**[Party Night](field-guide.md#party-night)** is playable from source. Choose Hot Potato, Loser’s Pick or Teams and save up to three host setups. Use the same revision on every LAN machine. Earlier builds lack the new modes. Solo includes both labs, [Arcade](field-guide.md#arcade) and [Challenges](field-guide.md#solo-challenges). The first level of every stage is open. Gold unlocks the next level of that stage.
 
 ## Milestones
 
 | Phase | Status | First playable result |
 | --- | --- | --- |
 | [8 · Party nights](design/phase8-plan.md) | Complete in source | Hot Potato, Loser’s Pick, Sun vs Moon teams and saved host setups. [Playtest all four](playtesting.md#party-night). |
-| [9 · Solo challenges](design/phase9-plan.md) | Planning | Sunset Sprint with instant retries and medals, followed by a personal-best ghost. Test eight rooms across five batches before scaling up. |
+| [9 · Solo challenges](design/phase9-plan.md) | Complete in source | Eight stages, 24 levels, instant retries, medal grid, splits, personal ghosts and per-level top fives. [Playtest TODO](#phase-9-playtest-todo). |
 | [10 · Arcade](design/phase10-plan.md) | Complete in source | [The Last Delivery](field-guide.md#arcade) has eight stops, branching routes, two bosses, local records and an unlockable Night Shift. |
 | [11 · Friend playtests and release](design/phase11-plan.md) | Batch 2 in friend review | Six desktop downloads per release and invite-only Steam lobbies. Follow with reconnects, Steam Playtest distribution, accessibility and clean installs. |
 
 Keep the 320 × 180 art grid, shared screen and equal competitive hitboxes. Each new mechanic needs a readable warning, a counter and a solo drill. Update this page at the end of each reviewed batch.
+
+## Phase 9 playtest TODO
+
+Phase 9 is closed for development. Keep feedback here for a future tuning pass. Use the [playtest steps](playtesting.md#solo-challenges) and [scripted benchmarks](design/phase9-plan.md#level-3-benchmarks).
+
+- [ ] Have a new player try each first level without hints. Record the first clear, first medal, points of confusion and voluntary retries.
+- [ ] Have experienced players earn each unlock without a seeded save. Log attempts to gold on Levels 1 and 2, best Level 3 results and any jump, shield or firing window that feels unfair. Start with Return to Sender and Nine Seconds. Compare play with the ghost on and off.
+- [ ] Try a physical pad, remapped controls and a disconnect during play. Check Restart and the results tabs, then restore two humans and two bots on the couch.
+- [ ] Check the three-row medal grid and checkpoint cues on a TV with CRT on and off. Compare muted play with real speakers. Listen for shield, fuse and unlock cues against the music.
 
 ## Parallel development
 
@@ -36,7 +45,7 @@ Use one chat and linked worktree per phase. Keep the primary checkout on `main` 
 | Phase and plan | Local branch | First independent review |
 | --- | --- | --- |
 | [8 · Party Night](design/phase8-plan.md) | `codex/phase-8-party-nights` | Hot Potato with two and four seats, timed handoffs, bots and ENet LAN |
-| [9 · Solo challenges](design/phase9-plan.md) | `codex/phase-9-solo-challenges` | Sunset Sprint, gate sequence, timing, instant retry and restored seats |
+| [9 · Solo challenges](design/phase9-plan.md) | `codex/phase-9-solo-challenges` | Complete in source · [24 levels](field-guide.md#solo-challenges) |
 | [10 · Arcade](design/phase10-plan.md) | `codex/phase-10-arcade` | Switchyard, a choice of two routes and a rival duel on Midnight Express |
 | [11 · Friend playtests and release](design/phase11-plan.md) | `codex/phase-11-online-builds` | [Batch 2 in review](design/steam-playtest.md#2--first-evening-with-friends) · Two-account Steam invitation and Classic match |
 
@@ -66,7 +75,7 @@ Use one chat and linked worktree per phase. Keep the primary checkout on `main` 
 
 ## Next playtests
 
-- [ ] Collect [Arcade player feedback](playtesting.md#open-player-feedback) and compare the Solo records screens after Phase 9 lands.
+- [ ] Collect [Arcade player feedback](playtesting.md#open-player-feedback) and compare the Challenges and Arcade record screens for profile identity, units and navigation.
 - [ ] Run [Party Night](playtesting.md#party-night) with two physical pads and on separate LAN computers. Include all three modes in the four-player Steam test after Phase 11 verifies Classic invitations.
 - [ ] Compare how often players run out of ammo on the three larger maps and the smaller arenas. Track whether a player can hold a crown spawn for the entire round.
 - [ ] Check the mix on real speakers and try opt-in rumble on a knockout, catch and bat hit.

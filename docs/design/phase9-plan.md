@@ -2,13 +2,32 @@
 
 [Roadmap and parallel work](../roadmap.md#parallel-development) · [Party nights](phase8-plan.md) · [Claw Lab](../playtesting.md#claw-lab) · [Ideas](ideas.md)
 
-**Batch 5 · Rivals and second levels in review.** Batch 4 is approved. Choose **Solo → Challenges**. All eight stages start open at Level 1. Earn gold in a stage to unlock its Level 2 for that profile. Click the medal grid or use Tab or controller Y to change levels. Use the arrows on the card, Up / Down, W / S, brackets or LB / RB to change rooms. Left / Right selects Ghost once a best is available. Results open on Splits. Click My times or use Left / Right or LB / RB to switch tabs.
+**Complete in source · 24 levels.** Batch 5 is approved. Choose **Solo → Challenges**. All eight stages start open at Level 1. Gold unlocks the next level in the same column for that profile. Click the medal grid or use Tab or controller Y to change levels. Use the arrows on the card, Up / Down, W / S, brackets or LB / RB to change rooms. Left / Right selects Ghost once a best is available. Results open on Splits. Click My times or use Left / Right or LB / RB to switch tabs.
 
-Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade keeps its separate preview on this branch.
+Claw Lab stays the place to learn a move. Map Lab stays the place to experiment with an arena. Challenges gives those skills a finish line. Arcade opens The Last Delivery from its own Solo card.
+
+### Level 3 benchmarks
+
+[Play Challenges.command](../../Play%20Challenges.command) launches from source. Click a numbered cell or cycle rows with Tab or Y. Previewing a lock gives a direct route to the preceding level. Each level keeps a separate ID and recording. Existing gold times on Level 2 already unlock Level 3. The 24-cell grid counts the best medal per cell.
+
+Times below are seconds. The final column repeats the ±4 tick input variation test described in the balance pass. The [63 scripted runs](../../tests/fixtures/pilot.gd) include successes and failures for every level. The [roadmap](../roadmap.md#phase-9-playtest-todo) tracks human difficulty and device checks.
+
+| Stage | New route | Gold / silver / bronze | Scripted gold | Gold after timing change |
+| --- | --- | --- | --- | --- |
+| Sunset Sprint | Nine gates, drop after eight, rooftop bell on the right | 9 / 13 / 19 | 8.60 | 50/56 |
+| Floor Is Lava | Three switches and a return to the left exit | 7.50 / 11.50 / 17 | 7.15 | 29/46 |
+| Delivery Cat | East scan, west scan and a rooftop delivery | 6 / 7.75 / 8.75 | 5.62 | 30/30 |
+| One Arrow | Climb two steps and thread seven rings | 2.55 / 4.35 / 7.50 | 2.41 | 13/14 |
+| Bullet Ballet | Seven bars with tighter gaps and twin sweeps | 28 / 24 / 20 | 28.00 | 84/90 |
+| Return to Sender | Break two shields, then finish the low-high-low sequence | 4.90 / 5.70 / 7.40 | 4.75 | 8/14 |
+| Cat Burglar | Steal three keys, visit two safes in order and escape | 10.50 / 14 / 21 | 10.06 | 36/42 |
+| Nine Seconds | Clear two squads with nine shots on one timer | 5.65 / 7.30 / 8.75 | 5.18 | 11/20 |
+
+The timing sweep kept gold in 261 of 312 single-input changes. The narrowest margins were Return to Sender and Nine Seconds. Start hands-on tuning with those two. This measures the tolerance of one scripted route per course. It does not estimate player success rates.
 
 ### Batch 5 playtest notes
 
-The picker shows the best medal on each of 16 levels and counts gold, silver and bronze across both rows. A check marks a clear below bronze. A lock opens a preview with the previous level as its action. The first qualifying result announces the unlock on both result tabs. Each level keeps its own top five, splits and ghost. Existing Level 1 saves still count. Guest keeps progress until quit. A future third row would require gold on Level 2 of the same stage. Only two levels ship in this review.
+The picker shows the best medal on each of 16 levels and counts gold, silver and bronze across both rows. A check marks a clear below bronze. A lock opens a preview with the previous level as its action. The first qualifying result announces the unlock on both result tabs. Each level keeps its own top five, splits and ghost. Existing Level 1 saves still count. Guest keeps progress until quit. The third row was added after this review.
 
 - **Cat Burglar** uses the market stalls on a compact Twin Peaks skyline to fit all three patrols on the native screen. Tap Grab near each marked guard. The normal steal must disarm a different guard for every key. Picking up a loose weapon earns nothing. Keep everyone alive and leave through the paw door. The second market adds a safe between the last steal and the exit.
 - **Nine Seconds** gives the runner nine blaster rounds. Watch the aim lines. Only the runner's shots count. Defeat three rivals within 1,080 ticks, including a last-tick clear. A trade, stray kill or empty weapon with no round in flight ends the attempt. Level 2 narrows the towers and gives each rival a shield that drops for 94 ticks from each shot. The blaster and steal checks run inside Solo.
@@ -31,7 +50,7 @@ Targets are gold / silver / bronze in seconds. Bullet Ballet rewards longer surv
 
 For each [gold recording](../../tests/fixtures/pilot.gd), vary one nonfinal input duration longer than four ticks by ±4 ticks if the following mask differs. Keep subsequent durations fixed and allow 90 idle ticks at the end. 281 of 372 variations still earned gold. This measures sensitivity around one known path, not first-player success. The original Sprint target stays at 4.00 s. The longer Sprint allows 47 ticks beyond the reference run. Sender now allows 12 and 20 ticks for the two returns. No existing gold becomes locked. Check whether players can find the upper turn in Lava and time the second reflection. Compare actual retries before tightening a target further.
 
-Use `dist/Play Challenges.command` or either rival's play shortcut. `dist/Review Challenges.command` runs the focused checks, captures and audio export with a separate profile. Open `dist/batch-5/Challenges.html` to compare levels, clips, medals and 1920 × 1080 frames. No app export is required.
+Use the source shortcut for the latest routes. `dist/Review Challenges.command` runs the focused checks, captures and audio export with a separate profile. Open `dist/challenges/Challenges.html` to compare levels, clips, medals and 1920 × 1080 frames. No app export is required.
 
 **Batch 5 verification on Godot 4.7.2** · All 10 quick suites, 10 focused suites and 60 affected suites passed in the Phase 9 worktree. This included the runner, native rendering, Arcade entry, both labs, restored couch seats and ENet loopback. The [pilot checks](../../tests/pilot_tests.gd) made 862 assertions. The 47 input sequences replayed in groups of one, two and four ticks with matching verdicts and tracks. Sprint also ran at simulated 30, 60 and 120 rendered FPS. Live collision checks covered simultaneous KOs, trades, the last allowed tick, invalid sources and the shield window. The [picker captures](../../tests/rendering/pilot_tests.gd) show locks, unlocks, both results tabs and the full gold grid. The play shortcuts reloaded records across processes. The offline review contains 47 clips and 294 stills. Browser checks included keyboard and pointer navigation, audio, downloads and layouts from 320 to 1920 pixels wide. Physical controller feel, live speaker levels and human medal difficulty still need hands-on review.
 
@@ -123,7 +142,7 @@ Run `./tests/run.sh only sprint sprint_records rendering/sprint foley` for focus
 
 ## 2 · The Solo loop
 
-Keep the four existing Solo entries in place. Replace only the Challenges preview. Show the selected room’s thumbnail, one-line objective, medal targets and best result. Show eight stages across two rows. All first levels are open. Award access to the next level for a gold on the preceding one. Hide unavailable controls such as Ghost before a best exists.
+Keep the four existing Solo entries in place. Replace only the Challenges preview. Show the selected room’s thumbnail, one-line objective, medal targets and best result. Show eight stages across three rows. All first levels are open. Award access to the next level for a gold on the preceding one. Hide unavailable controls such as Ghost before a best exists.
 
 | Screen | Main action | Other actions and return path |
 | --- | --- | --- |
@@ -174,7 +193,7 @@ Delivery Cat uses a challenge parcel and a fuse. An ordinary bomb leaves the paw
 | 4 · Precision | Add the arrow, dodge and reflection rooms | Check moving sensors, muted warnings, medal boundaries and invalid sources of damage. |
 | 5 · Rivals | Add the stealth and three-rival rooms, balance all eight and add eight gold-gated second levels | Check the first minute with a new player and replay value with an experienced player. |
 
-For every batch provide a playable entry through the standard menu, a short capture of success and failure, any new sound previews, the test results and a short list of decisions for review. Record approved changes here. Decide whether to grow beyond eight rooms after observing voluntary retries, confusing failures, medal spread and ghost use. Daily seeds, survival waves, co-op and the longer Arcade run remain [future ideas](ideas.md).
+For every batch provide a playable entry through the standard menu, a short capture of success and failure, any new sound previews, the test results and a short list of decisions for review. Record approved changes here. Decide whether to grow beyond eight rooms after observing voluntary retries, confusing failures, medal spread and ghost use. Daily seeds, survival waves and co-op remain [future ideas](ideas.md).
 
 ### Code boundaries
 
@@ -183,10 +202,13 @@ For every batch provide a playable entry through the standard menu, a short capt
 - **Presentation and storage** belong in `code/ui/challenges/` and `code/rendering/challenges/`. Route the Solo selection through [home.gd](../../code/ui/home.gd) while the screen can still borrow the right seat. Keep profile files separate from [wardrobe data](../../code/ui/collection.gd). Use the existing mixer and volume settings for new cues.
 - **Parallel work** follows the [shared-file agreement](../roadmap.md#parallel-development). Keep the Arcade entry independent for [Phase 10](phase10-plan.md). Coordinate any shared Solo navigation changes with that worktree. No Party Night dependency, protocol change or new network packet is needed for Solo.
 
-## Release checks
+## Closing checks
 
-- [ ] Replay seeded inputs for a clear, failure, tie and exact medal boundary in every room. Verify the same verdict and tick at 30, 60 and 120 rendered FPS.
-- [x] Restart 100 times in one scene in Sunset Sprint. Check for retained actors, growth in live objects, stale inputs, duplicate sounds, changed seeds or a drifting ghost.
-- [ ] Test keyboard, pointer, D-pad, stick, remaps, controller loss and reconnection. Check CRT, sound off and colour-independent cues on the 320 × 180 grid.
-- [ ] Enter from a couch with humans and bots, then switch between Challenges, both labs, Versus and Party Night when available. Check profile identity, saved loadouts, replay history, rotation and scores.
-- [ ] Add focused headless and rendering suites, update test selection, run the [release checks](../playtesting.md#automated-checks) and verify that normal match, bot and LAN behaviour is unchanged. Update player docs and the rulebook when the feature ships.
+Godot 4.7.2 passed all 58 headless suites and the 10 focused review suites on the combined Challenges, Arcade and Party Night source. The pilot made 1,271 checks, Sprint made 251 and the audio suite checked 126 cues. The play shortcut reloaded 24 personal bests in a second process. All seven soak suites passed, including 2,592 bot duels.
+
+The local review dashboard contains 63 recordings, 430 stills and 35 distinct sounds. Pages 12–15 of the [booklet](../manual/Fuse-Cats.pdf) use native Godot captures. Physical controllers, speaker levels and human difficulty remain on the [roadmap](../roadmap.md#phase-9-playtest-todo).
+
+- The pilot checks finishes, failures, retries, medal boundaries and ghost recordings across 24 levels in one-, two- and four-tick input groups. Sprint separately tests playback at simulated 30, 60 and 120 FPS and 100 restarts.
+- Exercise keyboard, pointer, simulated controller, remaps, pause, disconnect and return to the previous level. Check the three-row medal grid and ten-split table at native size.
+- The combined test starts Hot Potato, retries Challenges, leaves an Arcade fight, visits Claw Lab and Map Lab and launches four-seat Classic. It checks the restored seats, profiles, equipment, rotation and challenge progress. The Sprint suite also checks rules and scores.
+- See the [field guide](../field-guide.md#solo-challenges), [booklet](../manual/README.md) and [playtest notes](../playtesting.md#solo-challenges). Record hands-on feedback in the roadmap.

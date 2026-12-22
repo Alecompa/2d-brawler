@@ -1,6 +1,6 @@
 # Playtesting Fuse Cats
 
-[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Party Night](#party-night) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Field guide](field-guide.md)
+[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Party Night](#party-night) · [Solo Challenges](#solo-challenges) · [Arcade](#arcade) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Field guide](field-guide.md)
 
 ## Automated checks
 
@@ -70,7 +70,7 @@ These checks still need human feedback. For each attempt record the input device
 - [ ] **First run.** With no coaching, can players predict the kit, read the train sign and find both boss counters? Repeat muted and with reduced impacts. Check text size, CRT legibility and warning contrast on a TV.
 - [ ] **Balance and replay.** Compare first-time and returning players. Record early deaths on the train and Night Petal Pass. Can players explain their grade, find the outfit and choose between Same route and New run? Ask whether the retry allowance feels fair.
 - [ ] **Audio.** On speakers and headphones, check typing, press and scanner cues against music, including after a retry, pause, manual song change and the ending.
-- [ ] **After Phase 9 lands.** Compare Solo cards and record screens for profile identity, Guest wording, time units, focus, back navigation and paging. In one session run Party Night, retry a challenge, exit Arcade, visit both labs and launch Classic. Confirm records stay independent and seats, outfits and rotation return.
+- [ ] **Combined Solo playtest.** Compare Solo cards and record screens for profile identity, Guest wording, time units, focus, back navigation and paging. In one session run Party Night, retry a challenge, exit Arcade, visit both labs and launch Classic. Confirm records stay independent and seats, outfits and rotation return.
 
 ## Wardrobe
 
@@ -128,6 +128,16 @@ Open **Arena** from Cat Select. Switch tabs with **LB / RB**, **[ / ]** or a cli
 **Solo → Map Lab** highlights the first pick or Sunset Relay when the rotation is shuffled. The pause menu changes the lab map directly and leaves the match rotation intact.
 
 ![Three numbered picks and the Petal Pass preview](previews/arena-picker.png)
+
+## Solo Challenges
+
+Start with [Play Challenges.command](../Play%20Challenges.command) on macOS, or run `godot --path . -- --challenges`. The shortcut uses a separate profile under `dist/sprint-player`. For the normal player profile choose Solo → Challenges in the game.
+
+1. Choose a first-level stage. Preview Levels 2 and 3. Check that the action leads to the previous level. Earn silver and confirm the next lock stays closed. Earn gold, return to Rooms and check the new medal and unlocked cell. Repeat on Level 2.
+2. Restart during movement, pause, shield changes and the second squad. Compare the next attempt against the ghost. Verify both results tabs and reload the same profile. Check another profile and Guest separately.
+3. Seat two humans and two bots. Play Hot Potato, exit to Solo, retry a challenge, leave an Arcade fight and visit both labs. Start Classic and check the original four seats, profiles, equipment, settings and rotation.
+
+Run `./tests/run.sh only pilot rendering/pilot sprint sprint_records challenge_routes precision --capture` with an isolated test home. The [pilot](../tests/pilot_tests.gd) checks scripted routes, medal cutoffs, unlocks, retries and restored seats. The [capture suite](../tests/rendering/pilot_tests.gd) saves locks, each medal cell, both results tabs and gameplay. See [remaining playtests](roadmap.md#phase-9-playtest-todo) for hands-on checks.
 
 ## Map Lab
 

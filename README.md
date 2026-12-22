@@ -26,7 +26,9 @@ Before joining Cat Select, press **↑ / W** or push the **left stick up** to hi
 
 ![Home menu with Versus, Party Night and Solo](docs/previews/home.png)
 
-**Solo** opens [Claw Lab](#claw-lab), [Map Lab](docs/playtesting.md#map-lab) and [Arcade](docs/field-guide.md#arcade). In **The Last Delivery**, choose your path at three forks, duel Zip and deliver the sunrise to unlock Night Shift. On macOS, [Play Arcade.command](Play%20Arcade.command) starts the campaign with a separate playtest profile.
+**Solo** opens [Claw Lab](#claw-lab), [Map Lab](docs/playtesting.md#map-lab), [Challenges](docs/field-guide.md#solo-challenges) and [Arcade](docs/field-guide.md#arcade). In **The Last Delivery**, choose your path at three forks, duel Zip and deliver the sunrise to unlock Night Shift. On macOS, [Play Arcade.command](Play%20Arcade.command) starts the campaign with a separate playtest profile.
+
+**Solo → Challenges** has eight stages and 24 levels. Choose a first level, then earn gold to open the next level of that stage. Click the medal grid or use **Tab / pad Y** to change rows. Press **R / pad Back** to restart. Compare splits, five personal times and your best ghost. On macOS, [Play Challenges.command](Play%20Challenges.command) opens the picker from source with a separate playtest profile.
 
 ![Cat Select with a controller, WASD, a bot and an open seat](docs/previews/lobby.png)
 
@@ -133,7 +135,7 @@ Choose **Solo → Claw Lab** to practise alone. For up to four players, join **V
 
 [![Fuse Cats booklet cover and sample pages](docs/manual/preview.png)](docs/manual/Fuse-Cats.pdf)
 
-[Read or print the twelve-page PDF](docs/manual/Fuse-Cats.pdf) · [Illustrations, sources and printing notes](docs/manual/README.md)
+[Read or print the sixteen-page PDF](docs/manual/Fuse-Cats.pdf) · [Illustrations, sources and printing notes](docs/manual/README.md)
 
 ## Connection check
 
@@ -143,7 +145,7 @@ In a Steam or LAN match, tap **Select / View / Back** or **Tab** to toggle the p
 
 **Phase 8 adds [Party Night](docs/design/phase8-plan.md)** with Hot Potato, Loser’s Pick, Teams and three saved setups. Use the same game revision on all LAN computers. Older protocol 28 builds lack the Party Night modes.
 
-[Solo challenges](docs/design/phase9-plan.md) are in development. [Phase 11](docs/design/phase11-plan.md) adds private Steam invitation tests alongside [local and LAN play](docs/network.md).
+[Phase 9](docs/design/phase9-plan.md) adds Solo Challenges. [Arcade](docs/design/phase10-plan.md) adds The Last Delivery. [Phase 11](docs/design/phase11-plan.md) adds private Steam invitation tests alongside [local and LAN play](docs/network.md).
 
 See the [roadmap](docs/roadmap.md) for milestones and the [idea backlog](docs/design/ideas.md) for future experiments.
 

@@ -1,6 +1,6 @@
 # Fuse Cats field guide
 
-[Controls](../README.md#default-controls) · [Party Night](#party-night) · [Arcade](#arcade) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
+[Controls](../README.md#default-controls) · [Party Night](#party-night) · [Solo Challenges](#solo-challenges) · [Arcade](#arcade) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Illustrated booklet](manual/Fuse-Cats.pdf)
 
 In Cat Select, an input without a seat can press **Up** for **Back**, then **Right** for **Exit**. Once seated, Up and Down change colour. Press **A** on the controller or **Enter** on the keyboard to focus the menu first.
 
@@ -37,6 +37,26 @@ In Loser’s Pick and Teams, **Rules → Weapon pool** lets the host toggle opti
 3. Preview any saved party with the bracket keys, **LB / RB** or the arrow buttons. Gold shows changes on the detail pages. **Apply** returns to Cat Select with the saved game, rules, arena order and any weapon, card or team choices.
 
 The three slots live on the host’s computer. Team assignments follow seat positions. Players keep their own profiles, progress, outfits, controls and network settings. LAN guests receive the applied rules. [Try a party with friends](playtesting.md#party-night).
+
+## Solo Challenges
+
+Open **Solo → Challenges**. The first local human borrows the stage. Everyone gets their seat back on exit. Choose any of the eight top-row stages. Gold opens the level directly below it. A medal shows your best result, a check means a clear outside the medal times and a lock lets you preview the course. Totals count one best medal per level.
+
+- **Choose a run.** Click a cell, or change stage with Up / Down or LB / RB and level with Tab or pad Y. Confirm with Enter or A. The clock starts on your first gameplay input.
+- **Try again.** R or pad Back restarts immediately. If R is bound to another move, use F8. Esc or Start pauses. Choose Rooms to return to the grid. A disconnected pad pauses play.
+- **Read your result.** Splits compares each checkpoint with your previous best. Click **My times** or press Left / Right or LB / RB for the five best distinct scores. Faster wins except in Bullet Ballet, where longer survival wins. Guest records disappear on quit. Each local profile keeps separate records for all 24 levels.
+- **Race your ghost.** After a clear, select Ghost beside Play. Turning it off hides the runner and live comparison. Results still compare times. Practice runs earn no records or medals.
+
+| Stage | First objective | Level 3 |
+| --- | --- | --- |
+| Sunset Sprint | Follow the lit gates, then ring the bell. | Cross nine gates. Drop through the left roof after eight. |
+| Floor Is Lava | Trigger the switch and reach the exit. | Cross three times for switches, then return to the left exit. |
+| Delivery Cat | Touch the box and carry it to the chute. Fire or Throw drops it. | Scan right, then left, and deliver on the roof in nine seconds. |
+| One Arrow | Fire through every moving ring. Mint rims predict a clear shot. | Climb two steps and line up seven rings. |
+| Bullet Ballet | Follow the gaps and jump the low sweeps. | Survive 20, 24 or 28 seconds for bronze, silver or gold. |
+| Return to Sender | Face the shooter and tap Fire before impact. | Break two shields, then return the last shot. Release Fire between swings. |
+| Cat Burglar | Grab from three distinct guards and escape with everyone alive. | Open safe A, then B, before escaping. |
+| Nine Seconds | Take out the rivals with your own blaster. A trade fails. | Beat two waves with nine rounds total. Fire into each opening as the shield drops. |
 
 ## Arcade
 

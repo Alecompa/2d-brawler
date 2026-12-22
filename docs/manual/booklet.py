@@ -24,7 +24,7 @@ PDF = HERE / "Fuse-Cats.pdf"
 c = Canvas(str(PDF), pagesize=(W, H), pageCompression=1, invariant=True)
 c.setTitle("Fuse Cats  /  Instruction Booklet")
 c.setAuthor("Fuse Cats")
-c.setSubject("1-4 players  /  Controls, Claw Lab, Party Night and scorecard")
+c.setSubject("1-4 players  /  Controls, Claw Lab, Party Night, Solo Challenges and scorecard")
 
 
 def ink(fill, line=None, weight=1):
@@ -362,8 +362,57 @@ def presets():
     c.showPage()
 
 
+def challenges():
+    inside(12,"SOLO    /    PERSONAL BESTS","Chase the gold")
+    lines(22,99,364,"Choose Solo / Challenges. Start anywhere on the top row. Gold opens the next level in the same column.",13,15,2)
+    shot("pilot-l3s1-locked",23,131,174)
+    shot("pilot-skyline-result",211,131,174)
+    type_at(110,248,"PICK ONE OF EIGHT STAGES",11,"bold",TEAL,"center")
+    type_at(298,248,"COMPARE YOUR SPLITS",11,"bold",RED,"center")
+    label(22,277,"Three levels per stage")
+    lines(22,294,364,"Click a medal or use Up and Down to change stage. Switch rows with Tab or pad Y. Press Enter or A to play. The clock starts on your first move.",12.6,14,3)
+    label(22,350,"Race yourself",TEAL)
+    lines(22,367,364,"Toggle Ghost after a clear. On results, tap Left or Right for My times. Each level keeps five distinct scores. Guest lasts until quit.",12.3,14,2)
+    party_tip("RESTART","Use R or pad Back for a fresh start. Esc or Start pauses. Choose Rooms to go back to the grid.")
+    c.showPage()
+
+
+def solo_page(page,title,shots,rows,tip):
+    inside(page,"SOLO    /    CHALLENGES",title)
+    for i, (frame, caption) in enumerate(shots):
+        x = 23 + i * 188
+        shot(frame, x, 94, 174)
+        type_at(x + 87,210,caption,11,"bold",TEAL if not i else RED,"center",172)
+    for i, (name, description) in enumerate(rows):
+        y = 238 + i * (54 if len(rows) == 3 else 82)
+        label(22,y,name,TEAL if i == 1 else RED)
+        lines(22,y + 16,364,description,12.2,13,2 if len(rows) == 3 else 4)
+    party_tip(*tip)
+    c.showPage()
+
+
+def courses():
+    solo_page(13,"Run the rooftops",
+        [("pilot-skyline-060","FOLLOW THE GOLD GATE"),("pilot-crater-105","RIDE THE LIFTS")],
+        [("Sunset Sprint","Pass each numbered gate in order. The lit gate points to the next one. Reach the bell after the last gate."),
+         ("Floor Is Lava","Flip the switches in order. The exit opens after the last one. Leave a sinking lift before your paws touch the lava."),
+         ("Delivery Cat","Grab the box by touching it. Scan it at each marked stop and reach the chute before the nine-second fuse runs out.")],
+        ("DROP","Stand on a platform and press Down and Jump together to drop through it."))
+    solo_page(14,"Hit the beat",
+        [("pilot-seven-060","ONE ARROW"),("pilot-coda-105","BULLET BALLET")],
+        [("One Arrow","Send one arrow through every moving ring. Watch for mint rims. Jump for an earlier shot or wait on the perch."),
+         ("Bullet Ballet","Move into each gap and jump low sweeps. Longer runs win. The last routine lasts 28 seconds."),
+         ("Return to Sender","Face the shooter. Tap Fire just before impact to bat the shot back. Change height and swing again after a shield breaks.")],
+        ("TIMING","Release Fire after each return. Holding the button will not swing the bat again."))
+    solo_page(15,"Outplay the rivals",
+        [("pilot-locks-060","WATCH FOR THE KEYS"),("pilot-volley-042","WATCH THE FIRING LANES")],
+        [("Cat Burglar","Move close to each guard and tap Grab to steal. A loose weapon earns no key. Everyone must stay alive. In the last market, open safe A, then safe B, then leave by the paw door."),
+         ("Nine Seconds","Use your blaster to defeat three rivals before time runs out. Aim as their shields drop to fire. On the final level a second squad arrives. Both waves share your nine rounds and the same nine seconds.")],
+        ("SURVIVE","Only your shots count. If the last rival takes you out on the same tick, try again."))
+
+
 def back():
-    open_page(12,"Scorecard")
+    open_page(16,"Scorecard")
     box(0,0,W,105,INK)
     box(0,105,W,5,PINK)
     type_at(22,28,"FUSE CATS    /    MATCH RECORD",11,"bold",SKY)
@@ -401,11 +450,13 @@ if __name__ == "__main__":
     pick()
     teams()
     presets()
+    challenges()
+    courses()
     back()
     c.save()
     doc = PdfReader(str(PDF))
-    assert len(doc.pages) == 12
-    for page, term in zip(doc.pages, ("FUSE", "seat", "Move", "Perfect", "Boomerang", "Grab", "Orbit", "Hot Potato", "Pick", "Sun vs Moon", "Save a party", "Replay")):
+    assert len(doc.pages) == 16
+    for page, term in zip(doc.pages, ("FUSE", "seat", "Move", "Perfect", "Boomerang", "Grab", "Orbit", "Hot Potato", "Pick", "Sun vs Moon", "Save a party", "Chase the gold", "Sunset Sprint", "One Arrow", "Nine Seconds", "Replay")):
         assert term in page.extract_text()
     controls_text = " ".join(doc.pages[2].extract_text().split())
     lab_text = " ".join(doc.pages[3].extract_text().split())
@@ -413,7 +464,7 @@ if __name__ == "__main__":
     delivery_text = " ".join(doc.pages[5].extract_text().split())
     assert "Fire X or RT H Apostrophe" in controls_text and "Throw RB F O" in controls_text
     assert "Y on the pad or G" in delivery_text and "RB on the pad or F" in delivery_text
-    print("All twelve pages have extractable text. Controls and prize box bindings checked.")
+    print("All sixteen pages have extractable text. Controls and prize box bindings checked.")
 
     # A proof strip for the repository, rendered directly from the final PDF.
     with pdfium.PdfDocument(PDF) as proof:
