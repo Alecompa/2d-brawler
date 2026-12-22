@@ -47,11 +47,14 @@ GROUPS = {
     "replay": "replay_library expansion_replay finale",
     "sound": "alerts audio audio_match foley",
     "art": "cat_pose rendering/render rendering/remaster rendering/weapon_art rendering/cover",
+    "windowless": "bot_matches agent rendering/agent",
 }
 
 
 def groups(path):
     name = Path(path).stem
+    if path.startswith("code/headless/") or path in {"tools/fuse_agent.py", "tests/fixtures/agent_client.gd"}:
+        return "windowless"
     if "/challenges/" in path or (path.startswith("tests/fixtures/") and name in {
         "sprint", "routes", "precision", "route_alts", "precision_alts", "rivals", "pilot",
         "route_finals", "precision_finals", "rival_finals",

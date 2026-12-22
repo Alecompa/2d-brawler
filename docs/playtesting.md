@@ -1,6 +1,6 @@
 # Playtesting Fuse Cats
 
-[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Party Night](#party-night) · [Solo Challenges](#solo-challenges) · [Arcade](#arcade) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Field guide](field-guide.md)
+[Start a match](../README.md#play-a-match) · [Local multiplayer](#quick-multiplayer-pass) · [Party Night](#party-night) · [Solo Challenges](#solo-challenges) · [Arcade](#arcade) · [Network](network.md) · [Map Lab](#map-lab) · [Claw Lab](#claw-lab) · [Headless modes](headless.md) · [Field guide](field-guide.md)
 
 ## Automated checks
 
@@ -181,6 +181,10 @@ Select **Lucky Freight** solo. Use **F9** to equip a Boomerang Blade and **F8** 
 
 - Set a Blaster starting kit and fire along a long platform. Try one shot, a follow-up and a shot above the cat. Chill reacts later and needs more time between dodges. Normal and Fierce can slide when running with room to stop. Fierce can also return shots with a bat. Try a ricochet that comes back at its owner.
 - Loop Split Summit, Switchyard and Orbit Nine with respawns enabled. Lure a bot across a gap, then break a platform or wait for the shuttle to move. Watch for braking, steering toward a surviving ledge and a recovery dash if one remains. Repeat with dash disabled. A knockback or a collapsing floor can still send a bot over the edge.
+
+## Headless modes
+
+Run many bot-only matches for balance with `godot --headless --path . -- --bot-matches --matches 100`, or let a script or agent play the real game in lockstep with `python3 tools/fuse_agent.py launch`. The [headless guide](headless.md) covers options, reports and the agent commands. `./tests/run.sh only bot_matches agent rendering/agent` checks both modes.
 
 ## Quick multiplayer pass
 

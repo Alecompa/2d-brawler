@@ -12,6 +12,7 @@ const Sim = preload("res://code/gameplay/match.gd")
 const Skyline = preload("res://code/rendering/skyline.gd")
 const BOT = -3
 const Brain = preload("res://code/gameplay/bot.gd")
+const Headless = preload("res://code/headless/headless.gd")
 var ui = preload("res://code/ui/menu.gd").new()
 var bindings = preload("res://code/ui/bindings.gd").new()
 var highlights = preload("res://code/ui/highlights.gd").new()
@@ -51,6 +52,8 @@ var debug = false
 var hitboxes = false
 var menu_x = 3
 var bits = [0, 0, 0, 0]
+# Seat to input bits from a headless agent. They replace that seat's device.
+var scripted = {}
 var sparks = []
 var lifts = []
 var rings = []
@@ -73,8 +76,12 @@ func _init():
 
 
 func _ready():
-	if "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
+	var headless = Headless.requested()
+	if headless or "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
 		collection.path = ""
+	# Headless runs use default settings and never save preferences.
+	if headless:
+		bindings.path = ""
 	collection.restore()
 	bindings.setup(KEYS)
 	camera.dynamic = bindings.dynamic
@@ -118,6 +125,8 @@ func _ready():
 	Input.joy_connection_changed.connect(connection)
 	if DisplayServer.get_name() == "headless" and "--build-smoke" in OS.get_cmdline_user_args():
 		preload("res://code/build_smoke.gd").check.call_deferred(self)
+	elif headless:
+		Headless.start.call_deferred(self, headless)
 
 
 func fullscreen():
@@ -624,6 +633,9 @@ func step_game(dt):
 			bits[i] = (
 				net.remote_keys(devices[i]) if devices[i] <= net.REMOTE else controls(devices[i])
 			)
+	for seat in scripted:
+		if seat < devices.size():
+			bits[seat] = scripted[seat]
 	if paused:
 		return
 	if mode == "pick":

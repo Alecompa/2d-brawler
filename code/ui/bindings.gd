@@ -127,6 +127,8 @@ func setup(keys):
 
 
 func save():
+	if path.is_empty():
+		return
 	var cfg = ConfigFile.new()
 	for prop in FLAGS + ["maps", "bot_level"]:
 		cfg.set_value("options", prop, get(prop))

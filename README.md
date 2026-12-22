@@ -35,4 +35,4 @@ Change bindings in **Settings → Button mapping**. Open the **Controller guide*
 
 Open [project.godot](project.godot) in Godot 4.7.2 and press **F5**. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) starts the game with Godot in Applications.
 
-[Field guide](docs/field-guide.md) · [Next playtests](docs/roadmap.md) · [Tests](docs/playtesting.md#automated-checks) · [Builds](docs/design/builds.md)
+[Field guide](docs/field-guide.md) · [Next playtests](docs/roadmap.md) · [Tests](docs/playtesting.md#automated-checks) · [Headless modes](docs/headless.md) · [Builds](docs/design/builds.md)
