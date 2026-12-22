@@ -4,6 +4,7 @@ const Burglar = preload("res://assets/challenges/cat_burglar.gd")
 const Nine = preload("res://assets/challenges/nine_seconds.gd")
 const ROOMS = [Burglar, Nine]
 const ALTS = [preload("res://assets/challenges/cat_burglar_2.gd"), preload("res://assets/challenges/nine_seconds_2.gd")]
+const FINALS = [preload("res://assets/challenges/cat_burglar_3.gd"), preload("res://assets/challenges/nine_seconds_3.gd")]
 const EXTRA = ["nine_warn"]
 
 const WINDOW = 94
@@ -13,6 +14,7 @@ var stolen = 0
 var defeated = 0
 var directions = [1, -1, 1]
 var ammo = 0
+var wave_start = 0
 
 
 # Inspect the actual steal and shot resolution before a second actor or
@@ -49,7 +51,7 @@ class RivalCombat:
 
 
 func setup(s, room):
-	var heist = room in [Burglar, ALTS[0]]
+	var heist = room in [Burglar, ALTS[0], FINALS[0]]
 	s.combat = RivalCombat.new()
 	s.combat.preview = true
 	var p = s.players[0]
@@ -98,12 +100,12 @@ func inputs(s, run, mask):
 			if not stolen & (1 << q.id):
 				controls[q.id] = s.RIGHT if directions[i] > 0 else s.LEFT
 		else:
-			var wait = until_shot(run.room, i, run.ticks)
+			var wait = until_shot(run.room, i, run.ticks - wave_start)
 			if wait == WARN:
 				cue = "nine_warn"
 			if wait >= WARN:
 				q.face = 1 if q.pos.x < s.players[0].pos.x else -1
-			q.gun = s.Combat.LID if shielded(run.room, i, run.ticks) else 0
+			q.gun = s.Combat.LID if shielded(run.room, i, run.ticks - wave_start) else 0
 			if not wait:
 				controls[q.id] = s.FIRE
 	return controls
@@ -137,8 +139,10 @@ func heist_step(s, run, p):
 		stolen = s.combat.victims
 		mark(run)
 	elif run.passed >= 3:
-		var vault = run.room == ALTS[0] and run.passed == 3
-		var target = run.room.VAULT if vault else run.room.EXIT
+		var vault = run.passed < run.room.SPLITS.size() - 1
+		var target = run.room.EXIT
+		if vault:
+			target = run.room.VAULT if run.passed == 3 else run.room.SECOND
 		if absf(p.pos.x / 4 - target.x) <= 12 and absf(p.pos.y / 4 - target.y) <= 16:
 			mark(run)
 			if not vault:
@@ -156,7 +160,22 @@ func blitz_step(s, run):
 		q.respawn = 10.0
 		defeated |= 1 << i
 		mark(run)
-	if run.passed == 3:
+	if run.passed == run.room.SPLITS.size():
 		run.verdict = "Clear"
 	elif not ammo and not s.shots.any(func(a): return a.owner == 0):
 		run.verdict = "No ammo"
+	elif run.passed == 3 and not wave_start:
+		# The second squad enters from above. Keep player position, ammo
+		# and all live rounds so the first volley can still be dangerous.
+		wave_start = run.ticks
+		defeated = 0
+		s.combat.hits = 0
+		for i in 3:
+			var q = s.players[i + 1]
+			q.home = run.room.RETURN[i] * 4
+			q.respawn = 0.0
+			s.move_player(q, 0, 0.0)
+			q.gun = s.Combat.LID
+			q.ammo = s.LOAD[0]
+			q.face = 1 if q.pos.x < s.players[0].pos.x else -1
+			q.aim = Vector2(q.face, 0)

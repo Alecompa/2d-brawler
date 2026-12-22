@@ -49,6 +49,37 @@ func simulate(room, cases):
 			check(A.Recording.valid(track, a.ticks, room), "Valid ghost " + sample[0])
 
 
+func retry_finals():
+	# Retry after a meaningful transition, including each new squad, safe or shield.
+	var s = S.new()
+	for stage in A.Routes.FINALS.size():
+		var room = A.Routes.FINALS[stage]
+		var sample = Pilot.gold(sets[2][stage], room)
+		var a = A.new(room)
+		var masks = Pilot.Sprint.inputs(sample[1])
+		a.reset(s, 0)
+		for mask in masks:
+			a.step(s, mask)
+		var reference = a.recording.data
+		var splits = a.crossings.duplicate()
+		a.reset(s, 0)
+		for i in splits[-2]:
+			a.step(s, masks[i])
+		check(not a.verdict and a.passed == splits.size() - 1, "Penultimate split " + room.ID)
+		if a.kind == A.Rivals.Nine:
+			check(a.rivals.wave_start > 0 and a.rivals.ammo < 9, "Second wave retains ammo")
+		if a.kind == A.Precision.Sender:
+			check(a.precision.shields_broken == 2, "Two shields broken")
+		a.reset(s, S.FIRE)
+		a.step(s, S.FIRE)
+		check(not a.ticks and not a.passed and not s.shots and not a.crossings, "Held fire after restart")
+		a.step(s, 0)
+		for mask in masks:
+			a.step(s, mask)
+		check(a.recording.data == reference and a.crossings == splits and a.verdict == "Clear",
+			"Replay after late restart " + room.ID)
+
+
 func press(key):
 	var event = InputEventKey.new()
 	event.keycode = key
@@ -66,12 +97,37 @@ func progression():
 	var s = g.sprint
 	g.bots(1, 0)
 	g.toggle_device(-2)
+	g.bots(1, 1)
+	g.toggle_device(-1)
 	g.collection.bind_seat(g, 1, 2)
+	g.roster.rotation = [4, 2]
+	menu.go(g, "home", 1)
+	press(KEY_ENTER)
+	press(KEY_ENTER)
+	press(KEY_SPACE)
+	check(g.mode == "ready" and g.sim.potato.active, "Hot Potato before Solo")
+	for i in 145:
+		g.step_game(1.0 / 120)
+	check(g.mode == "play", "Four-seat party started")
+	g.lobby()
+	press(KEY_ESCAPE)
+	press(KEY_ESCAPE)
+	check(menu.screen == "home" and not g.sim.potato.active and g.roster.rotation == [4, 2], "Party exit")
+	press(KEY_RIGHT)
+	press(KEY_ENTER)
+	press(KEY_DOWN)
+	press(KEY_DOWN)
+	press(KEY_ENTER)
+	check(menu.screen == "challenges", "Party to Solo")
 	var couch = g.sim
 	var roster = g.devices.duplicate()
-	menu.go(g, "challenges")
 	press(KEY_TAB)
 	check(s.level == 2, "Tab previews a locked level")
+	press(KEY_TAB)
+	s.enter(g)
+	check(s.level == 3 and g.mode == "lobby" and g.sim == couch, "Level 3 needs Level 2 gold")
+	press(KEY_ENTER)
+	check(s.level == 2, "Locked preview points to previous level")
 	s.enter(g)
 	check(g.mode == "lobby" and g.sim == couch, "Direct enter cannot bypass gate")
 	press(KEY_ENTER)
@@ -93,6 +149,10 @@ func progression():
 				continue
 			press(KEY_ENTER)
 			check(g.mode == "sprint", "Enter " + s.room.ID)
+			if row == 1 and stage == 3:
+				play(sets[row][stage][1])
+				check(s.medal_rank(2, stage, 2) == 1 and not s.unlocked(2, stage, 3), "Silver keeps final locked")
+				press(KEY_R)
 			s.step(g, S.UP)
 			s.pause(g)
 			s.step(g, S.RIGHT)
@@ -101,8 +161,9 @@ func progression():
 			check(not s.run.ticks and not g.sim.shots and not s.run.passed, "Fresh restart")
 			play(sample)
 			check(s.run.verdict == "Clear" and s.medal_rank(2, stage, row + 1) == 0, "Gold " + s.room.ID)
-			check(s.unlocked_now == (row == 0), "Unlock only the next level")
+			check(s.unlocked_now == (row < s.LEVELS.size() - 1), "Unlock only the next level")
 			check(s.unlocked(2, stage, 2) and not s.unlocked(1, stage, 2), "Per profile")
+			check(s.unlocked(2, stage, 3) == (row > 0) and not s.unlocked(1, stage, 3), "Only Level 2 gold opens Level 3")
 			press(KEY_RIGHT)
 			check(s.tab == 1, "Leaderboard")
 			press(KEY_ENTER)
@@ -118,15 +179,30 @@ func progression():
 	fresh.records.folder = s.records.folder
 	for stage in s.Routes.ROOMS.size():
 		check(fresh.unlocked(2, stage, 2) and not fresh.unlocked(-1, stage, 2), "Reload gate")
-		check(not fresh.unlocked(2, stage, 3), "No unimplemented levels")
+		check(fresh.unlocked(2, stage, 3) and not fresh.unlocked(-1, stage, 3), "Reload third level")
+		check(not fresh.unlocked(2, stage, 4), "No unimplemented levels")
 	s.select_level(g, 0, 1)
 	var pad = InputEventJoypadButton.new()
 	pad.button_index = JOY_BUTTON_Y
 	pad.pressed = true
 	g._input(pad)
 	check(s.level == 2, "Pad level toggle")
+	g._input(pad)
+	check(s.level == 3, "Pad reaches Level 3")
+	g._input(pad)
+	check(s.level == 1, "Pad wraps to first level")
 	press(KEY_ESCAPE)
 	check(menu.screen == "solo" and menu.cursor_index == 2, "Solo return")
+	press(KEY_DOWN)
+	press(KEY_ENTER)
+	check(menu.screen == "arcade", "Arcade still opens after all stages")
+	press(KEY_ESCAPE)
+	press(KEY_ESCAPE)
+	menu.go(g, "home")
+	press(KEY_ENTER)
+	press(KEY_SPACE)
+	check(g.mode == "ready" and g.sim.players.size() == 4 and g.devices == roster and not g.sim.potato.active,
+		"Back to four-seat Classic")
 
 
 func run():
@@ -144,8 +220,30 @@ func run():
 			check(room.ID not in ids, "Unique ID")
 			ids.append(room.ID)
 			simulate(room, sets[row][stage])
+	retry_finals()
 	Pilot.Rivals.verify(check)
 	progression()
+	g.free()
+	g = load("res://scenes/arena.tscn").instantiate()
+	g.quick_challenges = true
+	g.sprint.records.folder = "user://guest-%d" % OS.get_process_id()
+	root.add_child(g)
+	g.set_physics_process(false)
+	g.set_process(false)
+	g.muted = true
+	check(g.roster.home.screen == "input", "Challenges shortcut asks for input")
+	press(KEY_ENTER)
+	check(g.roster.home.screen == "challenges" and g.devices.size() == 1, "Shortcut goes to picker")
+	g.collection.bind_seat(g, 0, -1)
+	for row in 2:
+		g.sprint.select_level(g, 0, row + 1)
+		press(KEY_ENTER)
+		play(Pilot.gold(sets[row][0], g.sprint.room))
+		check(g.sprint.unlocked(-1, 0, row + 2), "Guest session progression")
+		press(KEY_ESCAPE)
+	var fresh = load("res://code/ui/challenges/sprint.gd").new()
+	fresh.records.folder = g.sprint.records.folder
+	check(not fresh.unlocked(-1, 0, 3), "Guest gate disappears on quit")
 	print("Pilot: %d checks, %d failures" % [checks, failures])
 	g.free()
 	quit(failures)

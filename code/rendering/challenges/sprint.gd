@@ -173,8 +173,9 @@ func sunset(g, run):
 		g.box(15, 126, 28, 4, g.INK)
 		for i in 9:
 			g.box(16 + i * 3, 126 + i % 2 * 2, 3, 2, g.MILK)
+		var start_x = 65 if Routes.level(run.room) == 3 else 40
 		for i in 3:
-			g.stamp(ARROW, 40 + 6 * i, 116, {"x":g.MILK if i == int(g.clock_time * 6) % 3 else g.GOLD})
+			g.stamp(ARROW, start_x + 6 * i, 116, {"x":g.MILK if i == int(g.clock_time * 6) % 3 else g.GOLD})
 
 
 func ghost(g, track, tick):
@@ -263,14 +264,14 @@ func split_table(g, run, prior):
 	g.box(157, 44, 134, 1, g.VIOLET)
 	var last = 0
 	for i in run.room.SPLITS.size():
-		var y = 51 + roundi(i * 65.0 / (run.room.SPLITS.size() - 1))
+		var y = 50 + roundi(i * 70.0 / (run.room.SPLITS.size() - 1))
 		var bell_row = i == run.room.SPLITS.size() - 1
 		var tick = run.crossings[i] if i < run.crossings.size() else 0
 		var best = prior[i] if i < prior.size() else 0
 		if bell_row:
-			g.plate(157, y - 3, 134, 11, g.VIOLET, g.NAVY)
+			g.plate(157, y - 2, 134, 9, g.VIOLET, g.NAVY)
 		elif i % 2:
-			g.box(157, y - 3, 134, 11, g.NAVY)
+			g.box(157, y - 1, 134, 7, g.NAVY)
 		g.label(run.room.SPLITS[i], 170, y, g.GOLD if bell_row else g.MILK, 1, true)
 		g.label(Attempt.time_text(tick - last, run.room) if tick else "-", 195, y, g.DIM, 1, true)
 		g.label(Attempt.time_text(tick, run.room) if tick else "-", 220, y, g.MILK, 1, true)
@@ -383,9 +384,9 @@ func result(g, run, previous, age):
 			if run.kind == Ballet:
 				label = "New best  +" if delta < 0 else "Behind  -"
 			line = label + Attempt.time_text(absi(delta))
-	g.label(line, 87, 77, c, 1, true)
+	g.label(line, 87, 75, c, 1, true)
 	if g.sprint.unlocked_now:
-		g.label("LEVEL %d UNLOCKED" % (g.sprint.level + 1), 87, 96, g.GOLD, 1, true)
+		g.label("LEVEL %d UNLOCKED" % (g.sprint.level + 1), 87, 94, g.GOLD, 1, true)
 	var records = g.sprint.records
 	var best = records.best(g.sprint.profile)
-	g.label(records.label_for(g.sprint.profile) + "  " + (Attempt.time_text(best, run.room) if best else "--.--"), 87, 89, g.MINT, 1, true)
+	g.label(records.label_for(g.sprint.profile) + "  " + (Attempt.time_text(best, run.room) if best else "--.--"), 87, 85, g.MINT, 1, true)

@@ -18,6 +18,7 @@ var highlights = preload("res://code/ui/highlights.gd").new()
 var series = preload("res://code/gameplay/series.gd").new()
 var brains = []
 var crt = ColorRect.new()
+var quick_challenges = "--challenges" in OS.get_cmdline_user_args()
 var quick_claw = "--claw-lab" in OS.get_cmdline_user_args()
 var quick_lab = "--map-lab" in OS.get_cmdline_user_args()
 var collection = Closet.new()
@@ -118,7 +119,10 @@ func _ready():
 	var args = OS.get_cmdline_user_args()
 	var party_game = ["--hot-potato", "--losers-pick", "--teams"].find_custom(func(flag): return flag in args)
 	lobby()
-	if quick_lab or quick_claw:
+	if quick_challenges:
+		roster.home.pending = 2
+		roster.home.go(self, "input")
+	elif quick_lab or quick_claw:
 		roster.home.go(self, "input")
 	elif party_game >= 0 or "--save-a-party" in args:
 		roster.toggle(self, pads.front() if not pads.is_empty() else -2)

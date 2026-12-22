@@ -65,6 +65,7 @@ func back(g):
 		"input":
 			g.quick_lab = false
 			g.quick_claw = false
+			g.quick_challenges = false
 			go(g, "home", pending)
 		"games":
 			if changing_game:
@@ -122,6 +123,11 @@ func select(g, device):
 		if device == null or device < 0:
 			device = cursor_index - 2
 		go(g, "home", pending)
+		if g.quick_challenges:
+			g.quick_challenges = false
+			g.roster.toggle(g, device)
+			go(g, "challenges")
+			return
 		if g.quick_claw:
 			g.quick_claw = false
 			g.roster.toggle(g, device)

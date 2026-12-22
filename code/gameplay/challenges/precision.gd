@@ -6,11 +6,19 @@ const Sender = preload("res://assets/challenges/return_to_sender.gd")
 const ArrowAlt = preload("res://assets/challenges/one_arrow_2.gd")
 const BalletAlt = preload("res://assets/challenges/bullet_ballet_2.gd")
 const SenderAlt = preload("res://assets/challenges/return_to_sender_2.gd")
+const ArrowFinal = preload("res://assets/challenges/one_arrow_3.gd")
+const BalletFinal = preload("res://assets/challenges/bullet_ballet_3.gd")
+const SenderFinal = preload("res://assets/challenges/return_to_sender_3.gd")
 const ROOMS = [Arrow, Ballet, Sender]
 const ALTS = [ArrowAlt, BalletAlt, SenderAlt]
+const FINALS = [ArrowFinal, BalletFinal, SenderFinal]
+const ARCHERY = [Arrow, ArrowAlt, ArrowFinal]
+const CONCERT = [Ballet, BalletAlt, BalletFinal]
+const DUEL = [Sender, SenderAlt, SenderFinal]
 const EXTRA = ["arrow_ready", "ballet_warn", "ballet_sweep", "sender_warn"]
 var held = false
 var shield_break = 0
+var shields_broken = 0
 var missile = {}
 var lined_up = false
 var cue = ""
@@ -20,9 +28,9 @@ func setup(s, room):
 	var p = s.players[0]
 	p.face = 1
 	p.aim = Vector2.RIGHT
-	p.gun = 1 if room in [Arrow, ArrowAlt] else s.Combat.BAT if room in [Sender, SenderAlt] else -1
+	p.gun = 1 if room in ARCHERY else s.Combat.BAT if room in DUEL else -1
 	p.ammo = 1 if p.gun >= 0 else 0
-	if room in [Sender, SenderAlt]:
+	if room in DUEL:
 		var q = s.players[1]
 		q.pos = room.GUNNER * 4
 		q.last_pos = q.pos
@@ -33,6 +41,10 @@ func setup(s, room):
 		q.ammo = 1
 
 
+static func shield_count(room):
+	return 2 if room == SenderFinal else 1 if room == SenderAlt else 0
+
+
 func launch_tick(room):
 	return shield_break + room.SECOND_DELAY if shield_break else room.LAUNCH
 
@@ -40,7 +52,7 @@ func launch_tick(room):
 func inputs(s, run, mask):
 	cue = ""
 	mask &= ~(s.THROW | s.GRAB)
-	if run.room in [Sender, SenderAlt]:
+	if run.room in DUEL:
 		var left = launch_tick(run.room) - run.ticks
 		if left in [120, 60, 30]:
 			cue = "sender_warn"
@@ -51,9 +63,9 @@ func inputs(s, run, mask):
 		held = bool(pressed)
 		var action = s.FIRE if not left else 0
 		if shield_break and run.ticks - shield_break <= 60:
-			action = s.JUMP
+			action = s.JUMP if shields_broken == 1 else s.DOWN | s.JUMP
 		return [mask, action]
-	return [mask & ~s.FIRE if run.room in [Ballet, BalletAlt] else mask]
+	return [mask & ~s.FIRE if run.room in CONCERT else mask]
 
 
 func mark(run):
@@ -65,11 +77,11 @@ func resolve(s, run):
 	var p = s.players[0]
 	if not p.alive or p.pos.y > s.bounds.y:
 		run.verdict = "Hit!" if not p.alive and p.pos.y <= s.bounds.y else "Fell off"
-		if run.room in [Ballet, BalletAlt]:
+		if run.room in CONCERT:
 			finish_phrase(run)
-	elif run.room in [Arrow, ArrowAlt]:
+	elif run.room in ARCHERY:
 		archery(s, run, p)
-	elif run.room in [Ballet, BalletAlt]:
+	elif run.room in CONCERT:
 		dance(s, run, p)
 	else:
 		return_shot(s, run)
@@ -150,8 +162,8 @@ func dance(s, run, p):
 func return_shot(s, run):
 	var enemy = s.players[1]
 	var launch = launch_tick(run.room)
-	var shield = run.room == SenderAlt and not shield_break
-	var returned_at = 4 if shield_break else 2
+	var shield = shields_broken < shield_count(run.room)
+	var returned_at = 2 + 2 * shields_broken
 	if run.ticks == launch and s.shots.size() == 1:
 		var incoming = s.shots[0]
 		if incoming.owner == enemy.id and incoming.gun == 0 and not incoming.thrown and not incoming.get("returned", false):
@@ -162,9 +174,9 @@ func return_shot(s, run):
 				mark(run)
 	if missile and run.passed == returned_at - 1 and missile.owner == 0 and missile.get("returned", false):
 		mark(run)
-	if shield and run.passed == returned_at and enemy.alive and missile.pos.x >= SenderAlt.SHIELD_X * 4:
+	if shield and run.passed == returned_at and enemy.alive and missile.pos.x >= run.room.SHIELD_X * 4:
 		# Intercept the original returned shot at the shield, before it
-		# reaches the shooter. The shooter then jumps to the upper perch.
+		# reaches the shooter. The shooter then switches perches.
 		if (
 			s.shots.size() != 1 or not is_same(s.shots[0], missile)
 			or missile.owner != 0 or not missile.get("returned", false)
@@ -175,6 +187,7 @@ func return_shot(s, run):
 		s.shots.erase(missile)
 		missile = {}
 		shield_break = run.ticks
+		shields_broken += 1
 		enemy.ammo = 1
 		mark(run)
 		return

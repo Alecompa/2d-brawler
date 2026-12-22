@@ -25,15 +25,16 @@ func run():
 	var groups = Pilot.levels()
 	for stage in s.Routes.ROOMS.size():
 		var x = 80 + 26 * stage
-		click(x, 45)
-		check(s.room_index == stage and s.level == 2, "Preview")
-		await frame("l2s%d-locked" % (stage + 1))
-		click(160, 146)
-		check(s.level == 1 and g.mode == "lobby", "Go to prior level")
+		for row in range(s.LEVELS.size() - 1, 0, -1):
+			click(x, s.Picker.cell(stage, row).get_center().y)
+			check(s.room_index == stage and s.level == row + 1, "Preview")
+			await frame("l%ds%d-locked" % [row + 1, stage + 1])
+			click(160, 146)
+			check(s.level == row and g.mode == "lobby", "Go to prior level")
 		for row in s.LEVELS.size():
 			var slug = "l%ds%d" % [row + 1, stage + 1]
 			var samples = groups[row][stage]
-			click(x, 30 + 15 * row)
+			click(x, s.Picker.cell(stage, row).get_center().y)
 			check(s.level == row + 1 and s.room_index == stage, "Grid " + slug)
 			await frame(slug + "-card")
 			click(160, 146)
@@ -61,11 +62,11 @@ func run():
 			click(250, 146)
 	for row in s.LEVELS.size():
 		for stage in s.Routes.ROOMS.size():
-			click(80 + 26 * stage, 30 + 15 * row)
+			click(80 + 26 * stage, s.Picker.cell(stage, row).get_center().y)
 			check(s.medal_rank(s.card_profile(g), stage, row + 1) == 0, "Gold grid")
 			await frame("l%ds%d-full" % [row + 1, stage + 1])
 	click(292, 12)
-	check(home.screen == "solo", "Back from Level 2")
+	check(home.screen == "solo", "Back from Level 3")
 	print("Pilot renders: ", failures, " failures")
 	g.free()
 	quit(failures)

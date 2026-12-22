@@ -26,8 +26,10 @@ func key(g, x, y, tint):
 
 
 func thumbnail(g, x, y, room):
-	var heist = room in [Rivals.Burglar, Rivals.ALTS[0]]
+	var heist = room in [Rivals.Burglar, Rivals.ALTS[0], Rivals.FINALS[0]]
 	var sky = Color("de5c79") if heist else Color("246679")
+	if room in Rivals.FINALS:
+		sky = Color("ef9747") if heist else Color("3552cd")
 	g.draw_set_transform(Vector2(x, y))
 	g.box(-1, -1, 106, 56, g.VIOLET)
 	for i in 18:
@@ -57,11 +59,17 @@ func thumbnail(g, x, y, room):
 	if heist:
 		g.plate(5, 6, 12, 14, g.MINT)
 		g.stamp(PAW, 7, 10, {"x":g.MINT})
+	if room == Rivals.FINALS[0]:
+		g.plate(91, 33, 11, 11, g.GOLD)
+		g.label("B", 96, 36, g.GOLD, 1, true)
+	elif room == Rivals.FINALS[1]:
+		g.plate(42, 7, 24, 13, g.GOLD)
+		g.label("2X", 54, 11, g.GOLD, 1, true)
 	g.cat_icon(Vector2(9, 39), 0, g.PINK)
 	g.draw_set_transform(Vector2.ZERO)
 
 
-func door(g, pos, open, vault):
+func door(g, pos, open, vault, name_tag = ""):
 	var x = pos.x
 	var y = pos.y
 	var c = g.MINT if open else g.DIM
@@ -81,7 +89,8 @@ func door(g, pos, open, vault):
 				g.box(x - 8 + i * 5, y - 23, 2, 22, g.VIOLET)
 		else:
 			g.box(x - 11, y - 1, 23, 2, c)
-	badge(g, x, y - 41, "SAFE" if vault else "EXIT", c)
+	var caption = "SAFE" if vault else "EXIT"
+	badge(g, x, y - 41, caption + name_tag, c)
 
 
 func market(g, run):
@@ -91,11 +100,19 @@ func market(g, run):
 		var f = run.room.DECKS[i]
 		if f[1] <= 110 and f[2] - f[0] >= 55:
 			g.districts.market(g, f[0], f[1] + 5, f[2] - f[0], g.clock_time, i)
-	var extra = run.room == Rivals.ALTS[0]
-	if extra:
-		door(g, run.room.VAULT, run.passed == 3, true)
-	if not extra or run.passed >= 3:
-		door(g, run.room.EXIT, run.passed == run.room.SPLITS.size() - 1, false)
+	if run.room == Rivals.FINALS[0]:
+		if run.passed <= 3:
+			door(g, run.room.VAULT, run.passed == 3, true, " A")
+		elif run.passed == 4:
+			door(g, run.room.SECOND, true, true, " B")
+		else:
+			door(g, run.room.EXIT, true, false)
+	else:
+		var extra = run.room == Rivals.ALTS[0]
+		if extra:
+			door(g, run.room.VAULT, run.passed == 3, true)
+		if not extra or run.passed >= 3:
+			door(g, run.room.EXIT, run.passed == run.room.SPLITS.size() - 1, false)
 	for i in range(1, 4):
 		var q = s.players[i]
 		var pos = g.game.screen_pos(q)
@@ -114,6 +131,14 @@ func voltage(g, run):
 	var s = g.game.sim
 	var room = run.room
 	var left = room.LIMIT - run.ticks
+	var elapsed = run.ticks - run.rivals.wave_start
+	if room == Rivals.FINALS[1]:
+		var second = run.rivals.wave_start > 0
+		var c = g.GOLD if second else g.MINT
+		badge(g, 160, 26, "WAVE 2" if second else "WAVE 1", c)
+		for j in 3:
+			var lit = run.passed >= (4 if second else 1) + j
+			g.box(150 + j * 7, 39, 5, 2, c if lit else g.VIOLET)
 	for i in 9:
 		var c = g.GOLD if i < 3 else g.MINT
 		g.box(3 + 35 * i, 17, 33, 2, g.VIOLET)
@@ -124,8 +149,8 @@ func voltage(g, run):
 		if not q.alive:
 			g.stamp(TICK, pos.x - 4, pos.y - 8, {"x":g.MINT})
 			continue
-		var wait = Rivals.until_shot(room, i, run.ticks)
-		var shield = Rivals.shielded(room, i, run.ticks)
+		var wait = Rivals.until_shot(room, i, elapsed)
+		var shield = Rivals.shielded(room, i, elapsed)
 		var c = g.PINK if wait <= Rivals.WARN else g.MINT if shield else g.GOLD
 		if wait <= Rivals.WARN:
 			for j in range(15, 320, 8):
@@ -147,9 +172,11 @@ func voltage(g, run):
 
 func goal(run):
 	if run.kind == Rivals.Nine:
-		return "KO %d/3  AMMO %d" % [run.passed, run.rivals.ammo]
+		return "KO %d/%d  AMMO %d" % [run.passed, run.room.SPLITS.size(), run.rivals.ammo]
 	if run.passed < 3:
 		return "KEYS %d / 3" % run.passed
+	if run.room == Rivals.FINALS[0]:
+		return "← SAFE A" if run.passed == 3 else "SAFE B →" if run.passed == 4 else "← EXIT"
 	if run.room == Rivals.ALTS[0]:
 		return "← SAFE" if run.passed == 3 else "EXIT →"
 	return "← EXIT"

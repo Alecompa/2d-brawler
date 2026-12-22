@@ -51,9 +51,10 @@ GROUPS = {
 
 def groups(path):
     name = Path(path).stem
-    if "/challenges/" in path or path in {"tests/fixtures/sprint.gd", "tests/fixtures/routes.gd", "tests/fixtures/precision.gd",
-                                              "tests/fixtures/route_alts.gd", "tests/fixtures/precision_alts.gd",
-                                              "tests/fixtures/rivals.gd", "tests/fixtures/pilot.gd"}:
+    if "/challenges/" in path or (path.startswith("tests/fixtures/") and name in {
+        "sprint", "routes", "precision", "route_alts", "precision_alts", "rivals", "pilot",
+        "route_finals", "precision_finals", "rival_finals",
+    }):
         return "sprint sprint_records challenge_routes precision pilot rendering/pilot rendering/sprint rendering/challenge_routes rendering/precision foley"
     if path.startswith("tests/fixtures/"):
         if name in {"escape_clips", "gear_clips", "hazard_clips", "matchup_clips",

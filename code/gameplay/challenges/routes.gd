@@ -8,8 +8,12 @@ const Rivals = preload("res://code/gameplay/challenges/rivals.gd")
 const SprintAlt = preload("res://assets/challenges/sunset_sprint_2.gd")
 const LavaAlt = preload("res://assets/challenges/floor_is_lava_2.gd")
 const DeliveryAlt = preload("res://assets/challenges/delivery_cat_2.gd")
+const SprintFinal = preload("res://assets/challenges/sunset_sprint_3.gd")
+const LavaFinal = preload("res://assets/challenges/floor_is_lava_3.gd")
+const DeliveryFinal = preload("res://assets/challenges/delivery_cat_3.gd")
 const ROOMS = [Sprint, Lava, Delivery] + Precision.ROOMS + Rivals.ROOMS
 const ALTS = [SprintAlt, LavaAlt, DeliveryAlt] + Precision.ALTS + Rivals.ALTS
+const FINALS = [SprintFinal, LavaFinal, DeliveryFinal] + Precision.FINALS + Rivals.FINALS
 const EXTRA_CUES = ["lava_burn", "courier_drop", "courier_tick", "courier_out"]
 var carrying = false
 var parcel = Vector2.ZERO
@@ -21,11 +25,13 @@ var cue = ""
 
 static func kind(room):
 	var i = ALTS.find(room)
+	if i < 0:
+		i = FINALS.find(room)
 	return ROOMS[i] if i >= 0 else room
 
 
 static func level(room):
-	return 2 if room in ALTS else 1
+	return 2 if room in ALTS else 3 if room in FINALS else 1
 
 
 static func valid(room):

@@ -3,7 +3,9 @@ extends RefCounted
 const Attempt = preload("res://code/gameplay/challenges/attempt.gd")
 const Lava = Attempt.Routes.Lava
 const LavaAlt = Attempt.Routes.LavaAlt
+const LavaFinal = Attempt.Routes.LavaFinal
 const DeliveryAlt = Attempt.Routes.DeliveryAlt
+const DeliveryFinal = Attempt.Routes.DeliveryFinal
 const BOX = [
 	"..#########..", ".#yyywwwyyy#.", "#yooowwwoooy#",
 	"#yyyywwyyyyy#", "#yo#######oo#", "#yo#wwwww#oo#",
@@ -54,20 +56,28 @@ func thumbnail(g, x, y, room):
 		var width = roundi((f[2] - f[0]) * 0.325)
 		g.box(left, top, width, 4, g.INK)
 		g.box(left, top, width, 1, g.GOLD if hot and i in room.LIFTS else g.MINT)
-	if room == LavaAlt:
-		g.plate(89, 6, 11, 14, g.MINT)
-		g.stamp(PAW, 91, 10, {"x":g.MINT})
+	if room in [LavaAlt, LavaFinal]:
+		if room == LavaFinal:
+			g.plate(0, 27, 11, 14, g.MINT)
+			g.stamp(PAW, 2, 31, {"x":g.MINT})
+			g.plate(89, 8, 10, 11, g.GOLD)
+			g.label("3", 94, 11, g.GOLD, 1, true)
+		else:
+			g.plate(89, 6, 11, 14, g.MINT)
+			g.stamp(PAW, 91, 10, {"x":g.MINT})
 		g.plate(89, 26, 10, 11, g.GOLD)
 		g.label("1", 94, 29, g.GOLD, 1, true)
 		g.plate(5, 11, 10, 11, g.GOLD)
 		g.label("2", 10, 14, g.GOLD, 1, true)
-	elif room == DeliveryAlt:
-		package(g, 9, 28, true)
-		g.plate(13, 3, 15, 15, g.MINT)
-		g.label("↓", 20, 5, g.MINT, 2, true)
-		g.plate(89, 24, 12, 12, g.GOLD)
-		for j in 4:
-			g.box(91 + j * 2, 27, 1, 6, g.GOLD)
+	elif room in [DeliveryAlt, DeliveryFinal]:
+		package(g, 9, roundi(room.PACKAGE.y * 0.325), true)
+		var x_post = 81 if room == DeliveryFinal else 20
+		var y_post = 6 if room == DeliveryFinal else 3
+		g.plate(x_post - 7, y_post, 15, 15, g.MINT)
+		g.label("↓", x_post, y_post + 2, g.MINT, 2, true)
+		barcode(g, 89, 24)
+		if room == DeliveryFinal:
+			barcode(g, 14, 5)
 	elif hot:
 		g.plate(4, 6, 11, 14, g.MINT)
 		g.stamp(PAW, 6, 10, {"x":g.MINT})
@@ -77,8 +87,15 @@ func thumbnail(g, x, y, room):
 		package(g, 9, 28, true)
 		g.plate(88, 8, 15, 15, g.MINT)
 		g.label("↓", 95, 10, g.MINT, 2, true)
-	g.cat_icon(Vector2(10 if hot else 19, 35), 0, g.PINK)
+	var cat_x = 20 if room == LavaFinal else 10 if hot else 19
+	g.cat_icon(Vector2(cat_x, 35), 0, g.PINK)
 	g.draw_set_transform(Vector2.ZERO)
+
+
+func barcode(g, x, y):
+	g.plate(x, y, 12, 12, g.GOLD)
+	for j in 4:
+		g.box(x + 2 + j * 2, y + 3, 1, 6, g.GOLD)
 
 
 func marker(g, x, y, title, tint):
@@ -107,7 +124,7 @@ func molten(g, run):
 		var f = g.game.sim.machines.drawn_floor(g.game.sim, i, g.game.render_fraction())
 		var x = roundi(f[0] / 4)
 		var top = roundi(f[1] / 4)
-		var base = room.DECKS[2][1] if room == LavaAlt and i == 8 else y
+		var base = room.DECKS[2][1] if i == 8 else y
 		for xx in [x + 4, x + 26]:
 			g.box(xx, top + 6, 4, base - top - 6, g.INK)
 			g.box(xx + 1, top + 6, 1, base - top - 6, g.DIM)
@@ -118,22 +135,24 @@ func molten(g, run):
 				g.box(x + 1 + j * 6 + k, top + 3 + k, 3, 1, g.GOLD)
 		g.plate(x + 11, top + 2, 12, 9, g.MINT)
 		g.label("↑" if room.height(i, run.ticks + 1) < f[1] / 4 else "↓", x + 17, top + 4, g.MINT, 1, true)
-	var twin = room == LavaAlt
-	var opened = run.passed >= (4 if twin else 2)
+	var opened = run.passed >= room.SPLITS.size() - 2
 	var c = g.MINT if opened else g.DIM
 	var x = room.EXIT.x
-	g.plate(x - 13, 33, 27, 27, c, g.NAVY)
-	g.plate(x - 9, 37, 19, 24, g.INK)
-	g.stamp(PAW, x - 3, 44, {"x":c})
+	var top = room.EXIT.y - 27
+	g.plate(x - 13, top, 27, 27, c, g.NAVY)
+	g.plate(x - 9, top + 4, 19, 24, g.INK)
+	g.stamp(PAW, x - 3, top + 11, {"x":c})
 	if not opened:
 		for i in 4:
-			g.box(x - 9 + i * 5, 38, 2, 21, STEEL)
-	marker(g, x, 20, "EXIT", c)
-	lever(g, room.SWITCH, "1" if twin else "SWITCH", run.passed >= 2, true)
-	if twin:
-		lever(g, room.SECOND, "2", opened, run.passed >= 2)
+			g.box(x - 9 + i * 5, top + 5, 2, 21, STEEL)
+	marker(g, x, top - 13, "EXIT", c)
+	lever(g, room.SWITCH, "SWITCH" if room == Lava else "1", run.passed >= 2, true)
+	if room != Lava:
+		lever(g, room.SECOND, "2", run.passed >= 4, run.passed >= 2)
+	if room == LavaFinal:
+		lever(g, room.THIRD, "3", opened, run.passed >= 4)
 	if not run.ticks:
-		g.stamp(["..xx....xx..","...xx....xx.","....xx....xx","...xx....xx.","..xx....xx.."], 40, 116, {"x":g.GOLD})
+		g.stamp(["..xx....xx..","...xx....xx.","....xx....xx","...xx....xx.","..xx....xx.."], room.SPAWN.x + 14, 116, {"x":g.GOLD})
 
 
 func lever(g, pos, number, flipped, powered):
@@ -150,17 +169,17 @@ func lever(g, pos, number, flipped, powered):
 	marker(g, x, y - 36, "ON" if flipped else number, c)
 
 
-func scanner(g, run):
-	var pos = run.room.SCAN
-	var done = run.passed >= 2
-	var c = g.MINT if done else g.GOLD if run.route.carrying else g.DIM
+func scanner(g, run, pos, split, title):
+	var done = run.passed > split
+	var active = run.passed == split and run.route.carrying
+	var c = g.MINT if done else g.GOLD if active else g.DIM
 	g.plate(pos.x - 12, pos.y - 22, 25, 22, c, g.NAVY)
 	for i in 7:
 		g.box(pos.x - 9 + i * 3, pos.y - 17, 1 + i % 2, 12, c)
 	var scan_y = pos.y - 16 + roundi(5 * sin(run.ticks * 0.06))
 	g.box(pos.x - 13, scan_y - 1, 27, 3, g.INK)
 	g.box(pos.x - 13, scan_y, 27, 1, g.MILK)
-	marker(g, pos.x, pos.y - 34, "OK" if done else "SCAN", c)
+	marker(g, pos.x, pos.y - 34, "OK" if done else title, c)
 
 
 func freight(g, run):
@@ -173,10 +192,12 @@ func freight(g, run):
 		g.box(x, 147, 7, 7, STEEL)
 		g.label("→", x + 2, 148, g.MILK)
 	var ready = state.carrying
-	var scan = run.room == DeliveryAlt
+	var scan = run.room in [DeliveryAlt, DeliveryFinal]
 	if scan:
-		scanner(g, run)
-	var color = g.MINT if ready and (not scan or run.passed >= 2) else g.DIM
+		scanner(g, run, run.room.SCAN, 1, "SCAN 1" if run.room == DeliveryFinal else "SCAN")
+	if run.room == DeliveryFinal:
+		scanner(g, run, run.room.SECOND, 2, "SCAN 2")
+	var color = g.MINT if ready and (not scan or run.passed >= run.room.SPLITS.size() - 1) else g.DIM
 	var chute = run.room.CHUTE
 	g.plate(chute.x - 14, chute.y - 28, 29, 28, color, g.NAVY)
 	g.plate(chute.x - 11, chute.y - 16, 23, 12, g.INK)
@@ -193,7 +214,7 @@ func freight(g, run):
 		var hot = t >= state.recover_at
 		package(g, pos.x, pos.y, hot)
 		if scan and not run.passed:
-			marker(g, 17, 54, "BOX", g.GOLD)
+			marker(g, 17, run.room.PACKAGE.y - 32, "BOX", g.GOLD)
 		else:
 			marker(g, clampi(pos.x, 23, 297), maxi(20, pos.y - 32), "PICK UP" if hot else "DROPPED", g.GOLD if hot else g.PINK)
 
@@ -214,14 +235,20 @@ func fuse(g, run, left):
 
 
 func goal(run):
-	if run.room == LavaAlt:
-		return "SWITCH 1 →" if run.passed < 2 else "← SWITCH 2" if run.passed < 4 else "EXIT →"
+	if run.room in [LavaAlt, LavaFinal]:
+		if run.passed < 4:
+			return "SWITCH 1 →" if run.passed < 2 else "← SWITCH 2"
+		if run.room == LavaFinal:
+			return "SWITCH 3 →" if run.passed < 6 else "← EXIT"
+		return "EXIT →"
 	if run.kind == Lava:
 		return "SWITCH →" if run.passed < 2 else "← EXIT"
 	if not run.passed:
 		return "← GET BOX"
 	if not run.route.carrying:
 		return "GET BOX!"
+	if run.room == DeliveryFinal and run.passed < 3:
+		return "SCAN 1 →" if run.passed < 2 else "← SCAN 2"
 	if run.room == DeliveryAlt:
 		return "SCAN →" if run.passed < 2 else "← CHUTE"
 	return "CHUTE →"
