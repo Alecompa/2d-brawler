@@ -35,6 +35,7 @@ def changed(base):
 
 # Paths may select several groups, e.g. a weapon sprite also exercises rendering.
 GROUPS = {
+    "delivery": "arcade arcade_crane arcade_roof arcade_ticket arcade_shift rendering/arcade train bot parcel mechanisms audio ui_flow",
     "weapons": "arena_hazards combat_drills return_fire escapes stolen_gear parcel bot replay_library",
     "arenas": "arena_hazards arena_rotation mechanisms scenery variants districts concert dark_orbit "
               "eruption train parcel camera bot rendering/remaster",
@@ -51,11 +52,15 @@ GROUPS = {
 
 def groups(path):
     name = Path(path).stem
-    if "/challenges/" in path or (path.startswith("tests/fixtures/") and name in {
+    if path == "Play Challenges.command" or "/challenges/" in path or (path.startswith("tests/fixtures/") and name in {
         "sprint", "routes", "precision", "route_alts", "precision_alts", "rivals", "pilot",
         "route_finals", "precision_finals", "rival_finals",
     }):
         return "sprint sprint_records challenge_routes precision pilot rendering/pilot rendering/sprint rendering/challenge_routes rendering/precision foley"
+    if path in {"Play Arcade.command", "tests/fixtures/delivery.gd"}:
+        return "delivery"
+    if path.startswith(("assets/arcade/", "code/gameplay/arcade/", "code/ui/arcade/", "code/rendering/arcade/")):
+        return "delivery"
     if path.startswith("tests/fixtures/"):
         if name in {"escape_clips", "gear_clips", "hazard_clips", "matchup_clips",
                     "trick_clips", "final_clips", "combat_drills"}:
@@ -74,6 +79,8 @@ def groups(path):
     if path.startswith("assets/art/wardrobe/"):
         return "looks network"
     if path.startswith("code/ui/"):
+        if name in {"home", "home_art"}:
+            return "ui delivery pilot sprint rendering/pilot rendering/sprint hot_lobby pick_lobby team_lobby"
         if name in {"tuning", "movement_panel"}:
             return "motion ui"
         if name in {"collection", "wardrobe"}:

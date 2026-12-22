@@ -32,6 +32,7 @@ const KEYS = [
 	[KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_CTRL, KEY_SEMICOLON, KEY_APOSTROPHE, KEY_L, KEY_O, KEY_P]
 ]
 var sim = Sim.new()
+var arcade
 var net = preload("res://code/network/network.gd").new()
 var sky = Skyline.new()
 const ART_BORDER = 32
@@ -122,6 +123,8 @@ func _ready():
 	if quick_challenges:
 		roster.home.pending = 2
 		roster.home.go(self, "input")
+	elif "--arcade" in args:
+		roster.home.start_arcade(self)
 	elif quick_lab or quick_claw:
 		roster.home.go(self, "input")
 	elif party_game >= 0 or "--save-a-party" in args:
@@ -176,7 +179,8 @@ func update_view(dt):
 		camera.zoom = source.zoom
 		camera.center = (Vector2(160, 90) - source.origin) / source.zoom
 	else:
-		camera.update(sim, dt, scale_factor, mode == "lobby", render_fraction())
+		var full_stage = mode == "lobby" or (arcade and arcade.stop in ["crane", "roof"])
+		camera.update(sim, dt, scale_factor, full_stage, render_fraction())
 		camera.offset += impact.kick
 	if sky.index != source.sim.map:
 		sky.index = source.sim.map
@@ -266,7 +270,8 @@ func connection(id, connected):
 			ui.pad_input = true
 			pads.append(id)
 	else:
-		highlights.library.cancel()
+		if not arcade:
+			highlights.library.cancel()
 		pads.erase(id)
 		if roster.driver == id:
 			roster.focus = false
@@ -283,7 +288,9 @@ func connection(id, connected):
 		if mode == "sprint":
 			sprint.pause(self)
 			return
-		if mode == "lobby":
+		if arcade:
+			arcade.pause(self)
+		elif mode == "lobby":
 			remove_seat(devices.find(id))
 			lobby()
 		elif sim.teams.active:
@@ -331,9 +338,10 @@ func lobby():
 
 func reset_view(keep_history = false):
 	impact = Impact.new()
-	if not keep_history and sim.round_no <= 1:
-		highlights.reset(series.games > 0 and mode != "lobby")
-	net.reset_round()
+	if not arcade:
+		if not keep_history and sim.round_no <= 1:
+			highlights.reset(series.games > 0 and mode != "lobby")
+		net.reset_round()
 	surface.size = Vector2i(sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
 	team_scored = false
 	cards = Cards.new()
@@ -455,6 +463,10 @@ func toggle_device(id):
 
 
 func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and arcade:
+		if mode in ["ready", "play", "result"] and not paused:
+			arcade.pause(self)
+		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if mode == "sprint":
 			sprint.pause(self)
@@ -489,6 +501,9 @@ func _input(e):
 		ui.pad_input = false
 	if mode == "sprint":
 		sprint.handle(self, e)
+		return
+	if arcade:
+		arcade.handle(self, e)
 		return
 	if highlights.automatic and mode == "over":
 		if highlights.skip(e):
@@ -611,6 +626,9 @@ func step_game(dt):
 	if mode == "sprint":
 		sprint.step(self, controls(devices[0]))
 		return
+	if arcade:
+		arcade.step(self, dt)
+		return
 	for i in devices.size():
 		if devices[i] == BOT:
 			brains[i].level = bot_level(i)
@@ -683,15 +701,18 @@ func _process(dt):
 				var p = sim.players[sim.potato.victim]
 				Effects.spawn(self, ["detonate", p.pos - Vector2(0, 22), p.id, 65])
 	impact.update(self, dt)
-	highlights.update(self, dt)
-	if not highlights.automatic:
-		ui.podium.update(self, dt)
+	if not arcade:
+		highlights.update(self, dt)
+		if not highlights.automatic:
+			ui.podium.update(self, dt)
 	mixer.update_coils(sim, mode == "play" and not paused)
 	mixer.update_ambience(sim.map if mode in ["ready", "play", "result"] else -1, paused, dt)
 	if mode == "play" and not paused:
 		alerts.update(self)
 	ui.picker.update(self, ui)
 	mixer.update_music(sim, mode, paused, bindings.adaptive, clock_time, dt)
+	if arcade:
+		arcade.music.update(self, arcade, dt)
 	update_view(dt)
 	if not paused:
 		if sim.slow > 0:
@@ -919,6 +940,9 @@ func screen_pos(body):
 func _draw():
 	if mode == "sprint":
 		sprint.draw(self)
+		return
+	if arcade:
+		arcade.ticket.draw(self, arcade)
 		return
 	if highlights.showing:
 		TeamArt.markers(self, highlights.view)

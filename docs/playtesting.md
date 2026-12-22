@@ -56,6 +56,22 @@ Use **Home → Party Night** or start from source with `godot --path . -- --hot-
 4. **Save a party** · Save Teams with a two-map rotation and one optional weapon disabled. Change the rules and cancel an overwrite. Restart, switch outfits, preview the slot and apply it. Confirm the saved arena order, sides and weapon pool return while each player keeps their new look. Return Home and check the previous Versus rules and rotation.
 5. **LAN** · Use the same revision on separate computers. Apply a preset with a guest connected. Compare the host and guest screens during a late pass, a guest’s card choice and a team win. Disconnect a guest during Teams and check that everyone returns to Cat Select. Rejoin and check the vacant side.
 
+## Arcade
+
+Open **Solo → Arcade** or use [Play Arcade.command](../Play%20Arcade.command) on macOS. The shortcut launches the current source with its own local profiles in `dist/arcade-profile/`. Keep using the same entry point when testing a save across launches. See the [field guide](field-guide.md#arcade) for scoring and controls.
+
+Run `./tests/run.sh only arcade arcade_ticket arcade_crane arcade_roof arcade_shift rendering/arcade --capture` for focused checks. Automated coverage includes remapped controls, simulated disconnects, both shifts, checkpoint restores, failed saves, rank ties, both boss patterns and rendered warnings. A local integration run also checked Hot Potato with two keyboard seats and two bots, leaving Arcade mid-fight, both labs and a return to Classic.
+
+### Open player feedback
+
+These checks still need human feedback. For each attempt record the input device, profile or Guest, ticket number, shift, route, retries by stop, active time and total time. Note the first unclear cue and what the player expected.
+
+- [ ] **Controller regression.** The player reported a stuck cat after Back or restart. On a physical controller, move immediately after Start, Back → re-entry, restart, retry and Save + quit → relaunch → Resume. Unplug during play and press Start on a replacement. Check movement, prompts and rumble.
+- [ ] **First run.** With no coaching, can players predict the kit, read the train sign and find both boss counters? Repeat muted and with reduced impacts. Check text size, CRT legibility and warning contrast on a TV.
+- [ ] **Balance and replay.** Compare first-time and returning players. Record early deaths on the train and Night Petal Pass. Can players explain their grade, find the outfit and choose between Same route and New run? Ask whether the retry allowance feels fair.
+- [ ] **Audio.** On speakers and headphones, check typing, press and scanner cues against music, including after a retry, pause, manual song change and the ending.
+- [ ] **After Phase 9 lands.** Compare Solo cards and record screens for profile identity, Guest wording, time units, focus, back navigation and paging. In one session run Party Night, retry a challenge, exit Arcade, visit both labs and launch Classic. Confirm records stay independent and seats, outfits and rotation return.
+
 ## Wardrobe
 
 ![Two simultaneous edits in Cat Select. P1 can equip Tabby while P2 previews the locked Live Wire outfit.](previews/wardrobe.png)

@@ -38,6 +38,10 @@ func _draw():
 			ledge(
 				x, roundi(f[1] * 0.25), roundi(f[2] * 0.25) - x, MINT, f[1] >= sim.bounds.y * 0.85
 			)
+	elif game is Node and game.arcade and sim.roof:
+		preload("res://code/rendering/arcade/rooftop.gd").paint(self, sim.roof)
+	elif game is Node and game.arcade and sim.crane:
+		preload("res://code/rendering/arcade/crane.gd").paint(self, sim)
 	elif sim.map >= sim.Arenas.SHRINE:
 		game.sky.locations.stage(self, sim)
 	else:
@@ -167,6 +171,10 @@ func _draw():
 				game.collection.looks[p.id],
 				sim.combat.preview
 			)
+			if game is Node and game.arcade and game.arcade.ledger.uniform and p.id == 0 and p.flop <= 0 and p.slide <= 0:
+				preload("res://code/rendering/arcade/courier.gd").uniform(self, face, p.face)
+			if game is Node and game.arcade and game.arcade.stop in ["train", "rematch"] and p.id == 1:
+				preload("res://code/rendering/arcade/courier.gd").scarf(self, p, head)
 			if p.get("stun", 0) > 0:
 				for k in 3:
 					var spin = p.stun * 22 + k * TAU / 3
