@@ -47,13 +47,16 @@ GROUPS = {
     "replay": "replay_library expansion_replay finale",
     "sound": "alerts audio audio_match foley",
     "art": "cat_pose rendering/render rendering/remaster rendering/weapon_art rendering/cover",
-    "windowless": "bot_matches agent rendering/agent",
-    "duels": "duel bot_matches release gameplay rules weapon_snapshots netcode rendering/duel",
+    "windowless": "bot_matches agent recording rendering/agent",
+    "recordings": "recording rendering/duel ui_flow release",
+    "duels": "duel recording bot_matches release gameplay rules weapon_snapshots netcode rendering/duel",
 }
 
 
 def groups(path):
     name = Path(path).stem
+    if path.startswith("code/replay/") or path == "code/ui/replays.gd":
+        return "recordings"
     if path == "code/gameplay/duel.gd":
         return "duels motion weapons bot"
     if path.startswith("code/headless/") or path in {"tools/fuse_agent.py", "tests/fixtures/agent_client.gd"}:

@@ -4,11 +4,13 @@ extends RefCounted
 # Their arguments follow "--":
 #   godot --headless --path . -- --bot-matches --matches 50 --players 4
 #   godot --headless --path . -- --agent --port 28742
+#   godot --headless --path . -- --replay --file latest --round 3 --from 12
 # Bot matches run the bare simulation as fast as possible and write a JSON
 # report. The agent mode plays the real game scene in lockstep over local TCP.
+# The replay mode reads a recorded match as text.
 const Arenas = preload("res://assets/maps/arenas.gd")
 const Brain = preload("res://code/gameplay/bot.gd")
-const MODES = ["bot-matches", "agent"]
+const MODES = ["bot-matches", "agent", "replay"]
 # The type of each default sets how its value is read. Flags are booleans.
 const OPTIONS = {
 	"bot-matches": {
@@ -34,6 +36,16 @@ const OPTIONS = {
 		"seed": 1,
 		"classic": false,
 		"old-rules": false
+	},
+	"replay": {
+		"file": "latest",
+		"folder": "user://replays",
+		"round": 0,
+		"from": 0.0,
+		"to": 0.0,
+		"every": 0.25,
+		"pictures": "",
+		"out": ""
 	}
 }
 const USAGE = {
@@ -62,7 +74,16 @@ Send one JSON command per line, for example {"cmd": "help"}. Seat 1 is yours.
   --seed N           match seed; the same seed and inputs replay exactly (1)
   --classic          Classic rules instead of Expanded
   --old-rules        without the duel rules
-Screenshots need a display: drop --headless, for example under xvfb-run."""
+Screenshots need a display: drop --headless, for example under xvfb-run.""",
+	"replay": """Usage: godot --headless --path . -- --replay [options]
+Reads a recorded match, one JSON object per line. Without a round it lists them.
+  --file WHICH       latest, a recording number or a .fuse path (latest)
+  --folder PATH      where recordings are kept (user://replays)
+  --round N          follow this round, 0 lists every round (0)
+  --from S --to S    part of the round in seconds (all of it)
+  --every S          seconds between two rows of positions (0.25)
+  --pictures DIR     also save a PNG per row, needs a display
+  --out PATH         write to a file instead of the terminal"""
 }
 
 
@@ -90,6 +111,9 @@ static func start(game, mode):
 		game.set_physics_process(false)
 		game.set_process_input(false)
 		tree.quit(preload("res://code/headless/bot_matches.gd").new(options).run())
+	elif mode == "replay":
+		game.set_physics_process(false)
+		game.add_child(preload("res://code/headless/replay_reader.gd").new(game, options))
 	else:
 		game.add_child(preload("res://code/headless/agent.gd").new(game, options))
 
@@ -140,6 +164,10 @@ static func parse(mode, args):
 
 
 static func check(mode, options):
+	if mode == "replay":
+		if options.round < 0 or options.from < 0 or options.to < 0 or options.every <= 0:
+			return "--round, --from and --to cannot be negative and --every must be positive"
+		return options
 	var bots = mode == "bot-matches"
 	var seats = options.players if bots else options.opponents
 	var limits = [2, 4] if bots else [1, 3]

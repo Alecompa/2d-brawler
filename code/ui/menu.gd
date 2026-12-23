@@ -41,6 +41,7 @@ var pointer = []
 var pad_input = null
 const Sheets = preload("res://code/ui/sheets.gd")
 var guide_art = preload("res://code/ui/pad_guide.gd").new()
+var replays = preload("res://code/ui/replays.gd").new()
 var picker = preload("res://code/ui/arena_picker.gd").new()
 var podium = preload("res://code/ui/podium.gd").new()
 var next_bot = 1
@@ -248,8 +249,10 @@ func choices(g, screen):
 			var items = ["Audio", "Display", "Button mapping", "Controller guide"]
 			if not guest:
 				items += ["Tuning"] if g.roster.playable(g) else ["Party", "Tuning"]
-			items += ["Camera"] + ([] if guest else ["Bot level"]) + ["Back"]
+			items += ["Camera"] + ([] if guest else ["Bot level"]) + ["Replays", "Back"]
 			return items
+		"Replays":
+			return replays.rows()
 		"Display":
 			return (
 				["CRT", "Fullscreen", "Dynamic camera"] + FEEDBACK.keys() + ["Debug text", "Back"]
@@ -280,6 +283,8 @@ func value(g, row):
 	var party = s.party
 	if page == "Weapon pool" and row in s.GUNS:
 		return flag(s.combat.enabled(row))
+	if page == "Replays":
+		return replays.value(row)
 	if row in FEEDBACK:
 		return flag(g.bindings.get(FEEDBACK[row]))
 	if page == "Debug text" and row in g.diagnostics.flags:
@@ -390,7 +395,9 @@ func back(g):
 		index = choices(g, page).find(prev)
 	elif page == "Button mapping" and mapping_parent == "Controller guide":
 		open(mapping_parent)
-	elif page in ["Button mapping", "Controller guide", "Party", "Display"]:
+	elif page == "Replays" and replays.from_home:
+		open("")
+	elif page in ["Button mapping", "Controller guide", "Party", "Display", "Replays"]:
 		settings_row = page
 		restore_settings(g)
 	else:
@@ -435,6 +442,9 @@ func act(g, row, d, device):
 				rotation.erase(id)
 			elif id >= 0 and id < s.TRAINING:
 				rotation.append(id)
+		return
+	if page == "Replays" and row != "Back":
+		replays.act(g, row)
 		return
 	if page == "Debug text" and row in g.diagnostics.flags:
 		g.diagnostics.flags[row] = not g.diagnostics.flags[row]
@@ -541,6 +551,8 @@ func act(g, row, d, device):
 			if row == "Button mapping":
 				mapping_parent = page
 			open(row)
+		"Replays":
+			replays.enter(g, false)
 		"Layout":
 			profile = posmod(profile + d, 3)
 		"Reset pad", "Reset keyboards":
@@ -1049,7 +1061,7 @@ func draw(g):
 	var pages = tabs(g)
 	var selecting = screen in ["Arena", "Lab arena"]
 	var mapping = screen == "Button mapping"
-	var height = 9 if screen == "Weapon pool" or (screen == "Rules" and rows.size() > 13) else 10 if mapping or screen == "Rules" else 15
+	var height = 9 if screen == "Weapon pool" or (screen == "Rules" and rows.size() > 13) else 10 if mapping or screen == "Rules" else 15 if rows.size() < 10 else 13
 	var width = 202
 	var center_y = 91
 	var top = center_y - rows.size() * height / 2
@@ -1138,6 +1150,8 @@ func draw(g):
 	var hint = ""
 	if mapping and message:
 		hint = message
+	elif screen == "Replays":
+		hint = replays.hint(g)
 	if screen in ["Exit game?", "Return to title?"]:
 		var warning = "CLOSE FUSE CATS?"
 		if g.net.role != "local":

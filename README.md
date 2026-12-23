@@ -32,7 +32,7 @@ For Steam, everyone needs the same build and Steam running. Choose **Network →
 | Fire / throw | X or RT / RB | H / F | Apostrophe / O |
 | Meow | B | E | P |
 
-Versus uses the [duel rules](docs/field-guide.md#duel-rules).
+Versus uses the [duel rules](docs/field-guide.md#duel-rules). Every match is saved as a small [replay](docs/playtesting.md#replays) you can watch from **Replays** on the home screen.
 
 Change bindings in **Settings → Button mapping**. Open the **Controller guide** to see your layout.
 

@@ -1,7 +1,8 @@
 extends "res://tests/fixtures/scene_suite.gd"
 
-# The duel rules as the player sees them.
+# The duel rules and the recording viewer as the player sees them.
 const Capture = preload("res://tests/rendering/capture.gd")
+const Tape = preload("res://code/replay/tape.gd")
 var g
 
 
@@ -55,6 +56,7 @@ func run():
 	g.muted = true
 	g.crt.visible = false
 	g.camera.dynamic = false
+	g.tape.folder = "user://duel-render-%d" % OS.get_process_id()
 	g.toggle_device(-2)
 	g.toggle_device(-1)
 	g.bots(1)
@@ -112,6 +114,7 @@ func run():
 		g._physics_process(1.0 / 120)
 	check(g.mode == "result" and s.winner == -1, "Nobody scores")
 	await snap("nobody")
+	g.tape.cut()
 	g.lobby()
 	g.set_debug(true)
 	g.ui.switch_tab(g, -1, 0)
@@ -119,4 +122,23 @@ func run():
 	await snap("sheet")
 	g.movement_panel.opened = false
 	g.set_debug(false)
+	var files = Tape.list(g.tape.folder)
+	check(files.size() == 1, "One recording")
+	g.theater.open(g, files[0])
+	g.theater.seek(g, 30)
+	g.theater.playing = false
+	var viewer = await snap("viewer")
+	check(colours(viewer) > 20, "The viewer draws the arena")
+	g.theater.seek(g, 150)
+	g.theater.mark(g)
+	await snap("viewer-fuse")
+	g.theater.close(g)
+	g.ui.replays.enter(g, true)
+	await snap("list")
+	g.ui.open("")
+	g.roster.home.go(g, "home", 3)
+	await snap("home")
+	for path in files:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(g.tape.folder))
 	quit(failures)

@@ -16,6 +16,9 @@ const Headless = preload("res://code/headless/headless.gd")
 var ui = preload("res://code/ui/menu.gd").new()
 var bindings = preload("res://code/ui/bindings.gd").new()
 var highlights = preload("res://code/ui/highlights.gd").new()
+# Every match is recorded as positions and buttons. The theater plays one back.
+var tape = preload("res://code/replay/tape.gd").new()
+var theater = preload("res://code/replay/theater.gd").new()
 var series = preload("res://code/gameplay/series.gd").new()
 var brains = []
 var crt = ColorRect.new()
@@ -80,6 +83,7 @@ func _ready():
 	var headless = Headless.requested()
 	if headless or "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
 		collection.path = ""
+		tape.folder = ""
 	# Headless runs use default settings and never save preferences.
 	if headless:
 		bindings.path = ""
@@ -128,6 +132,9 @@ func _ready():
 		preload("res://code/build_smoke.gd").check.call_deferred(self)
 	elif headless:
 		Headless.start.call_deferred(self, headless)
+	else:
+		get_window().files_dropped.connect(func(paths): ui.replays.dropped(self, paths))
+		ui.replays.start.call_deferred(self, OS.get_cmdline_user_args())
 
 
 func fullscreen():
@@ -148,7 +155,7 @@ func update_display():
 	# Keep 320x180 HUD coordinates but give the world access to physical pixels.
 	var display_mode = (
 		Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		if crt.visible or (mode not in ["lobby", "sprint"] and (camera.dynamic or sim.map >= Sim.MEDIUM))
+		if crt.visible or theater.showing or (mode not in ["lobby", "sprint"] and (camera.dynamic or sim.map >= Sim.MEDIUM))
 		else Window.CONTENT_SCALE_MODE_VIEWPORT
 	)
 
@@ -159,7 +166,7 @@ func update_display():
 func update_view(dt):
 	update_display()
 	var scale_factor = maxf(1, get_window().get_final_transform().get_scale().x)
-	var source = highlights.view if highlights.showing else self
+	var source = theater.view if theater.showing else highlights.view if highlights.showing else self
 	world.bunker.select(source.sim.dojo.active)
 	if world.game != source:
 		world.game = source
@@ -177,7 +184,7 @@ func update_view(dt):
 		sky.index = source.sim.map
 		sky.queue_redraw()
 		surface.size = Vector2i(source.sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
-	picture.visible = mode != "lobby"
+	picture.visible = mode != "lobby" or theater.showing
 	# WHEN_VISIBLE discovers a newly shown texture one frame too late.
 	surface.render_target_update_mode = (
 		SubViewport.UPDATE_ALWAYS if picture.visible else SubViewport.UPDATE_DISABLED
@@ -185,7 +192,7 @@ func update_view(dt):
 	if picture.visible:
 		picture.material.set_shader_parameter("zoom", camera.zoom)
 		picture.material.set_shader_parameter("origin", camera.offset)
-		if not impact.hold or highlights.showing:
+		if not impact.hold or highlights.showing or theater.showing:
 			world.queue_redraw()
 	var shift = (camera.center - source.sim.bounds * 0.125) * camera.tuning["Parallax %"] * 0.01
 	sky.scroll(shift)
@@ -361,6 +368,7 @@ func open_lab(index):
 	sim.lab = true
 	sim.practice = true
 	sim.start(1, 12345, posmod(index, Sim.TRAINING))
+	tape.begin()
 	reset_view()
 	mode = "play"
 	paused = false
@@ -396,6 +404,7 @@ func train():
 		sim.dojo.partner = 0
 	sim.start(devices.size() + int(sim.dojo.partner != 0), randi(), Sim.TRAINING)
 	sim.lab_weapon = sim.players[0].gun
+	tape.begin()
 	reset_view()
 	mode = "play"
 	paused = false
@@ -426,6 +435,7 @@ func launch():
 	elif sim.potato.active and roster.rotation.is_empty():
 		first = 1 if devices.size() >= 3 else 0
 	sim.start(devices.size(), randi(), first, roster.rotation)
+	tape.begin()
 	reset_view()
 	mode = "ready"
 	timer = 1.15
@@ -489,6 +499,16 @@ func display_shortcuts(key):
 
 
 func _input(e):
+	if theater.showing:
+		if (
+			e is InputEventJoypadButton and e.pressed
+			or e is InputEventJoypadMotion and abs(e.axis_value) > 0.65
+		):
+			ui.pad_input = true
+		elif e is InputEventKey and e.pressed:
+			ui.pad_input = false
+		theater.handle(self, e)
+		return
 	if mode == "pick" and not paused and not debug and not net.panel and not audio_panel.opened and ui.page.is_empty():
 		if cards.handle(self, e):
 			return
@@ -594,7 +614,7 @@ func _input(e):
 
 
 func controls(id):
-	if ui.page != "" or audio_panel.opened or net.panel or net.editing:
+	if ui.page != "" or audio_panel.opened or net.panel or net.editing or theater.showing:
 		return 0
 	if (
 		movement_panel.opened
@@ -612,8 +632,10 @@ func controls(id):
 func _physics_process(dt):
 	net.begin_tick()
 	if net.role == "client":
+		tape.step(self)
 		return
 	step_game(dt)
+	tape.step(self)
 	net.publish()
 
 
@@ -701,6 +723,7 @@ func _process(dt):
 				var p = sim.players[sim.potato.victim]
 				Effects.spawn(self, ["detonate", p.pos - Vector2(0, 22), p.id, 65])
 	impact.update(self, dt)
+	theater.update(self, dt)
 	if not arcade:
 		highlights.update(self, dt)
 		if not highlights.automatic:
@@ -742,24 +765,34 @@ func update_lifts(dt):
 
 
 func effect(e):
+	tape.hear(e)
 	impact.react(self, e)
-	var kind = e[0]
-	if kind in ["break", "collapse"]:
-		var material = sim.scenery.CRATE if kind == "collapse" else e[3]
-		play(sim.scenery.SOUNDS[material])
-	elif kind == "fire" and e.size() > 3:
-		play("fire" + str(e[3]))
-	elif kind == "meow":
-		wardrobe.voice(self, e[2], collection.looks[e[2]][5], e[3] if e.size() > 3 else 1.0)
-	elif kind != "shell":
-		play(kind)
+	sound(e, self)
 	Effects.spawn(self, e)
 	if sparks.size() > Effects.MAX_SPARKS:
 		sparks = sparks.slice(-Effects.MAX_SPARKS)
 
 
-func play(sound):
-	mixer.play_effect(sound)
+# The source is this scene or a recording, with its own cats and props.
+func sound(e, source):
+	var kind = e[0]
+	if kind in ["break", "collapse"]:
+		var material = source.sim.scenery.CRATE if kind == "collapse" else e[3]
+		play(source.sim.scenery.SOUNDS[material])
+	elif kind == "fire" and e.size() > 3:
+		play("fire" + str(e[3]))
+	elif kind == "meow":
+		wardrobe.voice(self, e[2], source.collection.looks[e[2]][5], e[3] if e.size() > 3 else 1.0)
+	elif kind != "shell":
+		play(kind)
+
+
+func play(key):
+	mixer.play_effect(key)
+
+
+func _exit_tree():
+	tape.cut()
 
 
 func set_debug(state):
@@ -974,6 +1007,11 @@ func _draw():
 		return
 	if arcade:
 		arcade.ticket.draw(self, arcade)
+		return
+	if theater.showing:
+		TeamArt.markers(self, theater.view)
+		PotatoDisplay.marker(self, theater.view)
+		theater.draw(self)
 		return
 	if highlights.showing:
 		TeamArt.markers(self, highlights.view)

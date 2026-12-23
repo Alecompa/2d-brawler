@@ -1,11 +1,12 @@
 # Headless modes
 
-Two windowless modes reuse the game for automation. Both start from the main scene rather than a test script, so exported builds include them too. Game options follow `--`. Neither mode reads or saves preferences, wardrobe profiles or unlocks: both use default settings.
+Three windowless modes reuse the game for automation. They start from the main scene rather than a test script, so exported builds include them too. Game options follow `--`. None of them saves preferences, wardrobe profiles or unlocks. The first two use default settings.
 
 | Mode | Use it for | Pace |
 | --- | --- | --- |
 | [Bot matches](#bot-matches) | Balance checks across many bot-only Versus matches | Roughly 40 to 70 times real time on a desktop CPU |
 | [Agent](#agent) | Scripted playtests and AI agents that play the real game | Lockstep, as fast as the client sends steps |
+| [Replay](#replay) | Read what happened in a recorded match | A round in about a second |
 
 JSON uses simulation units: four per art pixel, x to the right and y downward. Player ids start at 0, so seat P1 or B1 is id 0.
 
@@ -100,3 +101,25 @@ Send one JSON object per line and read one reply line. Every reply has `ok`. A r
 Keys are `left`, `right`, `up`, `down`, `jump`, `grab`, `fire`, `dash`, `throw` and `meow`. They are held for every tick of the step. A press happens when a key appears that the previous tick did not hold, so release with an empty `keys` list before pressing again. The game runs at 120 ticks per second.
 
 `state` reports `mode` (`ready`, `play`, `result`, `pick` or `over`), `round`, `scores`, `wins_needed`, `round_winner`, `champion` and the `arena`. Each player lists position, velocity, facing, weapon, ammo, aim and flags such as `on_ground`, `dashing` and `stunned`. `loot` lists pickups and whether they are ready. `shots` lists live projectiles with their owner. `events` lists what happened during the step, such as `fire`, `grab`, `jump` and `ko`, with the tick and player.
+
+## Replay
+
+```sh
+godot --headless --path . -- --replay
+godot --headless --path . -- --replay --file 12 --round 3 --from 10 --to 16 --every 0.1
+xvfb-run godot --path . -- --replay --file 12 --round 3 --from 14 --to 15 --pictures /tmp/round-3
+```
+
+The game saves [a replay](playtesting.md#replays) of every match. This mode prints one as JSON, one object per line. Without `--round` it lists the rounds with their arena, seats, length, knockouts and marks. With a round it prints the cats, shots and loose weapons at each interval. Button changes, events and marks have their own rows at the exact time, in seconds from the start of the round.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--file` | `latest` | `latest`, a replay number or a `.fuse` path |
+| `--folder` | `user://replays` | Where to look for recordings |
+| `--round` | `0` | The round to follow, 0 lists all of them |
+| `--from`, `--to` | whole round | Part of the round, in seconds |
+| `--every` | `0.25` | Seconds between two rows of positions |
+| `--pictures` | none | Folder for one PNG per row. Needs a display |
+| `--out` | terminal | Write to a file instead |
+
+Unlike the other text in this guide, seats are numbered from 1 here, as on screen.

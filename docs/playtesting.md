@@ -186,6 +186,18 @@ Select **Lucky Freight** solo. Use **F9** to equip a Boomerang Blade and **F8** 
 
 Run many bot-only matches for balance with `godot --headless --path . -- --bot-matches --matches 100`, or let a script or agent play the real game in lockstep with `python3 tools/fuse_agent.py launch`. The [headless guide](headless.md) covers options, reports and the agent commands. `./tests/run.sh only bot_matches agent rendering/agent` checks both modes.
 
+## Replays
+
+Every match is saved as `user://replays/NNNN_date.fuse`: positions, buttons and events, no video. A minute takes about 80 KB. The newest 60 are kept, and older ones too if they hold a mark.
+
+1. On the home screen choose **Replays**. **Load file** opens any `.fuse` file, for example one from a friend. The newest matches of this computer are listed below it. Dropping a file on the window works too.
+2. **Space / A** pauses. Left and right step two seconds, or one tick while paused. Up and down change the speed. **[ ]** or **LB / RB** change the round. The mouse moves along the timeline. **K / Select** hides the buttons at the top.
+3. To talk about a moment, quote the replay, the round and the time at the bottom. Or press **M / Y** to **mark** it. Playback stops and the moment gets a number that stays in the file. **X** goes from mark to mark.
+
+`FuseCats.x86_64 -- --watch FILE --round 3 --at 14.2` starts at a moment. `FILE` can also be a replay number or `latest`.
+
+`./tests/run.sh only recording rendering/duel` compares a replay with the real match. [Read one as text](headless.md#replay).
+
 ## Duel rules
 
 Start a Versus match and open the tuning panel with **Tab** or **Select**, then the **Duel** tab with **LB / RB**. Switch single rules off to compare. **ALL OFF** restores the earlier game. Try these:
