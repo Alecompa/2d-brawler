@@ -16,7 +16,7 @@ Use the same [portable build](../README.md#play-a-match) on all computers or ope
 
 The lobby Network menu also supports controller hosting and joining. On the IP keypad use directions to choose digits or a dot, A to type, X to delete and the Join tile to connect. In Diagnostics, LB/RB or up/down selects the control and left/right adjusts its value. B closes the panel. Guests change their own card with left/right for the cat and up/down for colour, or A/D and W/S on WASD. The host resolves competing colour choices. Hosts control the other seats and party rules. Start opens local settings for a guest. Cosmetic replay clips come from each computer's own view and can differ under packet loss.
 
-Use the same revision on every computer. **Protocol 28** carries per-seat connection metrics. Some earlier protocol 28 builds support only the original modes. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
+Use the same revision on every computer. **Protocol 30** adds the duel rules and the win fuse. Builds with an earlier protocol cannot join. Guests can inspect the host’s numbered rotation and rules. Leaving restores their local list. Everyone can skip the replay independently. A host rematch starts the next game for everyone.
 
 ## Party Night
 
@@ -66,7 +66,7 @@ After each host update, guests replay unacknowledged movement. Small corrections
 
 ### Snapshot compatibility
 
-Versus and the labs keep the original 37 fields of protocol 28. Party Night appends a single pair containing a mode tag and its state. The tags are `hot-potato/1`, `losers-pick/1` and `teams/1`. The first two send empty state in Cat Select. Teams sends the four positions and friendly fire setting there too. Gameplay state travels with each snapshot even if an effects packet is lost. During the deal, the picker sends an absolute slot and confirmation through the ordinary input channel. A fresh input generation separates combat from selection.
+Versus and the labs send 39 fields in protocol 30. The last two hold the duel rules with their switches, and the seconds left on the win fuse. Party Night appends a single pair containing a mode tag and its state. The tags are `hot-potato/1`, `losers-pick/1` and `teams/1`. The first two send empty state in Cat Select. Teams sends the four positions and friendly fire setting there too. Gameplay state travels with each snapshot even if an effects packet is lost. During the deal, the picker sends an absolute slot and confirmation through the ordinary input channel. A fresh input generation separates combat from selection.
 
 Older readers reject the extra field with **GAME VERSION MISMATCH**. The new reader also rejects unknown tags and malformed mode samples. Update every computer to the same revision before rejoining. Steam still requires matching build IDs. The [friend checklist](design/steam-playtest.md#2--first-evening-with-friends) covers invitations and separate networks.
 

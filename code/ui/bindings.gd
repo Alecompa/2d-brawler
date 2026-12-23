@@ -1,7 +1,7 @@
 extends RefCounted
 
-const ACTIONS = ["Left", "Right", "Aim up", "Down", "Jump", "Grab", "Fire", "Dash", "Throw", "Meow"]
-# A jumps, X fires (RT too), Y grabs, RB throws, LB dashes and B meows.
+const ACTIONS = ["Left", "Right", "Aim up", "Down", "Jump", "Grab", "Fire", "Strafe", "Throw", "Meow"]
+# A jumps, X fires (RT too), Y grabs, RB throws, LB strafes and B meows.
 const PAD = [
 	JOY_BUTTON_DPAD_LEFT,
 	JOY_BUTTON_DPAD_RIGHT,
@@ -127,6 +127,8 @@ func setup(keys):
 
 
 func save():
+	if path.is_empty():
+		return
 	var cfg = ConfigFile.new()
 	for prop in FLAGS + ["maps", "bot_level"]:
 		cfg.set_value("options", prop, get(prop))

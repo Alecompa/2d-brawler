@@ -14,9 +14,9 @@ func tick(inputs, dt):
 	super.tick(inputs, dt)
 
 
-func resolve_round():
+func resolve_round(dt = 1.0 / 120):
 	if not boss:
-		super.resolve_round()
+		super.resolve_round(dt)
 		return
 	boss.after_tick(self)
 	if not players[0].alive:

@@ -2,11 +2,23 @@ extends RefCounted
 
 var opened = false
 var combat = false
+var duel = false
 var controller = -1
 var selected = 0
 var drag = -1
 var toolbar = 0
 const BUTTONS = [[4, 29, "BACK"], [35, 30, "RESET"], [67, 38, "TRAIN"], [107, 21, "<>"]]
+
+
+# The duel sheet swaps the Train button for a switch over the whole rule set.
+func buttons(game):
+	if not duel:
+		return BUTTONS
+	return [BUTTONS[0], BUTTONS[1], [67, 38, "ALL OFF" if game.sim.duel.active else "ALL ON"], BUTTONS[3]]
+
+
+func sheet(game):
+	return game.sim.duel if duel else game.sim.combat if combat else game.sim.movement
 
 
 func action(game, m, i):
@@ -15,6 +27,8 @@ func action(game, m, i):
 			game.set_debug(true)
 		1:
 			m.reset()
+		2 when duel:
+			m.active = not m.active
 		2:
 			game.train()
 		3:
@@ -36,7 +50,7 @@ func toggle_row(game, m):
 
 
 func row_count(m, preview):
-	if preview:
+	if preview or duel:
 		return m.ROWS.size()
 	return m.row_names.find("Blade speed" if combat else "Perfect ms")
 
@@ -48,7 +62,7 @@ func rows_area(count):
 
 
 func handle(game, e):
-	var m = game.sim.combat if combat else game.sim.movement
+	var m = sheet(game)
 	var key = e.keycode if e is InputEventKey and e.pressed else 0
 	var btn = e.button_index if e is InputEventJoypadButton and e.pressed else -1
 	if e is InputEventJoypadButton and e.device != controller:
@@ -63,8 +77,9 @@ func handle(game, e):
 	selected = clampi(selected, 0, count)
 	if key in [KEY_F5, KEY_V] and e.echo:
 		return true
-	if key in [KEY_F5, KEY_V] and combat != (key == KEY_V):
-		combat = not combat
+	if key in [KEY_F5, KEY_V] and (duel or combat != (key == KEY_V)):
+		combat = key == KEY_V
+		duel = false
 		selected = 0
 		drag = -1
 		return true
@@ -86,7 +101,7 @@ func handle(game, e):
 	if combat and (btn == JOY_BUTTON_Y or (key == KEY_K and not e.echo)):
 		game.cycle_kit()
 		return true
-	if btn == JOY_BUTTON_X:
+	if btn == JOY_BUTTON_X and not duel:
 		game.train()
 	if not e is InputEventMouse:
 		return e is InputEventJoypadButton
@@ -124,26 +139,27 @@ func handle(game, e):
 
 
 func draw(game):
-	var m = game.sim.combat if combat else game.sim.movement
+	var m = sheet(game)
 	var count = row_count(m, game.sim.combat.preview)
 	var area = rows_area(count)
 	var bottom = maxf(159, area.end.y)
 	game.draw_set_transform(Vector2(game.menu_x, 3))
 	game.plate(0, 0, 132, 174, game.MINT, game.INK)
 	game.ui.tuning_tabs(game)
-	for b in BUTTONS:
+	var bar = buttons(game)
+	for b in bar:
 		game.box(
 			b[0],
 			bottom,
 			b[1],
 			10,
-			game.GOLD if selected == count and b == BUTTONS[toolbar] else game.VIOLET
+			game.GOLD if selected == count and b == bar[toolbar] else game.VIOLET
 		)
 		game.label(
 			b[2],
 			b[0] + b[1] * 0.5,
 			bottom + 2,
-			game.INK if selected == count and b == BUTTONS[toolbar] else game.MILK,
+			game.INK if selected == count and b == bar[toolbar] else game.MILK,
 			1,
 			true
 		)
@@ -155,7 +171,7 @@ func draw(game):
 	else:
 		game.label("LB/RB TABS" if controller >= 0 else "[ ] TABS", 6, 18, game.MINT)
 	game.label(
-		"B CLOSE" if controller >= 0 else "V CLOSE" if combat else "F5 CLOSE", 99, 18, game.DIM
+		"B CLOSE" if controller >= 0 else "V CLOSE" if combat else "ESC" if duel else "F5 CLOSE", 99, 18, game.DIM
 	)
 	for i in count:
 		var name = m.row_names[i]
@@ -164,7 +180,7 @@ func draw(game):
 		var top = area.position.y + ceili(i * area.size.y / count)
 		var y = top + (0 if count > 21 else 1 if count > 14 else 2)
 		var height = mini(9, int(area.size.y / count))
-		var active = m.enabled(r[4])
+		var active = m.enabled(r[4]) and (not duel or m.active)
 		var accent = game.MINT if active else game.PINK
 		if selected == i:
 			game.box(3, top, 126, height, game.VIOLET)

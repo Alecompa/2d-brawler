@@ -12,9 +12,13 @@ const Sim = preload("res://code/gameplay/match.gd")
 const Skyline = preload("res://code/rendering/skyline.gd")
 const BOT = -3
 const Brain = preload("res://code/gameplay/bot.gd")
+const Headless = preload("res://code/headless/headless.gd")
 var ui = preload("res://code/ui/menu.gd").new()
 var bindings = preload("res://code/ui/bindings.gd").new()
 var highlights = preload("res://code/ui/highlights.gd").new()
+# Every match is recorded as positions and buttons. The theater plays one back.
+var tape = preload("res://code/replay/tape.gd").new()
+var theater = preload("res://code/replay/theater.gd").new()
 var series = preload("res://code/gameplay/series.gd").new()
 var brains = []
 var crt = ColorRect.new()
@@ -51,6 +55,8 @@ var debug = false
 var hitboxes = false
 var menu_x = 3
 var bits = [0, 0, 0, 0]
+# Seat to input bits from a headless agent. They replace that seat's device.
+var scripted = {}
 var sparks = []
 var lifts = []
 var rings = []
@@ -70,11 +76,17 @@ var muted: bool:
 func _init():
 	super()  # Build the shared pixel font before the first menu.
 	sim.combat.preview = true
+	sim.duel.active = true
 
 
 func _ready():
-	if "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
+	var headless = Headless.requested()
+	if headless or "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args():
 		collection.path = ""
+		tape.folder = ""
+	# Headless runs use default settings and never save preferences.
+	if headless:
+		bindings.path = ""
 	collection.restore()
 	bindings.setup(KEYS)
 	camera.dynamic = bindings.dynamic
@@ -118,6 +130,11 @@ func _ready():
 	Input.joy_connection_changed.connect(connection)
 	if DisplayServer.get_name() == "headless" and "--build-smoke" in OS.get_cmdline_user_args():
 		preload("res://code/build_smoke.gd").check.call_deferred(self)
+	elif headless:
+		Headless.start.call_deferred(self, headless)
+	else:
+		get_window().files_dropped.connect(func(paths): ui.replays.dropped(self, paths))
+		ui.replays.start.call_deferred(self, OS.get_cmdline_user_args())
 
 
 func fullscreen():
@@ -138,7 +155,7 @@ func update_display():
 	# Keep 320x180 HUD coordinates but give the world access to physical pixels.
 	var display_mode = (
 		Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		if crt.visible or (mode not in ["lobby", "sprint"] and (camera.dynamic or sim.map >= Sim.MEDIUM))
+		if crt.visible or theater.showing or (mode not in ["lobby", "sprint"] and (camera.dynamic or sim.map >= Sim.MEDIUM))
 		else Window.CONTENT_SCALE_MODE_VIEWPORT
 	)
 
@@ -149,7 +166,7 @@ func update_display():
 func update_view(dt):
 	update_display()
 	var scale_factor = maxf(1, get_window().get_final_transform().get_scale().x)
-	var source = highlights.view if highlights.showing else self
+	var source = theater.view if theater.showing else highlights.view if highlights.showing else self
 	world.bunker.select(source.sim.dojo.active)
 	if world.game != source:
 		world.game = source
@@ -167,7 +184,7 @@ func update_view(dt):
 		sky.index = source.sim.map
 		sky.queue_redraw()
 		surface.size = Vector2i(source.sim.bounds * 0.25) + Vector2i.ONE * ART_BORDER * 2
-	picture.visible = mode != "lobby"
+	picture.visible = mode != "lobby" or theater.showing
 	# WHEN_VISIBLE discovers a newly shown texture one frame too late.
 	surface.render_target_update_mode = (
 		SubViewport.UPDATE_ALWAYS if picture.visible else SubViewport.UPDATE_DISABLED
@@ -175,7 +192,7 @@ func update_view(dt):
 	if picture.visible:
 		picture.material.set_shader_parameter("zoom", camera.zoom)
 		picture.material.set_shader_parameter("origin", camera.offset)
-		if not impact.hold or highlights.showing:
+		if not impact.hold or highlights.showing or theater.showing:
 			world.queue_redraw()
 	var shift = (camera.center - source.sim.bounds * 0.125) * camera.tuning["Parallax %"] * 0.01
 	sky.scroll(shift)
@@ -351,6 +368,7 @@ func open_lab(index):
 	sim.lab = true
 	sim.practice = true
 	sim.start(1, 12345, posmod(index, Sim.TRAINING))
+	tape.begin()
 	reset_view()
 	mode = "play"
 	paused = false
@@ -386,6 +404,7 @@ func train():
 		sim.dojo.partner = 0
 	sim.start(devices.size() + int(sim.dojo.partner != 0), randi(), Sim.TRAINING)
 	sim.lab_weapon = sim.players[0].gun
+	tape.begin()
 	reset_view()
 	mode = "play"
 	paused = false
@@ -416,6 +435,7 @@ func launch():
 	elif sim.potato.active and roster.rotation.is_empty():
 		first = 1 if devices.size() >= 3 else 0
 	sim.start(devices.size(), randi(), first, roster.rotation)
+	tape.begin()
 	reset_view()
 	mode = "ready"
 	timer = 1.15
@@ -479,6 +499,16 @@ func display_shortcuts(key):
 
 
 func _input(e):
+	if theater.showing:
+		if (
+			e is InputEventJoypadButton and e.pressed
+			or e is InputEventJoypadMotion and abs(e.axis_value) > 0.65
+		):
+			ui.pad_input = true
+		elif e is InputEventKey and e.pressed:
+			ui.pad_input = false
+		theater.handle(self, e)
+		return
 	if mode == "pick" and not paused and not debug and not net.panel and not audio_panel.opened and ui.page.is_empty():
 		if cards.handle(self, e):
 			return
@@ -584,7 +614,7 @@ func _input(e):
 
 
 func controls(id):
-	if ui.page != "" or audio_panel.opened or net.panel or net.editing:
+	if ui.page != "" or audio_panel.opened or net.panel or net.editing or theater.showing:
 		return 0
 	if (
 		movement_panel.opened
@@ -602,8 +632,10 @@ func controls(id):
 func _physics_process(dt):
 	net.begin_tick()
 	if net.role == "client":
+		tape.step(self)
 		return
 	step_game(dt)
+	tape.step(self)
 	net.publish()
 
 
@@ -624,6 +656,9 @@ func step_game(dt):
 			bits[i] = (
 				net.remote_keys(devices[i]) if devices[i] <= net.REMOTE else controls(devices[i])
 			)
+	for seat in scripted:
+		if seat < devices.size():
+			bits[seat] = scripted[seat]
 	if paused:
 		return
 	if mode == "pick":
@@ -645,7 +680,9 @@ func step_game(dt):
 			effect(event)
 		if sim.done:
 			mode = "result"
-			timer = 1.05 if sim.pick.active and sim.champion() < 0 else 1.45
+			timer = sim.duel.result_time(
+				sim, 1.05 if sim.pick.active and sim.champion() < 0 else 1.45, 0.85
+			)
 	elif mode == "result":
 		sim.finish_frame(dt)
 		timer -= dt
@@ -686,6 +723,7 @@ func _process(dt):
 				var p = sim.players[sim.potato.victim]
 				Effects.spawn(self, ["detonate", p.pos - Vector2(0, 22), p.id, 65])
 	impact.update(self, dt)
+	theater.update(self, dt)
 	if not arcade:
 		highlights.update(self, dt)
 		if not highlights.automatic:
@@ -727,24 +765,34 @@ func update_lifts(dt):
 
 
 func effect(e):
+	tape.hear(e)
 	impact.react(self, e)
-	var kind = e[0]
-	if kind in ["break", "collapse"]:
-		var material = sim.scenery.CRATE if kind == "collapse" else e[3]
-		play(sim.scenery.SOUNDS[material])
-	elif kind == "fire" and e.size() > 3:
-		play("fire" + str(e[3]))
-	elif kind == "meow":
-		wardrobe.voice(self, e[2], collection.looks[e[2]][5])
-	elif kind != "shell":
-		play(kind)
+	sound(e, self)
 	Effects.spawn(self, e)
 	if sparks.size() > Effects.MAX_SPARKS:
 		sparks = sparks.slice(-Effects.MAX_SPARKS)
 
 
-func play(sound):
-	mixer.play_effect(sound)
+# The source is this scene or a recording, with its own cats and props.
+func sound(e, source):
+	var kind = e[0]
+	if kind in ["break", "collapse"]:
+		var material = source.sim.scenery.CRATE if kind == "collapse" else e[3]
+		play(source.sim.scenery.SOUNDS[material])
+	elif kind == "fire" and e.size() > 3:
+		play("fire" + str(e[3]))
+	elif kind == "meow":
+		wardrobe.voice(self, e[2], source.collection.looks[e[2]][5], e[3] if e.size() > 3 else 1.0)
+	elif kind != "shell":
+		play(kind)
+
+
+func play(key):
+	mixer.play_effect(key)
+
+
+func _exit_tree():
+	tape.cut()
 
 
 func set_debug(state):
@@ -752,6 +800,7 @@ func set_debug(state):
 	debug = state
 	movement_panel.opened = false
 	movement_panel.combat = false
+	movement_panel.duel = false
 	movement_panel.controller = -1
 	movement_panel.drag = -1
 	camera_page = false
@@ -829,10 +878,11 @@ func seats():
 		elif not sim.practice:
 			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
 		elif sim.dojo.active:
-			label("DASH", x + 34, 2, DIM if p.spent or not sim.movement.enabled("Dash") else c)
+			if sim.duel.dashes(sim):
+				label("DASH", x + 34, 2, DIM if p.spent else c)
 			stamp([".rrr.", "r...r", "r.r.r", "r...r", ".rrr."], x + 32, 8, {"r": PINK})
 			label("%03d" % mini(999, sim.dojo.hits[i]), x + 39, 8, MILK)
-		elif sim.movement.enabled("Dash"):
+		elif sim.duel.dashes(sim):
 			label("DASH", x + 34, 5, DIM if p.spent else c)
 		if not p.alive:
 			label("OUT", x + 56, 5, PINK)
@@ -853,6 +903,33 @@ func banner(title, subtitle, c):
 	plate(160 - width * 0.5, 72, width, 35, c)
 	label(title, 160, 79, c, 2, true)
 	label(subtitle, 160, 96, MILK, 1, true)
+
+
+# WIN burns down like a fuse. The last cat has to outlive the spark.
+func burning_word(sim = self.sim):
+	var seat = sim.players.find_custom(func(p): return p.alive)
+	if seat < 0:
+		return
+	var left = clampf(sim.fuse / sim.duel.seconds("Win ms"), 0, 1)
+	var c = COLORS[seat]
+	var from = 130
+	var width = 60
+	var tip = from + roundi(width * left)
+	label("WIN", 160, 24, Color(INK, 0.8), 4, true)
+	label("WIN", 160, 23, VIOLET, 4, true)
+	# Redraw the unburned part in the winner's color, one column at a time.
+	for i in 3:
+		for column in 3:
+			var x = 138 + i * 16 + column * 4
+			for row in 5:
+				if x < tip and FONT["WIN"[i]][row].to_int() & (4 >> column):
+					box(x, 23 + row * 4, mini(4, tip - x), 4, c)
+	box(from, 46, width, 2, Color(INK, 0.8))
+	box(from, 46, tip - from, 2, c)
+	var flash = int(clock_time * 30) % 3
+	stamp([".g.", "gwg", ".g."], tip - 1, 45, {"g": GOLD, "w": MILK})
+	for i in 3:
+		box(tip + [-3, 3, 1][(i + flash) % 3], 43 + [0, 2, 5][(i * 2 + flash) % 3], 1, 1, [GOLD, MILK, PINK][i])
 
 
 func hud():
@@ -894,6 +971,8 @@ func hud():
 	elif mode == "ready":
 		plate(114, 22, 92, 18, INK, GOLD)
 		label("GET READY", 160, 26, INK, 2, true)
+	if mode == "play" and sim.fuse > 0:
+		burning_word()
 	if mode == "result" and sim.slow <= 0:
 		var w = sim.winner
 		var upcoming = "NEXT ARENA..."
@@ -928,6 +1007,11 @@ func _draw():
 		return
 	if arcade:
 		arcade.ticket.draw(self, arcade)
+		return
+	if theater.showing:
+		TeamArt.markers(self, theater.view)
+		PotatoDisplay.marker(self, theater.view)
+		theater.draw(self)
 		return
 	if highlights.showing:
 		TeamArt.markers(self, highlights.view)

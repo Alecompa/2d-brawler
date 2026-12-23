@@ -18,6 +18,8 @@ const Combat = preload("res://code/gameplay/combat.gd")
 const Tricks = preload("res://code/gameplay/tricks.gd")
 var combat = Combat.new()
 var slow = 0.0
+var fuse = 0.0  # Seconds the last cat must still survive to win the round.
+var duel = preload("res://code/gameplay/duel.gd").new()
 var movement = preload("res://code/gameplay/movement.gd").new()
 
 const Arenas = preload("res://assets/maps/arenas.gd")
@@ -123,6 +125,7 @@ func next(chosen = -1):
 		bag.clear()
 	map = chosen
 	slow = 0.0
+	fuse = 0.0
 	if not potato.active and not combat.available(starter):
 		starter = -1
 	dojo.reset(map == TRAINING)
@@ -200,8 +203,10 @@ func next(chosen = -1):
 			anchor = pos
 		}
 		p.aim.x = p.face
+		p.merge(duel.fresh())
 		players.append(p)
 	potato.reset(self)
+	duel.asleep = potato.active
 	if potato.active:
 		fixed_count = 0
 		return
@@ -210,8 +215,14 @@ func next(chosen = -1):
 			dojo.setup_partner(self)
 		dojo.stock(self)
 		return
+	var distant = duel.on("Far guns") and map != TRAINING
+	if distant:
+		place_guns()
 	for i in MAPS[map].size():
 		if map != TRAINING and i >= 4 and i not in Arenas.EXTRA[map]:
+			continue
+		# The crown and the parcels stay. The other weapons have their own places.
+		if distant and i != Arenas.EXTRA[map][0] and not (map == Arenas.FREIGHT and i == 5 and boxes_enabled()):
 			continue
 		var f = floors[i]
 		var x = (f[0] + f[2]) * 0.5
@@ -271,6 +282,28 @@ func next(chosen = -1):
 		fixed_count = 0
 
 
+# Fixed places at least three bodies away from every start, in mirrored pairs
+# that hold the same weapon.
+func place_guns():
+	var spots = Arenas.FAR[map]
+	for n in spots.size():
+		var ledge = spots[n][0]
+		var f = floors[ledge]
+		var key = ledge if not stations.has(ledge) else ledge + 100
+		var gun = dispenser(round_no - 1 + n / 2)
+		var item = {
+			pos = Vector2((f[0] + f[2]) * 0.5 + spots[n][1], f[1] - 16),
+			gun = gun,
+			ammo = LOAD[gun],
+			wait = 4.0 if map == Arenas.FREIGHT and boxes_enabled() else 0.0,
+			fixed = true,
+			ledge = key,
+			gold = false
+		}
+		loot.append(item)
+		stations[key] = item
+
+
 # Only the first crown can feature a new weapon. Opening pairs and
 # regular refills keep their local pool. Box stages use the parcel table.
 const SPOTLIGHT = [
@@ -327,6 +360,8 @@ func refill_delay(item):
 		return 4.0
 	if item.gun == Combat.BOX:
 		return 15.0
+	if duel.on("Far guns"):
+		return duel.values["Refill s"] * (1.5 if item.get("gold", false) else 1.0)
 	return Arenas.GOLD_REFILL if item.get("gold", false) else Arenas.REFILL
 
 
@@ -336,6 +371,8 @@ func dispenser(index, previous = -1):
 	if map == TRAINING:
 		return combat.cycle(previous + 1 if previous >= 0 else index)
 	var pool = Arenas.POOLS.get(map, [0, 1, 2, 7])
+	if duel.on("Own guns"):
+		pool = Arenas.OWN[map].slice(0, duel.values["Gun kinds"])
 	if previous >= 0:
 		index = pool.find(previous) + 1
 	for n in pool.size():
@@ -395,6 +432,7 @@ func kill(p, source = -1, kind = ""):
 	p.rise = 0.0
 	p.bubble = 0.0
 	p.wiggles = 0
+	p.merge(duel.fresh(), true)
 	for shot in shots:
 		if shot.gun == Combat.BALL and shot.owner == p.id:
 			shot.cancelled = true
@@ -459,14 +497,18 @@ func move_player(p, keys, dt, prediction = false):
 		keys = 0
 		press = 0
 	var dx = int(bool(keys & RIGHT)) - int(bool(keys & LEFT))
-	if dx:
+	if duel.active:
+		duel.prepare(self, p, keys, press, dt)
+	if dx and not p.strafe:
 		p.face = dx
 	# Releasing aim and the trigger together commits the direction last shown.
 	var winding = keys & FIRE or (p.gun in [Combat.BALL, Combat.BOOMERANG] and keys & THROW)
+	var level = duel.on("Level aim")
 	if p.wind <= 0 or winding:
-		p.aim = Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
+		p.aim = duel.aim(self, p, keys) if level else Vector2(dx, -1).normalized() if keys & UP else Vector2(p.face, 0)
 	if p.gun == Combat.ROCKET and keys & DOWN and keys & FIRE:
-		p.aim = Vector2(dx, 1).normalized()
+		if not level:
+			p.aim = Vector2(dx, 1).normalized()
 		keys &= ~DOWN
 		press &= ~DOWN
 	p.cd -= dt * (1.35 if p.boost > 0 else 1.0)
@@ -474,13 +516,14 @@ func move_player(p, keys, dt, prediction = false):
 	combat.reel(p, keys, self, dt)
 	var airborne = not p.ground
 	var dash_ready = not p.spent
+	var sliding = p.slide > 0
 	movement.advance(self, p, keys, press, dx, dt)
 	party.interact(self, p, prediction)
 	machines.interact(self, p, prediction, dt)
 	if not p.alive:
 		return
 	if not prediction:
-		if dash_ready and p.spent:
+		if (dash_ready and p.spent) or (airborne and p.slide > 0 and not sliding and duel.moves("Easy slide")):
 			party.reward(self, p, 12)
 		if (
 			airborne
@@ -515,8 +558,13 @@ func move_player(p, keys, dt, prediction = false):
 			combat.toss(self, p)
 	elif press & GRAB:
 		if not prediction:
-			combat.grab(self, p)
-	elif keys & FIRE and p.hook <= 0:
+			if not duel.on("Y throws") or p.gun < 0:
+				combat.grab(self, p)
+			elif keys & DOWN:
+				combat.lay(self, p)
+			else:
+				combat.toss(self, p)
+	elif (keys & FIRE or p.queue > 0) and p.hook <= 0:
 		if p.gun >= 0 and p.ammo == 0:
 			if press & FIRE and p.cd <= 0 and not prediction:
 				emit("dry", p.pos, p.id)
@@ -525,7 +573,7 @@ func move_player(p, keys, dt, prediction = false):
 
 
 func hurtbox(p):
-	var height = 18 if p.slide > 0 or p.get("flop", 0) > 0 else 44
+	var height = 18 if p.slide > 0 or p.get("flop", 0) > 0 else duel.values["Crouch"] if p.get("crouch", false) else 44
 	return Rect2(p.pos - Vector2(17, height), Vector2(34, height))
 
 
@@ -562,10 +610,10 @@ func tick(inputs, dt):
 		move_player(p, keys, dt)
 	if potato.active:
 		for p in players:
-			if p.dash > 0:
+			if rams(p):
 				scenery.sweep(self, p)
 		potato.advance(self)
-		resolve_round()
+		resolve_round(dt)
 		return
 	if combat.preview:
 		Tricks.contacts(self)
@@ -574,13 +622,18 @@ func tick(inputs, dt):
 				Combat.Gear.magnet(self, p, dt)
 	for p in players:
 		combat.melee(self, p)
-		if p.dash > 0 or p.swing > 0:
+		if rams(p) or p.swing > 0:
 			scenery.sweep(self, p)
 	for i in range(shots.size() - 1, -1, -1):
 		if projectile(shots[i], dt):
 			shots.remove_at(i)
 	if not practice:
-		resolve_round()
+		resolve_round(dt)
+
+
+# A body fast enough to break things: a dash, or a slide where there is no dash.
+func rams(p):
+	return p.dash > 0 or (p.slide > 0 and duel.moves("Easy slide"))
 
 
 func advance_loot(dt):
@@ -592,11 +645,15 @@ func advance_loot(dt):
 		if not item.fixed:
 			item.vy += tune.Gravity * dt
 			var feet = item.pos + Vector2(0, 16)
-			var dest = feet + Vector2(0, item.vy * dt)
+			var drift = item.get("vx", 0.0) * dt
+			var dest = feet + Vector2(drift, item.vy * dt)
+			if drift:
+				dest.x = clampf(dest.x, 12, bounds.x - 12)
 			var ground_y = land_y(feet, dest)
 			if ground_y < 10000:
 				dest.y = ground_y
 				item.vy = 0.0
+				item.erase("vx")
 			item.pos = dest - Vector2(0, 16)
 			if dest.y > bounds.y + 35:
 				loot.remove_at(i)
@@ -606,9 +663,19 @@ func advance_loot(dt):
 				refill(item)
 
 
-func resolve_round():
+# The last cat has to live until the word WIN has burned down. If it dies
+# before that, the round is a draw.
+func burning(survivor, dt):
+	if survivor < 0 or not duel.on("Win fuse"):
+		fuse = 0.0
+		return false
+	fuse = fuse - dt if fuse > 0 else duel.seconds("Win ms")
+	return fuse > 0
+
+
+func resolve_round(dt = 1.0 / 120):
 	if teams.active:
-		teams.resolve(self)
+		teams.resolve(self, dt)
 		return
 	# Two survivors are enough to continue. None means a draw.
 	var survivor = -1
@@ -619,8 +686,10 @@ func resolve_round():
 					done = true
 				return
 			survivor = p.id
+	if burning(survivor, dt):
+		return
 	done = true
-	if combat.enabled("Slow"):
+	if combat.enabled("Slow") and (survivor < 0 or not duel.on("Win fuse")):
 		slow = combat.values["Slow ms"] * 0.001
 	if survivor >= 0:
 		winner = survivor

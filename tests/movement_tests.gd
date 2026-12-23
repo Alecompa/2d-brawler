@@ -181,7 +181,8 @@ func run():
 		Input.parse_input_event(input)
 	Input.flush_buffered_events()
 	a.step_game(DT)
-	check(a.sim.players[0].spent and a.sim.players[1].spent, "Simultaneous local air dashes")
+	check(a.sim.players[0].strafe and a.sim.players[1].strafe, "Both keyboards walk backwards")
+	check(not a.sim.players[0].spent, "No air dash in the lab")
 	for input in inputs:
 		var release = input.duplicate()
 		release.pressed = false
@@ -243,18 +244,18 @@ func run():
 	pad(a, JOY_BUTTON_X)
 	for i in range(1, 4):
 		a.brains[i] = Brain.new(17 + i)
-	var dashes = 0
+	var slides = 0
 	var kos = 0
 	for i in 1800:
 		a.step_game(DT)
 		for cat in a.sim.players:
-			if cat.dash > 0:
-				dashes += 1
+			if cat.slide > 0:
+				slides += 1
 		for event in a.sim.events:
 			if event[0] == "ko":
 				kos += 1
 	check(
-		a.mode == "play" and a.sim.scores == [0, 0, 0, 0] and kos > 0 and dashes > 0,
+		a.mode == "play" and a.sim.scores == [0, 0, 0, 0] and kos > 0 and slides > 0,
 		"Continuous training with bots"
 	)
 	var bot = a.sim.players[1]
@@ -270,7 +271,10 @@ func run():
 		if cat != bot:
 			cat.alive = true
 			cat.pos = Vector2(800, 360)
+	check(not Brain.new(1).decide(a.sim, bot) & Sim.DASH, "Bots know that the dash is gone")
+	a.sim.duel.active = false
 	check(Brain.new(1).decide(a.sim, bot) & Sim.DASH, "Bot gap traversal")
+	a.sim.duel.active = true
 	a.lobby()
 	a.launch()
 	check(a.sim.map != Sim.TRAINING and not a.sim.practice, "Return to normal rotation")
@@ -281,7 +285,7 @@ func run():
 		" failures, ",
 		kos,
 		" training KOs, ",
-		dashes,
-		" bot dash frames"
+		slides,
+		" bot slide frames"
 	)
 	quit(errors)

@@ -34,20 +34,24 @@ func run():
 	g.bindings.path = "user://finish-test-%d.cfg" % OS.get_process_id()
 	g.mixer.settings_path = g.bindings.path
 	root.add_child(g)
+	quick_rounds(g.sim)
 	g.set_physics_process(false)
 	g.set_process(false)
 	g.muted = true
 	g.roster.title = false
 	g.devices = [-2, -1]
 	var key = InputEventKey.new()
-	key.keycode = KEY_ENTER
+	key.keycode = KEY_TAB
 	key.pressed = true
 	var mouse = InputEventMouseButton.new()
 	mouse.button_index = MOUSE_BUTTON_LEFT
 	mouse.pressed = true
 	var pad = InputEventJoypadButton.new()
-	pad.button_index = JOY_BUTTON_A
+	pad.button_index = JOY_BUTTON_BACK
 	pad.pressed = true
+	var mash = InputEventJoypadButton.new()
+	mash.button_index = JOY_BUTTON_A
+	mash.pressed = true
 	for map in g.sim.TRAINING:
 		match_end(map)
 		check(g.highlights.automatic and not g.ui.podium.active, "Watch before the fanfare")
@@ -69,7 +73,11 @@ func run():
 			for i in 35:
 				g._process(0.04)
 		else:
-			g._input([key, mouse, pad][map % 3])
+			g._input(mouse)
+			g._input(mash)
+			g._process(0.01)
+			check(g.highlights.automatic, "Buttons mashed during the fight do not skip it")
+			g._input([key, pad][map % 2])
 			g._process(0.01)
 		check(
 			g.ui.podium.active and not g.highlights.showing and g.world.game == g,

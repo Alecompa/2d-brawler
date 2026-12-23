@@ -128,7 +128,13 @@ func select(g, device):
 			g.sprint.select_card(g)
 		"home":
 			if cursor_index >= 3:
-				g.ui.open("Settings" if cursor_index == 3 else "Exit game?")
+				match cursor_index:
+					3:
+						g.ui.replays.enter(g, true)
+					4:
+						g.ui.open("Settings")
+					5:
+						g.ui.open("Exit game?")
 				return
 			if not g.devices.any(func(id): return id != g.BOT):
 				if device == null:
@@ -207,11 +213,11 @@ func handle(g, e, n, key):
 	var d = -1 if n in [g.ui.LEFT, g.ui.UP, JOY_BUTTON_LEFT_SHOULDER] else 1
 	if screen == "home":
 		if n in [g.ui.UP, g.ui.DOWN]:
-			cursor_index = [3, 3, 4, 0, 2][cursor_index]
+			cursor_index = (cursor_index + 3) % 6
 		elif cursor_index < 3:
 			cursor_index = posmod(cursor_index + d, 3)
 		else:
-			cursor_index = 7 - cursor_index
+			cursor_index = 3 + posmod(cursor_index - 3 + d, 3)
 	else:
 		cursor_index = posmod(cursor_index + d, bounds.size())
 	g.play("ui_move")

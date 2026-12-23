@@ -204,9 +204,12 @@ func run():
 	a.toggle_device(0)
 	a.roster.rotation = [0]
 	a.launch()
-	for i in 200:
+	# The nearest weapon is about three bodies away under the duel rules.
+	var armed = false
+	for i in 420:
 		a._physics_process(DT)
-	check(a.sim.players[2].gun >= 0, "bot input in game")
+		armed = armed or a.sim.players[2].gun >= 0
+	check(armed, "bot input in game")
 	check(a.brains[2].level == 0, "Live difficulty")
 	a.ui.act(a, "Bot level", -1, -2)
 	a.step_game(DT)

@@ -166,6 +166,6 @@ func sweep(s, p):
 	for t in targets:
 		if t.cooldown > 0:
 			continue
-		var dash = p.dash > 0 and s.hurtbox(p).intersects(Rect2(t.pos - HALF, HALF * 2))
-		if dash or (p.swing > 0 and s.combat.in_arc(p, t.pos, 104)):
+		var rammed = s.rams(p) and s.hurtbox(p).intersects(Rect2(t.pos - HALF, HALF * 2))
+		if rammed or (p.swing > 0 and s.combat.in_arc(p, t.pos, 104)):
 			hit(s, t, p.id)

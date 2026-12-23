@@ -76,13 +76,18 @@ func advance(sim, p, keys, press, dx, dt):
 	var down = keys & sim.DOWN
 	var wall = wall_side(p, sim.bounds.x)
 	var was_dashing = p.dash > 0
-	p.dash = maxf(0, p.dash - dt) if enabled("Dash") else 0.0
+	var can_dash = sim.duel.dashes(sim)
+	var easy = sim.duel.moves("Easy slide")
+	var airborne = not p.ground
+	p.dash = maxf(0, p.dash - dt) if can_dash else 0.0
 	if was_dashing and p.dash <= 0:
 		p.v.x = clampf(p.v.x, -t.Speed, t.Speed)
 	# A positive timer counts down a slide. A negative one counts down the rest
 	# after it, so tapping Down cannot chain slides into one endless glide.
 	if not enabled("Slide"):
 		p.slide = 0.0
+	elif p.slide > 0 and easy:
+		sim.duel.glissade(sim, p, down, dt)
 	elif p.slide > 0:
 		p.slide = -SLIDE_REST if p.slide <= dt else p.slide - dt
 	else:
@@ -94,7 +99,7 @@ func advance(sim, p, keys, press, dx, dt):
 	if not wall or p.ground:
 		p.cling = 0.0
 	if press & sim.JUMP:
-		if down and p.ground and p.slide <= 0:
+		if down and p.ground and p.slide <= 0 and not sim.duel.solid(sim, p):
 			p.drop = 0.11
 			p.coyote = -1
 			p.buffer = -1
@@ -116,7 +121,10 @@ func advance(sim, p, keys, press, dx, dt):
 		p.coyote = -1
 		p.buffer = -1
 		sim.emit("jump", p.pos, p.id)
-	if (
+	if easy:
+		if p.ground and p.slide <= 0 and p.drop <= 0 and press & sim.DOWN and enabled("Slide"):
+			sim.duel.slide(sim, p, dx, 0.0)
+	elif (
 		p.ground
 		and p.slide == 0
 		and press & sim.DOWN
@@ -127,7 +135,15 @@ func advance(sim, p, keys, press, dx, dt):
 	):
 		p.slide = values["Slide ms"] * 0.001
 		p.v.x = dx * values["Slide speed"]
-	if not p.ground and press & sim.DASH and not p.spent and enabled("Dash"):
+	p.crouch = p.ground and down and p.slide <= 0 and sim.duel.on("Crouch")
+	if p.crouch:
+		dx = 0
+	# A second press in the air that nothing else used starts the glide.
+	if p.ground or down or not keys & sim.JUMP or not sim.duel.on("Glide"):
+		p.glide = 0.0
+	elif p.glide > 0 or (press & sim.JUMP and p.buffer >= 0):
+		p.glide += dt
+	if not p.ground and press & sim.DASH and not p.spent and can_dash:
 		p.spent = true
 		p.dash = values["Dash ms"] * 0.001
 		p.dash_start = p.pos
@@ -151,7 +167,8 @@ func advance(sim, p, keys, press, dx, dt):
 			# Preserve excess speed only while steering with the impulse.
 			if not p.ground and dx * p.v.x > t.Speed and enabled("Momentum"):
 				rate *= 1.0 - values["Carry %"] * 0.01
-			p.v.x = move_toward(p.v.x, dx * t.Speed, dt * rate)
+			var pace = sim.duel.values["Back %"] * 0.01 if p.strafe and dx == -p.face else 1.0
+			p.v.x = move_toward(p.v.x, dx * t.Speed * pace, dt * rate)
 		p.diving = not p.ground and down and p.v.y >= 0 and p.drop <= 0 and enabled("Fast fall")
 		p.v.y = minf(
 			(
@@ -165,6 +182,8 @@ func advance(sim, p, keys, press, dx, dt):
 			),
 			MAX_FALL
 		)
+		if p.glide > 0:
+			p.v.y = minf(p.v.y, sim.duel.values["Glide fall"])
 		if p.diving:
 			p.v.y = values["Fall speed"]
 		elif (
@@ -192,6 +211,9 @@ func advance(sim, p, keys, press, dx, dt):
 	var y =sim.land_y(p.pos, dest) if p.drop <= 0 and p.dash <= 0 else 10000
 	p.ground = y < 10000
 	if p.ground:
+		# Down held through the landing goes straight into a slide.
+		if airborne and down and easy and p.slide <= 0 and enabled("Slide"):
+			sim.duel.slide(sim, p, dx, p.v.y)
 		if p.v.y > 420:
 			p.land = 0.18
 			p.land_pos = Vector2(dest.x, y)
@@ -201,6 +223,8 @@ func advance(sim, p, keys, press, dx, dt):
 		p.spent = false
 		p.clinging = false
 		p.diving = false
+		p.glide = 0.0
 	else:
-		p.slide = 0.0
+		p.slide = minf(0, p.slide) if easy else 0.0
+		p.crouch = false
 	p.pos = dest

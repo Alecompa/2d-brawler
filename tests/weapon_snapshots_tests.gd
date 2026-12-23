@@ -56,6 +56,8 @@ func check_settings(host, guest):
 	s.movement.values["Dash speed"] = 1800
 	s.combat.values["Throw speed"] = 1450
 	s.combat.values["Float ms"] = 2300
+	s.duel.values["Knock"] = 420
+	s.duel.values["Hunt %"] = 35
 	s.party.rules["Glitches"] = 3
 	s.party.rules["Overcharge"] = false
 	host.net.clock += 2
@@ -63,11 +65,11 @@ func check_settings(host, guest):
 	var packet = host.net.outbox.pop_front()[2]
 	var raw = bytes_to_var(packet[2].decompress(packet[3], FileAccess.COMPRESSION_ZSTD))
 	if (
-		raw.size() != 37 or raw[0] != 28 or raw[10] != s.tune.values()
+		raw.size() != 39 or raw[0] != 30 or raw[10] != s.tune.values()
 		or raw[16] != s.movement.values.values() or raw[18] != s.combat.values.values()
-		or raw[22] != s.party.rules.values()
+		or raw[22] != s.party.rules.values() or raw[37] != [s.duel.active, s.duel.values.values(), s.duel.disabled]
 	):
-		push_error("Protocol 28 settings layout changed")
+		push_error("Protocol 30 settings layout changed")
 		failures += 1
 	guest.net.snapshot(packet)
 	var remote = guest.sim

@@ -162,8 +162,10 @@ func run():
 	check(p.v.y < -1000 and p.voice > 0, "Spring and meow")
 	s.party.reward(s, p, 100)
 	check(p.boost == 3, "Overcharge")
+	s.duel.toggle("Walk back")
 	s.tick([Sim.DASH, 0, 0], DT)
 	check(p.v.x > s.movement.values["Dash speed"], "Boost dash")
+	s.duel.toggle("Walk back")
 	s.next(1)
 	p = s.players[0]
 	p.pos = Vector2(72, 622)
