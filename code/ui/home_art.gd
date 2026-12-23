@@ -188,7 +188,7 @@ func preview(g, m):
 	var idx = m.game_type
 	var titles = ["Hot Potato","Loser's Pick","Teams"]
 	var lines = [
-		["Dash into another cat to pass the bomb.","The seven second fuse keeps burning."],
+		["Slide into another cat to pass the bomb.","The seven second fuse keeps burning."],
 		["First cat out chooses one card.","The twist lasts one round."],
 		["Two pairs. One point for the surviving team.","Bring four players or fill seats with bots."],
 	]

@@ -36,6 +36,7 @@ func run():
 	g.set_process(false)
 	g.muted = true
 	var s = g.sim
+	quick_rounds(s)
 	s.party.variant = 1
 	key(KEY_RIGHT)
 	key(KEY_ENTER)

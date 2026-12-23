@@ -74,8 +74,10 @@ func open(g, i):
 	return true
 
 
-func voice(g, i, id):
+# One player per voice, so a new meow cuts the last one off.
+func voice(g, i, id, pitch = 1.0):
 	var index = g.sim.party.skins[i] if not id else 7 + Book.OPTIONS[5].find(id)
+	g.mixer.sounds["meow" + str(index)].pitch_scale = pitch
 	g.play("meow" + str(index))
 
 

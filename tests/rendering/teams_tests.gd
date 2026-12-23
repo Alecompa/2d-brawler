@@ -20,6 +20,8 @@ func run():
 	root.add_child(g)
 	Capture.manual_frames(g)
 	g.muted = true
+	for rule in ["Win fuse", "Long rest"]:
+		g.sim.duel.toggle(rule)
 	g.crt.visible = false
 	g.camera.dynamic = false
 	g.bindings.auto_replay = false

@@ -17,6 +17,8 @@ func _initialize():
 func check_match():
 	await process_frame
 	game.muted = true
+	for rule in ["Win fuse", "Long rest"]:
+		game.sim.duel.toggle(rule)
 	game.roster.title = false
 	game.toggle_device(-2)
 	for i in 3:

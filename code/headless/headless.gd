@@ -21,6 +21,7 @@ const OPTIONS = {
 		"round-limit": 120.0,
 		"max-rounds": 60,
 		"classic": false,
+		"old-rules": false,
 		"out": "user://bot-matches.json",
 		"quiet": false
 	},
@@ -31,7 +32,8 @@ const OPTIONS = {
 		"arenas": "all",
 		"wins": 5,
 		"seed": 1,
-		"classic": false
+		"classic": false,
+		"old-rules": false
 	}
 }
 const USAGE = {
@@ -46,6 +48,7 @@ Plays bot-only Versus matches on the bare simulation and writes a JSON report.
   --round-limit S    simulated seconds before a round counts as a timeout (120)
   --max-rounds N     rounds before an undecided match stops (60)
   --classic          Classic rules instead of Expanded
+  --old-rules        without the duel rules
   --out PATH         JSON report path (user://bot-matches.json)
   --quiet            print only the summary""",
 	"agent": """Usage: godot --headless --path . -- --agent [options]
@@ -58,6 +61,7 @@ Send one JSON command per line, for example {"cmd": "help"}. Seat 1 is yours.
   --wins N           round wins that take a match (5)
   --seed N           match seed; the same seed and inputs replay exactly (1)
   --classic          Classic rules instead of Expanded
+  --old-rules        without the duel rules
 Screenshots need a display: drop --headless, for example under xvfb-run."""
 }
 

@@ -108,7 +108,7 @@ static func guide(sim, p, keys):
 		var need_dash = absf(delta) > reach
 		if (
 			need_dash
-			and (p.spent or not sim.movement.enabled("Dash") or absf(delta) > reach + dash)
+			and (p.spent or not sim.duel.dashes(sim) or absf(delta) > reach + dash)
 		):
 			continue
 		var cost = absf(delta) + (dash if need_dash else 0.0)

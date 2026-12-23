@@ -2,7 +2,7 @@ extends RefCounted
 
 # Both ends of a session use these field positions. Keep the order stable.
 # Bump VERSION for any incompatible wire change.
-const VERSION = 28
+const VERSION = 30
 const Arenas = preload("res://assets/maps/arenas.gd")
 const Teams = preload("res://code/party_night/teams.gd")
 const Pick = preload("res://code/party_night/losers_pick.gd")
@@ -11,7 +11,7 @@ enum {
 	PROTOCOL, GENERATION, CLOCK, MODE, PAUSED, MAP, ROUND, SCORES, WINNER, PRACTICE,
 	TUNE, DEVICES, PLAYERS, ITEMS, SHOTS, EVENTS, MOVEMENT, MOVEMENT_OFF, COMBAT,
 	COMBAT_OFF, SLOW, SKINS, RULES, GLITCH, TOY_READY, STATS, COLORS, PARTY, BROKEN,
-	MACHINES, BOT_LEVELS, SERIES, ELAPSED, EXPANDED, LOOKS, DOJO, CONNECTIONS, COUNT
+	MACHINES, BOT_LEVELS, SERIES, ELAPSED, EXPANDED, LOOKS, DOJO, CONNECTIONS, DUEL, FUSE, COUNT
 }
 const PLAYER_FIELDS = [
 	"id",
@@ -66,7 +66,13 @@ const PLAYER_FIELDS = [
 	"stun",
 	"stomp_guard",
 	"flop",
-	"rise"
+	"rise",
+	"glide",
+	"crouch",
+	"strafe",
+	"limp",
+	"climb",
+	"queue"
 ]
 
 
@@ -149,6 +155,8 @@ static func pack(game, generation, clock, events):
 	state[LOOKS] = game.collection.looks.map(func(parts): return PackedByteArray(parts))
 	state[DOJO] = s.dojo.snapshot()
 	state[CONNECTIONS] = game.net.connection_table()
+	state[DUEL] = [s.duel.active, s.duel.values.values(), s.duel.disabled]
+	state[FUSE] = s.fuse
 	# Only the lobby sends the colours reserved by other seats.
 	if game.mode == "lobby":
 		state[PARTY].append(game.roster.color_mask(game.devices))
@@ -209,6 +217,11 @@ static func restore_round(game, state):
 	s.movement.disabled = state[MOVEMENT_OFF]
 	restore_values(s.combat.values, state[COMBAT])
 	s.combat.disabled = state[COMBAT_OFF]
+	s.duel.active = state[DUEL][0]
+	restore_values(s.duel.values, state[DUEL][1])
+	s.duel.disabled = state[DUEL][2]
+	s.duel.asleep = s.potato.active
+	s.fuse = state[FUSE]
 	s.slow = state[SLOW]
 	s.elapsed = state[ELAPSED]
 	s.party.bot_levels = state[BOT_LEVELS]

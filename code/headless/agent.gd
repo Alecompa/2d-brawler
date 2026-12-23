@@ -64,6 +64,7 @@ func new_match():
 	for level in options.levels:
 		game.bots(1, level)
 	game.sim.combat.preview = not options.classic
+	game.sim.duel.active = not options["old-rules"]
 	game.sim.party.fixed_rounds = false
 	game.sim.tune.Wins = options.wins
 	game.roster.rotation = options.arenas.duplicate()

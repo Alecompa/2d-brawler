@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess
 
-QUICK = set("gameplay movement combat weapon_interactions tricks lobby ui_flow rules weapon_snapshots steam hot_potato hot_lobby losers_pick pick_lobby teams team_lobby presets".split())
+QUICK = set("gameplay duel movement combat weapon_interactions tricks lobby ui_flow rules weapon_snapshots steam hot_potato hot_lobby losers_pick pick_lobby teams team_lobby presets".split())
 SOAK = set("arena_soak bot mechanisms expansion_replay camera gameplay sweep".split())
 RUNNER = "runner"
 NETWORK = "network"
@@ -48,11 +48,14 @@ GROUPS = {
     "sound": "alerts audio audio_match foley",
     "art": "cat_pose rendering/render rendering/remaster rendering/weapon_art rendering/cover",
     "windowless": "bot_matches agent rendering/agent",
+    "duels": "duel bot_matches release gameplay rules weapon_snapshots netcode rendering/duel",
 }
 
 
 def groups(path):
     name = Path(path).stem
+    if path == "code/gameplay/duel.gd":
+        return "duels motion weapons bot"
     if path.startswith("code/headless/") or path in {"tools/fuse_agent.py", "tests/fixtures/agent_client.gd"}:
         return "windowless"
     if "/challenges/" in path or (path.startswith("tests/fixtures/") and name in {
@@ -101,8 +104,8 @@ def groups(path):
             return "motion weapons ui network"
         if name == "movement":
             return "motion"
-        if name in {"bot", "bot_navigation"}:
-            return "bot mechanisms claw_lab camera"
+        if name in {"bot", "bot_navigation", "bot_senses"}:
+            return "bot mechanisms claw_lab camera duel"
         if name in {"series", "party"}:
             return "ui replay network"
         if name in {"arena", "match", "world", "pixels"}:

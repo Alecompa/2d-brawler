@@ -73,6 +73,7 @@ var muted: bool:
 func _init():
 	super()  # Build the shared pixel font before the first menu.
 	sim.combat.preview = true
+	sim.duel.active = true
 
 
 func _ready():
@@ -657,7 +658,9 @@ func step_game(dt):
 			effect(event)
 		if sim.done:
 			mode = "result"
-			timer = 1.05 if sim.pick.active and sim.champion() < 0 else 1.45
+			timer = sim.duel.result_time(
+				sim, 1.05 if sim.pick.active and sim.champion() < 0 else 1.45, 0.85
+			)
 	elif mode == "result":
 		sim.finish_frame(dt)
 		timer -= dt
@@ -747,7 +750,7 @@ func effect(e):
 	elif kind == "fire" and e.size() > 3:
 		play("fire" + str(e[3]))
 	elif kind == "meow":
-		wardrobe.voice(self, e[2], collection.looks[e[2]][5])
+		wardrobe.voice(self, e[2], collection.looks[e[2]][5], e[3] if e.size() > 3 else 1.0)
 	elif kind != "shell":
 		play(kind)
 	Effects.spawn(self, e)
@@ -764,6 +767,7 @@ func set_debug(state):
 	debug = state
 	movement_panel.opened = false
 	movement_panel.combat = false
+	movement_panel.duel = false
 	movement_panel.controller = -1
 	movement_panel.drag = -1
 	camera_page = false
@@ -841,10 +845,11 @@ func seats():
 		elif not sim.practice:
 			label("%02d" % sim.scores[i], x + 34, 3, c, 2)
 		elif sim.dojo.active:
-			label("DASH", x + 34, 2, DIM if p.spent or not sim.movement.enabled("Dash") else c)
+			if sim.duel.dashes(sim):
+				label("DASH", x + 34, 2, DIM if p.spent else c)
 			stamp([".rrr.", "r...r", "r.r.r", "r...r", ".rrr."], x + 32, 8, {"r": PINK})
 			label("%03d" % mini(999, sim.dojo.hits[i]), x + 39, 8, MILK)
-		elif sim.movement.enabled("Dash"):
+		elif sim.duel.dashes(sim):
 			label("DASH", x + 34, 5, DIM if p.spent else c)
 		if not p.alive:
 			label("OUT", x + 56, 5, PINK)
@@ -865,6 +870,33 @@ func banner(title, subtitle, c):
 	plate(160 - width * 0.5, 72, width, 35, c)
 	label(title, 160, 79, c, 2, true)
 	label(subtitle, 160, 96, MILK, 1, true)
+
+
+# WIN burns down like a fuse. The last cat has to outlive the spark.
+func burning_word(sim = self.sim):
+	var seat = sim.players.find_custom(func(p): return p.alive)
+	if seat < 0:
+		return
+	var left = clampf(sim.fuse / sim.duel.seconds("Win ms"), 0, 1)
+	var c = COLORS[seat]
+	var from = 130
+	var width = 60
+	var tip = from + roundi(width * left)
+	label("WIN", 160, 24, Color(INK, 0.8), 4, true)
+	label("WIN", 160, 23, VIOLET, 4, true)
+	# Redraw the unburned part in the winner's color, one column at a time.
+	for i in 3:
+		for column in 3:
+			var x = 138 + i * 16 + column * 4
+			for row in 5:
+				if x < tip and FONT["WIN"[i]][row].to_int() & (4 >> column):
+					box(x, 23 + row * 4, mini(4, tip - x), 4, c)
+	box(from, 46, width, 2, Color(INK, 0.8))
+	box(from, 46, tip - from, 2, c)
+	var flash = int(clock_time * 30) % 3
+	stamp([".g.", "gwg", ".g."], tip - 1, 45, {"g": GOLD, "w": MILK})
+	for i in 3:
+		box(tip + [-3, 3, 1][(i + flash) % 3], 43 + [0, 2, 5][(i * 2 + flash) % 3], 1, 1, [GOLD, MILK, PINK][i])
 
 
 func hud():
@@ -906,6 +938,8 @@ func hud():
 	elif mode == "ready":
 		plate(114, 22, 92, 18, INK, GOLD)
 		label("GET READY", 160, 26, INK, 2, true)
+	if mode == "play" and sim.fuse > 0:
+		burning_word()
 	if mode == "result" and sim.slow <= 0:
 		var w = sim.winner
 		var upcoming = "NEXT ARENA..."

@@ -251,7 +251,7 @@ func sweep(sim, p):
 		if not intact(i):
 			continue
 		var target = props[i]
-		var contact = p.dash > 0 and sim.hurtbox(p).intersects(target.rect)
+		var contact = sim.rams(p) and sim.hurtbox(p).intersects(target.rect)
 		if contact or (p.swing > 0 and sim.combat.in_arc(p, target.rect.get_center(), 104)):
 			smash(sim, i, p.id)
 

@@ -45,6 +45,8 @@ func run():
 	g.muted = true
 	var s = g.sim
 	var party = s.party
+	# These checks end rounds at once. The duel suite covers the win fuse.
+	quick_rounds(s)
 	g.connection(5, true)
 	pad(JOY_BUTTON_A)
 	pad(JOY_BUTTON_Y)

@@ -56,7 +56,7 @@ func matches():
 			check(r.arena.name == ["Sunset Relay", "Switchyard"][i % 2], "Follow the arena rotation")
 			for ko in r.kos:
 				check(
-					ko.cause in ["stage", "self", "weapon", "melee", "return"]
+					ko.cause in ["stage", "self", "weapon", "melee", "return", "crush"]
 					and (ko.cause == "self") == (ko.by == ko.victim)
 					and (ko.cause == "stage") == (ko.by < 0),
 					"Classify each knockout"

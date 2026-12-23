@@ -117,10 +117,16 @@ func before(sim, p, keys, press, dt, prediction):
 		p.boost = 0.0
 	if prediction:
 		return
-	if press & sim.MEOW and p.voice <= 0 and (p.alive or rules["Ghost cats"]):
+	var free = sim.duel.on("Free meow")
+	if press & sim.MEOW and (free or p.voice <= 0) and (p.alive or rules["Ghost cats"]):
+		# Each quick press cuts the last meow off and sings a little higher.
+		p.purr = mini(p.purr + 1, sim.duel.MEOW_TOP) if free and p.voice > 0 else 0
 		p.voice = 0.6
 		stats[p.id][5] += 1
-		sim.emit("meow", p.pos, p.id)
+		if free:
+			sim.events.append(["meow", p.pos, p.id, 1.0 + p.purr * sim.duel.values["Meow up %"] * 0.01])
+		else:
+			sim.emit("meow", p.pos, p.id)
 	if p.alive or sim.practice or not rules["Ghost cats"]:
 		return
 	if press & sim.GRAB:

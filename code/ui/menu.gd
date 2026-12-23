@@ -99,7 +99,7 @@ func tuning_index(g):
 	if g.camera_page:
 		return 3
 	if g.movement_panel.opened:
-		return 1 if g.movement_panel.combat else 2
+		return 4 if g.movement_panel.duel else 1 if g.movement_panel.combat else 2
 	return 0
 
 
@@ -116,9 +116,10 @@ func switch_tab(g, d, device):
 		var i = posmod(tuning_index(g) + d, Sheets.TUNING.size())
 		g.set_debug(true)
 		g.camera_page = i == 3
-		m.opened = i in [1, 2]
+		m.opened = i in [1, 2, 4]
 		m.controller = device if m.opened else -1
 		m.combat = i == 1
+		m.duel = i == 4
 		m.selected = 0
 		return
 	var pages = tabs(g)
@@ -203,14 +204,14 @@ func choices(g, screen):
 				return ["Victory", "Target", "Arena toys", "Ghost cats", "Back"]
 			if g.roster.teams(g):
 				return ["Victory", "Target", "Friendly fire", "Starting kit", "Overcharge",
-					"Arena toys", "Ghost cats", "Ghost nudges", "Game set", "Weapon pool", "Back"]
+					"Arena toys", "Ghost cats", "Ghost nudges", "Game set", "Duel rules", "Weapon pool", "Back"]
 			if g.roster.picking(g):
 				return ["Victory", "Target", "Starting kit", "Overcharge", "Arena toys",
-					"Ghost cats", "Ghost nudges", "Glitch pool", "Game set", "Weapon pool", "Back"]
+					"Ghost cats", "Ghost nudges", "Glitch pool", "Game set", "Duel rules", "Weapon pool", "Back"]
 			return (
 				["Mode", "Victory", "Target", "Starting kit"]
 				+ g.sim.party.rules.keys()
-				+ ["Glitch pool", "Game set"]
+				+ ["Glitch pool", "Game set", "Duel rules"]
 				+ ([] if guest else ["Bot level"])
 				+ ["Back"]
 			)
@@ -314,6 +315,8 @@ func value(g, row):
 			)
 		"Game set":
 			return "Expanded" if s.combat.preview else "Original"
+		"Duel rules":
+			return flag(s.duel.active)
 		"Starting kit":
 			if not g.roster.playable(g) and party.variant == party.Variant.ARMS_RACE:
 				return "By score"
@@ -509,6 +512,8 @@ func act(g, row, d, device):
 				s.starter = -1
 			if not s.combat.available(s.lab_weapon):
 				s.lab_weapon = 0
+		"Duel rules":
+			s.duel.active = not s.duel.active
 		"Starting kit":
 			if g.roster.playable(g) or party.variant != party.Variant.ARMS_RACE:
 				s.cycle_starter(d)
@@ -1044,7 +1049,7 @@ func draw(g):
 	var pages = tabs(g)
 	var selecting = screen in ["Arena", "Lab arena"]
 	var mapping = screen == "Button mapping"
-	var height = 9 if screen == "Weapon pool" else 10 if mapping or screen == "Rules" else 15
+	var height = 9 if screen == "Weapon pool" or (screen == "Rules" and rows.size() > 13) else 10 if mapping or screen == "Rules" else 15
 	var width = 202
 	var center_y = 91
 	var top = center_y - rows.size() * height / 2

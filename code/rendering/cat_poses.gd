@@ -205,6 +205,15 @@ static func tail(g, state, c):
 			g.box(-10, -6 - int(fmod(t - NAP_AFTER, 2.4) > 2.1), 2, 2, g.MILK)
 
 
+# Gliding: two short flames flicker under the paws, one after the other. The
+# cat itself keeps its shape and its tail.
+static func jet(g, p):
+	var kick = int(fmod(p.glide * 11, 1.0) < 0.5)
+	for paw in [[-5, -2, kick], [3, -1, 1 - kick]]:
+		g.box(paw[0], paw[1], 2, 1 + paw[2], g.GOLD)
+		g.box(paw[0] + paw[2], paw[1] + 1 + paw[2], 1, 1, g.MILK)
+
+
 static func gesture(g, state, c, armed):
 	var t = state.age
 	match state.pose:

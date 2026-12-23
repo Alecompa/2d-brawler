@@ -131,6 +131,8 @@ func clear_action(p):
 	p.swing = 0.0
 	p.hook = 0.0
 	p.catch_time = 0.0
+	p.queue = 0.0
+	p.climb = 0.0
 
 
 func loose(sim, pos, gun, ammo):
@@ -223,6 +225,22 @@ func grab(sim, p):
 		sim.emit("grab", p.pos, p.id)
 
 
+# Put the weapon down on the spot and keep the paws free.
+func lay(sim, p):
+	loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)
+	clear_action(p)
+	p.gun = -1
+	p.ammo = 0
+	sim.emit("grab", p.pos, p.id)
+
+
+# The height of the barrel above the feet.
+static func muzzle(p):
+	if p.get("glide", 0) > 0 and p.aim == Vector2.UP:
+		return Vector2(-16 * p.face, 22)
+	return Vector2(0, 10 if p.slide > 0 else 14 if p.get("crouch", false) else 22)
+
+
 func catch_weapon(sim, p, shot, direct = false):
 	var perfect = sim.combat.preview and sim.Tricks.timed_catch(sim, p, shot, direct)
 	loose(sim, p.pos - Vector2(0, 16), p.gun, p.ammo)
@@ -239,7 +257,7 @@ func catch_weapon(sim, p, shot, direct = false):
 
 func projectile(sim, p, velocity, life):
 	sim.shot_serial += 1
-	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+	var origin = p.pos - muzzle(p)
 	var shot = {
 		uid = sim.shot_serial,
 		pos = origin,
@@ -269,8 +287,13 @@ func toss(sim, p):
 		ReturnFire.release(sim, p, false)
 		return
 	var speed = values["Throw speed"] * (1.35 if p.boost > 0 else 1.0)
+	var side = p.aim
+	var lift = 95
+	if sim.duel.on("Y throws"):
+		side = Vector2(p.face, 0)
+		lift = sim.duel.values["Throw lift"]
 	var shot = projectile(
-		sim, p, p.aim * speed * sim.Tricks.return_speed(sim, p) + Vector2(0, -95), 1.25
+		sim, p, side * speed * sim.Tricks.return_speed(sim, p) + Vector2(0, -lift), 1.25
 	)
 	shot.thrown = true
 	shot.ammo = p.ammo
@@ -302,7 +325,7 @@ func fire(sim, p, predict = false):
 		return
 	if g < 0 or p.ammo <= 0 or p.cd > 0 or not available(g):
 		return
-	var origin = p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+	var origin = p.pos - muzzle(p)
 	if g == MAGNET:
 		return
 	if g == GRAVITY:
@@ -338,17 +361,23 @@ func fire(sim, p, predict = false):
 		p.swing_dir = p.aim
 		p.struck = 0
 		if g == BLADE:
-			launch(p, p.aim * values["Katana dash"], 0.085 if preview else 0.105)
+			if sim.duel.on("Short blade"):
+				var lunge = sim.duel.values["Blade px"] * sim.duel.LUNGE / sim.duel.STEP
+				launch(p, p.aim * lunge, sim.duel.STEP)
+			else:
+				launch(p, p.aim * values["Katana dash"], 0.085 if preview else 0.105)
 		if not predict:
 			sim.emit("slash" if g == BLADE else "swing", origin + p.aim * 36, p.id)
 	elif not predict:
-		var speed = sim.tune["Shot speed"] * [1.0, 0.84, 0.62, 0.92, 1.1, 1.12, 0, 0, 0.65][g]
+		var scale = sim.duel.shot_scale(g)
+		var speed = sim.tune["Shot speed"] * [1.0, 0.84, 0.62, 0.92, 1.1, 1.12, 0, 0, 0.65][g] * scale
 		var count = 7 if g == DOUBLE else 5 if g == 3 else 1
 		var arc = 0.095 * values["Double %"] * 0.01 if g == DOUBLE else 0.115
 		var volley = sim.shot_serial + 1
 		for i in count:
 			var vel = p.aim.rotated((i - (count - 1) * 0.5) * arc) * speed
-			var life = 0.28 if count > 1 else 4.5 if g == RICO else 2.0
+			# Faster pellets keep their reach.
+			var life = 0.28 / scale if count > 1 else 4.5 if g == RICO else 2.0
 			if g in [2, STICKY]:
 				vel.y -= 345
 				life = (values["Sticky ms"] if g == STICKY else sim.tune["Fuse ms"]) * 0.001
@@ -365,6 +394,8 @@ func fire(sim, p, predict = false):
 		p.ammo -= 1
 	p.cd = DELAY[g]
 	p.kick = 0.09
+	p.queue = 0.0
+	sim.duel.climbs(p)
 	if p.ammo == 0 and g == BOMB:
 		p.gun = -1
 	elif p.ammo == 0 and not predict:
@@ -454,10 +485,13 @@ func melee(sim, p):
 	if p.swing <= 0 or not p.alive:
 		return
 	var blade = p.attack == BLADE
+	var reach = (72 if preview else 92) if blade else 82
+	if blade and sim.duel.on("Short blade"):
+		reach = sim.duel.values["Blade px"] * (1 - sim.duel.LUNGE) + 2
 	for q in sim.players:
 		if sim.teams.protected_from(p.id, q.id) or q == p or not q.alive or p.struck & (1 << q.id):
 			continue
-		if not in_arc(p, q.pos - Vector2(0, 22), (72 if preview else 92) if blade else 82):
+		if not in_arc(p, q.pos - Vector2(0, 22), reach):
 			continue
 		p.struck |= 1 << q.id
 		if q.bubble > 0:
@@ -641,7 +675,12 @@ func advance_shot(sim, s, dt):
 				s.graze = true
 				sim.party.reward(sim, q, 25)
 			# Sliding clears the boomerang's thin, flat trajectory.
-			if sim.hurtbox(q).grow(5 if thrown and not blade else 0).has_point(dest):
+			var body = sim.hurtbox(q).grow(5 if thrown and not blade else 0)
+			# A fast bullet can pass a whole body between two ticks.
+			if body.has_point(dest) or (sim.duel.active and sim.scenery.crosses(body, s.pos, dest)):
+				if thrown and s.gun not in sim.duel.DEADLY and sim.duel.on("Disarm"):
+					sim.duel.disarm(sim, s, q, dest)
+					return true
 				sim.kill(q, s.owner, "return" if s.get("returned", false) else "")
 				if thrown:
 					if s.gun in [BOOMERANG, LID]:

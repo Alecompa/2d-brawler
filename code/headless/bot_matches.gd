@@ -67,6 +67,7 @@ func play_all():
 func play(seed_value):
 	var sim = Recorder.new()
 	sim.combat.preview = not options.classic
+	sim.duel.active = not options["old-rules"]
 	sim.tune.Wins = options.wins
 	var count = options.players
 	sim.start(count, seed_value, -1, options.arenas)

@@ -1,10 +1,37 @@
 # Fuse Cats field guide
 
-[Controls](../README.md#default-controls) · [Party Night](#party-night) · [Solo Challenges](#solo-challenges) · [Arcade](#arcade) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Core manual](manual/Fuse-Cats.pdf) · [Mode guide](manual/Fuse-Cats-Modes.pdf)
+[Controls](../README.md#default-controls) · [Duel rules](#duel-rules) · [Party Night](#party-night) · [Solo Challenges](#solo-challenges) · [Arcade](#arcade) · [Arena guide](playtesting.md#map-lab) · [Matchups](#rulings) · [Wardrobe unlocks](#collection) · [Core manual](manual/Fuse-Cats.pdf) · [Mode guide](manual/Fuse-Cats-Modes.pdf)
 
 In Cat Select, an input without a seat can press **Up** for **Back**, then **Right** for **Exit**. Once seated, Up and Down change colour. Press **A** on the controller or **Enter** on the keyboard to focus the menu first.
 
 Choose **Rules → Game set** in Versus, Loser’s Pick or Teams. **Expanded** adds eight weapons and four tricks to the original ten weapons. The host chooses the game set for all players. Distance and speed values below use simulation units. Four units equal one art pixel.
+
+## Duel rules
+
+Versus, Loser’s Pick, Teams, Claw Lab and Map Lab use these rules. Arcade and Challenges keep the earlier ones. Hot Potato takes the slide and drops the air dash. **Rules → Duel rules** switches the whole set. The **Duel** tab of the tuning panel has a switch and a slider per rule.
+
+| Rule | What it does |
+| --- | --- |
+| Y throws | Y throws the weapon in hand. A second press grabs. Down and Y put it down on the spot. |
+| Disarm | A thrown katana, bat, boomerang or lid kills. Any other weapon knocks the rival’s weapon away. |
+| Fast shots | Bullets fly three times as fast. The Bow and the Ricochet fly twice as fast: an arrow keeps its arc, and a ricochet comes straight back at you. |
+| Shot queue | A trigger press up to 0.15 seconds early fires as soon as the gun is ready. |
+| Level aim | Guns point level. While gliding the gun turns straight up. The Rocket can still fire straight down. |
+| Climb | Only the Ricochet’s barrel climbs, 26 degrees per fast shot. It comes down when you wait. |
+| Hook up | The Grapple always fires 45 degrees up. |
+| Short blade | The katana reaches one body height, with a short step instead of a leap. |
+| Glide | Press jump again in the air and hold it to fall slowly on two small flames. It never climbs. |
+| Easy slide | Press Down while you move and the cat slides, at any speed. Hold it to slide further. A dive that lands with Down held turns its fall into a faster slide. A slide breaks glass and props. |
+| Crouch | Standing still, Down stays low. A level shot still hits. The slide goes under it. |
+| Walk back | Hold LB to keep facing the same way, on the ground and in the air. It replaces the air dash, which stays in Arcade and Challenges. |
+| Dive KO | A dive on the head knocks the victim limp beside its weapon. Jump gets up after 0.3 seconds, with a short protection. |
+| Solid base | A floor with nothing under it cannot be dropped through. |
+| Far guns | Weapons start about three bodies or more away from every cat and return after 10 seconds. |
+| Own guns | Each arena has its own weapons. |
+| Win fuse | WIN burns for 1.65 seconds. If the last cat dies before it ends, the round is a draw. |
+| Long rest | The next round starts five seconds after the last knockout. |
+| Free meow | Every press meows and cuts the last one off, a little higher each time. |
+| Fair bots | Bots react to where you were 0.3 seconds ago. They change between hunting you and passing through. |
 
 ## Party Night
 
@@ -12,7 +39,7 @@ Choose **Home → Party Night** and pick a game, then set **Victory** and **Targ
 
 ### Hot Potato
 
-Find the glowing bomb during Ready. The opening carrier rotates each round. At Go you have seven seconds to touch another cat. A dash through a runner counts. The timer keeps running after a pass and turns pink with two seconds left. The same pair must separate and wait at least 0.4 seconds between tags.
+Find the glowing bomb during Ready. The opening carrier rotates each round. At Go you have seven seconds to touch another cat. A slide into a runner counts. The timer keeps running after a pass and turns pink with two seconds left. The same pair must separate and wait at least 0.4 seconds between tags.
 
 At zero, only the carrier bursts. Whenever the carrier goes out and several cats remain, the next survivor in seat order gets a fresh fuse. The last cat standing wins. Weapons, combat tricks and ghost nudges sit out the chase. Watch for moving floors and arena hazards.
 

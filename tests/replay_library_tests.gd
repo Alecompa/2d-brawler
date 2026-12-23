@@ -27,6 +27,7 @@ func run():
 	g.devices = [-2, -1]
 	g.bindings.auto_replay = false
 	g.sim.tune.Wins = 2
+	quick_rounds(g.sim)
 	g.roster.rotation = [0, 6]
 	g.launch()
 	eliminate(g)

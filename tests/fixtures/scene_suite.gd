@@ -13,3 +13,11 @@ func check(ok, label):
 	if not ok:
 		push_error(label)
 		failures += 1
+
+
+# Rounds end with the last knockout, as they did before the duel rules. The
+# duel suite covers the win fuse and the longer rest.
+static func quick_rounds(sim):
+	for rule in ["Win fuse", "Long rest"]:
+		if not sim.duel.disabled.has(rule):
+			sim.duel.toggle(rule)
