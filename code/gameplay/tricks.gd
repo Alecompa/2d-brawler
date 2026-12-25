@@ -50,9 +50,11 @@ static func restrict(s, p, keys, press, start, dt, predict):
 	p.rise = maxf(0, p.rise - dt)
 	if not s.movement.enabled("Perfect"):
 		p.perfect = false
-	if not s.movement.enabled("Flop"):
+	if not s.movement.enabled("Flop") and not p.limp:
 		p.flop = 0.0
 		p.rise = 0.0
+	if p.limp:
+		p.stomp_guard = s.duel.SHELTER
 	if start:
 		s.combat.clear_action(p)
 		p.flop = dt
@@ -63,11 +65,12 @@ static func restrict(s, p, keys, press, start, dt, predict):
 			s.emit("flop", p.pos, p.id)
 	elif p.flop > 0:
 		p.flop += dt
-		if (
+		if s.duel.gets_up(s, p, keys, press, dt) if p.limp else (
 			p.flop >= s.movement.values["Flop ms"] * 0.001
 			or (p.flop >= 0.16 and (not keys & s.MEOW or press & s.JUMP))
 		):
 			p.flop = 0.0
+			p.limp = false
 			p.rise = 0.15
 			if p.ground:
 				p.v.y = -385
@@ -145,9 +148,12 @@ static func contacts(s):
 			q.flop = 0.0
 			q.slide = 0.0
 			q.buffer = -1.0
-			q.stun = s.movement.values["Stomp ms"] * 0.001
-			q.stomp_guard = q.stun + 0.65
-			s.combat.clear_action(q)
+			if s.duel.on("Dive KO"):
+				s.duel.floor_cat(s, q)
+			else:
+				q.stun = s.movement.values["Stomp ms"] * 0.001
+				q.stomp_guard = q.stun + 0.65
+				s.combat.clear_action(q)
 			s.party.reward(s, p, 20)
 			s.emit("stomp", p.pos, p.id)
 			break

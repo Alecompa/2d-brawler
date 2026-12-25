@@ -45,6 +45,8 @@ func run():
 	g.muted = true
 	var s = g.sim
 	var party = s.party
+	# These checks end rounds at once. The duel suite covers the win fuse.
+	quick_rounds(s)
 	g.connection(5, true)
 	pad(JOY_BUTTON_A)
 	pad(JOY_BUTTON_Y)
@@ -154,7 +156,7 @@ func run():
 	pad(JOY_BUTTON_DPAD_UP)
 	pad(JOY_BUTTON_A)
 	check(g.roster.title and g.devices == [5, g.BOT], "Controller Back keeps seats")
-	click(200, 145)
+	click(238, 147)
 	check(g.ui.page == "Exit game?" and g.roster.title, "Exit from title")
 	key(KEY_ENTER)
 	check(g.ui.page == "" and g.roster.title, "Cancel by default")

@@ -26,6 +26,7 @@ var hold_until = 0.0
 var reaction = 0.0
 var retreat = 0.0
 var via = null
+var senses = preload("res://code/gameplay/bot_senses.gd").new()
 
 
 func _init(seed_value):
@@ -42,6 +43,7 @@ func controls(sim, p, dt):
 		age = 0
 		retreat = 0
 		reaction = 0
+		senses.reset()
 		return 0
 	delay -= dt
 	age += dt
@@ -57,6 +59,8 @@ func controls(sim, p, dt):
 	if sim.combat.preview and not sim.potato.active:
 		if p.stun > 0 or p.rise > 0:
 			return 0
+		if p.limp:
+			return senses.rise(sim, p, level)
 		if p.flop > 0:
 			return Sim.MEOW if p.flop < 0.32 else 0
 		if sim.map == 0 and sim.machines.enabled and sim.movement.enabled("Crush"):
@@ -70,7 +74,10 @@ func controls(sim, p, dt):
 					and p.pos.y > sim.machines.lift_y(clock)
 				):
 					return Sim.RIGHT if side == 0 else Sim.LEFT
-		if level > 0 and not p.ground and p.v.y > 0 and sim.movement.enabled("Stomp"):
+		if (
+			level > 0 and not p.ground and p.v.y > 0 and sim.movement.enabled("Stomp")
+			and (senses.hunting or not sim.duel.on("Fair bots"))
+		):
 			for q in sim.players:
 				if (
 					q != p
@@ -89,6 +96,8 @@ func controls(sim, p, dt):
 			delay = [0.125, 0.085, 0.055][level]
 			held = Chase.decide(sim, p, self)
 		else:
+			if sim.duel.on("Fair bots"):
+				senses.look(sim, p, age, rng)
 			held = decide(sim, p)
 	if sim.map == Sim.Arenas.TRAIN and level > 0 and Train.evade(sim, p):
 		return Sim.DOWN | Sim.JUMP
@@ -136,6 +145,8 @@ func defend(sim, p):
 	var eta = LOOKAHEAD[level]
 	for shot in sim.shots:
 		if sim.teams.protected_from(shot.owner, p.id) or shot.has("field"):
+			continue
+		if sim.duel.on("Fair bots") and shot.owner != p.id and not senses.noticed(sim, shot, age):
 			continue
 		if not shot.thrown and shot.gun == Sim.Combat.TUNA and shot.banks > 0:
 			if (
@@ -202,7 +213,7 @@ func defend(sim, p):
 		):
 			reaction = 0.55
 			return face | Sim.FIRE
-		if threat.thrown and sim.combat.enabled("Catch") and eta < 0.12 and not held & Sim.GRAB:
+		if threat.thrown and sim.combat.enabled("Catch") and eta < 0.12 and not held & Sim.GRAB and can_grab(sim, p):
 			reaction = 0.55
 			return Sim.GRAB
 	if not p.ground or p.slide > 0 or eta < 0.045:
@@ -246,6 +257,11 @@ func defend(sim, p):
 	return response
 
 
+# Under the duel rules the same button throws while a weapon is in hand.
+func can_grab(sim, p):
+	return p.gun < 0 or not sim.duel.on("Y throws")
+
+
 func decide(sim, p):
 	if p.perfect and p.wind > 0 and p.gun in [Sim.Combat.BOOMERANG, Sim.Combat.BALL]:
 		return 0
@@ -274,6 +290,10 @@ func plan(sim, p):
 			best = dist
 	if enemy == null:
 		return 0
+	var fair = sim.duel.on("Fair bots")
+	if fair:
+		enemy = senses.seen(enemy)
+		best = enemy.pos.distance_to(p.pos)
 	# A spent weapon still makes a dangerous throw. Let the final swing or hook finish.
 	if p.gun >= 0 and p.ammo == 0 and p.hook <= 0 and p.swing <= 0:
 		var discard = Sim.THROW if sim.combat.enabled("Throw") else Sim.GRAB
@@ -290,6 +310,7 @@ func plan(sim, p):
 		and best <= sim.combat.values["Steal reach"]
 		and p.guard <= 0
 		and enemy.guard <= 0
+		and can_grab(sim, p)
 	):
 		return Sim.GRAB if not held & Sim.GRAB else 0
 	# Break long close-range stalemates. A tool can become a projectile
@@ -332,8 +353,11 @@ func plan(sim, p):
 		return Sim.FIRE if best > 500 and p.wind < 0.7 else 0
 	var goal = enemy.pos
 	var keys = 0
-	var cautious = level == 0 and age < hold_until and p.ground
-	if level == 2:
+	var cautious = level == 0 and age < hold_until and p.ground and not sim.duel.on("Far guns")
+	var passing = fair and not senses.hunting and p.gun >= 0
+	if passing:
+		goal = senses.destination(sim, p, enemy, rng)
+	if level == 2 and not passing:
 		# Intercept a runner with close weapons instead of following their last step.
 		if p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE, 3, Sim.Combat.DOUBLE] and best > 120:
 			goal.x = clampf(goal.x + enemy.v.x * 0.16, 16, sim.bounds.x - 16)
@@ -383,6 +407,16 @@ func plan(sim, p):
 	if spacing:
 		dir = -dir if abs(dx) < 245 and room_behind(sim, p, dir) else 0
 		edge = platform_below(sim, p.pos.x + dir * 65, p.pos.y)
+	if fair and senses.hunting and p.ground and ranged and p.ammo > 0 and abs(dy) < 24:
+		# Take a stance in front of the rival instead of running into it.
+		var side = signf(dx) if dx else float(p.face)
+		if abs(dx) < 130 and room_behind(sim, p, side):
+			dir = -side
+			if p.face == side and sim.duel.on("Walk back"):
+				keys |= Sim.DASH
+		elif abs(dx) < 330:
+			dir = 0.0 if p.face == side else side
+		edge = platform_below(sim, p.pos.x + dir * 65, p.pos.y)
 	if cautious:
 		# The starter is within grab range. Do not spend the opening chasing a
 		# second pickup or closing for a melee hit, even on a tiny platform.
@@ -411,6 +445,12 @@ func plan(sim, p):
 	elif p.v.y < 0:
 		jump = true
 
+	var way = [dx, dy]
+	if passing:
+		# Walk one way, but look at the rival.
+		dx = enemy.pos.x - p.pos.x
+		dy = enemy.pos.y - p.pos.y
+	var level_aim = sim.duel.on("Level aim")
 	if (
 		p.gun >= 0
 		and cooldown <= 0
@@ -420,13 +460,17 @@ func plan(sim, p):
 		var distance = abs(dx)
 		var offset = dy
 		if level == 2 and p.gun in [0, 1, Sim.Combat.RICO] and not enemy.ground:
-			var flight = minf(0.22, distance / sim.tune["Shot speed"])
+			var flight = minf(0.22, distance / (sim.tune["Shot speed"] * sim.duel.shot_scale(p.gun)))
 			offset += enemy.v.y * flight + sim.tune.Gravity * flight * flight * 0.5
 		if p.gun == 1:
-			offset -= 275.0 * pow(distance / (sim.tune["Shot speed"] * 0.84), 2)
+			offset -= 275.0 * pow(distance / (sim.tune["Shot speed"] * 0.84 * sim.duel.shot_scale(1)), 2)
 		var horizontal = abs(offset) < (52 if p.gun == 3 else 24)
 		var diagonal = dy < -40 and abs(distance + dy) < 38
 		var vertical = dy < -48 and distance < 23
+		if level_aim:
+			diagonal = false
+			vertical = vertical and p.aim == Vector2.UP
+			horizontal = horizontal and p.aim.y > -0.1
 		if p.gun in [Sim.Combat.BAT, Sim.Combat.BLADE]:
 			horizontal = distance < 100 and abs(dy) < 58
 			diagonal = false
@@ -469,7 +513,7 @@ func plan(sim, p):
 			horizontal = distance > 200 and platform_below(sim, landing, p.pos.y) < sim.bounds.y
 			vertical = dy < -120 and distance < 160
 			diagonal = false
-			if not horizontal and not vertical:
+			if not horizontal and not vertical and can_grab(sim, p):
 				keys |= Sim.GRAB
 		if p.gun == Sim.Combat.BOOMERANG and best > sim.combat.values["Blade reach"] * (1.0 + level * 0.5):
 			horizontal = false
@@ -484,6 +528,9 @@ func plan(sim, p):
 			horizontal = false
 			diagonal = dy < -70
 			vertical = diagonal and distance < 80
+			if sim.duel.on("Hook up"):
+				diagonal = diagonal and absf(distance + dy) < 150
+				vertical = false
 		if p.gun in [2, Sim.Combat.STICKY]:
 			if (
 				sim.combat.preview
@@ -505,8 +552,19 @@ func plan(sim, p):
 		):
 			horizontal = false
 			diagonal = false
-		if horizontal or diagonal or vertical:
-			dir = 0.0 if vertical else signf(dx)
+		if fair and p.gun == Sim.Combat.RICO and distance > 420:
+			horizontal = false  # A miss from far away comes back several times.
+		var clear = horizontal or diagonal or vertical
+		if fair and clear != senses.fires(clear, age, level, rng):
+			clear = false
+			if senses.hunting and p.ground and p.face == signf(dx):
+				# Lined up: no hop and no run for a moment, so the aim can be seen.
+				if not keys & Sim.DASH:
+					dir = 0.0
+				jump = false
+		if clear:
+			if not keys & Sim.DASH:
+				dir = 0.0 if vertical else signf(dx)
 			if diagonal or vertical:
 				keys |= Sim.UP
 			keys |= Sim.FIRE
@@ -515,6 +573,20 @@ func plan(sim, p):
 				retreat = rng.randf_range(0.21, 0.35)
 			if p.ground and edge < sim.bounds.y:
 				jump = false
+	if level_aim and senses.hunting and p.gun in sim.duel.BULLETS and p.ammo > 0 and sim.duel.on("Glide"):
+		# A rival right overhead: jump, press again to glide, and fire upwards.
+		if dy < -90 and dy > -460 and absf(dx) < 26 and not drop:
+			dir = 0.0
+			jump = p.glide > 0 or not held & Sim.JUMP
+	dx = way[0]
+	dy = way[1]
+	if fair and p.ground and not drop:
+		for shot in sim.shots:
+			# Its own ricochet returns along the same line.
+			if shot.owner == p.id and shot.gun == Sim.Combat.RICO and not shot.thrown and absf(shot.pos.y - p.pos.y + 22) < 30:
+				jump = true
+				if absf(shot.pos.x - p.pos.x) > 900:
+					jump = false  # Too early. The hop would end in its path.
 	# Cross long gaps at the apex and dive onto lower targets.
 	if not p.ground and p.clinging and not held & Sim.JUMP:
 		jump = true
@@ -522,6 +594,7 @@ func plan(sim, p):
 	elif (
 		not p.ground
 		and not p.spent
+		and sim.duel.dashes(sim)
 		and abs(dx) > (525 if level == 0 else 260)
 		and abs(p.v.y) < 320
 		and dir
@@ -546,6 +619,7 @@ func plan(sim, p):
 				shot.get("thrown", false)
 				and (shot.owner != p.id or shot.get("banks", 0) > 0)
 				and shot.pos.distance_to(p.pos) < 100
+				and can_grab(sim, p)
 			):
 				keys |= Sim.GRAB
 	if dir < 0:

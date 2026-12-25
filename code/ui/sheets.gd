@@ -1,12 +1,12 @@
 extends RefCounted
 
 const LABELS = {"Button mapping": "Bindings", "Controller guide": "Pad guide"}
-const TUNING = ["Tune", "Combat", "Move", "Camera"]
+const TUNING = ["Tune", "Combat", "Move", "Camera", "Duel"]
 
 
 static func rect(i, count, compact = false):
 	if compact:
-		return Rect2(3 + i * 32, 2, 30, 12)
+		return Rect2(2 + i * 26, 2, 25, 12)
 	var w = 248 / count
 	return Rect2(161 - w * count / 2 + i * w, 5, w - 2, 17)
 

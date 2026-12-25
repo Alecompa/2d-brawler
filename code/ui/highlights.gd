@@ -146,16 +146,12 @@ func sample(g, dt):
 	last_alive = alive
 
 
+# Only an out-of-the-way button skips the final KO. The players are still
+# hammering the others when it starts.
 func skip(e):
 	if e is InputEventKey:
-		return (
-			e.pressed
-			and not e.echo
-			and e.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_SPACE]
-		)
-	if e is InputEventJoypadButton:
-		return e.pressed and e.button_index in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_START]
-	return e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
+		return e.pressed and not e.echo and e.keycode == KEY_TAB
+	return e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_BACK
 
 
 func update(g, dt):
@@ -217,7 +213,7 @@ func draw(g):
 	var pad = g.ui.pad_active(g)
 	var action = "SKIP" if automatic else "BACK"
 	g.prompts(
-		[[("A" if automatic else "B") if pad else ("ENTER" if automatic else "ESC"), action]], 168
+		[[("SELECT" if automatic else "B") if pad else ("TAB" if automatic else "ESC"), action]], 168
 	)
 	if not automatic:
 		library.draw(g, pad)

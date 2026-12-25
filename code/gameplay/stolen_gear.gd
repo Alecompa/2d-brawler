@@ -6,7 +6,7 @@ const LATCH_TIME = 0.2
 
 
 static func center(p):
-	return p.pos - Vector2(0, 10 if p.slide > 0 else 22)
+	return p.pos - Vector2(0, 10 if p.slide > 0 else 14 if p.get("crouch", false) else 22)
 
 
 static func lined_up(delta, aim, reach, width):

@@ -141,6 +141,8 @@ func run():
 	scene.toggle_device(10)
 	scene.toggle_device(11)
 	scene.sim.tune.Wins = 1
+	scene.sim.duel.toggle("Win fuse")
+	scene.sim.duel.toggle("Long rest")
 	scene.launch()
 	for i in 150:
 		scene._physics_process(DT)

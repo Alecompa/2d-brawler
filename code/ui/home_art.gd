@@ -19,7 +19,7 @@ func rects(screen):
 			return [Rect2(46,76,110,30), Rect2(164,76,110,30)]
 		"home":
 			return [Rect2(10,62,96,72), Rect2(112,62,96,72), Rect2(214,62,96,72),
-				Rect2(86,141,83,14), Rect2(176,141,58,14)]
+				Rect2(47,141,70,14), Rect2(124,141,72,14), Rect2(203,141,70,14)]
 		"solo":
 			return [Rect2(13,40,126,21), Rect2(13,64,126,21),
 				Rect2(13,102,126,21), Rect2(13,126,126,21)]
@@ -143,8 +143,9 @@ func home(g, m):
 		g.label(m.CATEGORIES[i],x,116,g.INK if hot else g.MILK,2,true)
 		if hot:
 			g.stamp(["xxxxxxx",".xxxxx.","..xxx..","...x..."],x-3,56,{"x":g.GOLD})
-	button(g,bounds[3],"Settings",m.cursor_index==3,g.VIOLET)
-	button(g,bounds[4],"Exit",m.cursor_index==4,g.PINK)
+	button(g,bounds[3],"Replays",m.cursor_index==3,g.MINT)
+	button(g,bounds[4],"Settings",m.cursor_index==4,g.VIOLET)
+	button(g,bounds[5],"Exit",m.cursor_index==5,g.PINK)
 	var pad = g.ui.pad_active(g)
 	foot(g,[["A" if pad else "Enter","Select"],["B" if pad else "Esc","Exit"]])
 
@@ -188,7 +189,7 @@ func preview(g, m):
 	var idx = m.game_type
 	var titles = ["Hot Potato","Loser's Pick","Teams"]
 	var lines = [
-		["Dash into another cat to pass the bomb.","The seven second fuse keeps burning."],
+		["Slide into another cat to pass the bomb.","The seven second fuse keeps burning."],
 		["First cat out chooses one card.","The twist lasts one round."],
 		["Two pairs. One point for the surviving team.","Bring four players or fill seats with bots."],
 	]

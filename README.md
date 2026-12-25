@@ -24,10 +24,15 @@ For Steam, everyone needs the same build and Steam running. Choose **Network →
 | Action | Controller | WASD | Arrows |
 | --- | --- | --- | --- |
 | Move / aim | Stick or D-pad | WASD | Arrow keys |
-| Jump / air dash | A / LB | Space / Left Shift | Right Ctrl / L |
-| Grab or catch | Y | G | Semicolon |
+| Jump | A | Space | Right Ctrl |
+| Slide | Down while moving, or held as you land | S | Down arrow |
+| Grab, catch or throw | Y | G | Semicolon |
+| Walk backwards (air dash in Arcade and Challenges) | Hold LB | Left Shift | L |
+| Glide | A again in the air, hold | Space | Right Ctrl |
 | Fire / throw | X or RT / RB | H / F | Apostrophe / O |
 | Meow | B | E | P |
+
+Versus uses the [duel rules](docs/field-guide.md#duel-rules). Every match is saved as a small [replay](docs/playtesting.md#replays) you can watch from **Replays** on the home screen.
 
 Change bindings in **Settings → Button mapping**. Open the **Controller guide** to see your layout.
 
@@ -35,4 +40,6 @@ Change bindings in **Settings → Button mapping**. Open the **Controller guide*
 
 Open [project.godot](project.godot) in Godot 4.7.2 and press **F5**. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) starts the game with Godot in Applications.
 
-[Field guide](docs/field-guide.md) · [Next playtests](docs/roadmap.md) · [Tests](docs/playtesting.md#automated-checks) · [Builds](docs/design/builds.md)
+[Play Fuse Cats on Steam.command](Play%20Fuse%20Cats%20on%20Steam.command) starts the Steam edition the same way, with no build to export. It needs a Git clone, Python 3 and Steam open. On Linux and Windows run `python3 tools/desktop/play_steam.py`. Everyone has to be on the same commit without local changes. See the [Steam guide](docs/design/steam-playtest.md#play-from-the-checkout).
+
+[Field guide](docs/field-guide.md) · [Next playtests](docs/roadmap.md) · [Tests](docs/playtesting.md#automated-checks) · [Headless modes](docs/headless.md) · [Builds](docs/design/builds.md)

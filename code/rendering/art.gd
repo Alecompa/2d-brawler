@@ -140,11 +140,20 @@ func feint(p, pos, pal, debug_boxes, look):
 	var face = [
 		".##.....##.", "#cc#####cc#", "#c#######c#", "#c#ww##ww##", "#s###w####.", ".########.."
 	]
-	if fmod(p.flop, 0.44) > 0.20:
+	if p.get("limp", false):
+		# Knocked out cold: crossed eyes and stars. A faker keeps one eye open.
+		face[2] = "#cw#w##w#w#"
+		face[3] = "#c#w####w##"
+		face[4] = "#sw#w##w#w#"
+	elif fmod(p.flop, 0.44) > 0.20:
 		face[3] = "#c#ss##ww##"
 	layer(look[3], "slide", 0, 0, pal.c)
 	stamp(face, -1, -6 + bounce, pal)
 	draw_set_transform(Vector2.ZERO)
+	if p.get("limp", false):
+		for i in 3:
+			var turn = p.flop * 5 + i * TAU / 3
+			stamp([".c.", "ccc", ".c."], pos.x + 4 * p.face + roundi(cos(turn) * 9) - 1, pos.y - 13 + roundi(sin(turn) * 2), {"c": GOLD if i else MILK})
 	if debug_boxes:
 		draw_rect(Rect2(pos - Vector2(4, 5), Vector2(9, 5)), Color.RED, false, -1)
 	return pos
@@ -175,6 +184,9 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = C
 	elif celebrate:
 		bob = 1 if 0.2 < state.age and state.age < 0.3 else 0
 	bob = Poses.offset(state, bob)
+	var low = p.get("crouch", false) and p.slide <= 0 and not celebrate
+	if low:
+		bob = 3
 	if p.get("stun", 0) > 0:
 		bob = 3
 	elif p.get("rise", 0) > 0:
@@ -212,6 +224,8 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = C
 		for side in [-1, 1]:
 			var reach = [4, 3, 2, 1, 2, 3][step % 6] if run else 3
 			var lift = 0
+			if low:
+				reach = 5
 			if not p.ground:
 				lift = 2 if side == -1 else 1
 				if state.pose == Poses.FALL:
@@ -221,6 +235,8 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = C
 				lift = [0, 1, 1, 2, 1, 1][step % 6]
 			box(side * reach - 2, -3 - lift, 4, 3, INK)
 			box(side * reach - 1, -2 - lift, 2, 1, c)
+		if p.get("glide", 0) > 0 and not celebrate:
+			Poses.jet(self, p)
 		box(-4, -8 + bob, 8, 6, INK)
 		box(-2, -5 + bob, 5, 2, pal.S)
 		box(0, -5 + bob, 2, 2, MILK)
@@ -262,7 +278,9 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = C
 	draw_set_transform(Vector2.ZERO)
 	if celebrate:
 		return pos
-	var hand = pos + Vector2(0, -2 if p.slide > 0 else -5)
+	var hand = pos + Vector2(0, -2 if p.slide > 0 else -3 if low else -5)
+	if p.get("glide", 0) > 0 and p.aim == Vector2.UP:
+		hand.x += 4 * d  # Held in front of the face, as in Combat.muzzle.
 	if p.hook > 0:
 		var end = (p.anchor * 0.25).round()
 		draw_line(hand, end, INK, 3)
@@ -297,7 +315,7 @@ func fighter(p, pos, debug_boxes, m, danger = false, celebrate = false, look = C
 				palette(GOLD)
 			)
 	if debug_boxes:
-		var height = 5 if p.slide > 0 else 11
+		var height = 5 if p.slide > 0 else 8 if low else 11
 		draw_rect(Rect2(pos - Vector2(4, height), Vector2(9, height)), Color.RED, false, -1)
 	return pos + Vector2(-3 * d if p.clinging else 0, bob)
 

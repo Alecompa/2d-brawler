@@ -106,7 +106,7 @@ func run():
 	a.toggle_device(-1)
 	a.muted = true
 	a.set_debug(true)
-	click(a, 113, 9)
+	click(a, 92, 9)
 	check(a.camera_page, "camera tab")
 	click(a, 88, 121)
 	check(a.sim.map == Sim.LARGE, "large map selector")

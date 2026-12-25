@@ -100,6 +100,8 @@ func run():
 	pad(rb)
 	check(g.camera_page, "Camera tab")
 	pad(rb)
+	check(g.movement_panel.opened and g.movement_panel.duel and not g.camera_page, "Duel tab")
+	pad(rb)
 	check(g.debug and not g.camera_page and not g.movement_panel.opened, "Tuning tab")
 	check(not g.diagnostics.flags.values().has(true), "Debug text off by default")
 	for i in 5:
@@ -122,6 +124,7 @@ func run():
 	pad(m.CANCEL)
 	check(g.net.loss == 0 and not g.net.panel, "Reset and close network panel")
 	s.combat.preview = false
+	s.duel.active = false  # The duel suite covers its own weapon places.
 	for stage in s.TRAINING:
 		s.next(stage)
 		check(s.fixed_count >= 5 and s.fixed_count <= 8, "Sparse weapon count")

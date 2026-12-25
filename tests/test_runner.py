@@ -45,6 +45,8 @@ class SelectionTests(unittest.TestCase):
             "assets/maps/arenas.gd": {"mechanisms", "rendering/remaster"},
             "tests/rendering/crt_tests.gd": {"rendering/crt"},
             "assets/audio/effects.gd": {"foley", "audio"},
+            "code/headless/agent.gd": {"agent", "rendering/agent", "bot_matches"},
+            "tools/fuse_agent.py": {"agent", "rendering/agent"},
         }.items():
             with self.subTest(path=path):
                 selected, sampled = plan.select("affected", self.suites, [path])

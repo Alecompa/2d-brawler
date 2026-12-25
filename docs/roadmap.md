@@ -4,6 +4,7 @@ Record the build ID, platform, mode and input device. For online problems, note 
 
 ## Check
 
+- [ ] Play the [duel rules](playtesting.md#duel-rules) with two pads and with bots. Judge bullet speed, glide, the two presses of Y, weapon places, the pause between rounds and how often bots shoot.
 - [ ] Play Classic and all three Party Night games with two and four Steam accounts. Swap hosts. At 80–100 ms, compare lifts, catches, tags, scores, rematches and guest departures.
 - [ ] Try two physical controllers and two bots. Remap a button, disconnect a pad, visit Solo and return. Check seats, profiles, colours and saved setups.
 - [ ] Ask a new player to clear each first challenge without hints. Log attempts to gold on Levels 1 and 2, then compare Level 3 with and without ghosts. Prioritise Return to Sender and Nine Seconds.

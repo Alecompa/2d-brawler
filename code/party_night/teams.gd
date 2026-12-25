@@ -37,7 +37,7 @@ func add_point(s, seat, amount):
 		s.scores[id] += amount
 
 
-func resolve(s):
+func resolve(s, dt = 1.0 / 120):
 	if s.done:
 		return
 	var survivor = -1
@@ -47,9 +47,11 @@ func resolve(s):
 		if survivor >= 0 and sides[survivor] != sides[p.id]:
 			return
 		survivor = p.id
+	if s.burning(survivor, dt):
+		return
 	s.done = true
 	s.winner = survivor
-	if s.combat.enabled("Slow"):
+	if s.combat.enabled("Slow") and (survivor < 0 or not s.duel.on("Win fuse")):
 		s.slow = s.combat.values["Slow ms"] * 0.001
 	if survivor >= 0:
 		add_point(s, survivor, 1)

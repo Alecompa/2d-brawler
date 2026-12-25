@@ -17,7 +17,7 @@ var saw_round = false
 var picked_cat = false
 var lab = false
 var thrown = false
-var slow = false
+var burned = false
 
 
 func _initialize():
@@ -87,7 +87,7 @@ func _process(_dt):
 			" ",
 			net.notice,
 			" ",
-			[jumped, moved, picked, fired, synced, saw_pause, saw_round]
+			[jumped, moved, picked, fired, synced, saw_pause, saw_round, lab, thrown, burned]
 		)
 		quit(1)
 		return false
@@ -105,6 +105,9 @@ func _process(_dt):
 			a.launch()
 			a.sim.round_no = 0
 			a.sim.next(a.sim.MEDIUM)
+			# Weapons start far away and rounds rest for seconds. Neither fits the script.
+			a.sim.duel.toggle("Long rest")
+			a.sim.combat.loose(a.sim, a.sim.players[3].pos, 0, a.sim.LOAD[0])
 			a.reset_view()
 			a.brains[2].delay = 100
 			started = now
@@ -130,13 +133,13 @@ func _process(_dt):
 			a.sim.dojo.hit(a.sim, a.sim.dojo.targets[0], 3)
 			a.sim.events.clear()
 			a.brains[2].delay = 100
-		elif phase == 4 and a.sim.players[3].spent and a.sim.players[3].gun == -1:
+		elif phase == 4 and a.sim.players[3].strafe and a.sim.players[3].gun == -1:
 			phase = 5
 			started = now
 			print("HOST PASS guest throw")
 		elif phase == 5 and now - started > 350:
 			phase = 3
-			print("HOST PASS training guest dash")
+			print("HOST PASS guest walks backwards")
 			a.sim.next(a.sim.MEDIUM)
 			a.sim.round_no = 1
 			a.reset_view()
@@ -209,6 +212,8 @@ func _process(_dt):
 					or a.sim.movement.values["Dash speed"] != 1750
 					or a.sim.movement.enabled("Cling")
 					or a.sim.combat.values["Throw speed"] != 1300
+					or not a.sim.duel.active
+					or a.sim.duel.on("Long rest")
 					or a.sim.party.rules.Glitches != 5
 					or a.sim.party.skins[3] != 7
 				):
@@ -226,7 +231,7 @@ func _process(_dt):
 			for shot in a.sim.shots:
 				if shot.thrown and shot.gun == 5:
 					thrown = true
-			slow = slow or a.sim.slow > 0
+			burned = burned or a.sim.fuse > 0
 			saw_pause = saw_pause or a.paused
 			synced = synced or (a.sim.scores[0] == 1 and a.mode == "result")
 			saw_round = saw_round or a.sim.round_no == 2
@@ -237,7 +242,7 @@ func _process(_dt):
 				and not a.sim.dojo.active and a.sim.dojo.targets.is_empty()
 				and lab
 				and thrown
-				and slow
+				and burned
 				and jumped
 				and net.rtt >= 90
 				and net.skipped > 0

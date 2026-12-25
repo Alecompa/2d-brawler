@@ -100,8 +100,16 @@ func run():
 	var p = s.players[0]
 	p.pos = Vector2(310, 352)
 	p.ground = false
+	s.duel.toggle("Walk back")
 	advance(s.DASH | s.RIGHT, 9)
 	check(not sc.intact(2), "Air dash through glass")
+	key(KEY_F8)
+	p = s.players[0]
+	p.pos = Vector2(240, 352)
+	p.v.x = 300
+	p.ground = false
+	advance(s.DOWN | s.RIGHT, 30)
+	check(not sc.intact(2), "Slide through glass")
 	key(KEY_F8)
 	p = s.players[0]
 	p.pos = Vector2(325, 366)

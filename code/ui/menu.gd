@@ -41,6 +41,7 @@ var pointer = []
 var pad_input = null
 const Sheets = preload("res://code/ui/sheets.gd")
 var guide_art = preload("res://code/ui/pad_guide.gd").new()
+var replays = preload("res://code/ui/replays.gd").new()
 var picker = preload("res://code/ui/arena_picker.gd").new()
 var podium = preload("res://code/ui/podium.gd").new()
 var next_bot = 1
@@ -99,7 +100,7 @@ func tuning_index(g):
 	if g.camera_page:
 		return 3
 	if g.movement_panel.opened:
-		return 1 if g.movement_panel.combat else 2
+		return 4 if g.movement_panel.duel else 1 if g.movement_panel.combat else 2
 	return 0
 
 
@@ -116,9 +117,10 @@ func switch_tab(g, d, device):
 		var i = posmod(tuning_index(g) + d, Sheets.TUNING.size())
 		g.set_debug(true)
 		g.camera_page = i == 3
-		m.opened = i in [1, 2]
+		m.opened = i in [1, 2, 4]
 		m.controller = device if m.opened else -1
 		m.combat = i == 1
+		m.duel = i == 4
 		m.selected = 0
 		return
 	var pages = tabs(g)
@@ -203,14 +205,14 @@ func choices(g, screen):
 				return ["Victory", "Target", "Arena toys", "Ghost cats", "Back"]
 			if g.roster.teams(g):
 				return ["Victory", "Target", "Friendly fire", "Starting kit", "Overcharge",
-					"Arena toys", "Ghost cats", "Ghost nudges", "Game set", "Weapon pool", "Back"]
+					"Arena toys", "Ghost cats", "Ghost nudges", "Game set", "Duel rules", "Weapon pool", "Back"]
 			if g.roster.picking(g):
 				return ["Victory", "Target", "Starting kit", "Overcharge", "Arena toys",
-					"Ghost cats", "Ghost nudges", "Glitch pool", "Game set", "Weapon pool", "Back"]
+					"Ghost cats", "Ghost nudges", "Glitch pool", "Game set", "Duel rules", "Weapon pool", "Back"]
 			return (
 				["Mode", "Victory", "Target", "Starting kit"]
 				+ g.sim.party.rules.keys()
-				+ ["Glitch pool", "Game set"]
+				+ ["Glitch pool", "Game set", "Duel rules"]
 				+ ([] if guest else ["Bot level"])
 				+ ["Back"]
 			)
@@ -247,15 +249,15 @@ func choices(g, screen):
 			var items = ["Audio", "Display", "Button mapping", "Controller guide"]
 			if not guest:
 				items += ["Tuning"] if g.roster.playable(g) else ["Party", "Tuning"]
-			items += ["Camera"] + ([] if guest else ["Bot level"]) + ["Back"]
+			items += ["Camera"] + ([] if guest else ["Bot level"]) + ["Replays", "Back"]
 			return items
+		"Replays":
+			return replays.rows()
 		"Display":
 			return (
 				["CRT", "Fullscreen", "Dynamic camera"] + FEEDBACK.keys() + ["Debug text", "Back"]
 			)
 		"Network", "Connecting", "Steam invite", "Online friends":
-			if screen == "Network" and g.roster.playable(g) and g.net.role == "local":
-				return ["Host LAN", "Join LAN", "Diagnostics", "Back"]
 			return SteamMenu.rows(g, screen)
 		"Party":
 			return g.sim.party.rules.keys() + ["Glitch pool", "Back"]
@@ -279,6 +281,8 @@ func value(g, row):
 	var party = s.party
 	if page == "Weapon pool" and row in s.GUNS:
 		return flag(s.combat.enabled(row))
+	if page == "Replays":
+		return replays.value(row)
 	if row in FEEDBACK:
 		return flag(g.bindings.get(FEEDBACK[row]))
 	if page == "Debug text" and row in g.diagnostics.flags:
@@ -314,6 +318,8 @@ func value(g, row):
 			)
 		"Game set":
 			return "Expanded" if s.combat.preview else "Original"
+		"Duel rules":
+			return flag(s.duel.active)
 		"Starting kit":
 			if not g.roster.playable(g) and party.variant == party.Variant.ARMS_RACE:
 				return "By score"
@@ -387,7 +393,9 @@ func back(g):
 		index = choices(g, page).find(prev)
 	elif page == "Button mapping" and mapping_parent == "Controller guide":
 		open(mapping_parent)
-	elif page in ["Button mapping", "Controller guide", "Party", "Display"]:
+	elif page == "Replays" and replays.from_home:
+		open("")
+	elif page in ["Button mapping", "Controller guide", "Party", "Display", "Replays"]:
 		settings_row = page
 		restore_settings(g)
 	else:
@@ -432,6 +440,9 @@ func act(g, row, d, device):
 				rotation.erase(id)
 			elif id >= 0 and id < s.TRAINING:
 				rotation.append(id)
+		return
+	if page == "Replays" and row != "Back":
+		replays.act(g, row)
 		return
 	if page == "Debug text" and row in g.diagnostics.flags:
 		g.diagnostics.flags[row] = not g.diagnostics.flags[row]
@@ -509,6 +520,8 @@ func act(g, row, d, device):
 				s.starter = -1
 			if not s.combat.available(s.lab_weapon):
 				s.lab_weapon = 0
+		"Duel rules":
+			s.duel.active = not s.duel.active
 		"Starting kit":
 			if g.roster.playable(g) or party.variant != party.Variant.ARMS_RACE:
 				s.cycle_starter(d)
@@ -536,6 +549,8 @@ func act(g, row, d, device):
 			if row == "Button mapping":
 				mapping_parent = page
 			open(row)
+		"Replays":
+			replays.enter(g, false)
 		"Layout":
 			profile = posmod(profile + d, 3)
 		"Reset pad", "Reset keyboards":
@@ -1044,7 +1059,7 @@ func draw(g):
 	var pages = tabs(g)
 	var selecting = screen in ["Arena", "Lab arena"]
 	var mapping = screen == "Button mapping"
-	var height = 9 if screen == "Weapon pool" else 10 if mapping or screen == "Rules" else 15
+	var height = 9 if screen == "Weapon pool" or (screen == "Rules" and rows.size() > 13) else 10 if mapping or screen == "Rules" else 15 if rows.size() < 10 else 13
 	var width = 202
 	var center_y = 91
 	var top = center_y - rows.size() * height / 2
@@ -1133,6 +1148,8 @@ func draw(g):
 	var hint = ""
 	if mapping and message:
 		hint = message
+	elif screen == "Replays":
+		hint = replays.hint(g)
 	if screen in ["Exit game?", "Return to title?"]:
 		var warning = "CLOSE FUSE CATS?"
 		if g.net.role != "local":
