@@ -84,6 +84,15 @@ func run():
 	check(not s.invitation and ui.page == "", "No invite interrupts active play")
 	g.mode = "lobby"
 	check(ui.choices(g, "Network").has("Host LAN"), "LAN remains selectable")
+	var home = g.roster.home
+	var before = [home.party, home.game_type]
+	var versus = ui.choices(g, "Network")
+	home.party = true
+	for kind in 3:
+		home.game_type = kind
+		check(g.roster.playable(g) and ui.choices(g, "Network") == versus, "Party Night offers the same network choices, game %d" % kind)
+	home.party = before[0]
+	home.game_type = before[1]
 	s.api = null
 	check(ui.choices(g, "Network") == ["Host", "Join", "Diagnostics", "Back"], "Portable menu")
 	print("Steam admission and invitation failures: ", failures)

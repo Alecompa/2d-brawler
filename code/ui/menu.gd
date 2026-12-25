@@ -258,8 +258,6 @@ func choices(g, screen):
 				["CRT", "Fullscreen", "Dynamic camera"] + FEEDBACK.keys() + ["Debug text", "Back"]
 			)
 		"Network", "Connecting", "Steam invite", "Online friends":
-			if screen == "Network" and g.roster.playable(g) and g.net.role == "local":
-				return ["Host LAN", "Join LAN", "Diagnostics", "Back"]
 			return SteamMenu.rows(g, screen)
 		"Party":
 			return g.sim.party.rules.keys() + ["Glitch pool", "Back"]
