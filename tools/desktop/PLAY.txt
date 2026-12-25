@@ -10,8 +10,10 @@ Space or Start launches the match. VS Bot adds a sparring partner.
                  Keyboard 1     Keyboard 2     Controller
 Move             A / D          Arrows         Stick or D-pad
 Jump             Space          Right Ctrl     A
-Dash             Left Shift     L              LB
-Grab / catch     G              Semicolon      Y
+Slide            S while moving Down           Down
+Walk backwards   Left Shift     L              LB
+Glide            Jump again in the air and hold it
+Throw / grab     G              Semicolon      Y
 Fire             H              Apostrophe     X or RT
 Throw            F              O              RB
 

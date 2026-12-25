@@ -31,6 +31,14 @@ The [isolated check](../../tools/desktop/check_steam.py) tests [GodotSteam 4.24]
 3. For an optional live check, sign into Steam and run `python3 tools/desktop/check_steam.py --private-host`. This creates and closes four private rooms (Classic and the three Party Night games), starts a bot round in each and checks room availability on return. It sends no invitations. The signed-in account may show Spacewar presence. Do not share raw SDK logs containing account IDs.
 4. Production use requires the game's own identity. The Steam edition passes App ID 480 to `steamInitEx` and pumps callbacks in the fixed tick. No manual app ID file or bundle edits are needed. See [Valve’s initialization rules](https://partner.steamgames.com/doc/sdk/api).
 
+### Play from the checkout
+
+On a Mac double-click [Play Fuse Cats on Steam.command](../../Play%20Fuse%20Cats%20on%20Steam.command). Elsewhere run `python3 tools/desktop/play_steam.py`. It needs the stock editor, Python 3 and Git, and no export templates.
+
+- The first start of each commit downloads the pinned GodotSteam archive if needed and prepares a copy in `dist/steam-play/`. Later starts skip this step.
+- The build ID is the commit, as in an exported build. A friend with the Steam archive of the same commit can join. A checkout with local changes gets the `-dirty` suffix, is prepared again at every start and does not match a clean build.
+- To check the setup without signing into Steam run `python3 tools/desktop/play_steam.py --headless --quit-after 240 -- --build-smoke`.
+
 ## 2 · First evening with friends
 
 **Before the call** · Choose the same clean Steam test build ID for each machine. Extract the complete archive and keep all files together. Macs may block the ad hoc signed app after download. Use two different Steam accounts on separate computers, add each other as friends and start Steam. Begin with different home networks. Neither player needs Godot or the Steamworks SDK installed for an exported build.

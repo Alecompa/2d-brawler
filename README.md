@@ -40,4 +40,6 @@ Change bindings in **Settings → Button mapping**. Open the **Controller guide*
 
 Open [project.godot](project.godot) in Godot 4.7.2 and press **F5**. On macOS, [Play Fuse Cats.command](Play%20Fuse%20Cats.command) starts the game with Godot in Applications.
 
+[Play Fuse Cats on Steam.command](Play%20Fuse%20Cats%20on%20Steam.command) starts the Steam edition the same way, with no build to export. It needs a Git clone, Python 3 and Steam open. On Linux and Windows run `python3 tools/desktop/play_steam.py`. Everyone has to be on the same commit without local changes. See the [Steam guide](docs/design/steam-playtest.md#play-from-the-checkout).
+
 [Field guide](docs/field-guide.md) · [Next playtests](docs/roadmap.md) · [Tests](docs/playtesting.md#automated-checks) · [Headless modes](docs/headless.md) · [Builds](docs/design/builds.md)
